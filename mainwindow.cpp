@@ -4,6 +4,7 @@
 #include "productionline.h"
 #include "sceneelement.h"
 
+MainWindow* gMainWindow = nullptr;
 
 MainWindow::MainWindow(QWidget *parent) :
 	QMainWindow(parent),
@@ -11,6 +12,8 @@ MainWindow::MainWindow(QWidget *parent) :
 {
 	ui->setupUi(this);
 	ui->mView->setScene(&mScene);
+	gMainWindow = this;
+
 	gAnimator.init();
 
 	setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
@@ -24,6 +27,11 @@ void MainWindow::resizeEvent(QResizeEvent* event)
 {
 	QMainWindow::resizeEvent(event);
 	mScene.setSceneRect( ui->mView->viewport()->rect() );
+}
+
+void MainWindow::updateScene()
+{
+	mScene.update();
 }
 
 MainWindow::~MainWindow()

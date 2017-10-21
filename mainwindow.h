@@ -23,9 +23,13 @@ public:
 	ProductionLine* mLine = nullptr;
 
 	void resizeEvent(QResizeEvent* event);
+	void updateScene();
 
 private:
 	Ui::MainWindow *ui;
+
 };
+
+extern MainWindow* gMainWindow;
 
 #endif // MAINWINDOW_H

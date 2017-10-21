@@ -96,8 +96,16 @@ void Animator::rotateStop(SceneElement* e, bool isInit)
 	mList.removeOne(n);
 }
 
+#include "mainwindow.h"
+
 void Animator::onUpdate()
 {
+	bool isUpdate = false;
 	foreach( Node* n, mList)
+	{
+		isUpdate = true;
 		n->e->rotate(n->a);
+	}
+
+	gMainWindow->updateScene();
 }

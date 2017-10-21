@@ -1,4 +1,5 @@
 #include <QGraphicsScene>
+#include <QGraphicsSimpleTextItem>
 #include "productionpool.h"
 #include "sceneelement.h"
 
@@ -13,6 +14,9 @@ ProductionPool::ProductionPool(QString name, QPointF pos, float distance, QGraph
 
 	mPool = new SceneElement(":/res/pool.svg", scene);
 	mPool->setPos(pos);
+
+	QGraphicsSimpleTextItem* text = scene->addSimpleText(name);
+	text->setPos(pos + QPointF(0, 50));
 }
 
 void ProductionPool::setPackage(ProductionPackage* package)
