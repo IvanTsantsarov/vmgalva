@@ -2,6 +2,7 @@
 #include "ui_mainwindow.h"
 
 #include "productionline.h"
+#include "sceneelement.h"
 
 
 MainWindow::MainWindow(QWidget *parent) :
@@ -10,6 +11,7 @@ MainWindow::MainWindow(QWidget *parent) :
 {
 	ui->setupUi(this);
 	ui->mView->setScene(&mScene);
+	gAnimator.init();
 
 	setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 	showFullScreen();

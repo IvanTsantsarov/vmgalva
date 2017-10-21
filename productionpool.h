@@ -16,7 +16,7 @@ class ProductionPool
 	float mDistance = 0.0f;
 
 public:
-	ProductionPool(QString name, float distance, QPointF pos, QGraphicsScene* scene);
+	ProductionPool(QString name, QPointF pos, float distance, QGraphicsScene* scene);
 	void setName(QString name){ mName = name; }
 
 	void setPackage(ProductionPackage* package);

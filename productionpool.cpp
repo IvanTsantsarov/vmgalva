@@ -2,13 +2,17 @@
 #include "productionpool.h"
 #include "sceneelement.h"
 
-ProductionPool::ProductionPool(QString name, float distance, QPointF pos, QGraphicsScene* scene)
+ProductionPool::ProductionPool(QString name, QPointF pos, float distance, QGraphicsScene* scene)
 {
 	setName(name);
 	mDistance = distance;
 
 	mGear = new SceneElement(":/res/gear.svg", scene);
+	mGear->startRotation(-60);
+	mGear->setPos(pos);
+
 	mPool = new SceneElement(":/res/pool.svg", scene);
+	mPool->setPos(pos);
 }
 
 void ProductionPool::setPackage(ProductionPackage* package)
