@@ -2,10 +2,14 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QGraphicsScene>
+#include <QResizeEvent>
 
 namespace Ui {
 class MainWindow;
 }
+
+class ProductionLine;
 
 class MainWindow : public QMainWindow
 {
@@ -14,6 +18,11 @@ class MainWindow : public QMainWindow
 public:
 	explicit MainWindow(QWidget *parent = 0);
 	~MainWindow();
+
+	QGraphicsScene mScene;
+	ProductionLine* mLine = nullptr;
+
+	void resizeEvent(QResizeEvent* event);
 
 private:
 	Ui::MainWindow *ui;
