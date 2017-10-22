@@ -10,7 +10,7 @@ Line::Line(QGraphicsScene* scene, float floorDistance)
 {
 	mScene = scene;
 	mFloorDistance = floorDistance;
-	new Crane(Crane::Front, QPointF(0, 0), scene);
+	mCraneFront = new Crane(Crane::Front, QPointF(200, 0), scene);
 }
 
 int Line::addPool(Pool::Type type, float distance)
@@ -18,10 +18,13 @@ int Line::addPool(Pool::Type type, float distance)
 	if( distance < 0)
 	{
 		if( !mPools.size() )
-			distance = 0;
+			distance = 210;
 		else
-			distance = mPools.size() * mPools[0]->rect().width();
+			distance = mPools.size() * mPools[0]->rect().width() + 210;
 	}
+
+	mCraneFront->setVisualY(10 * mPools.count());
+	mCraneFront->setVisualX(distance);
 
 
 	Pool* pool = new Pool( mPools.size(), type, QPointF(distance, mFloorDistance), mScene );
@@ -63,7 +66,7 @@ void Line::deselectAllPools()
 
 bool Line::selectPool(const uint index)
 {
-	if( index >= mPools.size() )
+	if( index >= (uint)mPools.size() )
 		return false;
 	deselectAllPools();
 	mPools[index]->markSelected();
@@ -78,5 +81,12 @@ int Line::poolsCount()
 int Line::packagesCount()
 {
 	return mPackages.size();
+}
+
+Pool*Line::pool(const uint index)
+{
+	if( index > (uint)mPools.size() )
+		return nullptr;
+	return mPools[index];
 }
 

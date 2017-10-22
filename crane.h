@@ -17,13 +17,16 @@ public:
 
 private:
 	DistanceType mDistanceType = Front;
-	QPointF mPos;
+	QPointF mCurrentPos;
 
 	ElementScene *mCrane = nullptr, *mCraneHook = nullptr;
 
 public:
 	Crane(DistanceType type,  QPointF pos, QGraphicsScene* scene);
-	QPointF pos(){ return mPos; }
+
+	void setVisualX(float x);
+	void setVisualY(float y);
+
 	bool isFront(){ return Front == mDistanceType; }
 };
 

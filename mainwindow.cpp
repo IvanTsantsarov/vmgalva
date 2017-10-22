@@ -8,6 +8,8 @@
 MainWindow* gMainWindow = nullptr;
 
 #define UPDATE_INTERVAL 100
+#define ROOM_WIDTH 2214
+#define ROOM_HEIGHT 800
 
 MainWindow::MainWindow(QWidget *parent) :
 	QMainWindow(parent),
@@ -33,6 +35,10 @@ MainWindow::MainWindow(QWidget *parent) :
 
 	QThread::msleep(1000);
 
+	ui->viewScene->setMaximumWidth(ROOM_WIDTH);
+	ui->viewScene->setMaximumHeight(ROOM_HEIGHT);
+	mBackground = mScene.addRect(300, 100, ROOM_WIDTH, ROOM_HEIGHT);
+	ui->viewScene->fitInView((QGraphicsItem*)mBackground);
 
 }
 
@@ -75,9 +81,14 @@ void MainWindow::on_btnPoolAdd_clicked()
 	mLine->selectPool(mLine->addPool());
 }
 
+//int prev = 0;
 void MainWindow::on_sliderZoom_sliderMoved(int position)
 {
-	float zoom = (float)(ui->sliderZoom->maximum()- position) / (float)(ui->sliderZoom->maximum() - ui->sliderZoom->minimum());
-	ui->viewScene->setTransform( QTransform::fromScale(zoom, zoom), false);
-	ui->viewScene->scale(zoom, zoom);
+//	float zoom = (float)(ui->sliderZoom->maximum()- position) / (float)(ui->sliderZoom->maximum() - ui->sliderZoom->minimum());
+//	ui->viewScene->setTransform( QTransform::fromScale(zoom, zoom), false);
+//	ui->viewScene->scale(zoom, zoom);
+
+	//ui->viewScene->scroll(position-prev < 0 ? 10 : -10 , 0);
+	// ui->viewScene->ensureVisible((QGraphicsItem*)mBackground, ROOM_WIDTH - 100, ROOM_WIDTH - 100);
+//	prev = position;
 }

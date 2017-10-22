@@ -23,6 +23,7 @@ class MainWindow : public QMainWindow
 
 	QList<ElementScene*> mElementScenes;
 	void updateScene();
+	QGraphicsRectItem* mBackground = nullptr;
 
 public:
 	explicit MainWindow(QWidget *parent = 0);

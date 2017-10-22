@@ -24,6 +24,7 @@ class Line
 	int mIndexPackage = 0;
 
 	void deselectAllPools();
+	Crane *mCraneFront, *mCraneBack;
 public:
 	Line(QGraphicsScene* scene, float floorDistance);
 
@@ -34,6 +35,7 @@ public:
 	bool selectPool(const uint index);
 	int poolsCount();
 	int packagesCount();
+	Pool* pool(const uint index = 0);
 };
 
 #endif // PRODUCTIONLINE_H

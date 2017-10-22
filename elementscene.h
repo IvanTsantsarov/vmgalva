@@ -28,6 +28,7 @@ public:
 	void stopRotation(bool isInit = true);
 	void update();
 	QRectF rect();
+	QPointF pos();
 };
 
 

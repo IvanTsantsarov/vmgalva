@@ -5,36 +5,11 @@
    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
    xmlns:svg="http://www.w3.org/2000/svg"
    xmlns="http://www.w3.org/2000/svg"
-   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
-   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
-   id="svg3757"
-   version="1.1"
-   viewBox="0 0 75 110"
-   height="110mm"
    width="75mm"
-   sodipodi:docname="pool.svg"
-   inkscape:version="0.92.2 (30a58d1, 2017-08-07)">
-  <sodipodi:namedview
-     pagecolor="#ffffff"
-     bordercolor="#666666"
-     borderopacity="1"
-     objecttolerance="10"
-     gridtolerance="10"
-     guidetolerance="10"
-     inkscape:pageopacity="0"
-     inkscape:pageshadow="2"
-     inkscape:window-width="1920"
-     inkscape:window-height="1031"
-     id="namedview45"
-     showgrid="false"
-     inkscape:zoom="0.25"
-     inkscape:cx="-811.53058"
-     inkscape:cy="629.86765"
-     inkscape:window-x="0"
-     inkscape:window-y="25"
-     inkscape:window-maximized="1"
-     inkscape:current-layer="svg3757"
-     units="px" />
+   height="80mm"
+   viewBox="0 0 75 80"
+   version="1.1"
+   id="svg3757">
   <defs
      id="defs3751" />
   <metadata
@@ -50,13 +25,11 @@
     </rdf:RDF>
   </metadata>
   <path
-     inkscape:connector-curvature="0"
-     style="opacity:0.5;fill:#2ad4ff;stroke:none;stroke-width:0.46968475"
-     d="m 70.99419,33.450882 v 69.258658 c 0,3.70685 -1.256369,6.69141 -2.817854,6.69141 H 7.3016759 c -1.5614879,0 -2.817855,-2.98456 -2.817855,-6.69141 V 33.450882 Z"
-     id="rect3767" />
+     id="rect3767"
+     d="m 70.995642,22.523801 v 50.455301 c 0,2.70046 -1.256424,4.874728 -2.817977,4.874728 H 7.3003439 c -1.5615562,0 -2.8179782,-2.174268 -2.8179782,-4.874728 V 22.523801 Z"
+     style="opacity:0.5;fill:#2ad4ff;stroke:none;stroke-width:0.40089655" />
   <path
-     inkscape:connector-curvature="0"
-     style="fill:none;stroke:#000000;stroke-width:0.46263242"
-     d="M 4.3521366,6.4425269 V 102.11559 c 0,4.11301 1.4052914,7.42425 3.1508683,7.42425 H 68.050786 c 1.745579,0 3.15087,-3.31124 3.15087,-7.42425 V 6.4425269"
-     id="path4592" />
+     id="path4592"
+     d="M 4.3506756,2.8480706 V 72.546407 c 0,2.996349 1.4053529,5.408605 3.1510061,5.408605 H 68.052109 c 1.745656,0 3.151008,-2.412256 3.151008,-5.408605 V 2.8480706"
+     style="fill:none;stroke:#000000;stroke-width:0.39487708" />
 </svg>

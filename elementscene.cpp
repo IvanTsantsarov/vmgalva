@@ -68,3 +68,8 @@ QRectF ElementScene::rect()
 	return mSvgItem->boundingRect();
 }
 
+QPointF ElementScene::pos()
+{
+	return mSvgItem->pos();
+}
+

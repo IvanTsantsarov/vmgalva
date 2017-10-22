@@ -37,8 +37,12 @@ Pool::Pool(int index, Type type, QPointF pos, QGraphicsScene* scene)
 	mGear->setPos(pos);
 	mPool->setPos(pos);
 
-	QGraphicsSimpleTextItem* text = scene->addSimpleText( QString("%1 %2").arg(index).arg(typeString(type)) );
-	text->setPos( QPointF(mPool->rect().left(), mPool->rect().bottom()) );
+	QGraphicsSimpleTextItem* text = scene->addSimpleText( QString("%1 %2").arg(index+1).arg(typeString(type)) );
+	text->setPos( pos + QPointF(mPool->rect().left(), mPool->rect().bottom()) );
+
+	QFont f = text->font();
+	f.setPixelSize(mPool->rect().height() / 6);
+	text->setFont(f);
 
 	mSelection = scene->addRect( mPool->rect(), QPen(Qt::transparent, 5) );
 	mSelection->setPos(pos);
