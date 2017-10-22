@@ -9,10 +9,10 @@
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    id="svg3757"
    version="1.1"
-   viewBox="0 0 297 210"
-   height="210mm"
-   width="297mm"
-   sodipodi:docname="all.svg"
+   viewBox="0 0 75 110"
+   height="110mm"
+   width="75mm"
+   sodipodi:docname="pool.svg"
    inkscape:version="0.92.2 (30a58d1, 2017-08-07)">
   <sodipodi:namedview
      pagecolor="#ffffff"
@@ -27,13 +27,14 @@
      inkscape:window-height="1031"
      id="namedview45"
      showgrid="false"
-     inkscape:zoom="2.1950617"
-     inkscape:cx="106.90788"
-     inkscape:cy="654.80383"
+     inkscape:zoom="0.25"
+     inkscape:cx="-811.53058"
+     inkscape:cy="629.86765"
      inkscape:window-x="0"
      inkscape:window-y="25"
      inkscape:window-maximized="1"
-     inkscape:current-layer="svg3757" />
+     inkscape:current-layer="svg3757"
+     units="px" />
   <defs
      id="defs3751" />
   <metadata
@@ -50,12 +51,12 @@
   </metadata>
   <path
      inkscape:connector-curvature="0"
-     style="opacity:0.5;fill:#2ad4ff;stroke:none;stroke-width:0.19195014"
-     d="M 21.089939,-7.4508298 V 10.98848 c 0,0.98691 -0.788154,1.78151 -1.767714,1.78151 H -18.86604 c -0.979562,0 -1.767714,-0.7946 -1.767714,-1.78151 V -7.4508298 Z"
+     style="opacity:0.5;fill:#2ad4ff;stroke:none;stroke-width:0.46968475"
+     d="m 70.99419,33.450882 v 69.258658 c 0,3.70685 -1.256369,6.69141 -2.817854,6.69141 H 7.3016759 c -1.5614879,0 -2.817855,-2.98456 -2.817855,-6.69141 V 33.450882 Z"
      id="rect3767" />
   <path
      inkscape:connector-curvature="0"
-     style="fill:none;stroke:#000000;stroke-width:0.189068"
-     d="m -20.716363,-14.64149 v 25.47184 c 0,1.09504 0.881576,1.97662 1.976622,1.97662 h 37.983206 c 1.095047,0 1.976623,-0.88158 1.976623,-1.97662 v -25.47184"
+     style="fill:none;stroke:#000000;stroke-width:0.46263242"
+     d="M 4.3521366,6.4425269 V 102.11559 c 0,4.11301 1.4052914,7.42425 3.1508683,7.42425 H 68.050786 c 1.745579,0 3.15087,-3.31124 3.15087,-7.42425 V 6.4425269"
      id="path4592" />
 </svg>

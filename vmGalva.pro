@@ -26,22 +26,33 @@ DEFINES += QT_DEPRECATED_WARNINGS
 SOURCES += \
         main.cpp \
         mainwindow.cpp \
-    sceneelement.cpp \
-    productionline.cpp \
-    productionpool.cpp \
-    productionpicker.cpp \
-    productionpackage.cpp
+    elementscene.cpp \
+    line.cpp \
+    elementcontrol.cpp \
+    formpool.cpp \
+    common.cpp \
+    crane.cpp \
+    pool.cpp \
+    package.cpp
 
 HEADERS += \
         mainwindow.h \
-    sceneelement.h \
-    productionline.h \
-    productionpool.h \
-    productionpicker.h \
-    productionpackage.h
+    elementscene.h \
+    line.h \
+    elementcontrol.h \
+    formpool.h \
+    common.h \
+    crane.h \
+    pool.h \
+    package.h
 
 FORMS += \
-        mainwindow.ui
+        mainwindow.ui \
+    formpool.ui
 
 RESOURCES += \
     res.qrc
+
+DISTFILES += \
+    questions.txt \
+    trash.txt

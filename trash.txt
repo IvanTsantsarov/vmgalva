@@ -1,0 +1,22 @@
+enum Process
+{
+        None = 0,
+        Degreasing,
+        Pickling,
+        Fluxing,
+        Galvanising,
+        Cooling,
+        Last
+};
+
+extern QString ProcessString[Process::Last];
+
+QString ProcessString[Process::Last] =
+{
+        "None",
+        "Degreasing",
+        "Pickling",
+        "Fluxing",
+        "Galvanising",
+        "Cooling"
+};

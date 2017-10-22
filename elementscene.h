@@ -3,6 +3,7 @@
 
 #include <QString>
 #include <QPointF>
+#include <QRect>
 
 class QGraphicsSvgItem;
 class QGraphicsScene;
@@ -26,7 +27,7 @@ public:
 	void startRotation(int rpm);
 	void stopRotation(bool isInit = true);
 	void update();
-
+	QRectF rect();
 };
 
 

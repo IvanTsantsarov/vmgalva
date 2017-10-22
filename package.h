@@ -3,17 +3,18 @@
 
 #include <QPointF>
 
-class SceneElement;
+class ElementScene;
 class QGraphicsScene;
-class ProductionPool;
+class Pool;
 
 class ProductionPackage
 {
-	SceneElement* mPackage = nullptr;
+	ElementScene* mPackage = nullptr;
 public:
-	ProductionPackage(QGraphicsScene* scene, QPointF pos);
+	ProductionPackage(QPointF pos, QGraphicsScene* scene);
 	void setDistance(float distance);
 	void setPos(QPointF pos);
+	void setRotation(int rpm = true);
 };
 
 #endif // PRODUCTIONPACKAGE_H

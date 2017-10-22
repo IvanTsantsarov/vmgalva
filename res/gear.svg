@@ -9,10 +9,10 @@
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    id="svg3757"
    version="1.1"
-   viewBox="0 0 297 210"
-   height="210mm"
-   width="297mm"
-   sodipodi:docname="all.svg"
+   viewBox="0 0 30 30"
+   height="30mm"
+   width="30mm"
+   sodipodi:docname="gear.svg"
    inkscape:version="0.92.2 (30a58d1, 2017-08-07)">
   <sodipodi:namedview
      pagecolor="#ffffff"
@@ -28,8 +28,8 @@
      id="namedview45"
      showgrid="false"
      inkscape:zoom="2.1950617"
-     inkscape:cx="106.90788"
-     inkscape:cy="655.03161"
+     inkscape:cx="-31.843262"
+     inkscape:cy="138.69133"
      inkscape:window-x="0"
      inkscape:window-y="25"
      inkscape:window-maximized="1"
@@ -50,7 +50,7 @@
   </metadata>
   <g
      id="g4769"
-     transform="matrix(0.03227731,0,0,0.03227731,-7.8577957,-7.4439862)"
+     transform="matrix(0.06227421,0,0,0.06227421,0.35360147,0.12459336)"
      style="fill:#b3b3b3;stroke:#4d4d4d">
     <g
        id="g4713"

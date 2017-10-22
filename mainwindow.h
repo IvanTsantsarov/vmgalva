@@ -4,29 +4,51 @@
 #include <QMainWindow>
 #include <QGraphicsScene>
 #include <QResizeEvent>
+#include <QTimer>
+#include <QTime>
 
 namespace Ui {
 class MainWindow;
 }
 
-class ProductionLine;
+class Line;
+class ElementScene;
 
 class MainWindow : public QMainWindow
 {
 	Q_OBJECT
+
+	QTimer mTimer;
+	QTime mTime;
+
+	QList<ElementScene*> mElementScenes;
+	void updateScene();
 
 public:
 	explicit MainWindow(QWidget *parent = 0);
 	~MainWindow();
 
 	QGraphicsScene mScene;
-	ProductionLine* mLine = nullptr;
+	Line* mLine = nullptr;
 
 	void resizeEvent(QResizeEvent* event);
-	void updateScene();
+
+	// miliseconds since start of the software
+	int elapsed();
+
+	void registerElementScene(ElementScene* se);
+	// void registerControlElement
+
+private slots:
+	void onUpdate();
+
+	void on_btnPoolAdd_clicked();
+
+	void on_sliderZoom_sliderMoved(int position);
 
 private:
 	Ui::MainWindow *ui;
+
 
 };
 

@@ -3,7 +3,7 @@
 #include <QGraphicsScene>
 #include <QGraphicsSvgItem>
 
-#include "ElementScene.h"
+#include "elementscene.h"
 #include "mainwindow.h"
 
 
@@ -31,7 +31,9 @@ void ElementScene::setX(float distance)
 void ElementScene::setPos(QPointF pos)
 {
 	mSvgItem->setPos( pos );
+	// mSvgItem->setTransform(QTransform::fromTranslate(pos.x(), pos.y()));
 }
+
 
 
 void ElementScene::rotate(float angle)
@@ -41,8 +43,8 @@ void ElementScene::rotate(float angle)
 
 void ElementScene::startRotation(int rpm)
 {
-	mRotationTime = gMainWindow->elapsed();
-	mRotationSpeed = (float)rpm / 60000.0f; // convert rpm in angles per millisecond
+	mRotationTime = 100; // gMainWindow->elapsed(); // trash
+	mRotationSpeed = (float)rpm * (360.0f / 60000.0f); // convert rpm in angles per millisecond
 }
 
 void ElementScene::stopRotation(bool isInit)
@@ -60,3 +62,9 @@ void ElementScene::update()
 		rotate(angle);
 	}
 }
+
+QRectF ElementScene::rect()
+{
+	return mSvgItem->boundingRect();
+}
+
