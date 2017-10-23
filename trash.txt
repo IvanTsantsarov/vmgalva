@@ -20,3 +20,51 @@ QString ProcessString[Process::Last] =
         "Galvanising",
         "Cooling"
 };
+
+int offset = mMarker.t->font().pixelSize();
+QFontMetrics fm(mMarker.t->font());
+int w = fm.width(text);
+int h = fm.height();
+QString text = QString("%1,%2").arg(p.x()).arg(p.y());
+mMarker.t = mScene.addSimpleText(text);
+
+
+
+// QApplication::setOverrideCursor(Qt::CrossCursor);
+
+// QThread::msleep(1000);
+
+//ui->viewScene->setMaximumWidth(ROOM_WIDTH);
+//ui->viewScene->setMaximumHeight(ROOM_HEIGHT);
+//ui->viewScene->setMaximumWidth(99999999);
+//ui->viewScene->setMaximumHeight(99999999);
+// mBackground = mScene.addRect(0, 0, ROOM_WIDTH, ROOM_HEIGHT, QPen(Qt::red));
+// ui->viewScene->fitInView((QGraphicsItem*)mBackground);
+//ui->viewScene->setMaximumSize( 999999999, 999999999 );
+//ui->viewScene->fitInView(QRectF(0, 0, ROOM_WIDTH, ROOM_HEIGHT));
+
+//int prev = 0;
+void MainWindow::on_sliderZoom_sliderMoved(int position)
+{
+//	float zoom = (float)(ui->sliderZoom->maximum()- position) / (float)(ui->sliderZoom->maximum() - ui->sliderZoom->minimum());
+//	ui->viewScene->setTransform( QTransform::fromScale(zoom, zoom), false);
+//	ui->viewScene->scale(zoom, zoom);
+
+        //ui->viewScene->scroll(position-prev < 0 ? 10 : -10 , 0);
+        // ui->viewScene->ensureVisible((QGraphicsItem*)mBackground, ROOM_WIDTH - 100, ROOM_WIDTH - 100);
+//	prev = position;
+        //ui->viewScene->scroll(-10, 0);
+        ui->viewScene->fitInView(QRectF(0, 0, ROOM_WIDTH, ROOM_HEIGHT));
+}
+
+ui->viewScene->resetTransform();
+ui->viewScene->scale(0.3, 0.3);
+
+
+
+ui->viewScene->scale(SCENE_SCALE, SCENE_SCALE);
+QApplication::processEvents();
+mScene.setSceneRect(0, 0, ROOM_WIDTH, ROOM_HEIGHT);
+QApplication::processEvents();
+ui->viewScene->centerOn(ROOM_WIDTH/2, ROOM_HEIGHT/2);
+QApplication::processEvents();

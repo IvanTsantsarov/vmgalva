@@ -73,3 +73,8 @@ QPointF ElementScene::pos()
 	return mSvgItem->pos();
 }
 
+bool ElementScene::isInside(QPointF pt)
+{
+	return mSvgItem->boundingRect().contains(pt);
+}
+

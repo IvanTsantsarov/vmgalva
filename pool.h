@@ -33,6 +33,7 @@ private:
 
 	QPoint mPos;
 
+	int mIndex = -1;
 	Type mType = Type::None;
 	float mDistance = 0.0f;
 	ulong mDowntime = 0; // in milliseconds
@@ -46,6 +47,7 @@ private:
 public:
 	Pool(int index, Type type, QPointF pos, QGraphicsScene* scene);
 	void setType(Type type){ mType = type; }
+	int index(){ return mIndex; }
 
 	void setPackage(ProductionPackage* package);
 	ProductionPackage* pickPackage();
@@ -61,6 +63,7 @@ public:
 	void markSelected();
 	void markError();
 	void unmark();
+	bool isInside(QPointF pt);
 };
 
 #endif // PRODUCTIONPOOL_H

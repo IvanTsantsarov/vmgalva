@@ -29,6 +29,7 @@ public:
 	void update();
 	QRectF rect();
 	QPointF pos();
+	bool isInside(QPointF pt);
 };
 
 

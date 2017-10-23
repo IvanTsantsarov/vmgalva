@@ -4,7 +4,7 @@
         <file>res/pool.svg</file>
         <file>res/package.svg</file>
         <file>res/galvaicon.jpg</file>
-        <file>res/crane.svg</file>
         <file>res/crane_hook.svg</file>
+        <file>res/crane.svg</file>
     </qresource>
 </RCC>

@@ -96,3 +96,9 @@ void Pool::unmark()
 {
 	mSelection->setPen(QPen( Qt::transparent, PRODUCTION_POOL_SELECTION_WIDTH));
 }
+
+bool Pool::isInside(QPointF pt)
+{
+	return mPool->isInside(pt) && mGear->isInside(pt);
+}
+

@@ -1,4 +1,6 @@
 #include <QThread>
+#include <QGraphicsSimpleTextItem>
+
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
@@ -11,41 +13,59 @@ MainWindow* gMainWindow = nullptr;
 #define ROOM_WIDTH 2214
 #define ROOM_HEIGHT 800
 
+#define MARKER_SIZE 10
+#define MARKER_SIZE_HALF (MARKER_SIZE/2)
+#define SCENE_SCALE 0.26
+
+
+SceneView::SceneView(QWidget*& widget) :
+	QGraphicsView(widget){ }
+
+void SceneView::scrollContentsBy ( int dx, int dy )
+{
+	QGraphicsView::scrollContentsBy( dx, dy );
+	// if( g_main_window) g_main_window->updateBackgroundPosition() ;
+}
+
+void SceneView::mouseMoveEvent ( QMouseEvent * event )
+{
+	gMainWindow->onSceneMouseMove(event);
+	QGraphicsView::mouseMoveEvent(event);
+}
+
+void SceneView::mousePressEvent(QMouseEvent* event)
+{
+	gMainWindow->onSceneMousePress(event);
+}
+
+
 MainWindow::MainWindow(QWidget *parent) :
 	QMainWindow(parent),
 	ui(new Ui::MainWindow)
 {
-
 	ui->setupUi(this);
-	ui->viewScene->setScene(&mScene);
 	gMainWindow = this;
-
 
 	setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 	showFullScreen();
+
+	// setup scene
+	ui->viewScene->setScene(&mScene);
+	ui->viewScene->scale(SCENE_SCALE, SCENE_SCALE);
+	mScene.setSceneRect(0, 0, ROOM_WIDTH, ROOM_HEIGHT);
+	ui->viewScene->setAlignment(Qt::AlignLeft | Qt::AlignTop);
 
 
 	mLine = new Line(&mScene, 500);
 
 	connect(&mTimer, SIGNAL(timeout()), this, SLOT(onUpdate()) );
-
 	mTimer.start(UPDATE_INTERVAL);
 	mTime.start();
-
-
-	QThread::msleep(1000);
-
-	ui->viewScene->setMaximumWidth(ROOM_WIDTH);
-	ui->viewScene->setMaximumHeight(ROOM_HEIGHT);
-	mBackground = mScene.addRect(300, 100, ROOM_WIDTH, ROOM_HEIGHT);
-	ui->viewScene->fitInView((QGraphicsItem*)mBackground);
-
 }
 
 void MainWindow::resizeEvent(QResizeEvent* event)
 {
 	QMainWindow::resizeEvent(event);
-	mScene.setSceneRect( ui->viewScene->viewport()->rect() );
 }
 
 void MainWindow::registerElementScene(ElementScene* se)
@@ -53,9 +73,70 @@ void MainWindow::registerElementScene(ElementScene* se)
 	mElementScenes.append(se);
 }
 
+void MainWindow::setStatus(QString str, int msec)
+{
+	statusBar()->showMessage(str, msec);
+}
+
+void MainWindow::setMarker(QPoint p, bool stayOnScreen)
+{
+	QPointF ps = pointToScene(p);
+
+	mMarker.del();
+
+	QString text = QString("%1x%2").arg((int)ps.x()).arg((int)ps.y());
+	mMarker.t = mScene.addSimpleText(text);
+	mMarker.hl = mScene.addLine( ps.x() - MARKER_SIZE_HALF, ps.y(), ps.x() + MARKER_SIZE_HALF, ps.y() );
+	mMarker.vl = mScene.addLine( ps.x(), ps.y() - MARKER_SIZE_HALF, ps.x(), ps.y()+ MARKER_SIZE_HALF );
+
+	QFont f = mMarker.t->font();
+	f.setPixelSize(40);
+
+	QFontMetrics fm(f);
+	mMarker.t->setFont(f);
+	int w = fm.width(text);
+	int h = fm.height();
+
+	QPoint c = ui->viewScene->rect().center();
+	int ox = p.x() < c.x() ? h : -w;
+	int oy = p.y() < c.y() ? 0 : -h;
+	mMarker.t->setPos( ps + QPointF(ox, oy) );
+
+	if( stayOnScreen )
+	{
+		mMarkers.append(mMarker);
+		mMarker.null();
+	}
+}
+
 void MainWindow::updateScene()
 {
 	mScene.update();
+}
+
+void MainWindow::onSceneMouseMove(QMouseEvent* mouseEvent)
+{
+	setMarker(mouseEvent->pos());
+	int index = mLine->insidePool(pointToScene(mouseEvent->pos()));
+	if( index >= 0)
+		mLine->selectPool(index);
+}
+
+void MainWindow::onSceneMousePress(QMouseEvent* mouseEvent)
+{
+	QPoint p = mouseEvent->pos();
+	if( mouseEvent->button() == Qt::LeftButton )
+		setMarker(p, true);
+}
+
+QPointF MainWindow::pointToScene(const QPoint& fromWindow)
+{
+	return ui->viewScene->mapToScene(fromWindow);
+}
+
+QPoint MainWindow::pointToWindow(const QPointF& fromScene)
+{
+	return ui->viewScene->mapFromScene(fromScene);
 }
 
 int MainWindow::elapsed()
@@ -76,19 +157,34 @@ MainWindow::~MainWindow()
 	delete ui;
 }
 
+
 void MainWindow::on_btnPoolAdd_clicked()
 {
 	mLine->selectPool(mLine->addPool());
 }
 
-//int prev = 0;
+
 void MainWindow::on_sliderZoom_sliderMoved(int position)
 {
-//	float zoom = (float)(ui->sliderZoom->maximum()- position) / (float)(ui->sliderZoom->maximum() - ui->sliderZoom->minimum());
-//	ui->viewScene->setTransform( QTransform::fromScale(zoom, zoom), false);
-//	ui->viewScene->scale(zoom, zoom);
+	// ui->viewScene->fitInView(QRectF(0, 0, ROOM_WIDTH, ROOM_HEIGHT));
+}
 
-	//ui->viewScene->scroll(position-prev < 0 ? 10 : -10 , 0);
-	// ui->viewScene->ensureVisible((QGraphicsItem*)mBackground, ROOM_WIDTH - 100, ROOM_WIDTH - 100);
-//	prev = position;
+void MainWindow::on_btnPoolRemove_clicked()
+{
+
+}
+
+
+void SceneMarker::del()
+{
+	if(t) delete t;
+	if(hl) delete hl;
+	if(vl) delete vl;
+	null();
+}
+
+
+void MainWindow::on_btnClearMarkers_clicked()
+{
+	mMarkers.clear();
 }

@@ -11,6 +11,9 @@ Line::Line(QGraphicsScene* scene, float floorDistance)
 	mScene = scene;
 	mFloorDistance = floorDistance;
 	mCraneFront = new Crane(Crane::Front, QPointF(200, 0), scene);
+
+	for( int i = 0; i < 10; i ++)
+		addPool();
 }
 
 int Line::addPool(Pool::Type type, float distance)
@@ -88,5 +91,16 @@ Pool*Line::pool(const uint index)
 	if( index > (uint)mPools.size() )
 		return nullptr;
 	return mPools[index];
+}
+
+int Line::insidePool(QPointF pt)
+{
+	foreach (Pool* p, mPools)
+	{
+		if( p->isInside(pt) )
+			return p->index();
+	}
+
+	return -1;
 }
 
