@@ -7,7 +7,7 @@
 #include "pool.h"
 
 
-class ElementScene;
+class Svg;
 class ProductionPackage;
 class Pool;
 class Crane;
@@ -33,6 +33,8 @@ public:
 
 	bool startPool(const uint index, bool isOn);
 	bool selectPool(const uint index);
+	bool hoverPool(const uint index);
+
 	int poolsCount();
 	int packagesCount();
 	Pool* pool(const uint index = 0);

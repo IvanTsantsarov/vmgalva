@@ -1,11 +1,11 @@
 #include "crane.h"
-#include "elementscene.h"
+#include "svg.h"
 
 
 Crane::Crane(Crane::DistanceType type, QPointF pos, QGraphicsScene* scene)
 {
-	mCrane = new ElementScene(":/res/crane.svg", scene);
-	mCraneHook = new ElementScene(":/res/crane_hook.svg", scene);
+	mCrane = new Svg(":/res/crane.svg", scene);
+	mCraneHook = new Svg(":/res/crane_hook.svg", scene);
 
 	setVisualX(pos.x());
 	setVisualY(pos.y());

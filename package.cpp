@@ -1,9 +1,9 @@
 #include "package.h"
-#include "elementscene.h"
+#include "svg.h"
 
 ProductionPackage::ProductionPackage(QPointF pos, QGraphicsScene* scene)
 {
-	mPackage = new ElementScene(":/res/package.svg", scene);
+	mPackage = new Svg(":/res/package.svg", scene);
 	mPackage->setPos(pos);
 }
 

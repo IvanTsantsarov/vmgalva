@@ -13,7 +13,7 @@ class MainWindow;
 }
 
 class Line;
-class ElementScene;
+class Svg;
 
 class SceneView : public QGraphicsView
 {
@@ -50,7 +50,7 @@ class MainWindow : public QMainWindow
 	QTimer mTimer;
 	QTime mTime;
 
-	QList<ElementScene*> mElementScenes;
+	QList<Svg*> mElementScenes;
 	void updateScene();
 	void onSceneMouseMove( QMouseEvent * mouseEvent);
 	void onSceneMousePress( QMouseEvent * mouseEvent);
@@ -74,7 +74,7 @@ public:
 	// miliseconds since start of the software
 	int elapsed();
 
-	void registerElementScene(ElementScene* se);
+	void registerElementScene(Svg* se);
 	// void registerControlElement
 
 	void setStatus(QString str, int msec = 3000);

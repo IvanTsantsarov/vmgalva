@@ -5,7 +5,7 @@
 #include "ui_mainwindow.h"
 
 #include "line.h"
-#include "elementscene.h"
+#include "svg.h"
 
 MainWindow* gMainWindow = nullptr;
 
@@ -57,7 +57,6 @@ MainWindow::MainWindow(QWidget *parent) :
 	mScene.setSceneRect(0, 0, ROOM_WIDTH, ROOM_HEIGHT);
 	mScene.addRect(0, 0, ROOM_WIDTH, ROOM_HEIGHT);
 
-
 	// create line
 	mLine = new Line(&mScene, ROOM_HEIGHT);
 
@@ -72,7 +71,7 @@ void MainWindow::resizeEvent(QResizeEvent* event)
 	QMainWindow::resizeEvent(event);
 }
 
-void MainWindow::registerElementScene(ElementScene* se)
+void MainWindow::registerElementScene(Svg* se)
 {
 	mElementScenes.append(se);
 }
@@ -129,7 +128,7 @@ void MainWindow::onSceneMouseMove(QMouseEvent* mouseEvent)
 void MainWindow::onSceneMousePress(QMouseEvent* mouseEvent)
 {
 	QPoint p = mouseEvent->pos();
-	if( mouseEvent->button() == Qt::LeftButton )
+	if( mouseEvent->button() == Qt::MiddleButton )
 		setMarker(p, true);
 }
 
@@ -150,7 +149,7 @@ int MainWindow::elapsed()
 
 void MainWindow::onUpdate()
 {
-	foreach (ElementScene* se, mElementScenes)
+	foreach (Svg* se, mElementScenes)
 		se->update();
 
 	updateScene();

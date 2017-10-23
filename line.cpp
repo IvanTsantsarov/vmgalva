@@ -76,6 +76,14 @@ bool Line::selectPool(const uint index)
 	return true;
 }
 
+bool Line::hoverPool(const uint index)
+{
+	if( index >= (uint)mPools.size() )
+		return false;
+	mPools[index]->markSelected();
+	return true;
+}
+
 int Line::poolsCount()
 {
 	return mPools.size();

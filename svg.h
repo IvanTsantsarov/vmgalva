@@ -8,7 +8,7 @@
 class QGraphicsSvgItem;
 class QGraphicsScene;
 
-class ElementScene
+class Svg
 {
 	QGraphicsSvgItem* mSvgItem = nullptr;
 
@@ -16,7 +16,7 @@ class ElementScene
 	float mRotationSpeed = 0.0f;
 
 public:
-	ElementScene(QString fileName, QGraphicsScene* scene);
+	Svg(QString fileName, QGraphicsScene* scene);
 	QGraphicsSvgItem* item(){ return mSvgItem; }
 	operator QGraphicsSvgItem*() {return mSvgItem; }
 	QPointF center();

@@ -3,13 +3,13 @@
 
 #include <QPointF>
 
-class ElementScene;
+class Svg;
 class QGraphicsScene;
 class Pool;
 
 class ProductionPackage
 {
-	ElementScene* mPackage = nullptr;
+	Svg* mPackage = nullptr;
 public:
 	ProductionPackage(QPointF pos, QGraphicsScene* scene);
 	void setDistance(float distance);

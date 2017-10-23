@@ -3,7 +3,7 @@
 
 #include <QPointF>
 
-class ElementScene;
+class Svg;
 class QGraphicsScene;
 
 class Crane
@@ -19,7 +19,7 @@ private:
 	DistanceType mDistanceType = Front;
 	QPointF mCurrentPos;
 
-	ElementScene *mCrane = nullptr, *mCraneHook = nullptr;
+	Svg *mCrane = nullptr, *mCraneHook = nullptr;
 
 public:
 	Crane(DistanceType type,  QPointF pos, QGraphicsScene* scene);

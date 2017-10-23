@@ -26,25 +26,26 @@ DEFINES += QT_DEPRECATED_WARNINGS
 SOURCES += \
         main.cpp \
         mainwindow.cpp \
-    elementscene.cpp \
     line.cpp \
     elementcontrol.cpp \
     formpool.cpp \
     common.cpp \
     crane.cpp \
     pool.cpp \
-    package.cpp
+    package.cpp \
+    svg.cpp
 
 HEADERS += \
         mainwindow.h \
-    elementscene.h \
     line.h \
     elementcontrol.h \
     formpool.h \
     common.h \
     crane.h \
     pool.h \
-    package.h
+    package.h \
+    defines.h \
+    svg.h
 
 FORMS += \
         mainwindow.ui \

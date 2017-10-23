@@ -6,7 +6,7 @@
 #include <QRectF>
 
 class ProductionPackage;
-class ElementScene;
+class Svg;
 class QGraphicsScene;
 class QGraphicsRectItem;
 class QGraphicsProxyWidget;
@@ -40,7 +40,7 @@ private:
 	ulong mDowntimeAdd = 0; // additional downtime in milliseconds
 
 	ProductionPackage* mPackage = nullptr;
-	ElementScene *mPool = nullptr, *mGear = nullptr;
+	Svg *mPool = nullptr, *mGear = nullptr;
 	QGraphicsRectItem* mSelection = nullptr;
 	// QGraphicsProxyWidget* mForm = nullptr;
 
@@ -62,6 +62,7 @@ public:
 
 	void markSelected();
 	void markError();
+	void markHover();
 	void unmark();
 	bool isInside(QPointF pt);
 };

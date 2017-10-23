@@ -5,8 +5,9 @@
 #include <QGraphicsProxyWidget>
 
 #include "pool.h"
-#include "elementscene.h"
+#include "svg.h"
 #include "formpool.h"
+#include "defines.h"
 
 #define PRODUCTION_POOL_SELECTION_WIDTH 5
 
@@ -25,31 +26,34 @@ QString Pool::mSolutionNames[Pool::Type::Last] =
 
 Pool::Pool(int index, Type type, QPointF pos, QGraphicsScene* scene)
 {
+	mIndex = index;
 	setType(type);
-
-
-	mGear = new ElementScene(":/res/gear.svg", scene);
-	mPool = new ElementScene(":/res/pool.svg", scene);
-
-	pos += QPointF(-mPool->rect().width() * 0.5f,  -mPool->rect().height());
 	mDistance = pos.x();
 
-	mGear->setPos(pos);
-	mPool->setPos(pos);
+	mGear = new Svg(":/res/gear.svg", scene);
+	mPool = new Svg(":/res/pool.svg", scene);
 
-	QGraphicsSimpleTextItem* text = scene->addSimpleText( QString("%1 %2").arg(index+1).arg(typeString(type)) );
-	text->setPos( pos + QPointF(mPool->rect().left(), mPool->rect().bottom()) );
+	QRectF r = mPool->rect();
+	QPointF posPool = QPointF(pos.x() - r.width() * 0.5f,  pos.y() - r.height());
+	mPool->setPos( posPool );
+	mGear->setPos( QPointF(pos.x(), pos.y() - r.height() * 0.5f) );
+	mGear->startRotation(8);
 
+	QString note = QString("%1 %2").arg(index+1).arg(typeString(type));
+	QGraphicsSimpleTextItem* text = scene->addSimpleText( note );
 	QFont f = text->font();
-	f.setPixelSize(mPool->rect().height() / 6);
+
+	f.setPixelSize(r.height() / 10);
 	text->setFont(f);
+	QFontMetrics fm(f);
+
+	float xpos = r.left() + (r.width() - fm.width(note)) * 0.5f;
+	float ypos = r.bottom() + fm.height();
+
+	text->setPos( mPool->pos().x() + xpos, mPool->pos().y() + ypos );
 
 	mSelection = scene->addRect( mPool->rect(), QPen(Qt::transparent, 5) );
-	mSelection->setPos(pos);
-
-	// mForm = scene->addWidget(new FormPool());
-	// mForm->setPos(mSelection->rect().bottomLeft());
-	// mForm->show();
+	mSelection->setPos(posPool);
 }
 
 void Pool::setPackage(ProductionPackage* package)
@@ -84,12 +88,17 @@ QRectF Pool::rect()
 
 void Pool::markSelected()
 {
-	mSelection->setPen(QPen( Qt::green, PRODUCTION_POOL_SELECTION_WIDTH));
+	mSelection->setPen(QPen( COLOR_SELECT, PRODUCTION_POOL_SELECTION_WIDTH));
 }
 
 void Pool::markError()
 {
-	mSelection->setPen(QPen( Qt::red, PRODUCTION_POOL_SELECTION_WIDTH));
+	mSelection->setPen(QPen( COLOR_ERROR, PRODUCTION_POOL_SELECTION_WIDTH));
+}
+
+void Pool::markHover()
+{
+	mSelection->setPen(QPen( COLOR_HOVER, PRODUCTION_POOL_SELECTION_WIDTH));
 }
 
 void Pool::unmark()
@@ -99,6 +108,6 @@ void Pool::unmark()
 
 bool Pool::isInside(QPointF pt)
 {
-	return mPool->isInside(pt) && mGear->isInside(pt);
+	return mPool->isInside(pt) || mGear->isInside(pt);
 }
 

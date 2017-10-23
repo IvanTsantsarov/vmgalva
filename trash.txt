@@ -80,3 +80,8 @@ void MainWindow::on_sliderZoom_sliderMoved(int position)
 
 // ui->viewScene->fitInView(0, 0, ROOM_WIDTH, ROOM_HEIGHT, Qt::KeepAspectRatioByExpanding);
 mScene.addRect(0, 0, 100, 100); // trash
+
+
+// mForm = scene->addWidget(new FormPool());
+// mForm->setPos(mSelection->rect().bottomLeft());
+// mForm->show();
