@@ -10,12 +10,13 @@
 MainWindow* gMainWindow = nullptr;
 
 #define UPDATE_INTERVAL 100
+
 #define ROOM_WIDTH 2214
-#define ROOM_HEIGHT 800
+#define ROOM_HEIGHT 300
 
 #define MARKER_SIZE 10
 #define MARKER_SIZE_HALF (MARKER_SIZE/2)
-#define SCENE_SCALE 0.26
+#define SCENE_SCALE 1.5
 
 
 SceneView::SceneView(QWidget*& widget) :
@@ -52,12 +53,15 @@ MainWindow::MainWindow(QWidget *parent) :
 	// setup scene
 	ui->viewScene->setScene(&mScene);
 	ui->viewScene->scale(SCENE_SCALE, SCENE_SCALE);
-	mScene.setSceneRect(0, 0, ROOM_WIDTH, ROOM_HEIGHT);
 	ui->viewScene->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+	mScene.setSceneRect(0, 0, ROOM_WIDTH, ROOM_HEIGHT);
+	mScene.addRect(0, 0, ROOM_WIDTH, ROOM_HEIGHT);
 
 
-	mLine = new Line(&mScene, 500);
+	// create line
+	mLine = new Line(&mScene, ROOM_HEIGHT);
 
+	// setup timers
 	connect(&mTimer, SIGNAL(timeout()), this, SLOT(onUpdate()) );
 	mTimer.start(UPDATE_INTERVAL);
 	mTime.start();
@@ -90,7 +94,7 @@ void MainWindow::setMarker(QPoint p, bool stayOnScreen)
 	mMarker.vl = mScene.addLine( ps.x(), ps.y() - MARKER_SIZE_HALF, ps.x(), ps.y()+ MARKER_SIZE_HALF );
 
 	QFont f = mMarker.t->font();
-	f.setPixelSize(40);
+	f.setPixelSize(12 * (1.0f / SCENE_SCALE));
 
 	QFontMetrics fm(f);
 	mMarker.t->setFont(f);
@@ -163,11 +167,6 @@ void MainWindow::on_btnPoolAdd_clicked()
 	mLine->selectPool(mLine->addPool());
 }
 
-
-void MainWindow::on_sliderZoom_sliderMoved(int position)
-{
-	// ui->viewScene->fitInView(QRectF(0, 0, ROOM_WIDTH, ROOM_HEIGHT));
-}
 
 void MainWindow::on_btnPoolRemove_clicked()
 {

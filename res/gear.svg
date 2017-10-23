@@ -5,11 +5,11 @@
    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
    xmlns:svg="http://www.w3.org/2000/svg"
    xmlns="http://www.w3.org/2000/svg"
-   width="30mm"
-   height="30mm"
-   viewBox="0 0 30 30"
+   id="svg3757"
    version="1.1"
-   id="svg3757">
+   viewBox="0 0 39.999999 39.999998"
+   height="40"
+   width="40">
   <defs
      id="defs3751" />
   <metadata
@@ -25,61 +25,61 @@
     </rdf:RDF>
   </metadata>
   <g
-     style="fill:#b3b3b3;stroke:#4d4d4d"
-     transform="matrix(0.06227421,0,0,0.06227421,0.35360147,0.12459336)"
-     id="g4769">
+     id="g4769"
+     transform="matrix(0.08179011,0,0,0.08179011,0.24322777,0.13700687)"
+     style="fill:#b3b3b3;stroke:#4d4d4d">
     <g
-       style="fill:#b3b3b3;stroke:#4d4d4d"
-       id="g4713">
+       id="g4713"
+       style="fill:#b3b3b3;stroke:#4d4d4d">
       <path
-         style="fill:#b3b3b3;stroke:#4d4d4d"
+         id="path4711"
          d="m 485.212,272.93 v -60.648 l -65.535,-10.93 c -4.564,-19.69 -12.321,-38.083 -22.72,-54.756 l 38.647,-54.078 -42.876,-42.883 -54.11,38.62 C 321.943,77.889 303.555,70.1 283.859,65.51 L 272.934,0 h -60.65 l -10.931,65.509 c -19.662,4.59 -38.083,12.379 -54.756,22.745 L 92.489,49.634 49.607,92.518 88.255,146.596 C 77.859,163.241 70.1,181.662 65.538,201.352 l -65.537,10.93 v 60.648 l 65.537,10.931 c 4.562,19.695 12.321,38.088 22.717,54.759 l -38.648,54.105 42.881,42.881 54.136,-38.643 c 16.646,10.393 35.066,18.154 54.729,22.714 l 10.931,65.535 h 60.65 l 10.926,-65.535 c 19.663,-4.56 38.084,-12.321 54.759,-22.714 l 54.11,38.643 42.876,-42.881 -38.647,-54.105 c 10.398,-16.671 18.155,-35.092 22.72,-54.759 z m -242.605,90.976 c -66.989,0 -121.302,-54.311 -121.302,-121.3 0,-66.989 54.313,-121.302 121.302,-121.302 66.991,0 121.302,54.313 121.302,121.302 0,66.989 -54.31,121.3 -121.302,121.3 z"
-         id="path4711" />
+         style="fill:#b3b3b3;stroke:#4d4d4d" />
     </g>
     <g
-       style="fill:#b3b3b3;stroke:#4d4d4d"
-       id="g4715" />
+       id="g4715"
+       style="fill:#b3b3b3;stroke:#4d4d4d" />
     <g
-       style="fill:#b3b3b3;stroke:#4d4d4d"
-       id="g4717" />
+       id="g4717"
+       style="fill:#b3b3b3;stroke:#4d4d4d" />
     <g
-       style="fill:#b3b3b3;stroke:#4d4d4d"
-       id="g4719" />
+       id="g4719"
+       style="fill:#b3b3b3;stroke:#4d4d4d" />
     <g
-       style="fill:#b3b3b3;stroke:#4d4d4d"
-       id="g4721" />
+       id="g4721"
+       style="fill:#b3b3b3;stroke:#4d4d4d" />
     <g
-       style="fill:#b3b3b3;stroke:#4d4d4d"
-       id="g4723" />
+       id="g4723"
+       style="fill:#b3b3b3;stroke:#4d4d4d" />
     <g
-       style="fill:#b3b3b3;stroke:#4d4d4d"
-       id="g4725" />
+       id="g4725"
+       style="fill:#b3b3b3;stroke:#4d4d4d" />
     <g
-       style="fill:#b3b3b3;stroke:#4d4d4d"
-       id="g4727" />
+       id="g4727"
+       style="fill:#b3b3b3;stroke:#4d4d4d" />
     <g
-       style="fill:#b3b3b3;stroke:#4d4d4d"
-       id="g4729" />
+       id="g4729"
+       style="fill:#b3b3b3;stroke:#4d4d4d" />
     <g
-       style="fill:#b3b3b3;stroke:#4d4d4d"
-       id="g4731" />
+       id="g4731"
+       style="fill:#b3b3b3;stroke:#4d4d4d" />
     <g
-       style="fill:#b3b3b3;stroke:#4d4d4d"
-       id="g4733" />
+       id="g4733"
+       style="fill:#b3b3b3;stroke:#4d4d4d" />
     <g
-       style="fill:#b3b3b3;stroke:#4d4d4d"
-       id="g4735" />
+       id="g4735"
+       style="fill:#b3b3b3;stroke:#4d4d4d" />
     <g
-       style="fill:#b3b3b3;stroke:#4d4d4d"
-       id="g4737" />
+       id="g4737"
+       style="fill:#b3b3b3;stroke:#4d4d4d" />
     <g
-       style="fill:#b3b3b3;stroke:#4d4d4d"
-       id="g4739" />
+       id="g4739"
+       style="fill:#b3b3b3;stroke:#4d4d4d" />
     <g
-       style="fill:#b3b3b3;stroke:#4d4d4d"
-       id="g4741" />
+       id="g4741"
+       style="fill:#b3b3b3;stroke:#4d4d4d" />
     <g
-       style="fill:#b3b3b3;stroke:#4d4d4d"
-       id="g4743" />
+       id="g4743"
+       style="fill:#b3b3b3;stroke:#4d4d4d" />
   </g>
 </svg>

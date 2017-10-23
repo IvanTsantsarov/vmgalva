@@ -56,4 +56,6 @@ RESOURCES += \
 DISTFILES += \
     questions.txt \
     trash.txt \
-    res/crane_hook.svg
+    res/crane_hook.svg \
+    res/pool.svg \
+    res/pool.svg

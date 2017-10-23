@@ -31,7 +31,7 @@ Pool::Pool(int index, Type type, QPointF pos, QGraphicsScene* scene)
 	mGear = new ElementScene(":/res/gear.svg", scene);
 	mPool = new ElementScene(":/res/pool.svg", scene);
 
-	pos += QPointF(-mPool->rect().width() * 0.5f,  mPool->rect().height());
+	pos += QPointF(-mPool->rect().width() * 0.5f,  -mPool->rect().height());
 	mDistance = pos.x();
 
 	mGear->setPos(pos);

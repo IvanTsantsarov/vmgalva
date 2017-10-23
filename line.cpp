@@ -26,8 +26,8 @@ int Line::addPool(Pool::Type type, float distance)
 			distance = mPools.size() * mPools[0]->rect().width() + 210;
 	}
 
-	mCraneFront->setVisualY(10 * mPools.count());
-	mCraneFront->setVisualX(distance);
+	// mCraneFront->setVisualY(110);
+//	mCraneFront->setVisualX(distance);
 
 
 	Pool* pool = new Pool( mPools.size(), type, QPointF(distance, mFloorDistance), mScene );

@@ -85,9 +85,6 @@ private slots:
 
 	void on_btnPoolAdd_clicked();
 
-	void on_sliderZoom_sliderMoved(int position);
-
-
 
 	void on_btnPoolRemove_clicked();
 

@@ -68,3 +68,15 @@ mScene.setSceneRect(0, 0, ROOM_WIDTH, ROOM_HEIGHT);
 QApplication::processEvents();
 ui->viewScene->centerOn(ROOM_WIDTH/2, ROOM_HEIGHT/2);
 QApplication::processEvents();
+
+
+
+void MainWindow::on_sliderZoom_sliderMoved(int position)
+{
+        float zoom = (float)(ui->sliderZoom->maximum()- position) / (float)(ui->sliderZoom->maximum() - ui->sliderZoom->minimum());
+        ui->viewScene->setTransform( QTransform::fromScale(zoom, zoom), false);
+}
+
+
+// ui->viewScene->fitInView(0, 0, ROOM_WIDTH, ROOM_HEIGHT, Qt::KeepAspectRatioByExpanding);
+mScene.addRect(0, 0, 100, 100); // trash
