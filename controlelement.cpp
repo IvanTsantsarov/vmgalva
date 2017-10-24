@@ -20,8 +20,9 @@
 ControlElement::SelectionMode ControlElement::mSelectionMode = ControlElement::Single;
 QList<ControlElement*> ControlElement::mElements;
 
-ControlElement::ControlElement()
+ControlElement::ControlElement(QGraphicsScene* scene)
 {
+	mScene = scene;
 	mElements.append(this);
 }
 
@@ -161,10 +162,10 @@ void ControlElement::addSvg(Svg* svg)
 	mSvgs.append(svg);
 }
 
-void ControlElement::setSelectionRect(const QRectF& r, QGraphicsScene* scene)
+void ControlElement::setSelectionRect(const QRectF& r)
 {
-	Q_ASSERT(scene);
-	mSelection = scene->addRect( r );
+	Q_ASSERT(mScene);
+	mSelection = mScene->addRect( r );
 	mSelection->setPen(Qt::NoPen);
 	mSelection->setBrush(Qt::NoBrush);
 }

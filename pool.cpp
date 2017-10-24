@@ -21,7 +21,8 @@ QString Pool::mSolutionNames[Pool::Type::Last] =
 	"Цинк"
 };
 
-Pool::Pool(int index, Type type, QPointF pos, QGraphicsScene* scene)
+Pool::Pool(int index, Type type, QPointF pos, QGraphicsScene* scene) :
+	ControlElement(scene)
 {
 	mIndex = index;
 	setType(type);
@@ -51,7 +52,7 @@ Pool::Pool(int index, Type type, QPointF pos, QGraphicsScene* scene)
 
 	// set rectangle from ControlElement
 	r.moveTo(posPool);
-	setSelectionRect(r, scene);
+	setSelectionRect(r);
 
 	// add Svgs to ControlElement's list
 	addSvg(mPool);

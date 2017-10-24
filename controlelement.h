@@ -30,8 +30,10 @@ class ControlElement
 	QGraphicsRectItem* mSelection = nullptr;
 	QList<Svg*> mSvgs;
 
+	QGraphicsScene* mScene = nullptr;
+
 public:
-	ControlElement();
+	ControlElement(QGraphicsScene* scene);
 	~ControlElement();
 
 	static void enableMultipleSelection(bool is = true);
@@ -61,7 +63,7 @@ protected:
 	// MUST add its members to mSvg list with addSvg()
 	// and set its selection rectangle with setSelectionRect
 	void addSvg(Svg* svg);
-	void setSelectionRect(const QRectF& r, QGraphicsScene* scene);
+	void setSelectionRect(const QRectF& r);
 };
 
 #endif // ELEMENTCONTROL_H

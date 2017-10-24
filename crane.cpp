@@ -2,7 +2,8 @@
 #include "svg.h"
 
 
-Crane::Crane(Crane::DistanceType type, QPointF pos, QGraphicsScene* scene)
+Crane::Crane(Crane::DistanceType type, QPointF pos, QGraphicsScene* scene) :
+	ControlElement(scene)
 {
 	mCrane = new Svg(":/res/crane.svg", scene);
 	mCraneHook = new Svg(":/res/crane_hook.svg", scene);
@@ -11,7 +12,19 @@ Crane::Crane(Crane::DistanceType type, QPointF pos, QGraphicsScene* scene)
 	setVisualY(pos.y());
 
 	mDistanceType = type;
+
+	addSvg(mCrane);
+	addSvg(mCraneHook);
+	updateSelectionRect();
 }
+
+void Crane::updateSelectionRect()
+{
+	QRectF r = mCrane->rect();
+	r.moveTo(mCrane->pos());
+	setSelectionRect(r);
+}
+
 
 void Crane::setVisualX(float x)
 {

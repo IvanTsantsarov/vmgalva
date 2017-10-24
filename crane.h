@@ -2,11 +2,12 @@
 #define Crane_H
 
 #include <QPointF>
+#include "controlelement.h"
 
 class Svg;
 class QGraphicsScene;
 
-class Crane
+class Crane : public ControlElement
 {
 public:
 	enum DistanceType
@@ -21,6 +22,7 @@ private:
 
 	Svg *mCrane = nullptr, *mCraneHook = nullptr;
 
+	void updateSelectionRect();
 public:
 	Crane(DistanceType type,  QPointF pos, QGraphicsScene* scene);
 
