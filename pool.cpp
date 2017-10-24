@@ -1,15 +1,12 @@
 #include <QGraphicsScene>
 #include <QGraphicsSvgItem>
 #include <QGraphicsSimpleTextItem>
-#include <QGraphicsRectItem>
 #include <QGraphicsProxyWidget>
 
 #include "pool.h"
 #include "svg.h"
 #include "formpool.h"
 #include "defines.h"
-
-#define PRODUCTION_POOL_SELECTION_WIDTH 5
 
 QString Pool::mSolutionNames[Pool::Type::Last] =
 {
@@ -52,8 +49,13 @@ Pool::Pool(int index, Type type, QPointF pos, QGraphicsScene* scene)
 
 	text->setPos( mPool->pos().x() + xpos, mPool->pos().y() + ypos );
 
-	mSelection = scene->addRect( mPool->rect(), QPen(Qt::transparent, 5) );
-	mSelection->setPos(posPool);
+	// set rectangle from ControlElement
+	r.moveTo(posPool);
+	setSelectionRect(r, scene);
+
+	// add Svgs to ControlElement's list
+	addSvg(mPool);
+	addSvg(mGear);
 }
 
 void Pool::setPackage(ProductionPackage* package)
@@ -85,29 +87,3 @@ QRectF Pool::rect()
 {
 	return mPool->rect();
 }
-
-void Pool::markSelected()
-{
-	mSelection->setPen(QPen( COLOR_SELECT, PRODUCTION_POOL_SELECTION_WIDTH));
-}
-
-void Pool::markError()
-{
-	mSelection->setPen(QPen( COLOR_ERROR, PRODUCTION_POOL_SELECTION_WIDTH));
-}
-
-void Pool::markHover()
-{
-	mSelection->setPen(QPen( COLOR_HOVER, PRODUCTION_POOL_SELECTION_WIDTH));
-}
-
-void Pool::unmark()
-{
-	mSelection->setPen(QPen( Qt::transparent, PRODUCTION_POOL_SELECTION_WIDTH));
-}
-
-bool Pool::isInside(QPointF pt)
-{
-	return mPool->isInside(pt) || mGear->isInside(pt);
-}
-

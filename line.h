@@ -38,7 +38,6 @@ public:
 	int poolsCount();
 	int packagesCount();
 	Pool* pool(const uint index = 0);
-	int insidePool( QPointF pt );
 };
 
 #endif // PRODUCTIONLINE_H

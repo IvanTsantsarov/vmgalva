@@ -63,7 +63,7 @@ bool Line::startPool(const uint index, bool isOn)
 void Line::deselectAllPools()
 {
 	foreach (Pool* p, mPools)
-		p->unmark();
+		p->markSelected(false);
 }
 
 
@@ -100,15 +100,3 @@ Pool*Line::pool(const uint index)
 		return nullptr;
 	return mPools[index];
 }
-
-int Line::insidePool(QPointF pt)
-{
-	foreach (Pool* p, mPools)
-	{
-		if( p->isInside(pt) )
-			return p->index();
-	}
-
-	return -1;
-}
-

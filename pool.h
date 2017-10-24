@@ -5,13 +5,14 @@
 #include <QPointF>
 #include <QRectF>
 
+#include "controlelement.h"
+
 class ProductionPackage;
 class Svg;
 class QGraphicsScene;
-class QGraphicsRectItem;
 class QGraphicsProxyWidget;
 
-class Pool
+class Pool : public ControlElement
 {
 public:
 	enum Type
@@ -41,7 +42,7 @@ private:
 
 	ProductionPackage* mPackage = nullptr;
 	Svg *mPool = nullptr, *mGear = nullptr;
-	QGraphicsRectItem* mSelection = nullptr;
+
 	// QGraphicsProxyWidget* mForm = nullptr;
 
 public:
@@ -59,12 +60,6 @@ public:
 
 	QPointF pos(){ return mPos; }
 	QRectF rect();
-
-	void markSelected();
-	void markError();
-	void markHover();
-	void unmark();
-	bool isInside(QPointF pt);
 };
 
 #endif // PRODUCTIONPOOL_H

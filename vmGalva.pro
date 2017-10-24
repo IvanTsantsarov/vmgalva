@@ -27,25 +27,25 @@ SOURCES += \
         main.cpp \
         mainwindow.cpp \
     line.cpp \
-    elementcontrol.cpp \
     formpool.cpp \
     common.cpp \
     crane.cpp \
     pool.cpp \
     package.cpp \
-    svg.cpp
+    svg.cpp \
+    controlelement.cpp
 
 HEADERS += \
         mainwindow.h \
     line.h \
-    elementcontrol.h \
     formpool.h \
     common.h \
     crane.h \
     pool.h \
     package.h \
     defines.h \
-    svg.h
+    svg.h \
+    controlelement.h
 
 FORMS += \
         mainwindow.ui \

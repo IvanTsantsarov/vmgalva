@@ -4,6 +4,8 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
+#include "controlelement.h"
+
 #include "line.h"
 #include "svg.h"
 
@@ -120,9 +122,7 @@ void MainWindow::updateScene()
 void MainWindow::onSceneMouseMove(QMouseEvent* mouseEvent)
 {
 	setMarker(mouseEvent->pos());
-	int index = mLine->insidePool(pointToScene(mouseEvent->pos()));
-	if( index >= 0)
-		mLine->selectPool(index);
+	ControlElement::onMouseMove( pointToScene(mouseEvent->pos()) );
 }
 
 void MainWindow::onSceneMousePress(QMouseEvent* mouseEvent)
@@ -130,6 +130,9 @@ void MainWindow::onSceneMousePress(QMouseEvent* mouseEvent)
 	QPoint p = mouseEvent->pos();
 	if( mouseEvent->button() == Qt::MiddleButton )
 		setMarker(p, true);
+
+	if( mouseEvent->button() == Qt::LeftButton )
+		ControlElement::onMousePress( pointToScene(mouseEvent->pos()) );
 }
 
 QPointF MainWindow::pointToScene(const QPoint& fromWindow)
