@@ -4,7 +4,7 @@
 #
 #-------------------------------------------------
 
-QT       += core gui svg
+QT       += core gui svg serialport
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
@@ -33,7 +33,8 @@ SOURCES += \
     pool.cpp \
     package.cpp \
     svg.cpp \
-    controlelement.cpp
+    controlelement.cpp \
+    serialport.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -45,7 +46,8 @@ HEADERS += \
     package.h \
     defines.h \
     svg.h \
-    controlelement.h
+    controlelement.h \
+    serialport.h
 
 FORMS += \
         mainwindow.ui \

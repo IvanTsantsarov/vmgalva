@@ -60,6 +60,14 @@ void sendValue(Cmd cmd, float value)
 	sendCmd(cmd, p[0], p[1], p[2], p[3] );
 }
 
+void sendHello()
+{
+	uint32_t hello = HELLO;
+	uint8_t* p = (uint8_t*) &hello;
+	sendCmd(Hello, p[0], p[1], p[2], p[3] );
+}
+
+
 void commandReady()
 {
 	Cmd cmd = (Cmd) gBuffer[0];
@@ -75,6 +83,8 @@ void commandReady()
 			uint32_t result = ((uint32_t)gBuffer[4]) | (((uint32_t)gBuffer[3]) << 8) | (((uint32_t)gBuffer[2]) << 16) | (((uint32_t)gBuffer[1]) << 24);
 			if( HELLO == result )
 				gIsReady = true;
+
+			sendHello(); // send back hello
 		}
 		break;
 		case CraneMoveHP:
