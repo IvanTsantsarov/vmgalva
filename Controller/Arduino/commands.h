@@ -1,22 +1,30 @@
 #ifndef COMMANDS_H
 #define COMMANDS_H
 
-#define BAUDRATE 9600
+#define BAUDRATE 115200
 
 #define HELLO 0xBABE
 
-#define BUFFER_SIZE 5
+#define CMD_SIZE 5
 
-#define ALIVE_TIMEOUT 1000
+#define ALIVE_TIMEOUT 300
 
+#define CRANE_MAX_X 2200
+#define CRANE_MAX_Y 130
+
+#define SIM_CRANE_VX 0.001f
+#define SIM_CRANE_VY 0.001f
+
+// Commands are excact 5 bytes long!!!
 // ALL arguments are 8 bits, except crane positions
 
 enum Err
 {
 	Ok = 0,
+	UnknownCommand, // unknown command
 	CraneDisconected, // argument is crane index
-	CraneStoppedH, // argument is crane index
-	CraneStoppedV, // argument is crane index
+	CraneJamedH, // argument is crane index
+	CraneJamedV, // argument is crane index
 	PoolDisconected, // argument is pool index
 	PoolJamed // argument is pool index
 };
@@ -24,20 +32,19 @@ enum Err
 enum Cmd
 {
 	Hello = 0, // system is ready, argument is HELLO definition
-	Alive,	// the other is connected and alive, no argument
 	Error, // Error, argument is error value from "enum Error"
 
-	CraneMoveHP, // Horisontal plus, argument is crane index
-	CraneMoveHM, // Horisontal minus, argument is crane index
+	CraneMoveHP, // Horisontal plus
+	CraneMoveHM, // Horisontal minus
 
-	CraneMoveVP, // Vertical plus, argument is crane index
-	CraneMoveVM, // Vertical minus, argument is crane index
+	CraneMoveVP, // Vertical plus
+	CraneMoveVM, // Vertical minus
 
-	CraneStopH, // stop horizontal movement, argument is crane index
-	CraneStopV, // stop vertical movement, argument is crane index
+	CraneStopH, // stop horizontal movement
+	CraneStopV, // stop vertical movement
 
-	CraneH, // crane horizontal position, argument is 4bytes float
-	CraneV, // crane vertical position, argument is 4bytes float
+	CraneH, // crane horizontal position
+	CraneV, // crane vertical position
 };
 
 
