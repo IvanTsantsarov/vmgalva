@@ -2,7 +2,8 @@
 #include "pool.h"
 #include "package.h"
 #include "crane.h"
-
+#include "mainwindow.h"
+#include "serialport.h"
 
 #define PRODUCTION_RPM 6
 
@@ -10,10 +11,22 @@ Line::Line(QGraphicsScene* scene, float floorDistance)
 {
 	mScene = scene;
 	mFloorDistance = floorDistance;
-	mCraneFront = new Crane(Crane::Front, QPointF(200, 0), scene);
+	mCrane = new Crane(Crane::Front, QPointF(200, 0), scene);
 
 	for( int i = 0; i < 10; i ++)
 		addPool();
+
+	mSerial = new SerialPort();
+
+	if( !mSerial->findCorrect())
+		gMainWindow->setStatus("ERROR! Not connected!");
+	else
+		gMainWindow->setStatus("Connected!");
+}
+
+Line::~Line()
+{
+	delete mSerial;
 }
 
 int Line::addPool(Pool::Type type, float distance)

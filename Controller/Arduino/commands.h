@@ -3,7 +3,7 @@
 
 #define BAUDRATE 115200
 
-#define HELLO 0xBABE
+#define HELLO 0x6A15AF00
 
 #define CMD_SIZE 5
 
@@ -45,6 +45,11 @@ enum Cmd
 
 	CraneH, // crane horizontal position
 	CraneV, // crane vertical position
+
+	PoolStart, // pool started, argument is pool index
+	PoolStop, // pool stopped, argument is pool index
+	PoolLoaded, // pool loaded with producion, argument is pool index
+	PoolFree, // pool set free from production, argument is pool index
 };
 
 

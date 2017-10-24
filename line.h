@@ -6,13 +6,12 @@
 
 #include "pool.h"
 
-
 class Svg;
 class ProductionPackage;
 class Pool;
 class Crane;
 class QGraphicsScene;
-
+class SerialPort;
 
 class Line
 {
@@ -24,9 +23,12 @@ class Line
 	int mIndexPackage = 0;
 
 	void deselectAllPools();
-	Crane *mCraneFront, *mCraneBack;
+	Crane *mCrane;
+	SerialPort* mSerial;
+
 public:
 	Line(QGraphicsScene* scene, float floorDistance);
+	~Line();
 
 	int addPool(Pool::Type type = Pool::Water, float distance = -1.0f);
 	int addPackage(const uint poolIndex = 0);
@@ -38,6 +40,7 @@ public:
 	int poolsCount();
 	int packagesCount();
 	Pool* pool(const uint index = 0);
+
 };
 
 #endif // PRODUCTIONLINE_H

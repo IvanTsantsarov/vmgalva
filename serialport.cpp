@@ -2,6 +2,28 @@
 
 #include "serialport.h"
 
+void SerialPort::commandReady(QByteArray& ba)
+{
+	Cmd cmd = (Cmd) (char)ba[0];
+	switch(cmd)
+	{
+		case CraneH: mCraneX = makeValue(ba); break;
+		case CraneV: mCraneY = makeValue(ba); break;
+		default:
+		break;
+	}
+}
+
+float SerialPort::makeValue(QByteArray& ba)
+{
+	float f;
+	((uint8_t*)&f)[0] = ba[1];
+	((uint8_t*)&f)[1] = ba[2];
+	((uint8_t*)&f)[2] = ba[3];
+	((uint8_t*)&f)[3] = ba[4];
+	return f;
+}
+
 SerialPort::SerialPort()
 {
 
@@ -19,7 +41,8 @@ bool SerialPort::findCorrect()
 			sendHello();
 			if( mSerialPort.waitForReadyRead(200) )
 			{
-
+				QByteArray ba = mSerialPort.read(CMD_SIZE);
+				commandReady(ba);
 			}
 		}
 	}

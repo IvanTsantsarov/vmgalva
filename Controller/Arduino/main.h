@@ -29,19 +29,7 @@ struct Crane
 };
 Crane mCrane;
 
-void simulate()
-{
-	mCrane.x += (float)mCrane.dx * SIM_CRANE_VX;
-	mCrane.y += (float)mCrane.dy * SIM_CRANE_VY;
 
-	if( mCrane.x < 0.0f) mCrane.x = 0.0f;
-	else
-	if( mCrane.x > mCrane.maxx) mCrane.x = mCrane.maxx;
-
-	if( mCrane.y < 0.0f) mCrane.y = 0.0f;
-	else
-	if( mCrane.y > mCrane.maxy) mCrane.y = mCrane.maxy;
-}
 
 void sendCmd(uint8_t cmd, uint8_t p0 = 0, uint8_t p1 = 0, uint8_t p2 = 0, uint8_t p3 = 0 )
 {
@@ -68,6 +56,31 @@ void sendHello()
 }
 
 
+void simulateStart()
+{
+	// send all pools started
+	for( uint8_t i = 0; i < 26; i++)
+		sendCmd(PoolStart, i);
+
+	mCrane.x = 100;
+	mCrane.y = 30;
+}
+
+void simulate()
+{
+	mCrane.x += (float)mCrane.dx * SIM_CRANE_VX;
+	mCrane.y += (float)mCrane.dy * SIM_CRANE_VY;
+
+	if( mCrane.x < 0.0f) mCrane.x = 0.0f;
+	else
+	if( mCrane.x > mCrane.maxx) mCrane.x = mCrane.maxx;
+
+	if( mCrane.y < 0.0f) mCrane.y = 0.0f;
+	else
+	if( mCrane.y > mCrane.maxy) mCrane.y = mCrane.maxy;
+}
+
+
 void commandReady()
 {
 	Cmd cmd = (Cmd) gBuffer[0];
@@ -80,11 +93,13 @@ void commandReady()
 	{
 		case Hello:
 		{
-			uint32_t result = ((uint32_t)gBuffer[4]) | (((uint32_t)gBuffer[3]) << 8) | (((uint32_t)gBuffer[2]) << 16) | (((uint32_t)gBuffer[1]) << 24);
+			uint32_t result = ((uint32_t)gBuffer[1]) | (((uint32_t)gBuffer[2]) << 8) | (((uint32_t)gBuffer[3]) << 16) | (((uint32_t)gBuffer[4]) << 24);
 			if( HELLO == result )
 				gIsReady = true;
 
 			sendHello(); // send back hello
+
+			simulateStart();
 		}
 		break;
 		case CraneMoveHP:

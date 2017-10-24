@@ -5,7 +5,6 @@
 #include "ui_mainwindow.h"
 
 #include "controlelement.h"
-
 #include "line.h"
 #include "svg.h"
 
