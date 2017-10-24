@@ -2,31 +2,61 @@
 
 #include "serialport.h"
 
-void SerialPort::commandReady(QByteArray& ba)
+
+SerialPort::SerialPort()
 {
-	Cmd cmd = (Cmd) (char)ba[0];
+
+}
+
+void SerialPort::commandReady()
+{
+	Cmd cmd = (Cmd) (char)mBuffer[0];
 	switch(cmd)
 	{
-		case CraneH: mCraneX = makeValue(ba); break;
-		case CraneV: mCraneY = makeValue(ba); break;
+		case Hello:
+			mIsOK = HELLO == makeUint();
+		break;
+		case CraneH: mCraneX = makeFloat(); break;
+		case CraneV: mCraneY = makeFloat(); break;
 		default:
 		break;
 	}
 }
 
-float SerialPort::makeValue(QByteArray& ba)
+template<typename T> T makeValue(char* ba)
 {
-	float f;
-	((uint8_t*)&f)[0] = ba[1];
-	((uint8_t*)&f)[1] = ba[2];
-	((uint8_t*)&f)[2] = ba[3];
-	((uint8_t*)&f)[3] = ba[4];
+	T f;
+	((T*)&f)[0] = ba[1];
+	((T*)&f)[1] = ba[2];
+	((T*)&f)[2] = ba[3];
+	((T*)&f)[3] = ba[4];
 	return f;
 }
 
-SerialPort::SerialPort()
+float SerialPort::makeFloat()
 {
+	return makeValue<float>(mBuffer);
+}
 
+uint32_t SerialPort::makeUint()
+{
+	return makeValue<uint32_t>(mBuffer);
+}
+
+
+bool SerialPort::readCmd()
+{
+	while( mSerialPort.bytesAvailable() )
+	{
+		mSerialPort.read(&mBuffer[mBufferIndex++], 1);
+		if( mBufferIndex >= CMD_SIZE)
+		{
+			commandReady();
+			return true;
+		}
+	}
+
+	return false;
 }
 
 bool SerialPort::findCorrect()
@@ -39,11 +69,11 @@ bool SerialPort::findCorrect()
 		if( mSerialPort.open(QIODevice::ReadWrite))
 		{
 			sendHello();
-			if( mSerialPort.waitForReadyRead(200) )
+			if( mSerialPort.waitForReadyRead(100) )
 			{
-				QByteArray ba = mSerialPort.read(CMD_SIZE);
-				commandReady(ba);
+				readCmd();
 			}
+
 		}
 	}
 
@@ -67,5 +97,10 @@ void SerialPort::sendValue(Cmd cmd, float value)
 {
 	uint8_t* p = (uint8_t*) &value;
 	sendCmd(cmd, p[0], p[1], p[2], p[3] );
+}
+
+void SerialPort::update()
+{
+	readCmd();
 }
 

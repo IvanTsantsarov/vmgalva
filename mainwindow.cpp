@@ -151,6 +151,9 @@ int MainWindow::elapsed()
 
 void MainWindow::onUpdate()
 {
+	if( mLine )
+		mLine->update();
+
 	foreach (Svg* se, mElementScenes)
 		se->update();
 

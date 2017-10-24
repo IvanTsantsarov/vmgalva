@@ -41,6 +41,8 @@ public:
 	int packagesCount();
 	Pool* pool(const uint index = 0);
 
+	void update();
+
 };
 
 #endif // PRODUCTIONLINE_H

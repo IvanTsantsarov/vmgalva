@@ -113,3 +113,17 @@ Pool*Line::pool(const uint index)
 		return nullptr;
 	return mPools[index];
 }
+
+void Line::update()
+{
+	mSerial->update();
+	if( !mSerial->isOK() )
+	{
+		mSerial->findCorrect();
+		return;
+	}
+
+
+	mCrane->setVisualX( mSerial->craneX());
+	mCrane->setVisualY( mSerial->craneY());
+}
