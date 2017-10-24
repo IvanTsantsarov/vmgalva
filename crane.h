@@ -30,6 +30,8 @@ public:
 	void setVisualY(float y);
 
 	bool isFront(){ return Front == mDistanceType; }
+
+
 };
 
 #endif // Crane_H
