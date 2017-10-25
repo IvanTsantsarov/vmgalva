@@ -79,6 +79,12 @@ void MainWindow::resizeEvent(QResizeEvent* event)
 	QMainWindow::resizeEvent(event);
 }
 
+void MainWindow::output(QString str)
+{
+	ui->editSerial->append(str);
+	ui->editSerial->append("\n");
+}
+
 void MainWindow::registerElementScene(Svg* se)
 {
 	mElementScenes.append(se);

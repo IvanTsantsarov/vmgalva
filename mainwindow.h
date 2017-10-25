@@ -80,6 +80,8 @@ public:
 
 	void resizeEvent(QResizeEvent* event);
 
+	void output(QString str);
+
 	// miliseconds since start of the software
 	int elapsed();
 

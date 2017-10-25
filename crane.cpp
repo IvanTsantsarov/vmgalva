@@ -15,14 +15,15 @@ Crane::Crane(Crane::DistanceType type, QPointF pos, QGraphicsScene* scene) :
 
 	addSvg(mCrane);
 	addSvg(mCraneHook);
-	updateSelectionRect();
+	addSelectionRect(mCrane->rect());
+	updateSelection();
 }
 
-void Crane::updateSelectionRect()
+void Crane::updateSelection()
 {
 	QRectF r = mCrane->rect();
 	r.moveTo(mCrane->pos());
-	setSelectionRect(r);
+	updateSelectionRect(r);
 }
 
 
@@ -31,10 +32,12 @@ void Crane::setVisualX(float x)
 	QPointF p = QPointF(x - mCrane->rect().width() * 0.5f, mCrane->pos().y());
 	mCrane->setPos(p);
 	mCraneHook->setPos( QPointF(p.x(), mCraneHook->pos().y()) );
+	updateSelection();
 }
 
 void Crane::setVisualY(float y)
 {
 	QPointF p = QPointF(mCrane->pos().x(), mCrane->pos().y() + y);
 	mCraneHook->setPos(p);
+	updateSelection();
 }

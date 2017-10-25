@@ -85,3 +85,34 @@ mScene.addRect(0, 0, 100, 100); // trash
 // mForm = scene->addWidget(new FormPool());
 // mForm->setPos(mSelection->rect().bottomLeft());
 // mForm->show();
+
+
+
+
+bool SerialPort::findCorrect()
+{
+        QList<QSerialPortInfo> ports = QSerialPortInfo::availablePorts();
+        foreach(QSerialPortInfo info, ports )
+        {
+                gMainWindow->setStatus(QString("Testing %1 port...").arg(info.portName()));
+                mSerialPort.setPort(info);
+
+                mSerialPort.setBaudRate(BAUDRATE);
+                if( mSerialPort.open(QIODevice::ReadWrite))
+                {
+                        sendHello();
+                        if( mSerialPort.waitForReadyRead(500) )
+                        {
+                                gMainWindow->setStatus(QString("Port %1 sending info...").arg(info.portName()));
+                                readCmd();
+
+                        }
+                        if( !mIsOK )
+                                mSerialPort.close();
+                        else
+                                return true;
+                }
+        }
+
+        return false;
+}

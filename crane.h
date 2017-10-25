@@ -22,7 +22,7 @@ private:
 
 	Svg *mCrane = nullptr, *mCraneHook = nullptr;
 
-	void updateSelectionRect();
+	void updateSelection();
 public:
 	Crane(DistanceType type,  QPointF pos, QGraphicsScene* scene);
 

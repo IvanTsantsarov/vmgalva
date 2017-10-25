@@ -7,7 +7,7 @@
 
 #define CMD_SIZE 5
 
-#define ALIVE_TIMEOUT 300
+#define ALIVE_TIMEOUT 3000
 
 #define CRANE_MAX_X 2200
 #define CRANE_MAX_Y 130
@@ -31,7 +31,7 @@ enum Err
 
 enum Cmd
 {
-	Hello = 0, // system is ready, argument is HELLO definition
+        Hello = 1, // system is ready, argument is HELLO definition
 	Error, // Error, argument is error value from "enum Error"
 
 	CraneMoveHP, // Horisontal plus

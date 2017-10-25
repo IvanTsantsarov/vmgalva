@@ -52,7 +52,7 @@ Pool::Pool(int index, Type type, QPointF pos, QGraphicsScene* scene) :
 
 	// set rectangle from ControlElement
 	r.moveTo(posPool);
-	setSelectionRect(r);
+	addSelectionRect(r);
 
 	// add Svgs to ControlElement's list
 	addSvg(mPool);

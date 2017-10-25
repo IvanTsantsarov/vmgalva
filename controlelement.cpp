@@ -162,13 +162,22 @@ void ControlElement::addSvg(Svg* svg)
 	mSvgs.append(svg);
 }
 
-void ControlElement::setSelectionRect(const QRectF& r)
+
+void ControlElement::addSelectionRect(const QRectF& r)
 {
 	Q_ASSERT(mScene);
 	mSelection = mScene->addRect( r );
 	mSelection->setPen(Qt::NoPen);
 	mSelection->setBrush(Qt::NoBrush);
 }
+
+void ControlElement::updateSelectionRect(const QRectF& r)
+{
+	Q_ASSERT(mScene);
+	if( mSelection )
+		mSelection->setRect(r);
+}
+
 
 
 void ControlElement::onMouseMove(const QPointF& pt)

@@ -28,7 +28,7 @@ struct Crane
 		maxy = CRANE_MAX_Y;
 	}
 };
-Crane mCrane;
+Crane gCrane;
 
 
 
@@ -72,22 +72,22 @@ void simulateStart()
 	for( uint8_t i = 0; i < 26; i++)
 		sendInt(PoolStart, i);
 
-	mCrane.x = 100;
-	mCrane.y = 30;
+	gCrane.x = 100;
+	gCrane.y = 30;
 }
 
 void simulate()
 {
-	mCrane.x += (float)mCrane.dx * SIM_CRANE_VX;
-	mCrane.y += (float)mCrane.dy * SIM_CRANE_VY;
+	gCrane.x += (float)gCrane.dx * SIM_CRANE_VX;
+	gCrane.y += (float)gCrane.dy * SIM_CRANE_VY;
 
-	if( mCrane.x < 0.0f) mCrane.x = 0.0f;
+	if( gCrane.x < 0.0f) gCrane.x = 0.0f;
 	else
-	if( mCrane.x > mCrane.maxx) mCrane.x = mCrane.maxx;
+	if( gCrane.x > gCrane.maxx) gCrane.x = gCrane.maxx;
 
-	if( mCrane.y < 0.0f) mCrane.y = 0.0f;
+	if( gCrane.y < 0.0f) gCrane.y = 0.0f;
 	else
-	if( mCrane.y > mCrane.maxy) mCrane.y = mCrane.maxy;
+	if( gCrane.y > gCrane.maxy) gCrane.y = gCrane.maxy;
 }
 
 
@@ -115,22 +115,22 @@ void commandReady()
 		}
 		break;
 		case CraneMoveHP:
-			mCrane.dx = 1;
+			gCrane.dx = 1;
 		break;
 		case CraneMoveHM:
-			mCrane.dx =-1;
+			gCrane.dx =-1;
 		break;
 		case CraneMoveVP:
-			mCrane.dy = 1;
+			gCrane.dy = 1;
 		break;
 		case CraneMoveVM:
-			mCrane.dy =-1;
+			gCrane.dy =-1;
 		break;
 		case CraneStopH:
-			mCrane.dx =0;
+			gCrane.dx =0;
 		break;
 		case CraneStopV:
-			mCrane.dy =0;
+			gCrane.dy =0;
 		break;
 		default:
 			sendError(UnknownCommand);
@@ -167,6 +167,12 @@ void loop()
 	//
 	if( millis() > gTimeAlive )
 		gIsHello = false;
+
+	if( gIsHello )
+	{
+		sendFloat(Cmd::CraneH, gCrane.x);
+		sendFloat(Cmd::CraneV, gCrane.y);
+	}
 
 	simulate();
 }
