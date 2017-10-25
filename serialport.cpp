@@ -2,6 +2,7 @@
 
 #include "serialport.h"
 #include "Controller/Arduino/com.h"
+#include "mainwindow.h"
 
 
 SerialPort::SerialPort()
@@ -15,7 +16,7 @@ void SerialPort::commandReady()
 	switch(cmd)
 	{
 		case Hello:
-			mIsOK = HELLO == Com::buff2int(mBuffer);
+			mIsOK = (HELLO == Com::buff2int(mBuffer));
 		break;
 		case CraneH: mCraneX = Com::buff2float(mBuffer); break;
 		case CraneV: mCraneY = Com::buff2float(mBuffer); break;
@@ -44,13 +45,20 @@ bool SerialPort::findCorrect()
 	QList<QSerialPortInfo> ports = QSerialPortInfo::availablePorts();
 	foreach(QSerialPortInfo info, ports )
 	{
+		gMainWindow->setStatus(QString("Testing %1 port...").arg(info.portName()));
 		mSerialPort.setPort(info);
+
 		mSerialPort.setBaudRate(BAUDRATE);
 		if( mSerialPort.open(QIODevice::ReadWrite))
 		{
 			sendHello();
-			if( mSerialPort.waitForReadyRead(100) )
+			if( mSerialPort.waitForReadyRead(500) )
+			{
+				gMainWindow->setStatus(QString("Port %1 sending info...").arg(info.portName()));
 				readCmd();
+			}
+			if( !mIsOK )
+				mSerialPort.close();
 		}
 	}
 

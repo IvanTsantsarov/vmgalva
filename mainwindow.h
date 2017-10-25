@@ -52,8 +52,10 @@ class MainWindow : public QMainWindow
 
 	friend class SceneView;
 
+
 	QTimer mTimer;
 	QTime mTime;
+	QTimer mTimerUpdateSerial;
 
 	QList<Svg*> mElementScenes;
 	void updateScene();
@@ -89,6 +91,7 @@ public:
 
 private slots:
 	void onUpdate();
+	void onUpdateSerialSetup();
 
 	void on_btnPoolAdd_clicked();
 

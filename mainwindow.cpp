@@ -11,6 +11,7 @@
 MainWindow* gMainWindow = nullptr;
 
 #define UPDATE_INTERVAL 100
+#define UPDATE_INTERVAL_SERIAL_SETUP 2000
 
 #define ROOM_WIDTH 2214
 #define ROOM_HEIGHT 300
@@ -65,6 +66,12 @@ MainWindow::MainWindow(QWidget *parent) :
 	connect(&mTimer, SIGNAL(timeout()), this, SLOT(onUpdate()) );
 	mTimer.start(UPDATE_INTERVAL);
 	mTime.start();
+
+	connect(&mTimer, SIGNAL(timeout()), this, SLOT(onUpdate()) );
+	mTimer.start(UPDATE_INTERVAL);
+
+	connect(&mTimerUpdateSerial, SIGNAL(timeout()), this, SLOT(onUpdateSerialSetup()) );
+	mTimerUpdateSerial.start(UPDATE_INTERVAL_SERIAL_SETUP);
 }
 
 void MainWindow::resizeEvent(QResizeEvent* event)
@@ -152,10 +159,9 @@ bool MainWindow::event(QEvent* e)
 		case QEvent::Quit:
 			mMarker.del();
 #ifdef QT_DEBUG
-		setStatus("Closing application is forbidden!");
-		return;
+		//setStatus("Closing application is forbidden!");
+		//return true;
 #endif
-
 		break;
 		default:
 		break;
@@ -178,6 +184,11 @@ void MainWindow::onUpdate()
 		se->update();
 
 	updateScene();
+}
+
+void MainWindow::onUpdateSerialSetup()
+{
+	mLine->updateSerialSetup();
 }
 
 MainWindow::~MainWindow()

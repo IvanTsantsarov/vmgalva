@@ -1,3 +1,5 @@
+#include <QGraphicsScene>
+
 #include "line.h"
 #include "pool.h"
 #include "package.h"
@@ -17,11 +19,6 @@ Line::Line(QGraphicsScene* scene, float floorDistance)
 		addPool();
 
 	mSerial = new SerialPort();
-
-	if( !mSerial->findCorrect())
-		gMainWindow->setStatus("ERROR! Not connected!");
-	else
-		gMainWindow->setStatus("Connected!");
 }
 
 Line::~Line()
@@ -116,14 +113,21 @@ Pool*Line::pool(const uint index)
 
 void Line::update()
 {
-	mSerial->update();
-	if( !mSerial->isOK() )
-	{
-		mSerial->findCorrect();
+	if( !mSerial->isOK())
 		return;
-	}
 
-
+	mSerial->update();
 	mCrane->setVisualX( mSerial->craneX());
 	mCrane->setVisualY( mSerial->craneY());
+}
+
+void Line::updateSerialSetup()
+{
+	if( mSerial->isOK() )
+		return;
+
+	if( !mSerial->findCorrect())
+		gMainWindow->setStatus("Not connected!");
+	else
+		gMainWindow->setStatus("Connected!");
 }

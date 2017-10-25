@@ -2,7 +2,7 @@
 #define PRODUCTIONLINE_H
 
 #include <QList>
-#include <QGraphicsScene>
+#include <QTimer>
 
 #include "pool.h"
 
@@ -42,6 +42,7 @@ public:
 	Pool* pool(const uint index = 0);
 
 	void update();
+	void updateSerialSetup();
 
 };
 
