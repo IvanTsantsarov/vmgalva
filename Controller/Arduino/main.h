@@ -97,7 +97,10 @@ void commandReady()
 
 	// Do not accept commands until handshake
 	if( !gIsHello && Hello != cmd )
+	{
+		Serial.println("No access!");
 		return;
+	}
 
 	switch(cmd)
 	{

@@ -72,6 +72,7 @@ void SerialPort::sendCmd()
 
 void SerialPort::sendHello()
 {
+	mBuffer[0] = Cmd::Hello;
 	Com::int2buff(HELLO, mBuffer);
 	sendCmd();
 }
