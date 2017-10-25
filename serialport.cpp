@@ -1,6 +1,7 @@
 #include <QSerialPortInfo>
 
 #include "serialport.h"
+#include "Controller/Arduino/com.h"
 
 
 SerialPort::SerialPort()
@@ -14,35 +15,14 @@ void SerialPort::commandReady()
 	switch(cmd)
 	{
 		case Hello:
-			mIsOK = HELLO == makeUint();
+			mIsOK = HELLO == Com::buff2int(mBuffer);
 		break;
-		case CraneH: mCraneX = makeFloat(); break;
-		case CraneV: mCraneY = makeFloat(); break;
+		case CraneH: mCraneX = Com::buff2float(mBuffer); break;
+		case CraneV: mCraneY = Com::buff2float(mBuffer); break;
 		default:
 		break;
 	}
 }
-
-template<typename T> T makeValue(char* ba)
-{
-	T f;
-	((T*)&f)[0] = ba[1];
-	((T*)&f)[1] = ba[2];
-	((T*)&f)[2] = ba[3];
-	((T*)&f)[3] = ba[4];
-	return f;
-}
-
-float SerialPort::makeFloat()
-{
-	return makeValue<float>(mBuffer);
-}
-
-uint32_t SerialPort::makeUint()
-{
-	return makeValue<uint32_t>(mBuffer);
-}
-
 
 bool SerialPort::readCmd()
 {
@@ -70,37 +50,34 @@ bool SerialPort::findCorrect()
 		{
 			sendHello();
 			if( mSerialPort.waitForReadyRead(100) )
-			{
 				readCmd();
-			}
-
 		}
 	}
 
 	return false;
 }
 
-void SerialPort::sendCmd(uint8_t cmd, uint8_t p0, uint8_t p1, uint8_t p2, uint8_t p3)
+void SerialPort::sendCmd()
 {
-	uint8_t buffer[CMD_SIZE] = { cmd, p0, p1, p2, p3 };
-	mSerialPort.write((const char*)buffer, CMD_SIZE);
+	mSerialPort.write(mBuffer, CMD_SIZE);
 }
 
 void SerialPort::sendHello()
 {
-	uint32_t hello = HELLO;
-	uint8_t* p = (uint8_t*) &hello;
-	sendCmd(Hello, p[0], p[1], p[2], p[3] );
+	Com::int2buff(HELLO, mBuffer);
+	sendCmd();
 }
 
-void SerialPort::sendValue(Cmd cmd, float value)
+void SerialPort::sendFloat(Cmd cmd, float value)
 {
-	uint8_t* p = (uint8_t*) &value;
-	sendCmd(cmd, p[0], p[1], p[2], p[3] );
+	mBuffer[0] = (char)cmd;
+	Com::float2buff(value, mBuffer);
+	sendCmd();
 }
 
 void SerialPort::update()
 {
 	readCmd();
+	sendHello();
 }
 

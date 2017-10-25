@@ -24,4 +24,5 @@ DEFINES += QT_DEPRECATED_WARNINGS
 
 HEADERS += \
     Arduino/main.h \
-    Arduino/commands.h
+    Arduino/commands.h \
+    Arduino/com.h

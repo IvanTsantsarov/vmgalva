@@ -34,7 +34,12 @@ struct SceneMarker
 	QGraphicsLineItem* hl;
 	QGraphicsLineItem* vl;
 
-	void null(){ t = nullptr; hl = nullptr; vl = nullptr; }
+	void null()
+	{
+		t = nullptr;
+		hl = nullptr;
+		vl = nullptr;
+	}
 	void del();
 
 	SceneMarker(){ null(); }
@@ -61,6 +66,8 @@ class MainWindow : public QMainWindow
 
 	QPointF pointToScene(const QPoint& fromWindow);
 	QPoint pointToWindow(const QPointF& fromScene);
+protected:
+	bool event(QEvent *e);
 
 public:
 	explicit MainWindow(QWidget *parent = 0);

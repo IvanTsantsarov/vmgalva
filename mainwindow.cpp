@@ -144,6 +144,26 @@ QPoint MainWindow::pointToWindow(const QPointF& fromScene)
 	return ui->viewScene->mapFromScene(fromScene);
 }
 
+bool MainWindow::event(QEvent* e)
+{
+	switch( e->type() )
+	{
+		case QEvent::Close:
+		case QEvent::Quit:
+			mMarker.del();
+#ifdef QT_DEBUG
+		setStatus("Closing application is forbidden!");
+		return;
+#endif
+
+		break;
+		default:
+		break;
+	}
+
+	return QMainWindow::event(e);
+}
+
 int MainWindow::elapsed()
 {
 	return mTime.elapsed();

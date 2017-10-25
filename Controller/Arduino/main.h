@@ -6,11 +6,12 @@
 #endif
 
 #include "commands.h"
+#include "com.h"
 
 // use fixed buffer to avoid memory fragmentation
-uint8_t gBuffer[CMD_SIZE] = {0};
+char gBuffer[CMD_SIZE] = {0};
 int gBufferIndex = 0;
-bool gIsReady = false;
+bool gIsHello = false;
 unsigned long gTimeAlive;
 
 
@@ -31,28 +32,37 @@ Crane mCrane;
 
 
 
-void sendCmd(uint8_t cmd, uint8_t p0 = 0, uint8_t p1 = 0, uint8_t p2 = 0, uint8_t p3 = 0 )
+void sendCmd()
 {
-	uint8_t buffer[CMD_SIZE] = { cmd, p0, p1, p2, p3 };
-	Serial.write(buffer, CMD_SIZE);
+	Serial.write(gBuffer, CMD_SIZE);
 }
 
 void sendError(Err e)
 {
-	sendCmd(Error, e);
+	gBuffer[0] = (char)Error;
+	gBuffer[1] = e;
+	sendCmd();
 }
 
-void sendValue(Cmd cmd, float value)
+void sendFloat(Cmd cmd, float value)
 {
-	uint8_t* p = (uint8_t*) &value;
-	sendCmd(cmd, p[0], p[1], p[2], p[3] );
+	gBuffer[0] = (char)cmd;
+	Com::float2buff(value, gBuffer);
+	sendCmd();
+}
+
+void sendInt(Cmd cmd, int value)
+{
+	gBuffer[0] = (char)cmd;
+	Com::int2buff(value, gBuffer);
+	sendCmd();
 }
 
 void sendHello()
 {
-	uint32_t hello = HELLO;
-	uint8_t* p = (uint8_t*) &hello;
-	sendCmd(Hello, p[0], p[1], p[2], p[3] );
+	gBuffer[0] = Hello;
+	Com::int2buff(HELLO, gBuffer);
+	sendCmd();
 }
 
 
@@ -60,7 +70,7 @@ void simulateStart()
 {
 	// send all pools started
 	for( uint8_t i = 0; i < 26; i++)
-		sendCmd(PoolStart, i);
+		sendInt(PoolStart, i);
 
 	mCrane.x = 100;
 	mCrane.y = 30;
@@ -86,19 +96,18 @@ void commandReady()
 	Cmd cmd = (Cmd) gBuffer[0];
 
 	// Do not accept commands until handshake
-	if( !gIsReady && Hello != cmd )
+	if( !gIsHello && Hello != cmd )
 		return;
 
 	switch(cmd)
 	{
 		case Hello:
 		{
-			uint32_t result = ((uint32_t)gBuffer[1]) | (((uint32_t)gBuffer[2]) << 8) | (((uint32_t)gBuffer[3]) << 16) | (((uint32_t)gBuffer[4]) << 24);
-			if( HELLO == result )
-				gIsReady = true;
-
+			uint32_t result = Com::buff2int(gBuffer);
+			if( HELLO != result )
+				break;
+			gIsHello = true;
 			sendHello(); // send back hello
-
 			simulateStart();
 		}
 		break;
@@ -154,7 +163,7 @@ void loop()
 
 	//
 	if( millis() > gTimeAlive )
-		gIsReady = false;
+		gIsHello = false;
 
 	simulate();
 }

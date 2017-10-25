@@ -47,7 +47,8 @@ HEADERS += \
     defines.h \
     svg.h \
     controlelement.h \
-    serialport.h
+    serialport.h \
+    Controller/Arduino/com.h
 
 FORMS += \
         mainwindow.ui \

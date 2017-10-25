@@ -16,20 +16,18 @@ class SerialPort
 
 	bool readCmd();
 	void commandReady();
-	float makeFloat();
-	uint32_t makeUint();
 
 
 public:
 	SerialPort();
 	bool findCorrect();
 	bool isOK(){ return mIsOK; }
-	void sendCmd(uint8_t cmd, uint8_t p0 = 0, uint8_t p1 = 0, uint8_t p2 = 0, uint8_t p3 = 0 );
+	void sendCmd();
 	void sendHello();
 	float craneX(){ return mCraneX; }
 	float craneY(){ return mCraneY; }
 
-	void sendValue(Cmd cmd, float value);
+	void sendFloat(Cmd cmd, float value);
 	void update();
 };
 

@@ -3,7 +3,7 @@
 
 #define BAUDRATE 115200
 
-#define HELLO 0x6A15AF00
+#define HELLO 0x6A15ADAD
 
 #define CMD_SIZE 5
 
