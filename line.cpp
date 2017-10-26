@@ -5,7 +5,7 @@
 #include "package.h"
 #include "crane.h"
 #include "mainwindow.h"
-#include "serialport.h"
+#include "serial.h"
 
 #define PRODUCTION_RPM 6
 
@@ -18,7 +18,7 @@ Line::Line(QGraphicsScene* scene, float floorDistance)
 	for( int i = 0; i < 10; i ++)
 		addPool();
 
-	mSerial = new SerialPort();
+	mSerial = new Serial();
 }
 
 Line::~Line()
@@ -111,15 +111,29 @@ Pool*Line::pool(const uint index)
 	return mPools[index];
 }
 
+void Line::commandReady()
+{
+
+	switch(mSerial->cmd())
+	{
+		case Hello:
+		break;
+		case CraneH: mCrane->setVisualX( mSerial->toFloat() ); break;
+		case CraneV: mCrane->setVisualY( mSerial->toFloat() ); break;
+		default:
+		break;
+	}
+}
+
+
 
 void Line::update()
 {
 	if( !mSerial->isOK())
 		return;
 
-	mSerial->update();
-	mCrane->setVisualX( mSerial->craneX());
-	mCrane->setVisualY( mSerial->craneY());
+	if( mSerial->update() )
+		commandReady();
 }
 
 void Line::updateSerialSetup()

@@ -98,14 +98,7 @@ public:
 
 	bool isMoving(){ return mH.isMoving() && mV.isMoving(); }
 
-	void update()
-	{
-		if( mH.update() )
-			gSerial.sendCmd(Cmd::CraneArrivedH);
-
-		if( mV.update() )
-			gSerial.sendCmd(Cmd::CraneArrivedV);
-	}
+	void update(SerialPort* serial);
 
 #ifdef SIMULATION
 	void simulate()

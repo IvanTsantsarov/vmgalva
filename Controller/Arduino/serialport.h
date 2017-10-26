@@ -21,6 +21,5 @@ public:
 	void sendBuffer() { Serial.write(mBuffer, CMD_SIZE);	}
 };
 
-extern SerialPort gSerial;
 
 #endif // SERIALPORT_H

@@ -60,7 +60,10 @@ void Controller::update()
 {
 	if( mSerial->update() )
 		commandReady();
-	//
+
+	mCrane->update(mSerial);
+
+
 	if( millis() > mTimeAlive )
 		mIsHello = false;
 

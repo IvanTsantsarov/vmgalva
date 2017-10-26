@@ -34,7 +34,8 @@ SOURCES += \
     package.cpp \
     svg.cpp \
     controlelement.cpp \
-    serialport.cpp
+    serial.cpp \
+    Controller/Arduino/com.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -44,10 +45,10 @@ HEADERS += \
     crane.h \
     pool.h \
     package.h \
-    defines.h \
     svg.h \
     controlelement.h \
-    serialport.h \
+    Controller/Arduino/com.h \
+    serial.h \
     Controller/Arduino/com.h
 
 FORMS += \

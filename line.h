@@ -11,7 +11,7 @@ class ProductionPackage;
 class Pool;
 class Crane;
 class QGraphicsScene;
-class SerialPort;
+class Serial;
 
 class Line
 {
@@ -24,7 +24,7 @@ class Line
 
 	void deselectAllPools();
 	Crane *mCrane;
-	SerialPort* mSerial;
+	Serial* mSerial;
 
 public:
 	Line(QGraphicsScene* scene, float floorDistance);
@@ -43,6 +43,8 @@ public:
 
 	void update();
 	void updateSerialSetup();
+
+	void commandReady();
 
 };
 
