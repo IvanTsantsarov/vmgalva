@@ -111,7 +111,7 @@ Pool*Line::pool(const uint index)
 	return mPools[index];
 }
 
-bool craneStart = false;
+
 void Line::update()
 {
 	if( !mSerial->isOK())
@@ -120,11 +120,6 @@ void Line::update()
 	mSerial->update();
 	mCrane->setVisualX( mSerial->craneX());
 	mCrane->setVisualY( mSerial->craneY());
-	if( mSerial->isOK() && !craneStart )
-	{
-		craneStart = true;
-		mSerial->sendCmd(Cmd::CraneMoveHP);
-	}
 }
 
 void Line::updateSerialSetup()

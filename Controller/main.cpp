@@ -1,9 +1,19 @@
 #include <QCoreApplication>
-#include "Arduino/main.h"
+#include "Arduino/simulator.h"
 
 int main(int argc, char *argv[])
 {
 	QCoreApplication a(argc, argv);
 
-	return a.exec();
+	gSim.setup();
+
+	while(1)
+	{
+		a.processEvents();
+		gSim.update();
+	}
+
+	printf("Bye!");
+
+	// return a.exec();
 }

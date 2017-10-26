@@ -9,7 +9,11 @@ CONFIG -= app_bundle
 
 TEMPLATE = app
 
-SOURCES += main.cpp
+SOURCES += main.cpp \
+    Arduino/crane.cpp \
+    Arduino/com.cpp \
+    Arduino/simulator.cpp \
+    Arduino/controller.cpp
 
 # The following define makes your compiler emit warnings if you use
 # any feature of Qt which as been marked deprecated (the exact warnings
@@ -25,4 +29,13 @@ DEFINES += QT_DEPRECATED_WARNINGS
 HEADERS += \
     Arduino/main.h \
     Arduino/commands.h \
-    Arduino/com.h
+    Arduino/com.h \
+    Arduino/crane.h \
+    Arduino/serialport.h \
+    Arduino/simulator.h \
+    Arduino/defines.h \
+    Arduino/includes.h \
+    Arduino/controller.h
+
+DISTFILES += \
+    Arduino/trash.txt

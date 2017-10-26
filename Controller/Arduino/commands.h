@@ -1,20 +1,8 @@
 #ifndef COMMANDS_H
 #define COMMANDS_H
 
-#define BAUDRATE 115200
-
-#define HELLO 0x6A15ADAD
-
 #define CMD_SIZE 5
-
-#define ALIVE_TIMEOUT 3000
-
-#define CRANE_MAX_X 2200
-#define CRANE_MAX_Y 130
-
-#define SIM_CRANE_VX 0.001f
-#define SIM_CRANE_VY 0.001f
-
+#define HELLO 0x6A15ADAD
 // Commands are excact 5 bytes long!!!
 // ALL arguments are 8 bits, except crane positions
 
@@ -31,25 +19,21 @@ enum Err
 
 enum Cmd
 {
-        Hello = 1, // system is ready, argument is HELLO definition
-	Error, // Error, argument is error value from "enum Error"
+	Hello = 1, // system is ready, argument is HELLO definition
+	Error, // returns error, argument is error value from "enum Error"
 
-	CraneMoveHP, // Horisontal plus
-	CraneMoveHM, // Horisontal minus
+	CraneGotoH, // goto horizontal position, argument is position
+	CraneGotoV, // goto vertival position, argument is position
+	CraneArrivedH, // crane arrived at the destination horizontal position
+	CraneArrivedV, // crane arrived at the destination vertical position
 
-	CraneMoveVP, // Vertical plus
-	CraneMoveVM, // Vertical minus
+	CraneH, // returns crane horizontal position
+	CraneV, // returns crane vertical position
 
-	CraneStopH, // stop horizontal movement
-	CraneStopV, // stop vertical movement
-
-	CraneH, // crane horizontal position
-	CraneV, // crane vertical position
-
-	PoolStart, // pool started, argument is pool index
-	PoolStop, // pool stopped, argument is pool index
-	PoolLoaded, // pool loaded with producion, argument is pool index
-	PoolFree, // pool set free from production, argument is pool index
+	PoolStart, // returns pool started, argument is pool index
+	PoolStop, // returns pool stopped, argument is pool index
+	PoolLoad, // returns pool loaded with producion, argument is pool index
+	PoolFree, // returns pool set free from production, argument is pool index
 };
 
 

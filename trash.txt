@@ -116,3 +116,17 @@ bool SerialPort::findCorrect()
 
         return false;
 }
+
+
+// trash begin
+QString str;
+for( int i = 0; i < CMD_SIZE; i ++)
+{
+        char ch[10] = {0};
+        sprintf(ch, "0x%X", mBuffer[i]);
+        str.append(ch);
+        str.append(",");
+
+}
+gMainWindow->output(str);
+// trash end

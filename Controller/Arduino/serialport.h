@@ -1,0 +1,26 @@
+#ifndef SERIALPORT_H
+#define SERIALPORT_H
+
+#include "com.h"
+#include "includes.h"
+#include "defines.h"
+
+class SerialPort : public Com
+{
+public:
+	SerialPort(){}
+
+	void setup()
+	{
+		Serial.begin(BAUDRATE);
+		while(!Serial);
+	}
+
+	int available()	{ return Serial.available(); }
+	char recieveChar()	{ return Serial.read();	}
+	void sendBuffer() { Serial.write(mBuffer, CMD_SIZE);	}
+};
+
+extern SerialPort gSerial;
+
+#endif // SERIALPORT_H

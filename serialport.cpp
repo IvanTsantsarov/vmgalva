@@ -13,21 +13,6 @@ SerialPort::SerialPort()
 
 void SerialPort::commandReady()
 {
-
-	// trash begin
-	QString str;
-	for( int i = 0; i < CMD_SIZE; i ++)
-	{
-		char ch[10] = {0};
-		sprintf(ch, "0x%X", mBuffer[i]);
-		str.append(ch);
-		str.append(",");
-
-	}
-	gMainWindow->output(str);
-	// trash end
-
-
 	Cmd cmd = (Cmd) (char)mBuffer[0];
 	switch(cmd)
 	{

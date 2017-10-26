@@ -1,0 +1,4 @@
+void sendCmd()
+{
+        Serial.write(gBuffer, CMD_SIZE);
+}
