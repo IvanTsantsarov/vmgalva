@@ -27,7 +27,6 @@ SOURCES += \
         main.cpp \
         mainwindow.cpp \
     line.cpp \
-    formpool.cpp \
     common.cpp \
     crane.cpp \
     pool.cpp \
@@ -40,7 +39,6 @@ SOURCES += \
 HEADERS += \
         mainwindow.h \
     line.h \
-    formpool.h \
     common.h \
     crane.h \
     pool.h \
@@ -52,8 +50,7 @@ HEADERS += \
     Controller/Arduino/com.h
 
 FORMS += \
-        mainwindow.ui \
-    formpool.ui
+        mainwindow.ui
 
 RESOURCES += \
     res.qrc

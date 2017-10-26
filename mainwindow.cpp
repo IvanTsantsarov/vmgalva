@@ -50,7 +50,7 @@ MainWindow::MainWindow(QWidget *parent) :
 	gMainWindow = this;
 
 	setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
-	showFullScreen();
+	// showFullScreen();
 
 	// setup scene
 	ui->viewScene->setScene(&mScene);
