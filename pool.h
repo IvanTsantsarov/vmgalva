@@ -11,6 +11,7 @@ class ProductionPackage;
 class Svg;
 class QGraphicsScene;
 class QGraphicsProxyWidget;
+class QGraphicsSimpleTextItem;
 
 class Pool : public ControlElement
 {
@@ -30,7 +31,6 @@ public:
 	};
 
 private:
-	static QString mSolutionNames[Type::Last];
 
 	QPoint mPos;
 
@@ -42,12 +42,17 @@ private:
 
 	ProductionPackage* mPackage = nullptr;
 	Svg *mPool = nullptr, *mGear = nullptr;
+	QGraphicsSimpleTextItem* mText = nullptr;
 
 	// QGraphicsProxyWidget* mForm = nullptr;
 
 public:
+	static QString mSolutionNames[Type::Last];
+
 	Pool(int index, Type type, QPointF pos, QGraphicsScene* scene);
-	void setType(Type type){ mType = type; }
+	~Pool();
+
+	void setType(Type type);
 	int index(){ return mIndex; }
 
 	void setPackage(ProductionPackage* package);
@@ -55,11 +60,14 @@ public:
 	bool hasPackage();
 
 	float distance(){ return mDistance; }
+	Type type(){ return mType; }
 	void setRotation(int rpm);
 	static QString typeString(Type type){ return mSolutionNames[type]; }
 
 	QPointF pos(){ return mPos; }
 	QRectF rect();
 };
+
+
 
 #endif // PRODUCTIONPOOL_H

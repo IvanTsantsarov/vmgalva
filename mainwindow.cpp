@@ -1,4 +1,5 @@
 #include <QThread>
+#include <QMessageBox>
 #include <QGraphicsSimpleTextItem>
 
 #include "mainwindow.h"
@@ -13,33 +14,9 @@ MainWindow* gMainWindow = nullptr;
 #define UPDATE_INTERVAL 100
 #define UPDATE_INTERVAL_SERIAL_SETUP 2000
 
-#define ROOM_WIDTH 2214
-#define ROOM_HEIGHT 300
-
 #define MARKER_SIZE 10
 #define MARKER_SIZE_HALF (MARKER_SIZE/2)
 #define SCENE_SCALE 1.5
-
-
-SceneView::SceneView(QWidget*& widget) :
-	QGraphicsView(widget){ }
-
-void SceneView::scrollContentsBy ( int dx, int dy )
-{
-	QGraphicsView::scrollContentsBy( dx, dy );
-	// if( g_main_window) g_main_window->updateBackgroundPosition() ;
-}
-
-void SceneView::mouseMoveEvent ( QMouseEvent * event )
-{
-	gMainWindow->onSceneMouseMove(event);
-	QGraphicsView::mouseMoveEvent(event);
-}
-
-void SceneView::mousePressEvent(QMouseEvent* event)
-{
-	gMainWindow->onSceneMousePress(event);
-}
 
 
 MainWindow::MainWindow(QWidget *parent) :
@@ -52,15 +29,19 @@ MainWindow::MainWindow(QWidget *parent) :
 	setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 	// showFullScreen();
 
+	QSettings s(SETTINGS_LINE_PATH);
+	float w = s.value("line/length").toInt();
+	float h = s.value("line/height").toInt();
+
 	// setup scene
 	ui->viewScene->setScene(&mScene);
 	ui->viewScene->scale(SCENE_SCALE, SCENE_SCALE);
 	ui->viewScene->setAlignment(Qt::AlignLeft | Qt::AlignTop);
-	mScene.setSceneRect(0, 0, ROOM_WIDTH, ROOM_HEIGHT);
-	mScene.addRect(0, 0, ROOM_WIDTH, ROOM_HEIGHT);
+	mScene.setSceneRect(0, 0, w, h);
+	mScene.addRect(0, 0, w, h);
 
 	// create line
-	mLine = new Line(&mScene, ROOM_HEIGHT);
+	mLine = new Line(&mScene, w, h, s.value("line/minpooldist").toFloat());
 
 	// setup timers
 	connect(&mTimer, SIGNAL(timeout()), this, SLOT(onUpdate()) );
@@ -72,6 +53,9 @@ MainWindow::MainWindow(QWidget *parent) :
 
 	connect(&mTimerUpdateSerial, SIGNAL(timeout()), this, SLOT(onUpdateSerialSetup()) );
 	mTimerUpdateSerial.start(UPDATE_INTERVAL_SERIAL_SETUP);
+
+	// setup tabs
+	setupConfigTab();
 }
 
 void MainWindow::resizeEvent(QResizeEvent* event)
@@ -88,6 +72,11 @@ void MainWindow::output(QString str)
 void MainWindow::registerElementScene(Svg* se)
 {
 	mElementScenes.append(se);
+}
+
+void MainWindow::unregisterElementScene(Svg* se)
+{
+	mElementScenes.removeOne(se);
 }
 
 void MainWindow::setStatus(QString str, int msec)
@@ -126,6 +115,21 @@ void MainWindow::setMarker(QPoint p, bool stayOnScreen)
 	}
 }
 
+void MainWindow::msgInfo(const QString& msg)
+{
+	QMessageBox::information(this, APPLICATION_NAME, msg);
+}
+
+void MainWindow::msgError(const QString& msg)
+{
+	QMessageBox::critical(this, APPLICATION_NAME, msg);
+}
+
+bool MainWindow::msgQuestion(const QString& msg)
+{
+	return QMessageBox::Ok == QMessageBox::question(this, APPLICATION_NAME, msg, QMessageBox::Ok | QMessageBox::Cancel);
+}
+
 void MainWindow::updateScene()
 {
 	mScene.update();
@@ -156,6 +160,7 @@ QPoint MainWindow::pointToWindow(const QPointF& fromScene)
 {
 	return ui->viewScene->mapFromScene(fromScene);
 }
+
 
 bool MainWindow::event(QEvent* e)
 {
@@ -202,19 +207,6 @@ MainWindow::~MainWindow()
 	delete ui;
 }
 
-
-void MainWindow::on_btnPoolAdd_clicked()
-{
-	mLine->selectPool(mLine->addPool());
-}
-
-
-void MainWindow::on_btnPoolRemove_clicked()
-{
-
-}
-
-
 void SceneMarker::del()
 {
 	if(t) delete t;
@@ -227,4 +219,25 @@ void SceneMarker::del()
 void MainWindow::on_btnClearMarkers_clicked()
 {
 	mMarkers.clear();
+}
+
+
+SceneView::SceneView(QWidget*& widget) :
+	QGraphicsView(widget){ }
+
+void SceneView::scrollContentsBy ( int dx, int dy )
+{
+	QGraphicsView::scrollContentsBy( dx, dy );
+	// if( g_main_window) g_main_window->updateBackgroundPosition() ;
+}
+
+void SceneView::mouseMoveEvent ( QMouseEvent * event )
+{
+	gMainWindow->onSceneMouseMove(event);
+	QGraphicsView::mouseMoveEvent(event);
+}
+
+void SceneView::mousePressEvent(QMouseEvent* event)
+{
+	gMainWindow->onSceneMousePress(event);
 }

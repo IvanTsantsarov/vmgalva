@@ -1,0 +1,163 @@
+
+#include <QSettings>
+#include <QDir>
+#include "line.h"
+#include "mainwindow.h"
+#include "ui_mainwindow.h"
+
+void MainWindow::setupConfigTab()
+{
+	ui->groupBoxLine->setEnabled(false);
+	ui->groupBoxManif->setEnabled(false);
+	ui->groupBoxSecurity->setEnabled(false);
+
+	// load settings
+	QSettings s(SETTINGS_LINE_PATH);
+
+	// save line params
+	ui->spinLineLength->setValue( s.value("line/length").toInt() );
+	ui->spinLineHeight->setValue( s.value("line/height").toInt() );
+	ui->spinLineMinDistPool->setValue( s.value("line/mindistpool").toInt() );
+
+	// save crane
+	ui->spinLineCraneHorizMin->setValue( s.value( "crane/hmin").toFloat() );
+	ui->spinLineCraneHorizMax->setValue( s.value( "crane/hmax").toFloat() );
+	ui->spinLineCraneVertMax->setValue( s.value( "crane/vmax").toFloat() );
+	ui->spinLineCraneVertMin->setValue( s.value( "crane/vmin").toFloat() );
+
+	// save all pools
+	int count = s.value( "crane/pools").toInt();
+
+	for( int i = 0; i < count; i ++ )
+	{
+		QString path = QString("pool%1/").arg(i);
+		mLine->addPool( (Pool::Type) s.value(path + "type").toInt(), s.value(path + "dist").toFloat() );
+	}
+
+	// fill pool types
+	for( int i = Pool::Type::None; i < Pool::Type::Last; i ++ )
+		ui->comboLinePoolType->addItem(Pool::mSolutionNames[i]);
+}
+
+
+////////////////////////////// MODE
+
+void MainWindow::on_radioConfigModeManif_toggled(bool checked)
+{
+	if( checked )
+	{
+		ui->groupBoxManif->setEnabled(true);
+		ui->groupBoxLine->setEnabled(false);
+		ui->groupBoxSecurity->setEnabled(false);
+	}
+}
+
+void MainWindow::on_radioConfigModeLine_toggled(bool checked)
+{
+	if( checked )
+	{
+		ui->groupBoxManif->setEnabled(false);
+		ui->groupBoxLine->setEnabled(true);
+		ui->groupBoxSecurity->setEnabled(false);
+	}
+}
+
+void MainWindow::on_radioConfigManifSecurity_toggled(bool checked)
+{
+	if( checked )
+	{
+		ui->groupBoxManif->setEnabled(false);
+		ui->groupBoxLine->setEnabled(false);
+		ui->groupBoxSecurity->setEnabled(true);
+	}
+}
+
+////////////////////////////// LINE
+
+void MainWindow::on_btnLineSave_clicked()
+{
+	QSettings s(SETTINGS_LINE_PATH);
+
+	// save line params
+	s.setValue("line/length", ui->spinLineLength->value());
+	s.setValue("line/height", ui->spinLineHeight->value());
+	s.setValue("line/mindistpool", ui->spinLineMinDistPool->value());
+
+	// save crane
+	s.setValue( "crane/hmin", ui->spinLineCraneHorizMin->value());
+	s.setValue( "crane/hmax", ui->spinLineCraneHorizMax->value());
+	s.setValue( "crane/vmax", ui->spinLineCraneVertMax->value());
+	s.setValue( "crane/vmin", ui->spinLineCraneVertMin->value());
+
+	// save all pools
+	s.setValue( "crane/pools", mLine->poolsCount());
+
+	for( int i = 0; i < mLine->poolsCount(); i ++ )
+	{
+		QString path = QString("pool%1/").arg(i);
+		s.setValue( path + "dist", mLine->pool(i)->distance());
+		s.setValue( path + "type", mLine->pool(i)->type());
+	}
+
+	if( s.isWritable() )
+	{
+		s.sync();
+		gMainWindow->msgInfo("Линията е запазена успешно!");
+	}
+	else
+		gMainWindow->msgError("Линията не може да бъде запазена!");
+}
+
+void MainWindow::on_btnLinePoolAdd_clicked()
+{
+	mLine->selectPool(mLine->addPool((Pool::Type)ui->comboLinePoolType->currentIndex(), ui->spinLinePoolDist->value()));
+}
+
+void MainWindow::on_btnLinePoolRemove_clicked()
+{
+	if( !mLine->poolsCount() )
+	{
+		gMainWindow->msgError("В поточната линия няма дообавени вани.");
+		return;
+	}
+
+	int index = mLine->selectedPool();
+	if( index < 0 )
+	{
+		gMainWindow->msgError("Няма селектирана вана.");
+		return;
+	}
+
+	mLine->removePool(index);
+	gMainWindow->msgInfo("Ваната премахната успешно.");
+
+}
+
+void MainWindow::on_btnLinePoolDistCurrent_clicked()
+{
+
+}
+
+void MainWindow::on_btnLinePoolSave_clicked()
+{
+	ui->spinLinePoolDist->setValue( (int) mLine->cranePos().x() );
+}
+
+////////////////////////////// MANIF
+
+void MainWindow::on_comboManifName_activated(const QString &arg1)
+{
+
+}
+
+void MainWindow::on_btnManifSave_clicked()
+{
+
+}
+
+void MainWindow::on_btnManifPoolSave_clicked()
+{
+
+}
+
+

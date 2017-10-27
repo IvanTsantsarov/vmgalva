@@ -34,7 +34,8 @@ SOURCES += \
     svg.cpp \
     controlelement.cpp \
     serial.cpp \
-    Controller/Arduino/com.cpp
+    Controller/Arduino/com.cpp \
+    mainwindowconfig.cpp
 
 HEADERS += \
         mainwindow.h \

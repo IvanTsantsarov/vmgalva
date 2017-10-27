@@ -2,11 +2,11 @@
 #include <QGraphicsSvgItem>
 #include <QGraphicsSimpleTextItem>
 #include <QGraphicsProxyWidget>
+#include <QFontMetrics>
 
 #include "pool.h"
 #include "svg.h"
-#include "formpool.h"
-#include "defines.h"
+
 
 QString Pool::mSolutionNames[Pool::Type::Last] =
 {
@@ -25,7 +25,7 @@ Pool::Pool(int index, Type type, QPointF pos, QGraphicsScene* scene) :
 	ControlElement(scene)
 {
 	mIndex = index;
-	setType(type);
+
 	mDistance = pos.x();
 
 	mGear = new Svg(":/res/gear.svg", scene);
@@ -37,19 +37,6 @@ Pool::Pool(int index, Type type, QPointF pos, QGraphicsScene* scene) :
 	mGear->setPos( QPointF(pos.x(), pos.y() - r.height() * 0.5f) );
 	mGear->startRotation(8);
 
-	QString note = QString("%1 %2").arg(index+1).arg(typeString(type));
-	QGraphicsSimpleTextItem* text = scene->addSimpleText( note );
-	QFont f = text->font();
-
-	f.setPixelSize(r.height() / 10);
-	text->setFont(f);
-	QFontMetrics fm(f);
-
-	float xpos = r.left() + (r.width() - fm.width(note)) * 0.5f;
-	float ypos = r.bottom() + fm.height();
-
-	text->setPos( mPool->pos().x() + xpos, mPool->pos().y() + ypos );
-
 	// set rectangle from ControlElement
 	r.moveTo(posPool);
 	addSelectionRect(r);
@@ -57,6 +44,17 @@ Pool::Pool(int index, Type type, QPointF pos, QGraphicsScene* scene) :
 	// add Svgs to ControlElement's list
 	addSvg(mPool);
 	addSvg(mGear);
+
+
+	// at last set type
+	mText = scene->addSimpleText("");
+	setType(type);
+}
+
+Pool::~Pool()
+{
+	delete mPool;
+	delete mGear;
 }
 
 void Pool::setPackage(ProductionPackage* package)
@@ -87,4 +85,21 @@ void Pool::setRotation(int rpm)
 QRectF Pool::rect()
 {
 	return mPool->rect();
+}
+
+void Pool::setType(Pool::Type type)
+{
+	mType = type;
+	QString note = QString("%1 %2").arg(index() + 1).arg(typeString(type));
+	mText->setText(note);
+
+	QRectF r = mPool->rect();
+	QFont f = mText->font();
+	f.setPixelSize(r.height() / 8);
+	mText->setFont(f);
+	QFontMetrics fm(f);
+
+	float xpos = r.left() + (r.width() - fm.width(note)) * 0.5f;
+	float ypos = r.bottom() + fm.height();
+	mText->setPos( mPool->pos().x() + xpos, mPool->pos().y() + ypos );
 }

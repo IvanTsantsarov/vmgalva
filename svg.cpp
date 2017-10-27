@@ -17,6 +17,12 @@ Svg::Svg(QString fileName, QGraphicsScene* scene)
 	gMainWindow->registerElementScene(this);
 }
 
+Svg::~Svg()
+{
+	gMainWindow->unregisterElementScene(this);
+	delete mSvgItem;
+}
+
 QPointF Svg::center()
 {
 	QRectF r = mSvgItem->boundingRect();

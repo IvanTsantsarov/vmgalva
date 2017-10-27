@@ -9,15 +9,13 @@
 
 #define PRODUCTION_RPM 6
 
-Line::Line(QGraphicsScene* scene, float floorDistance)
+Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool)
 {
 	mScene = scene;
-	mFloorDistance = floorDistance;
+	mSize = QSize(width, height);
+	mMinDistPool = minDistPool;
+
 	mCrane = new Crane(Crane::Front, QPointF(200, 0), scene);
-
-	for( int i = 0; i < 10; i ++)
-		addPool();
-
 	mSerial = new Serial();
 }
 
@@ -28,19 +26,14 @@ Line::~Line()
 
 int Line::addPool(Pool::Type type, float distance)
 {
-	if( distance < 0)
+	int minDist = mPools.size() ? mPools.last()->distance() + mMinDistPool : mMinDistPool;
+	if( distance < minDist )
 	{
-		if( !mPools.size() )
-			distance = 210;
-		else
-			distance = mPools.size() * mPools[0]->rect().width() + 210;
+		gMainWindow->msgError(QString("Ваната трябва да бъде на минимално разстояние от %1 см!").arg(minDist) );
+		return -1;
 	}
 
-	// mCraneFront->setVisualY(110);
-//	mCraneFront->setVisualX(distance);
-
-
-	Pool* pool = new Pool( mPools.size(), type, QPointF(distance, mFloorDistance), mScene );
+	Pool* pool = new Pool( mPools.size(), type, QPointF(distance, mSize.height()), mScene );
 	mPools.append(pool);
 
 	return mPools.size()-1;
@@ -54,6 +47,15 @@ int Line::addPackage(const uint poolIndex)
 	ProductionPackage* package = new ProductionPackage(mPools[poolIndex]->pos(), mScene);
 	mPackages.append(package);
 	return mIndexPackage ++;
+}
+
+bool Line::removePool(uint index)
+{
+	if(index >= mPools.count())
+		return false;
+
+	delete mPools[index];
+	mPools.removeAt(index);
 }
 
 bool Line::startPool(const uint index, bool isOn)
@@ -85,6 +87,16 @@ bool Line::selectPool(const uint index)
 	mPools[index]->markSelected();
 	return true;
 }
+
+int Line::selectedPool()
+{
+	for( int i = 0; i < mPools.count(); i ++ )
+		if( mPools[i]->isSelected())
+			return i;
+
+	return -1;
+}
+
 
 bool Line::hoverPool(const uint index)
 {
@@ -148,4 +160,9 @@ void Line::updateSerialSetup()
 		gMainWindow->setStatus("Not connected!");
 	else
 		gMainWindow->setStatus("Connected!");
+}
+
+QPointF Line::cranePos()
+{
+	return mCrane->pos();
 }

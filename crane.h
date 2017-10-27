@@ -30,6 +30,7 @@ public:
 	void setVisualY(float y);
 
 	bool isFront(){ return Front == mDistanceType; }
+	QPointF pos(){ return mCurrentPos; }
 
 
 };

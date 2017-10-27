@@ -17,6 +17,7 @@ class Svg
 
 public:
 	Svg(QString fileName, QGraphicsScene* scene);
+	~Svg();
 	QGraphicsSvgItem* item(){ return mSvgItem; }
 	operator QGraphicsSvgItem*() {return mSvgItem; }
 	QPointF center();

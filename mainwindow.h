@@ -1,12 +1,24 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
+#include <QSettings>
 #include <QMainWindow>
 #include <QGraphicsScene>
 #include <QGraphicsView>
 #include <QResizeEvent>
 #include <QTimer>
 #include <QTime>
+
+
+#define APPLICATION_NAME "vmGalva"
+#define APPLICATION_VERSION "1.0"
+
+#define SETTINGS_DIR "settings/"
+#define SETTINGS_LINE_FILE "line.ini"
+#define SETTINGS_LINE_PATH SETTINGS_DIR SETTINGS_LINE_FILE
+
+#define SETTINGS_MANIF_EXT ".ini"
+
 
 namespace Ui {
 class MainWindow;
@@ -68,6 +80,8 @@ class MainWindow : public QMainWindow
 
 	QPointF pointToScene(const QPoint& fromWindow);
 	QPoint pointToWindow(const QPointF& fromScene);
+
+	void setupConfigTab();
 protected:
 	bool event(QEvent *e);
 
@@ -86,21 +100,47 @@ public:
 	int elapsed();
 
 	void registerElementScene(Svg* se);
+	void unregisterElementScene(Svg* se);
 	// void registerControlElement
 
 	void setStatus(QString str, int msec = 3000);
 	void setMarker(QPoint p, bool stayOnScreen = false);
 
+	void msgInfo(const QString& msg);
+	void msgError(const QString& msg);
+	bool msgQuestion(const QString& msg);
+
 private slots:
 	void onUpdate();
 	void onUpdateSerialSetup();
 
-	void on_btnPoolAdd_clicked();
 
+	// CONFIG
 
-	void on_btnPoolRemove_clicked();
 
 	void on_btnClearMarkers_clicked();
+
+	void on_radioConfigModeManif_toggled(bool checked);
+
+	void on_radioConfigModeLine_toggled(bool checked);
+
+	void on_radioConfigManifSecurity_toggled(bool checked);
+
+	void on_btnLineSave_clicked();
+
+	void on_btnLinePoolAdd_clicked();
+
+	void on_btnLinePoolRemove_clicked();
+
+	void on_btnLinePoolDistCurrent_clicked();
+
+	void on_btnLinePoolSave_clicked();
+
+	void on_comboManifName_activated(const QString &arg1);
+
+	void on_btnManifSave_clicked();
+
+	void on_btnManifPoolSave_clicked();
 
 private:
 	Ui::MainWindow *ui;

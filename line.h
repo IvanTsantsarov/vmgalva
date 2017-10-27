@@ -2,6 +2,7 @@
 #define PRODUCTIONLINE_H
 
 #include <QList>
+#include <QVector>
 #include <QTimer>
 
 #include "pool.h"
@@ -16,8 +17,9 @@ class Serial;
 class Line
 {
 	QList<ProductionPackage*> mPackages;
-	QList<Pool*> mPools;
-	float mFloorDistance = 0;
+	QVector<Pool*> mPools;
+	QSize mSize;
+	float mMinDistPool;
 	QGraphicsScene* mScene = nullptr;
 
 	int mIndexPackage = 0;
@@ -27,14 +29,17 @@ class Line
 	Serial* mSerial;
 
 public:
-	Line(QGraphicsScene* scene, float floorDistance);
+	Line(QGraphicsScene* scene, float width, float height, float minDistPool);
 	~Line();
 
 	int addPool(Pool::Type type = Pool::Water, float distance = -1.0f);
 	int addPackage(const uint poolIndex = 0);
 
+	bool removePool(uint index);
+
 	bool startPool(const uint index, bool isOn);
 	bool selectPool(const uint index);
+	int selectedPool();
 	bool hoverPool(const uint index);
 
 	int poolsCount();
@@ -43,6 +48,7 @@ public:
 
 	void update();
 	void updateSerialSetup();
+	QPointF cranePos();
 
 	void commandReady();
 
