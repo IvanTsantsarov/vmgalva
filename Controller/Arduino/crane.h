@@ -13,7 +13,7 @@ class Crane
 		bool mIsManual = false;
 
 #ifdef SIMULATION
-		int mV;
+		float mV;
 #endif
 
 	public:
@@ -28,7 +28,7 @@ class Crane
 			mIsManual = false;
 		}
 
-		void move(char dir)
+		void move(int dir)
 		{
 			mDir = 0;
 			if( dir )
@@ -83,7 +83,7 @@ class Crane
 			}else
 			{
 				mP -= mV;
-				if( mP > mMin ) mP = mMin;
+				if( mP < mMin ) mP = mMin;
 			}
 		}
 	};
@@ -99,8 +99,8 @@ public:
 	float v() { return mV.p(); }
 
 	// manual movement [-1, 0, 1]. Zero is stop
-	void moveH(char dir){ mH.move(dir); }
-	void moveV(char dir){ mV.move(dir); }
+	void moveH(int dir){ mH.move(dir); }
+	void moveV(int dir){ mV.move(dir); }
 
 	void gotoH(float h)	{ mH.move(h); }
 	void gotoV(float v)	{ mV.move(v); }

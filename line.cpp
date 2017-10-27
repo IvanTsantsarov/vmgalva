@@ -133,7 +133,6 @@ void Line::commandReady()
 		break;
 		case CraneH:
 			mCrane->setVisualX( mSerial->toFloat() );
-			gMainWindow->output( QString("%1").arg(mSerial->toFloat()) );
 		break;
 		case CraneV:
 			mCrane->setVisualY( mSerial->toFloat() );
