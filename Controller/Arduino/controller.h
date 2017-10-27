@@ -7,7 +7,6 @@ class SerialPort;
 class Controller
 {
 	bool mIsHello = false;
-	unsigned long mTimeAlive = 0;
 	unsigned long mTimeSendInfo = 0;
 
 	Crane* mCrane = nullptr;

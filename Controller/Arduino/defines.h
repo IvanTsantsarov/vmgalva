@@ -5,7 +5,6 @@
 
 #define BAUDRATE 115200
 
-#define ALIVE_TIMEOUT 3000
 #define SEND_INFO_TIMEOUT 100
 #define LOOP_TIMEOUT 10
 

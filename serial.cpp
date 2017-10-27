@@ -51,3 +51,8 @@ void Serial::sendBuffer()
 {
 	mSerialPort.write(mBuffer, CMD_SIZE);
 }
+
+void Serial::flush()
+{
+	mSerialPort.flush();
+}

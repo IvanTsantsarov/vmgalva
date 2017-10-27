@@ -17,6 +17,7 @@ public:
 	int available();
 	char recieveChar();
 	void sendBuffer();
+	void flush();
 };
 
 #endif // SERIALPORT_H

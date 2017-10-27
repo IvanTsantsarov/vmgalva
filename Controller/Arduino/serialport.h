@@ -19,6 +19,7 @@ public:
 	int available()	{ return Serial.available(); }
 	char recieveChar()	{ return Serial.read();	}
 	void sendBuffer() { Serial.write(mBuffer, CMD_SIZE);	}
+	void flush(){ Serial.flush(); }
 };
 
 

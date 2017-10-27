@@ -36,9 +36,10 @@ void Controller::commandReady()
 			mIsHello = true;
 			mSerial->sendHello(); // send back hello
 
-			simulateStart();
+			// simulateStart();
 			mSerial->sendFloat(Cmd::CraneH, mCrane->h());
 			mSerial->sendFloat(Cmd::CraneV, mCrane->v());
+			mSerial->flush();
 		}
 		break;
 		case CraneGotoH:
@@ -58,8 +59,6 @@ void Controller::commandReady()
 			mSerial->sendError(UnknownCommand);
 			break;
 	}
-
-	mTimeAlive = millis() + ALIVE_TIMEOUT;
 }
 
 
@@ -70,10 +69,6 @@ void Controller::update()
 
 	mCrane->update(mSerial);
 
-
-	if( millis() > mTimeAlive )
-		mIsHello = false;
-
 	if( mIsHello && (millis() > mTimeSendInfo) )
 	{
 		if( mCrane->isMovingH() )
@@ -81,6 +76,9 @@ void Controller::update()
 
 		if( mCrane->isMovingV() )
 			mSerial->sendFloat(Cmd::CraneV, mCrane->v());
+
+		if( mCrane->isMovingH() || mCrane->isMovingV() )
+			mSerial->flush();
 
 		mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
 	}

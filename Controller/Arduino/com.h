@@ -41,6 +41,7 @@ public:
 	virtual int available() = 0;
 	virtual char recieveChar() = 0;
 	virtual void sendBuffer() = 0;
+	virtual void flush() = 0;
 
 
 	void sendCmd(Cmd cmd);
