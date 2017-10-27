@@ -149,17 +149,14 @@ void Line::update()
 	if( !mSerial->isOK())
 		return;
 
-	if( mSerial->update() )
+	while( mSerial->update() )
 		commandReady();
 }
 
 void Line::updateSerialSetup()
 {
 	if( mSerial->isOK() )
-	{
-		mSerial->sendHello();
 		return;
-	}
 
 	if( !mSerial->findCorrect())
 		gMainWindow->setStatus("Not connected!");

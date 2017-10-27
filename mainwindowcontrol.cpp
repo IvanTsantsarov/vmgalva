@@ -39,5 +39,5 @@ void MainWindow::on_btnManualCraneDown_pressed()
 
 void MainWindow::on_btnManualCraneDown_released()
 {
-	mLine->craneMoveH(0);
+	mLine->craneMoveV(0);
 }
