@@ -15,7 +15,7 @@ Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool)
 	mSize = QSize(width, height);
 	mMinDistPool = minDistPool;
 
-	mCrane = new Crane(Crane::Front, QPointF(200, 0), scene);
+	mCrane = new Crane(Crane::Front, QPointF(50, 0), scene);
 	mSerial = new Serial();
 }
 
@@ -51,11 +51,12 @@ int Line::addPackage(const uint poolIndex)
 
 bool Line::removePool(uint index)
 {
-	if(index >= mPools.count())
+	if(index >= (uint) mPools.count())
 		return false;
 
 	delete mPools[index];
 	mPools.removeAt(index);
+	return true;
 }
 
 bool Line::startPool(const uint index, bool isOn)
@@ -130,8 +131,13 @@ void Line::commandReady()
 	{
 		case Hello:
 		break;
-		case CraneH: mCrane->setVisualX( mSerial->toFloat() ); break;
-		case CraneV: mCrane->setVisualY( mSerial->toFloat() ); break;
+		case CraneH:
+			mCrane->setVisualX( mSerial->toFloat() );
+			gMainWindow->output( QString("%1").arg(mSerial->toFloat()) );
+		break;
+		case CraneV:
+			mCrane->setVisualY( mSerial->toFloat() );
+		break;
 		default:
 		break;
 	}
@@ -165,4 +171,14 @@ void Line::updateSerialSetup()
 QPointF Line::cranePos()
 {
 	return mCrane->pos();
+}
+
+void Line::craneMoveH(int dir)
+{
+	mSerial->sendInt(Cmd::CraneMoveH, dir);
+}
+
+void Line::craneMoveV(int dir)
+{
+	mSerial->sendInt(Cmd::CraneMoveV, dir);
 }

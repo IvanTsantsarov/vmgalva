@@ -29,6 +29,8 @@ void Crane::updateSelection()
 
 void Crane::setVisualX(float x)
 {
+	mPosition.setX(x);
+
 	QPointF p = QPointF(x - mCrane->rect().width() * 0.5f, mCrane->pos().y());
 	mCrane->setPos(p);
 	mCraneHook->setPos( QPointF(p.x(), mCraneHook->pos().y()) );
@@ -37,7 +39,11 @@ void Crane::setVisualX(float x)
 
 void Crane::setVisualY(float y)
 {
+	mPosition.setY(y);
+
 	QPointF p = QPointF(mCrane->pos().x(), mCrane->pos().y() + y);
 	mCraneHook->setPos(p);
 	updateSelection();
 }
+
+

@@ -118,6 +118,7 @@ private slots:
 	// CONFIG
 
 
+	//////////////////////////////////////////////////// Configuration
 	void on_btnClearMarkers_clicked();
 
 	void on_radioConfigModeManif_toggled(bool checked);
@@ -136,11 +137,28 @@ private slots:
 
 	void on_btnLinePoolSave_clicked();
 
+	//////////////////////////////////////////////////////// Manifacturing
 	void on_comboManifName_activated(const QString &arg1);
 
 	void on_btnManifSave_clicked();
 
 	void on_btnManifPoolSave_clicked();
+
+	void on_btnManualCraneUp_pressed();
+
+	void on_btnManualCraneUp_released();
+
+	void on_btnManualCraneLeft_pressed();
+
+	void on_btnManualCraneLeft_released();
+
+	void on_btnManualCraneRight_pressed();
+
+	void on_btnManualCraneRight_released();
+
+	void on_btnManualCraneDown_pressed();
+
+	void on_btnManualCraneDown_released();
 
 private:
 	Ui::MainWindow *ui;

@@ -135,12 +135,12 @@ void MainWindow::on_btnLinePoolRemove_clicked()
 
 void MainWindow::on_btnLinePoolDistCurrent_clicked()
 {
-
+	ui->spinLinePoolDist->setValue( (int) mLine->cranePos().x() );
 }
 
 void MainWindow::on_btnLinePoolSave_clicked()
 {
-	ui->spinLinePoolDist->setValue( (int) mLine->cranePos().x() );
+
 }
 
 ////////////////////////////// MANIF

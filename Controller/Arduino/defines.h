@@ -15,7 +15,7 @@
 #define CRANE_MIN_H 100
 #define CRANE_MIN_V 5
 
-#define SIM_CRANE_VH 0.01f
-#define SIM_CRANE_VV 0.01f
+#define SIM_CRANE_VH 0.5f
+#define SIM_CRANE_VV 0.5f
 
 #endif // DEFINES_H

@@ -50,6 +50,11 @@ public:
 	void updateSerialSetup();
 	QPointF cranePos();
 
+	// manual movement
+	// -1, 0, 1
+	void craneMoveH(int dir = 0);
+	void craneMoveV(int dir = 0);
+
 	void commandReady();
 
 };

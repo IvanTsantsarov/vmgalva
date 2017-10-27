@@ -18,7 +18,7 @@ public:
 
 private:
 	DistanceType mDistanceType = Front;
-	QPointF mCurrentPos;
+	QPointF mPosition;
 
 	Svg *mCrane = nullptr, *mCraneHook = nullptr;
 
@@ -30,9 +30,7 @@ public:
 	void setVisualY(float y);
 
 	bool isFront(){ return Front == mDistanceType; }
-	QPointF pos(){ return mCurrentPos; }
-
-
+	QPointF pos() { return mPosition;}
 };
 
 #endif // Crane_H

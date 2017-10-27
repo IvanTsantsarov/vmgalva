@@ -241,3 +241,4 @@ void SceneView::mousePressEvent(QMouseEvent* event)
 {
 	gMainWindow->onSceneMousePress(event);
 }
+

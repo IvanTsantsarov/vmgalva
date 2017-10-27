@@ -37,7 +37,6 @@ void Svg::setX(float distance)
 void Svg::setPos(QPointF pos)
 {
 	mSvgItem->setPos( pos );
-	// mSvgItem->setTransform(QTransform::fromTranslate(pos.x(), pos.y()));
 }
 
 

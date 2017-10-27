@@ -35,7 +35,7 @@ Pool::Pool(int index, Type type, QPointF pos, QGraphicsScene* scene) :
 	QPointF posPool = QPointF(pos.x() - r.width() * 0.5f,  pos.y() - r.height());
 	mPool->setPos( posPool );
 	mGear->setPos( QPointF(pos.x(), pos.y() - r.height() * 0.5f) );
-	mGear->startRotation(8);
+	mGear->rotate(0);
 
 	// set rectangle from ControlElement
 	r.moveTo(posPool);

@@ -10,6 +10,7 @@ class Crane
 	{
 		float mP, mDP, mMax, mMin;
 		int mDir; // -1, 0, 1
+		bool mIsManual = false;
 
 #ifdef SIMULATION
 		int mV;
@@ -23,8 +24,16 @@ class Crane
 		void move(float p)
 		{
 			mDP = p;
-			mDir = 0;
 			mDir =  p > mP ? 1 : -1;
+			mIsManual = false;
+		}
+
+		void move(char dir)
+		{
+			mDir = 0;
+			if( dir )
+				mDir = dir > 0 ? 1 : -1;
+			mIsManual = true;
 		}
 
 		void stop()
@@ -38,6 +47,9 @@ class Crane
 		// returns true if destination is reached
 		bool update()
 		{
+			if( mIsManual )
+				return false;
+
 			if( mDir > 0)
 			{
 				if( mP >= mDP )
@@ -63,6 +75,7 @@ class Crane
 		{
 			if( !mDir )
 				return;
+
 			if( mDir > 0)
 			{
 				mP += mV;
@@ -82,8 +95,12 @@ public:
 		mH(CRANE_MIN_H, CRANE_MAX_H, SIM_CRANE_VH),
 		mV(CRANE_MIN_V, CRANE_MAX_V, SIM_CRANE_VV) { }
 
-	float x() { return mH.p(); }
-	float y() { return mV.p(); }
+	float h() { return mH.p(); }
+	float v() { return mV.p(); }
+
+	// manual movement [-1, 0, 1]. Zero is stop
+	void moveH(char dir){ mH.move(dir); }
+	void moveV(char dir){ mV.move(dir); }
 
 	void gotoH(float h)	{ mH.move(h); }
 	void gotoV(float v)	{ mV.move(v); }
@@ -93,10 +110,11 @@ public:
 		mV.stop();
 	}
 
-	bool isMovingX(){ return mH.isMoving(); }
-	bool isMovingY(){ return mV.isMoving(); }
+	bool isMovingH(){ return mH.isMoving(); }
+	bool isMovingV(){ return mV.isMoving(); }
 
 	bool isMoving(){ return mH.isMoving() && mV.isMoving(); }
+
 
 	void update(SerialPort* serial);
 

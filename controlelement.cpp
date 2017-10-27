@@ -29,6 +29,9 @@ ControlElement::ControlElement(QGraphicsScene* scene)
 ControlElement::~ControlElement()
 {
 	mElements.removeOne(this);
+	if( mSelection )
+		 delete mSelection;
+
 }
 
 void ControlElement::enableMultipleSelection(bool is)
