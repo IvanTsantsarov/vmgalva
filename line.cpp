@@ -128,13 +128,6 @@ void Line::commandReady()
 {
 	switch(mSerial->cmd())
 	{
-		case Hello:
-			// send crane parameters
-			mSerial->sendFloat(Cmd::CraneMinH, mCraneParams.mArea.left());
-			mSerial->sendFloat(Cmd::CraneMaxH, mCraneParams.mArea.right());
-			mSerial->sendFloat(Cmd::CraneMinV, mCraneParams.mArea.top());
-			mSerial->sendFloat(Cmd::CraneMaxV, mCraneParams.mArea.bottom());
-		break;
 		case CraneH: mCrane->setVisualX( mSerial->toFloat() ); break;
 		case CraneV: mCrane->setVisualY( mSerial->toFloat() ); break;
 		case CraneArrivedH: mCrane->onPathNode(true, gMainWindow->msec(), mSerial); break;
@@ -165,7 +158,15 @@ void Line::updateSerialSetup()
 	if( !mSerial->findCorrect())
 		gMainWindow->setStatus("Not connected!");
 	else
+	{
+		// send crane parameters
+		mSerial->sendFloat(Cmd::CraneMinH, mCraneParams.mArea.left());
+		mSerial->sendFloat(Cmd::CraneMaxH, mCraneParams.mArea.right());
+		mSerial->sendFloat(Cmd::CraneMinV, mCraneParams.mArea.top());
+		mSerial->sendFloat(Cmd::CraneMaxV, mCraneParams.mArea.bottom());
+
 		gMainWindow->setStatus("Connected!");
+	}
 }
 
 QPointF Line::cranePos()
@@ -192,7 +193,6 @@ bool Line::cranePick(int fromPool)
 	mCrane->pathGotoV(mCraneParams.mDropV);
 	mCrane->pathGotoH(d);
 	mCrane->pathGotoV(mCraneParams.mLoadV, 5);
-	mCrane->pathStart();
 	return true;
 }
 

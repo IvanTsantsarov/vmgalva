@@ -64,12 +64,6 @@ void Crane::pathGotoV(float p, uint msec)
 	mPath.append(node);
 }
 
-void Crane::pathStart()
-{
-	Q_ASSERT(mPath.count());
-	mPathIndex = 0;
-}
-
 // called when when crane arrived on destination (horizontal or vertical) position
 // and returns true if switched to the next node
 bool Crane::onPathNode(bool isH, uint msec, Serial* serial)
@@ -77,7 +71,7 @@ bool Crane::onPathNode(bool isH, uint msec, Serial* serial)
 	if( !isPath() )
 		return false;
 
-	PathNode& node = mPath[mPathIndex];
+	PathNode& node = *mPathIt;
 	if(node.isH != isH)
 		// ups! recieved signal is not for us...
 		return false;
@@ -99,10 +93,19 @@ bool Crane::onPathNode(bool isH, uint msec, Serial* serial)
 // msec is miliseconds since starting of the program
 void Crane::pathUpdate(ulong msec, Serial* serial)
 {
-	if( !isPath() )
+	if( !mPath.count() )
 		return;
 
-	const PathNode& node = mPath[mPathIndex];
+	if( mPathIt != mPath.begin() )
+	{
+		// start path
+		mPathIt = mPath.begin();
+		const PathNode& node = *mPathIt;
+		serial->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos);
+		return;
+	}
+
+	const PathNode& node = *mPathIt;
 	if( !node.msec )
 		return;
 
@@ -114,17 +117,14 @@ void Crane::pathUpdate(ulong msec, Serial* serial)
 // switch to next movement node
 bool Crane::nextNode(Serial* serial)
 {
-	mPathIndex ++;
+	mPathIt = mPath.erase(mPathIt);
 
 	// if there is no path nodes left - clear the path
-	if(mPathIndex >= mPath.count())
-	{
-		pathClear();
+	if(mPathIt == mPath.end())
 		return true;
-	}
 
 	// send to the controller new command for movement
-	const PathNode& node = mPath[mPathIndex];
+	const PathNode& node = *mPathIt;
 	serial->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos);
 
 	return false;

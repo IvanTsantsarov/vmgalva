@@ -13,7 +13,7 @@ class Crane
 		bool mIsManual = false;
 
 #ifdef SIMULATION
-		float mV;
+		float mV = SIM_CRANE_V;
 #endif
 
 	public:

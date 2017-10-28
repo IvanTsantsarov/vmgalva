@@ -8,7 +8,6 @@
 #define SEND_INFO_TIMEOUT 100
 #define LOOP_TIMEOUT 10
 
-#define SIM_CRANE_VH 0.5f
-#define SIM_CRANE_VV 0.5f
+#define SIM_CRANE_V 0.5f
 
 #endif // DEFINES_H

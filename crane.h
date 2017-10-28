@@ -20,8 +20,7 @@ class Crane : public ControlElement
 
 
 	QList<PathNode> mPath;
-	int mPathIndex = -1; // -1 : path is not started
-
+	QList<PathNode>::iterator mPathIt;
 
 private:
 
@@ -44,13 +43,13 @@ public:
 	void setVisualY(float y);
 
 	// Path functions
-	void pathClear(){ mPath.clear(); mPathIndex = -1; }
+	void pathClear(){ mPath.clear(); }
 	void pathGotoH(float p, uint msec = 0); // add to path a horizontal node, msec is delay on this node
 	void pathGotoV(float p, uint msec = 0); // add to path a vertical node, msec is delay on this node
-	void pathStart(); // starts execution of the path
+
 
 	bool onPathNode(bool isH, uint msec, Serial* serial);
-	inline bool isPath(){ return mPathIndex >= 0; }
+	inline bool isPath(){ return mPathIt != mPath.end(); }
 	void pathUpdate(ulong msec, Serial* serial);
 };
 

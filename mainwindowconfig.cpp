@@ -28,7 +28,7 @@ void MainWindow::setupConfigTab()
 	ui->spinLineCraneVertLoad->setValue( s.value( "crane/vload").toFloat() );
 	ui->spinLineCraneVertEmpty->setValue( s.value( "crane/vempty").toFloat() );
 	ui->spinLineCraneVertDrop->setValue( s.value( "crane/vdrop").toFloat() );
-	ui->spinLineCraneHorizApproach->setValue( s.value( "crane/vappr").toFloat() );
+	ui->spinLineCraneHorizApproach->setValue( s.value( "crane/happr").toFloat() );
 
 	mLine->mCraneParams.mArea = QRectF( QPointF(ui->spinLineCraneHorizMin->value(),ui->spinLineCraneVertMin->value()),
 										QPointF(ui->spinLineCraneHorizMax->value(),ui->spinLineCraneVertMax->value()) );
