@@ -48,9 +48,6 @@ MainWindow::MainWindow(QWidget *parent) :
 	mTimer.start(UPDATE_INTERVAL);
 	mTime.start();
 
-	connect(&mTimer, SIGNAL(timeout()), this, SLOT(onUpdate()) );
-	mTimer.start(UPDATE_INTERVAL);
-
 	connect(&mTimerUpdateSerial, SIGNAL(timeout()), this, SLOT(onUpdateSerialSetup()) );
 	mTimerUpdateSerial.start(UPDATE_INTERVAL_SERIAL_SETUP);
 
@@ -128,6 +125,11 @@ void MainWindow::msgError(const QString& msg)
 bool MainWindow::msgQuestion(const QString& msg)
 {
 	return QMessageBox::Ok == QMessageBox::question(this, APPLICATION_NAME, msg, QMessageBox::Ok | QMessageBox::Cancel);
+}
+
+uint MainWindow::msec()
+{
+	return (uint) mTime.elapsed();
 }
 
 void MainWindow::updateScene()

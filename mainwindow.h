@@ -109,6 +109,7 @@ public:
 	void msgInfo(const QString& msg);
 	void msgError(const QString& msg);
 	bool msgQuestion(const QString& msg);
+	uint msec();
 
 private slots:
 	void onUpdate();

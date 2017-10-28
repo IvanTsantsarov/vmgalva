@@ -44,7 +44,7 @@ class Crane
 
 		inline bool isMoving(){ return (0 != mDir); }
 
-		// returns true if destination is reached
+
 		bool update()
 		{
 			if( mIsManual )

@@ -15,7 +15,7 @@ Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool)
 	mSize = QSize(width, height);
 	mMinDistPool = minDistPool;
 
-	mCrane = new Crane(Crane::Front, QPointF(50, 0), scene);
+	mCrane = new Crane(QPointF(50, 0), scene);
 	mSerial = new Serial();
 }
 
@@ -126,17 +126,14 @@ Pool*Line::pool(const uint index)
 
 void Line::commandReady()
 {
-
 	switch(mSerial->cmd())
 	{
 		case Hello:
 		break;
-		case CraneH:
-			mCrane->setVisualX( mSerial->toFloat() );
-		break;
-		case CraneV:
-			mCrane->setVisualY( mSerial->toFloat() );
-		break;
+		case CraneH: mCrane->setVisualX( mSerial->toFloat() ); break;
+		case CraneV: mCrane->setVisualY( mSerial->toFloat() ); break;
+		case CraneArrivedH: mCrane->onArrived(true, gMainWindow->msec(), mSerial); break;
+		case CraneArrivedV: mCrane->onArrived(false, gMainWindow->msec(), mSerial); break;
 		default:
 		break;
 	}
@@ -148,6 +145,8 @@ void Line::update()
 {
 	if( !mSerial->isOK())
 		return;
+
+	mCrane->update(gMainWindow->msec(), mSerial);
 
 	while( mSerial->update() )
 		commandReady();
