@@ -256,3 +256,8 @@ void SceneView::mousePressEvent(QMouseEvent* event)
 {
 	gMainWindow->onSceneMousePress(event);
 }
+
+void MainWindow::on_btnManualCranePick_clicked()
+{
+	// TODO:
+}

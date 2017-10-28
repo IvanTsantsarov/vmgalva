@@ -167,21 +167,16 @@ void ControlElement::addSvg(Svg* svg)
 }
 
 
-void ControlElement::addSelectionRect(const QRectF& r)
-{
-	Q_ASSERT(mScene);
-	mSelection = mScene->addRect( r );
-}
-
 void ControlElement::updateSelectionRect(const QRectF& r)
 {
 	Q_ASSERT(mScene);
-	if( mSelection )
-	{
+	if( !mSelection )
+		mSelection = mScene->addRect( r );
+	else
 		mSelection->setRect(r);
-		mSelection->setPen(Qt::NoPen);
-		mSelection->setBrush(Qt::NoBrush);
-	}
+
+	mSelection->setPen(Qt::NoPen);
+	mSelection->setBrush(Qt::NoBrush);
 }
 
 

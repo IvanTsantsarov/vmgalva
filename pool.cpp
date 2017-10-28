@@ -102,9 +102,5 @@ void Pool::setDistance(float distance)
 	mGear->setPos( QPointF(mPos.x(), mPos.y() - r.height() * 0.5f) );
 	mGear->rotate(0);
 	r.moveTo(posPool);
-
-	if( !hasSelectionRect())
-		addSelectionRect(r);
-	else
-		updateSelectionRect(r);
+	updateSelectionRect(r);
 }

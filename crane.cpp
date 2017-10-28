@@ -15,7 +15,6 @@ Crane::Crane(QPointF pos, QGraphicsScene* scene) :
 
 	addSvg(mCrane);
 	addSvg(mCraneHook);
-	addSelectionRect(mCrane->rect());
 	updateSelection();
 }
 

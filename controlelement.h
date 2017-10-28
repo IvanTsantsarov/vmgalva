@@ -78,7 +78,6 @@ protected:
 	// MUST add its members to mSvg list with addSvg()
 	// and set its selection rectangle with setSelectionRect
 	void addSvg(Svg* svg);
-	void addSelectionRect(const QRectF& r);
 	void updateSelectionRect(const QRectF& r);
 };
 
