@@ -17,7 +17,6 @@ Crane::Crane(QPointF pos, QGraphicsScene* scene) :
 	addSvg(mCrane);
 	addSvg(mCraneHook);
 
-
 	mMarker = new SceneMarker;
 	updateVisuals(scene);
 }
@@ -121,7 +120,7 @@ void Crane::pathUpdate(ulong msec, Serial* serial)
 	}
 
 
-	if( !node.msec )
+	if( !node.when )
 		return;
 
 	// if delay expired - move to next path node

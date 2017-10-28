@@ -192,7 +192,7 @@ bool Line::cranePick(int fromPool)
 	mCrane->pathGotoH( mCrane->pos().x() > d ? d + mCraneParams.mApprH : d - mCraneParams.mApprH );
 	mCrane->pathGotoV(mCraneParams.mDropV);
 	mCrane->pathGotoH(d);
-	mCrane->pathGotoV(mCraneParams.mLoadV, 5);
+	mCrane->pathGotoV(mCraneParams.mLoadV, 5000);
 	return true;
 }
 

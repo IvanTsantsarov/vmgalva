@@ -171,12 +171,13 @@ void ControlElement::updateSelectionRect(const QRectF& r)
 {
 	Q_ASSERT(mScene);
 	if( !mSelection )
+	{
 		mSelection = mScene->addRect( r );
+		mSelection->setPen(Qt::NoPen);
+		mSelection->setBrush(Qt::NoBrush);
+	}
 	else
 		mSelection->setRect(r);
-
-	mSelection->setPen(Qt::NoPen);
-	mSelection->setBrush(Qt::NoBrush);
 }
 
 
