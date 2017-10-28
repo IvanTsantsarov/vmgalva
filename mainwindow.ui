@@ -43,7 +43,7 @@
          </sizepolicy>
         </property>
         <property name="currentIndex">
-         <number>1</number>
+         <number>0</number>
         </property>
         <widget class="QWidget" name="tabControl">
          <attribute name="title">
@@ -129,6 +129,13 @@
                 <widget class="QPushButton" name="btnManualCranePick">
                  <property name="text">
                   <string>Вземи от избраната вана</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="btnManualCraneDrop">
+                 <property name="text">
+                  <string>Остави в избраната вана</string>
                  </property>
                 </widget>
                </item>

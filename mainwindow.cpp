@@ -13,7 +13,7 @@
 MainWindow* gMainWindow = nullptr;
 
 #define UPDATE_INTERVAL 10
-#define UPDATE_INTERVAL_SERIAL_SETUP 4000
+#define UPDATE_INTERVAL_SERIAL_SETUP 2000
 
 #define SCENE_SCALE 1.5
 
@@ -240,4 +240,12 @@ void MainWindow::on_btnManualCranePick_clicked()
 		return;
 
 	mLine->cranePick(mSelectedPool->index());
+}
+
+void MainWindow::on_btnManualCraneDrop_clicked()
+{
+	if( !mSelectedPool)
+		return;
+
+	mLine->craneDrop(mSelectedPool->index());
 }
