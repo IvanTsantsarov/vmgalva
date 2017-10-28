@@ -25,6 +25,7 @@ class Crane : public ControlElement
 
 private:
 
+	// crane's tool position
 	QPointF mPosition;
 
 	Svg *mCrane = nullptr, *mCraneHook = nullptr;
@@ -34,19 +35,23 @@ private:
 public:
 	Crane(QPointF pos, QGraphicsScene* scene);
 
+	// returns current position of the crane's tool
+	QPointF pos() { return mPosition;}
+
+	// update visual position of the crane
+	// comming from the controller
 	void setVisualX(float x);
 	void setVisualY(float y);
 
-	QPointF pos() { return mPosition;}
+	// Path functions
+	void pathClear(){ mPath.clear(); mPathIndex = -1; }
+	void pathGotoH(float p, uint msec = 0); // add to path a horizontal node, msec is delay on this node
+	void pathGotoV(float p, uint msec = 0); // add to path a vertical node, msec is delay on this node
+	void pathStart(); // starts execution of the path
 
-	void clearPath(){ mPath.clear(); mPathIndex = -1; }
-	void gotoH(float p, uint msec = 0); // add to path a horizontal node, msec is delay on this node
-	void gotoV(float p, uint msec = 0); // add to path a vertical node, msec is delay on this node
-	void startPath();
-
-	bool onArrived(bool isH, uint msec, Serial* serial);
+	bool onPathNode(bool isH, uint msec, Serial* serial);
 	inline bool isPath(){ return mPathIndex >= 0; }
-	void update(ulong msec, Serial* serial);
+	void pathUpdate(ulong msec, Serial* serial);
 };
 
 #endif // Crane_H

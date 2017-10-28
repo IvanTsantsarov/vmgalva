@@ -22,6 +22,12 @@ enum Cmd
 	Hello = 1, // system is ready, argument is HELLO definition
 	Error, // returns error, argument is error value from "enum Error"
 
+	CraneMinH, // sets crane minimum horizontal distance
+	CraneMaxH, // sets crane maximum horizontal distance
+
+	CraneMinV, // sets crane minimum vertical distance
+	CraneMaxV, // sets crane maximum horizontal distance
+
 	CraneGotoH, // goto horizontal position, argument is position
 	CraneGotoV, // goto vertival position, argument is position
 	CraneArrivedH, // crane arrived at the destination horizontal position

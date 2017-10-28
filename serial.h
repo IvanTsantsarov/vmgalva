@@ -13,6 +13,7 @@ class Serial : public Com
 public:
 	bool findCorrect();
 	bool isOK(){ return mIsOK; }
+	virtual ~Serial(){}
 
 	int available();
 	char recieveChar();

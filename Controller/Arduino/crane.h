@@ -8,8 +8,8 @@ class Crane
 {
 	class Dim
 	{
-		float mP, mDP, mMax, mMin;
-		int mDir; // -1, 0, 1
+		float mP = 0.0f, mDP = 0.0f, mMax = 0.0f, mMin = 0.0f;
+		int mDir = 0; // -1, 0, 1
 		bool mIsManual = false;
 
 #ifdef SIMULATION
@@ -17,8 +17,6 @@ class Crane
 #endif
 
 	public:
-		Dim(float min, float max, float v){ mP = mDP = mMin = min; mMax = max; mDir = 0; mV = v; }
-
 		float p(){ return mP; }
 
 		void move(float p)
@@ -44,7 +42,7 @@ class Crane
 
 		inline bool isMoving(){ return (0 != mDir); }
 
-
+		// returns true if destination is reached
 		bool update()
 		{
 			if( mIsManual )
@@ -86,14 +84,19 @@ class Crane
 				if( mP < mMin ) mP = mMin;
 			}
 		}
+
+		void setMin(float m){ mMin = m; }
+		void setMax(float m){ mMax = m; }
 	};
 
 	Dim mH, mV;
 
 public:
-	Crane() :
-		mH(CRANE_MIN_H, CRANE_MAX_H, SIM_CRANE_VH),
-		mV(CRANE_MIN_V, CRANE_MAX_V, SIM_CRANE_VV) { }
+
+	void setMinH(float h){ mH.setMin(h); }
+	void setMaxH(float h){ mH.setMax(h); }
+	void setMinV(float v){ mV.setMin(v); }
+	void setMaxV(float v){ mV.setMax(v); }
 
 	float h() { return mH.p(); }
 	float v() { return mV.p(); }

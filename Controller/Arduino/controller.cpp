@@ -42,18 +42,15 @@ void Controller::commandReady()
 			mSerial->flush();
 		}
 		break;
-		case CraneGotoH:
-			mCrane->gotoH(mSerial->toFloat());
-		break;
-		case CraneGotoV:
-			mCrane->gotoV(mSerial->toFloat());
-		break;
-		case CraneMoveH:
-			mCrane->moveH(mSerial->toInt());
-		break;
-		case CraneMoveV:
-			mCrane->moveV(mSerial->toInt());
-		break;
+		case CraneGotoH: mCrane->gotoH(mSerial->toFloat()); break;
+		case CraneGotoV: mCrane->gotoV(mSerial->toFloat()); break;
+		case CraneMoveH: mCrane->moveH(mSerial->toInt()); break;
+		case CraneMoveV: mCrane->moveV(mSerial->toInt()); break;
+
+		case CraneMinH: mCrane->setMinH(mSerial->toFloat()); break;
+		case CraneMaxH: mCrane->setMaxH(mSerial->toFloat()); break;
+		case CraneMinV: mCrane->setMinV(mSerial->toFloat()); break;
+		case CraneMaxV: mCrane->setMaxV(mSerial->toFloat()); break;
 
 		default:
 			mSerial->sendError(UnknownCommand);

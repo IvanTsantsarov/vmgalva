@@ -14,18 +14,31 @@ void MainWindow::setupConfigTab()
 	// load settings
 	QSettings s(SETTINGS_LINE_PATH);
 
-	// save line params
+	// loading line params
 	ui->spinLineLength->setValue( s.value("line/length").toInt() );
 	ui->spinLineHeight->setValue( s.value("line/height").toInt() );
 	ui->spinLineMinDistPool->setValue( s.value("line/mindistpool").toInt() );
 
-	// save crane
+	// load crane
 	ui->spinLineCraneHorizMin->setValue( s.value( "crane/hmin").toFloat() );
 	ui->spinLineCraneHorizMax->setValue( s.value( "crane/hmax").toFloat() );
 	ui->spinLineCraneVertMax->setValue( s.value( "crane/vmax").toFloat() );
 	ui->spinLineCraneVertMin->setValue( s.value( "crane/vmin").toFloat() );
 
-	// save all pools
+	ui->spinLineCraneVertLoad->setValue( s.value( "crane/vload").toFloat() );
+	ui->spinLineCraneVertEmpty->setValue( s.value( "crane/vempty").toFloat() );
+	ui->spinLineCraneVertDrop->setValue( s.value( "crane/vdrop").toFloat() );
+	ui->spinLineCraneHorizApproach->setValue( s.value( "crane/vappr").toFloat() );
+
+	mLine->mCraneParams.mArea = QRectF( QPointF(ui->spinLineCraneHorizMin->value(),ui->spinLineCraneVertMin->value()),
+										QPointF(ui->spinLineCraneHorizMax->value(),ui->spinLineCraneVertMax->value()) );
+
+	mLine->mCraneParams.mDropV = ui->spinLineCraneVertDrop->value();
+	mLine->mCraneParams.mEmptyV = ui->spinLineCraneVertEmpty->value();
+	mLine->mCraneParams.mLoadV = ui->spinLineCraneVertLoad->value();
+
+
+	// load all pools
 	int count = s.value( "crane/pools").toInt();
 
 	for( int i = 0; i < count; i ++ )
@@ -88,6 +101,11 @@ void MainWindow::on_btnLineSave_clicked()
 	s.setValue( "crane/hmax", ui->spinLineCraneHorizMax->value());
 	s.setValue( "crane/vmax", ui->spinLineCraneVertMax->value());
 	s.setValue( "crane/vmin", ui->spinLineCraneVertMin->value());
+
+	s.setValue( "crane/happr", ui->spinLineCraneHorizApproach->value());
+	s.setValue( "crane/vload", ui->spinLineCraneVertLoad->value());
+	s.setValue( "crane/vempty", ui->spinLineCraneVertEmpty->value());
+	s.setValue( "crane/vdrop", ui->spinLineCraneVertDrop->value());
 
 	// save all pools
 	s.setValue( "crane/pools", mLine->poolsCount());

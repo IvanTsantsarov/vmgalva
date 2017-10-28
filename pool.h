@@ -33,7 +33,6 @@ public:
 private:
 
 
-
 	int mIndex = -1;
 	Operation mOperation = Operation::None;
 	QPoint mPos;

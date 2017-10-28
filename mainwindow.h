@@ -167,6 +167,8 @@ private slots:
 
 
 
+	void on_btnManualCranePick_clicked();
+
 private:
 	Ui::MainWindow *ui;
 

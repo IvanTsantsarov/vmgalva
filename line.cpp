@@ -117,7 +117,7 @@ int Line::packagesCount()
 	return mPackages.size();
 }
 
-Pool*Line::pool(const uint index)
+Pool* Line::pool(const uint index)
 {
 	if( index > (uint)mPools.size() )
 		return nullptr;
@@ -129,11 +129,16 @@ void Line::commandReady()
 	switch(mSerial->cmd())
 	{
 		case Hello:
+			// send crane parameters
+			mSerial->sendFloat(Cmd::CraneMinH, mCraneParams.mArea.left());
+			mSerial->sendFloat(Cmd::CraneMaxH, mCraneParams.mArea.right());
+			mSerial->sendFloat(Cmd::CraneMinV, mCraneParams.mArea.top());
+			mSerial->sendFloat(Cmd::CraneMaxV, mCraneParams.mArea.bottom());
 		break;
 		case CraneH: mCrane->setVisualX( mSerial->toFloat() ); break;
 		case CraneV: mCrane->setVisualY( mSerial->toFloat() ); break;
-		case CraneArrivedH: mCrane->onArrived(true, gMainWindow->msec(), mSerial); break;
-		case CraneArrivedV: mCrane->onArrived(false, gMainWindow->msec(), mSerial); break;
+		case CraneArrivedH: mCrane->onPathNode(true, gMainWindow->msec(), mSerial); break;
+		case CraneArrivedV: mCrane->onPathNode(false, gMainWindow->msec(), mSerial); break;
 		default:
 		break;
 	}
@@ -146,7 +151,7 @@ void Line::update()
 	if( !mSerial->isOK())
 		return;
 
-	mCrane->update(gMainWindow->msec(), mSerial);
+	mCrane->pathUpdate(gMainWindow->msec(), mSerial);
 
 	while( mSerial->update() )
 		commandReady();
@@ -176,4 +181,40 @@ void Line::craneMoveH(int dir)
 void Line::craneMoveV(int dir)
 {
 	mSerial->sendInt(Cmd::CraneMoveV, dir);
+}
+
+bool Line::cranePick(int fromPool)
+{
+	Q_ASSERT( pool(fromPool) );
+	float d = pool(fromPool)->distance();
+
+	mCrane->pathGotoH( mCrane->pos().x() > d ? d + mCraneParams.mApprH : d - mCraneParams.mApprH );
+	mCrane->pathGotoV(mCraneParams.mDropV);
+	mCrane->pathGotoH(d);
+	mCrane->pathGotoV(mCraneParams.mLoadV, 5);
+	mCrane->pathStart();
+	return true;
+}
+
+bool Line::craneDrop(int atPool, int nextPool)
+{
+	Q_ASSERT( pool(atPool) );
+	float d = pool(atPool)->distance();
+
+	mCrane->pathGotoH(d);
+	mCrane->pathGotoV(mCraneParams.mDropV);
+
+	float dnext;
+	if( nextPool < 0 )
+	{
+		dnext = mCraneParams.mArea.center().x();
+	}else
+	{
+		Q_ASSERT( pool(nextPool) );
+		dnext = pool(nextPool)->distance();
+	}
+
+	mCrane->pathGotoH( dnext > d ? d + mCraneParams.mApprH : d - mCraneParams.mApprH);
+	mCrane->pathGotoV( mCraneParams.mEmptyV );
+	return true;
 }

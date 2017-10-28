@@ -259,5 +259,8 @@ void SceneView::mousePressEvent(QMouseEvent* event)
 
 void MainWindow::on_btnManualCranePick_clicked()
 {
-	// TODO:
+	if( !mSelectedPool)
+		return;
+
+	mLine->cranePick(mSelectedPool->index());
 }

@@ -8,12 +8,6 @@
 #define SEND_INFO_TIMEOUT 100
 #define LOOP_TIMEOUT 10
 
-#define CRANE_MAX_H 2200
-#define CRANE_MAX_V 130
-
-#define CRANE_MIN_H 100
-#define CRANE_MIN_V 5
-
 #define SIM_CRANE_VH 0.5f
 #define SIM_CRANE_VV 0.5f
 

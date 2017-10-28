@@ -43,7 +43,7 @@
          </sizepolicy>
         </property>
         <property name="currentIndex">
-         <number>1</number>
+         <number>0</number>
         </property>
         <widget class="QWidget" name="tabControl">
          <attribute name="title">
@@ -119,6 +119,17 @@
                    <layout class="QGridLayout" name="gridLayout"/>
                   </item>
                  </layout>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_8">
+               <item>
+                <widget class="QPushButton" name="btnManualCranePick">
+                 <property name="text">
+                  <string>Вземи от избраната вана</string>
+                 </property>
                 </widget>
                </item>
               </layout>
@@ -280,23 +291,27 @@
                  <item>
                   <layout class="QVBoxLayout" name="verticalLayout_5">
                    <item>
-                    <widget class="QPushButton" name="btnManifSave_2">
-                     <property name="text">
-                      <string>Ново производство</string>
-                     </property>
-                    </widget>
+                    <layout class="QHBoxLayout" name="horizontalLayout_9">
+                     <item>
+                      <widget class="QPushButton" name="btnManifSave_2">
+                       <property name="text">
+                        <string>Ново производство</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QPushButton" name="btnManifSave">
+                       <property name="text">
+                        <string>Запази производство</string>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
                    </item>
                    <item>
                     <widget class="QComboBox" name="comboManifName">
                      <property name="editable">
                       <bool>false</bool>
-                     </property>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QPushButton" name="btnManifSave">
-                     <property name="text">
-                      <string>Запази производство</string>
                      </property>
                     </widget>
                    </item>
@@ -311,6 +326,12 @@
                       </item>
                       <item row="1" column="1">
                        <widget class="QTimeEdit" name="timeManifPoolDuration">
+                        <property name="toolTip">
+                         <string/>
+                        </property>
+                        <property name="statusTip">
+                         <string>Престоя е в мин:сек</string>
+                        </property>
                         <property name="displayFormat">
                          <string>mm:ss</string>
                         </property>
@@ -334,16 +355,6 @@
                        <widget class="QLabel" name="label_2">
                         <property name="text">
                          <string>Престой:</string>
-                        </property>
-                        <property name="alignment">
-                         <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                        </property>
-                       </widget>
-                      </item>
-                      <item row="1" column="2">
-                       <widget class="QLabel" name="label_9">
-                        <property name="text">
-                         <string>мин:сек</string>
                         </property>
                         <property name="alignment">
                          <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -467,6 +478,16 @@
                       <string>Кран</string>
                      </property>
                      <layout class="QGridLayout" name="gridLayout_5">
+                      <item row="1" column="5">
+                       <widget class="QLabel" name="label_17">
+                        <property name="text">
+                         <string>Празен</string>
+                        </property>
+                        <property name="alignment">
+                         <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                        </property>
+                       </widget>
+                      </item>
                       <item row="0" column="0">
                        <layout class="QGridLayout" name="gridLayout_4">
                         <item row="0" column="0">
@@ -525,6 +546,76 @@
                        <widget class="QSpinBox" name="spinLineCraneHorizMax">
                         <property name="enabled">
                          <bool>true</bool>
+                        </property>
+                       </widget>
+                      </item>
+                      <item row="0" column="3">
+                       <widget class="QLabel" name="label_18">
+                        <property name="text">
+                         <string>Заход</string>
+                        </property>
+                        <property name="alignment">
+                         <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                        </property>
+                       </widget>
+                      </item>
+                      <item row="1" column="8">
+                       <widget class="QSpinBox" name="spinLineCraneVertDrop">
+                        <property name="maximum">
+                         <number>1000</number>
+                        </property>
+                        <property name="value">
+                         <number>0</number>
+                        </property>
+                       </widget>
+                      </item>
+                      <item row="0" column="4">
+                       <widget class="QSpinBox" name="spinLineCraneHorizApproach">
+                        <property name="maximum">
+                         <number>1000</number>
+                        </property>
+                        <property name="value">
+                         <number>0</number>
+                        </property>
+                       </widget>
+                      </item>
+                      <item row="1" column="4">
+                       <widget class="QSpinBox" name="spinLineCraneVertLoad">
+                        <property name="maximum">
+                         <number>1000</number>
+                        </property>
+                        <property name="value">
+                         <number>0</number>
+                        </property>
+                       </widget>
+                      </item>
+                      <item row="1" column="6">
+                       <widget class="QSpinBox" name="spinLineCraneVertEmpty">
+                        <property name="maximum">
+                         <number>1000</number>
+                        </property>
+                        <property name="value">
+                         <number>0</number>
+                        </property>
+                       </widget>
+                      </item>
+                      <item row="1" column="3">
+                       <widget class="QLabel" name="label_16">
+                        <property name="text">
+                         <string>Tовар:</string>
+                        </property>
+                        <property name="alignment">
+                         <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                        </property>
+                       </widget>
+                      </item>
+                      <item row="1" column="7">
+                       <widget class="QLabel" name="label_19">
+                        <property name="text">
+                         <string>Ост.</string>
+                        </property>
+                        <property name="alignment">
+                         <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
                         </property>
                        </widget>
                       </item>
@@ -781,19 +872,6 @@
                  </item>
                 </layout>
                </widget>
-              </item>
-              <item>
-               <spacer name="horizontalSpacer">
-                <property name="orientation">
-                 <enum>Qt::Horizontal</enum>
-                </property>
-                <property name="sizeHint" stdset="0">
-                 <size>
-                  <width>40</width>
-                  <height>20</height>
-                 </size>
-                </property>
-               </spacer>
               </item>
              </layout>
             </item>

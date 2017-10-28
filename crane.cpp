@@ -46,7 +46,7 @@ void Crane::setVisualY(float y)
 	updateSelection();
 }
 
-void Crane::gotoH(float p, uint msec)
+void Crane::pathGotoH(float p, uint msec)
 {
 	PathNode node;
 	node.isH = true;
@@ -55,7 +55,7 @@ void Crane::gotoH(float p, uint msec)
 	mPath.append(node);
 }
 
-void Crane::gotoV(float p, uint msec)
+void Crane::pathGotoV(float p, uint msec)
 {
 	PathNode node;
 	node.isH = false;
@@ -64,33 +64,40 @@ void Crane::gotoV(float p, uint msec)
 	mPath.append(node);
 }
 
-void Crane::startPath()
+void Crane::pathStart()
 {
 	Q_ASSERT(mPath.count());
 	mPathIndex = 0;
 }
 
-bool Crane::onArrived(bool isH, uint msec, Serial* serial)
+// called when when crane arrived on destination (horizontal or vertical) position
+// and returns true if switched to the next node
+bool Crane::onPathNode(bool isH, uint msec, Serial* serial)
 {
 	if( !isPath() )
 		return false;
 
 	PathNode& node = mPath[mPathIndex];
 	if(node.isH != isH)
+		// ups! recieved signal is not for us...
 		return false;
 
 
+	// if there is no delay on this position
+	// move to next
 	if( !node.msec )
 	{
 		nextNode(serial);
 		return true;
 	}
 
+	// calculate when delay will expire
 	node.when = node.msec + msec;
 	return false;
 }
 
-void Crane::update(ulong msec, Serial* serial)
+// msec is miliseconds since starting of the program
+void Crane::pathUpdate(ulong msec, Serial* serial)
 {
 	if( !isPath() )
 		return;
@@ -99,23 +106,27 @@ void Crane::update(ulong msec, Serial* serial)
 	if( !node.msec )
 		return;
 
+	// if delay expired - move to next path node
 	if( msec >= node.when )
 		nextNode(serial);
 }
 
-
+// switch to next movement node
 bool Crane::nextNode(Serial* serial)
 {
 	mPathIndex ++;
+
+	// if there is no path nodes left - clear the path
 	if(mPathIndex >= mPath.count())
 	{
-		clearPath();
+		pathClear();
 		return true;
 	}
 
+	// send to the controller new command for movement
 	const PathNode& node = mPath[mPathIndex];
-
 	serial->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos);
+
 	return false;
 }
 
