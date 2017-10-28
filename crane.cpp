@@ -4,7 +4,8 @@
 
 
 Crane::Crane(QPointF pos, QGraphicsScene* scene) :
-	ControlElement(scene)
+	ControlElement(scene, ControlElement::Crane)
+
 {
 	mCrane = new Svg(":/res/crane.svg", scene);
 	mCraneHook = new Svg(":/res/crane_hook.svg", scene);

@@ -32,7 +32,7 @@ public:
 	Line(QGraphicsScene* scene, float width, float height, float minDistPool);
 	~Line();
 
-	int addPool(Pool::Type type = Pool::Water, float distance = -1.0f);
+	int addPool(Pool::Operation op = Pool::Water, float distance = -1.0f);
 	int addPackage(const uint poolIndex = 0);
 
 	bool removePool(uint index);

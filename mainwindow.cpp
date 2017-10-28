@@ -12,7 +12,7 @@
 MainWindow* gMainWindow = nullptr;
 
 #define UPDATE_INTERVAL 100
-#define UPDATE_INTERVAL_SERIAL_SETUP 2000
+#define UPDATE_INTERVAL_SERIAL_SETUP 4000
 
 #define MARKER_SIZE 10
 #define MARKER_SIZE_HALF (MARKER_SIZE/2)
@@ -41,7 +41,7 @@ MainWindow::MainWindow(QWidget *parent) :
 	mScene.addRect(0, 0, w, h);
 
 	// create line
-	mLine = new Line(&mScene, w, h, s.value("line/minpooldist").toFloat());
+	mLine = new Line(&mScene, w, h, s.value("line/mindistpool").toFloat());
 
 	// setup timers
 	connect(&mTimer, SIGNAL(timeout()), this, SLOT(onUpdate()) );
@@ -150,7 +150,20 @@ void MainWindow::onSceneMousePress(QMouseEvent* mouseEvent)
 		setMarker(p, true);
 
 	if( mouseEvent->button() == Qt::LeftButton )
-		ControlElement::onMousePress( pointToScene(mouseEvent->pos()) );
+	{
+		ControlElement* e = ControlElement::onMousePress( pointToScene(mouseEvent->pos()) );
+		if( e )
+		{
+			if( e->isPool() )
+			{
+				mSelectedPool = (Pool*)e;
+				ui->spinLinePoolDist->setValue( mSelectedPool->distance() );
+				ui->comboLinePoolOp->setCurrentIndex( (int)mSelectedPool->operation() );
+				ui->groupBoxLinePool->setTitle( QString("Вана %1").arg(mSelectedPool->index() + 1) );
+			}else
+				mSelectedPool = nullptr;
+		}
+	}
 }
 
 QPointF MainWindow::pointToScene(const QPoint& fromWindow)
@@ -243,4 +256,3 @@ void SceneView::mousePressEvent(QMouseEvent* event)
 {
 	gMainWindow->onSceneMousePress(event);
 }
-

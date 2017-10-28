@@ -20,8 +20,9 @@
 ControlElement::SelectionMode ControlElement::mSelectionMode = ControlElement::Single;
 QList<ControlElement*> ControlElement::mElements;
 
-ControlElement::ControlElement(QGraphicsScene* scene)
+ControlElement::ControlElement(QGraphicsScene* scene, Type type)
 {
+	mType = type;
 	mScene = scene;
 	mElements.append(this);
 }
@@ -170,39 +171,45 @@ void ControlElement::addSelectionRect(const QRectF& r)
 {
 	Q_ASSERT(mScene);
 	mSelection = mScene->addRect( r );
-	mSelection->setPen(Qt::NoPen);
-	mSelection->setBrush(Qt::NoBrush);
 }
 
 void ControlElement::updateSelectionRect(const QRectF& r)
 {
 	Q_ASSERT(mScene);
 	if( mSelection )
+	{
 		mSelection->setRect(r);
+		mSelection->setPen(Qt::NoPen);
+		mSelection->setBrush(Qt::NoBrush);
+	}
 }
 
 
 
-void ControlElement::onMouseMove(const QPointF& pt)
+ControlElement* ControlElement::onMouseMove(const QPointF& pt)
 {
 	foreach(ControlElement* e, ControlElement::mElements)
 	{
 		if( e->isPointInside(pt) )
 		{
 			e->markHover(true);
-			return;
+			return e;
 		}
 	}
+
+	return nullptr;
 }
 
-void ControlElement::onMousePress(const QPointF& pt)
+ControlElement* ControlElement::onMousePress(const QPointF& pt)
 {
 	foreach(ControlElement* e, ControlElement::mElements)
 	{
 		if( e->isPointInside(pt) )
 		{
 			e->markSelected(true);
-			return;
+			return e;
 		}
 	}
+
+	return nullptr;
 }

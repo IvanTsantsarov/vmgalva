@@ -26,6 +26,7 @@ class MainWindow;
 
 class Line;
 class Svg;
+class Pool;
 
 class SceneView : public QGraphicsView
 {
@@ -82,6 +83,9 @@ class MainWindow : public QMainWindow
 	QPoint pointToWindow(const QPointF& fromScene);
 
 	void setupConfigTab();
+
+
+	Pool* mSelectedPool = nullptr;
 protected:
 	bool event(QEvent *e);
 
@@ -136,7 +140,7 @@ private slots:
 
 	void on_btnLinePoolDistCurrent_clicked();
 
-	void on_btnLinePoolSave_clicked();
+	void on_btnLinePoolStore_clicked();
 
 	//////////////////////////////////////////////////////// Manifacturing
 	void on_comboManifName_activated(const QString &arg1);
@@ -160,6 +164,8 @@ private slots:
 	void on_btnManualCraneDown_pressed();
 
 	void on_btnManualCraneDown_released();
+
+
 
 private:
 	Ui::MainWindow *ui;

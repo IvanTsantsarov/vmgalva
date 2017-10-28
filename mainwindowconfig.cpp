@@ -31,12 +31,12 @@ void MainWindow::setupConfigTab()
 	for( int i = 0; i < count; i ++ )
 	{
 		QString path = QString("pool%1/").arg(i);
-		mLine->addPool( (Pool::Type) s.value(path + "type").toInt(), s.value(path + "dist").toFloat() );
+		mLine->addPool( (Pool::Operation) s.value(path + "operation").toInt(), s.value(path + "dist").toFloat() );
 	}
 
 	// fill pool types
-	for( int i = Pool::Type::None; i < Pool::Type::Last; i ++ )
-		ui->comboLinePoolType->addItem(Pool::mSolutionNames[i]);
+	for( int i = Pool::Type::None; i < Pool::Operation::Last; i ++ )
+		ui->comboLinePoolOp->addItem(Pool::mOperationNames[i]);
 }
 
 
@@ -96,7 +96,7 @@ void MainWindow::on_btnLineSave_clicked()
 	{
 		QString path = QString("pool%1/").arg(i);
 		s.setValue( path + "dist", mLine->pool(i)->distance());
-		s.setValue( path + "type", mLine->pool(i)->type());
+		s.setValue( path + "operation", mLine->pool(i)->operation());
 	}
 
 	if( s.isWritable() )
@@ -110,7 +110,7 @@ void MainWindow::on_btnLineSave_clicked()
 
 void MainWindow::on_btnLinePoolAdd_clicked()
 {
-	mLine->selectPool(mLine->addPool((Pool::Type)ui->comboLinePoolType->currentIndex(), ui->spinLinePoolDist->value()));
+	mLine->selectPool(mLine->addPool((Pool::Operation)ui->comboLinePoolOp->currentIndex(), ui->spinLinePoolDist->value()));
 }
 
 void MainWindow::on_btnLinePoolRemove_clicked()
@@ -138,9 +138,13 @@ void MainWindow::on_btnLinePoolDistCurrent_clicked()
 	ui->spinLinePoolDist->setValue( (int) mLine->cranePos().x() );
 }
 
-void MainWindow::on_btnLinePoolSave_clicked()
+void MainWindow::on_btnLinePoolStore_clicked()
 {
-
+	if( mSelectedPool )
+	{
+		mSelectedPool->setOperation( (Pool::Operation) ui->comboLinePoolOp->currentIndex() );
+		mSelectedPool->setDistance( ui->spinLinePoolDist->value() );
+	}
 }
 
 ////////////////////////////// MANIF

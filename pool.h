@@ -16,7 +16,7 @@ class QGraphicsSimpleTextItem;
 class Pool : public ControlElement
 {
 public:
-	enum Type
+	enum Operation
 	{
 		None = 0,
 		Loading,
@@ -32,11 +32,11 @@ public:
 
 private:
 
-	QPoint mPos;
+
 
 	int mIndex = -1;
-	Type mType = Type::None;
-	float mDistance = 0.0f;
+	Operation mOperation = Operation::None;
+	QPoint mPos;
 	ulong mDowntime = 0; // in milliseconds
 	ulong mDowntimeAdd = 0; // additional downtime in milliseconds
 
@@ -47,22 +47,23 @@ private:
 	// QGraphicsProxyWidget* mForm = nullptr;
 
 public:
-	static QString mSolutionNames[Type::Last];
+	static QString mOperationNames[Operation::Last];
 
-	Pool(int index, Type type, QPointF pos, QGraphicsScene* scene);
+	Pool(int index, Operation op, QPointF pos, QGraphicsScene* scene);
 	~Pool();
 
-	void setType(Type type);
+	void setOperation(Operation op);
+	void setDistance(float distance);
 	int index(){ return mIndex; }
 
 	void setPackage(ProductionPackage* package);
 	ProductionPackage* pickPackage();
 	bool hasPackage();
 
-	float distance(){ return mDistance; }
-	Type type(){ return mType; }
+	float distance(){ return mPos.x(); }
+	Operation operation(){ return mOperation; }
 	void setRotation(int rpm);
-	static QString typeString(Type type){ return mSolutionNames[type]; }
+	static QString operationString(Operation op){ return mOperationNames[op]; }
 
 	QPointF pos(){ return mPos; }
 	QRectF rect();

@@ -24,7 +24,7 @@ Line::~Line()
 	delete mSerial;
 }
 
-int Line::addPool(Pool::Type type, float distance)
+int Line::addPool(Pool::Operation op, float distance)
 {
 	int minDist = mPools.size() ? mPools.last()->distance() + mMinDistPool : mMinDistPool;
 	if( distance < minDist )
@@ -33,7 +33,7 @@ int Line::addPool(Pool::Type type, float distance)
 		return -1;
 	}
 
-	Pool* pool = new Pool( mPools.size(), type, QPointF(distance, mSize.height()), mScene );
+	Pool* pool = new Pool( mPools.size(), op, QPointF(distance, mSize.height()), mScene );
 	mPools.append(pool);
 
 	return mPools.size()-1;

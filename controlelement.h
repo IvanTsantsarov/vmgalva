@@ -17,6 +17,16 @@ class ControlElement
 		Multiple
 	};
 
+public:
+	enum Type
+	{
+		None = 0,
+		Pool = 1,
+		Crane = 2
+	};
+
+private:
+	Type mType = Type::None;
 
 	bool mIsHover = false;
 	bool mIsSelected = false;
@@ -33,9 +43,12 @@ class ControlElement
 	QGraphicsScene* mScene = nullptr;
 
 public:
-	ControlElement(QGraphicsScene* scene);
+	ControlElement(QGraphicsScene* scene, Type type);
 	~ControlElement();
 
+	Type type(){ return mType; }
+	bool isCrane(){ return mType == Type::Crane; }
+	bool isPool(){ return mType == Type::Pool; }
 	static void enableMultipleSelection(bool is = true);
 	static void enableDoubleSelection(bool is = true);
 	static uint selectedCount();
@@ -55,8 +68,10 @@ public:
 
 	bool isPointInside(const QPointF& pt);
 
-	static void onMouseMove(const QPointF& pt);
-	static void onMousePress(const QPointF& pt);
+	static ControlElement* onMouseMove(const QPointF& pt);
+	static ControlElement* onMousePress(const QPointF& pt);
+
+	bool hasSelectionRect(){ return mSelection != nullptr; }
 
 protected:
 	// each inherited class of Element control class

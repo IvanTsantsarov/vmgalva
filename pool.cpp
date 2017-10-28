@@ -8,7 +8,7 @@
 #include "svg.h"
 
 
-QString Pool::mSolutionNames[Pool::Type::Last] =
+QString Pool::mOperationNames[Pool::Operation::Last] =
 {
 	"Празен",
 	"Зареждане",
@@ -21,34 +21,23 @@ QString Pool::mSolutionNames[Pool::Type::Last] =
 	"Цинк"
 };
 
-Pool::Pool(int index, Type type, QPointF pos, QGraphicsScene* scene) :
-	ControlElement(scene)
+Pool::Pool(int index, Operation op, QPointF pos, QGraphicsScene* scene) :
+	ControlElement(scene, ControlElement::Pool)
 {
-	mIndex = index;
-
-	mDistance = pos.x();
-
 	mGear = new Svg(":/res/gear.svg", scene);
 	mPool = new Svg(":/res/pool.svg", scene);
 
-	QRectF r = mPool->rect();
-	QPointF posPool = QPointF(pos.x() - r.width() * 0.5f,  pos.y() - r.height());
-	mPool->setPos( posPool );
-	mGear->setPos( QPointF(pos.x(), pos.y() - r.height() * 0.5f) );
-	mGear->rotate(0);
-
-	// set rectangle from ControlElement
-	r.moveTo(posPool);
-	addSelectionRect(r);
+	mIndex = index;
+	mPos.setY( pos.y() );
+	setDistance( pos.x() );
 
 	// add Svgs to ControlElement's list
 	addSvg(mPool);
 	addSvg(mGear);
 
-
 	// at last set type
 	mText = scene->addSimpleText("");
-	setType(type);
+	setOperation(op);
 }
 
 Pool::~Pool()
@@ -87,19 +76,35 @@ QRectF Pool::rect()
 	return mPool->rect();
 }
 
-void Pool::setType(Pool::Type type)
+void Pool::setOperation(Pool::Operation op)
 {
-	mType = type;
-	QString note = QString("%1 %2").arg(index() + 1).arg(typeString(type));
+	mOperation = op;
+	QString note = QString("%1 %2").arg(index() + 1).arg(operationString(op));
 	mText->setText(note);
 
 	QRectF r = mPool->rect();
 	QFont f = mText->font();
-	f.setPixelSize(r.height() / 8);
+	f.setPixelSize(r.height() / 6);
 	mText->setFont(f);
 	QFontMetrics fm(f);
 
 	float xpos = r.left() + (r.width() - fm.width(note)) * 0.5f;
 	float ypos = r.bottom() + fm.height();
 	mText->setPos( mPool->pos().x() + xpos, mPool->pos().y() + ypos );
+}
+
+void Pool::setDistance(float distance)
+{
+	mPos.setX(distance);
+	QRectF r = mPool->rect();
+	QPointF posPool = QPointF(mPos.x() - r.width() * 0.5f,  mPos.y() - r.height());
+	mPool->setPos( posPool );
+	mGear->setPos( QPointF(mPos.x(), mPos.y() - r.height() * 0.5f) );
+	mGear->rotate(0);
+	r.moveTo(posPool);
+
+	if( !hasSelectionRect())
+		addSelectionRect(r);
+	else
+		updateSelectionRect(r);
 }
