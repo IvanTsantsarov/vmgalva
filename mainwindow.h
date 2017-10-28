@@ -27,6 +27,7 @@ class MainWindow;
 class Line;
 class Svg;
 class Pool;
+class SceneMarker;
 
 class SceneView : public QGraphicsView
 {
@@ -40,24 +41,6 @@ protected:
 	void mousePressEvent( QMouseEvent* event );
 };
 
-
-struct SceneMarker
-{
-	QGraphicsSimpleTextItem *t;
-	QGraphicsLineItem* hl;
-	QGraphicsLineItem* vl;
-
-	void null()
-	{
-		t = nullptr;
-		hl = nullptr;
-		vl = nullptr;
-	}
-	void del();
-
-	SceneMarker(){ null(); }
-	~SceneMarker(){ del(); }
-};
 
 class MainWindow : public QMainWindow
 {
@@ -76,8 +59,8 @@ class MainWindow : public QMainWindow
 	void onSceneMousePress( QMouseEvent * mouseEvent);
 	QGraphicsRectItem* mBackground = nullptr;
 
-	SceneMarker mMarker;
-	QList<SceneMarker> mMarkers;
+	SceneMarker* mMarker = nullptr;
+	QList<SceneMarker*> mMarkers;
 
 	QPointF pointToScene(const QPoint& fromWindow);
 	QPoint pointToWindow(const QPointF& fromScene);

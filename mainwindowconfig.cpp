@@ -36,6 +36,7 @@ void MainWindow::setupConfigTab()
 	mLine->mCraneParams.mDropV = ui->spinLineCraneVertDrop->value();
 	mLine->mCraneParams.mEmptyV = ui->spinLineCraneVertEmpty->value();
 	mLine->mCraneParams.mLoadV = ui->spinLineCraneVertLoad->value();
+	mLine->mCraneParams.mApprH = ui->spinLineCraneHorizApproach->value();
 
 
 	// load all pools

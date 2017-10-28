@@ -5,6 +5,7 @@
 #include "controlelement.h"
 
 class Serial;
+class SceneMarker;
 class Svg;
 class QGraphicsScene;
 
@@ -22,15 +23,17 @@ class Crane : public ControlElement
 	QList<PathNode> mPath;
 	QList<PathNode>::iterator mPathIt;
 
-private:
+	SceneMarker * mMarker = nullptr;
+
 
 	// crane's tool position
 	QPointF mPosition;
 
 	Svg *mCrane = nullptr, *mCraneHook = nullptr;
 
-	void updateSelection();
+	void updateVisuals(QGraphicsScene* scene = nullptr);
 	bool nextNode(Serial* serial);
+	bool mIsPathFinished = true;
 public:
 	Crane(QPointF pos, QGraphicsScene* scene);
 
@@ -43,7 +46,7 @@ public:
 	void setVisualY(float y);
 
 	// Path functions
-	void pathClear(){ mPath.clear(); }
+	void pathClear(){ mPath.clear(); mIsPathFinished = true; }
 	void pathGotoH(float p, uint msec = 0); // add to path a horizontal node, msec is delay on this node
 	void pathGotoV(float p, uint msec = 0); // add to path a vertical node, msec is delay on this node
 

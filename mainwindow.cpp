@@ -5,19 +5,17 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
+#include "scenemarker.h"
 #include "controlelement.h"
 #include "line.h"
 #include "svg.h"
 
 MainWindow* gMainWindow = nullptr;
 
-#define UPDATE_INTERVAL 100
+#define UPDATE_INTERVAL 10
 #define UPDATE_INTERVAL_SERIAL_SETUP 4000
 
-#define MARKER_SIZE 10
-#define MARKER_SIZE_HALF (MARKER_SIZE/2)
 #define SCENE_SCALE 1.5
-
 
 MainWindow::MainWindow(QWidget *parent) :
 	QMainWindow(parent),
@@ -50,6 +48,8 @@ MainWindow::MainWindow(QWidget *parent) :
 
 	connect(&mTimerUpdateSerial, SIGNAL(timeout()), this, SLOT(onUpdateSerialSetup()) );
 	mTimerUpdateSerial.start(UPDATE_INTERVAL_SERIAL_SETUP);
+
+	mMarker = new SceneMarker;
 
 	// setup tabs
 	setupConfigTab();
@@ -85,31 +85,13 @@ void MainWindow::setMarker(QPoint p, bool stayOnScreen)
 {
 	QPointF ps = pointToScene(p);
 
-	mMarker.del();
-
-	QString text = QString("%1x%2").arg((int)ps.x()).arg((int)ps.y());
-	mMarker.t = mScene.addSimpleText(text);
-	mMarker.hl = mScene.addLine( ps.x() - MARKER_SIZE_HALF, ps.y(), ps.x() + MARKER_SIZE_HALF, ps.y() );
-	mMarker.vl = mScene.addLine( ps.x(), ps.y() - MARKER_SIZE_HALF, ps.x(), ps.y()+ MARKER_SIZE_HALF );
-
-	QFont f = mMarker.t->font();
-	f.setPixelSize(12 * (1.0f / SCENE_SCALE));
-
-	QFontMetrics fm(f);
-	mMarker.t->setFont(f);
-	int w = fm.width(text);
-	int h = fm.height();
-
-	QPoint c = ui->viewScene->rect().center();
-	int ox = p.x() < c.x() ? h : -w;
-	int oy = p.y() < c.y() ? 0 : -h;
-	mMarker.t->setPos( ps + QPointF(ox, oy) );
-
 	if( stayOnScreen )
 	{
-		mMarkers.append(mMarker);
-		mMarker.null();
-	}
+		SceneMarker* marker = new SceneMarker;
+		marker->update(p, ui->viewScene);
+		mMarkers.append(marker);
+	}else
+		mMarker->update(p, ui->viewScene);
 }
 
 void MainWindow::msgInfo(const QString& msg)
@@ -183,7 +165,8 @@ bool MainWindow::event(QEvent* e)
 	{
 		case QEvent::Close:
 		case QEvent::Quit:
-			mMarker.del();
+			if( mMarker)
+				delete mMarker;
 #ifdef QT_DEBUG
 		//setStatus("Closing application is forbidden!");
 		//return true;
@@ -222,17 +205,11 @@ MainWindow::~MainWindow()
 	delete ui;
 }
 
-void SceneMarker::del()
-{
-	if(t) delete t;
-	if(hl) delete hl;
-	if(vl) delete vl;
-	null();
-}
-
-
 void MainWindow::on_btnClearMarkers_clicked()
 {
+	foreach (SceneMarker* marker, mMarkers) {
+		delete marker;
+	}
 	mMarkers.clear();
 }
 

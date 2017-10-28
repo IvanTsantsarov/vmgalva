@@ -1,6 +1,7 @@
 #include "crane.h"
 #include "svg.h"
 #include "serial.h"
+#include "scenemarker.h"
 
 
 Crane::Crane(QPointF pos, QGraphicsScene* scene) :
@@ -15,14 +16,23 @@ Crane::Crane(QPointF pos, QGraphicsScene* scene) :
 
 	addSvg(mCrane);
 	addSvg(mCraneHook);
-	updateSelection();
+
+
+	mMarker = new SceneMarker;
+	updateVisuals(scene);
 }
 
-void Crane::updateSelection()
+void Crane::updateVisuals(QGraphicsScene* scene)
 {
 	QRectF r = mCrane->rect();
 	r.moveTo(mCrane->pos());
 	updateSelectionRect(r);
+
+	if( mMarker )
+	{
+		QRectF r = mCraneHook->rect();
+		mMarker->update( pos() + QPointF(0, r.bottom()), scene );
+	}
 }
 
 
@@ -34,7 +44,7 @@ void Crane::setVisualX(float x)
 	QPointF p = QPointF(x - mCrane->rect().width() * 0.5f, mCrane->pos().y());
 	mCrane->setPos(p);
 	mCraneHook->setPos( QPointF(p.x(), mCraneHook->pos().y()) );
-	updateSelection();
+	updateVisuals();
 }
 
 void Crane::setVisualY(float y)
@@ -43,7 +53,7 @@ void Crane::setVisualY(float y)
 
 	QPointF p = QPointF(mCrane->pos().x(), mCrane->pos().y() + y);
 	mCraneHook->setPos(p);
-	updateSelection();
+	updateVisuals();
 }
 
 void Crane::pathGotoH(float p, uint msec)
@@ -97,15 +107,20 @@ void Crane::pathUpdate(ulong msec, Serial* serial)
 		return;
 
 	if( mPathIt != mPath.begin() )
-	{
-		// start path
 		mPathIt = mPath.begin();
-		const PathNode& node = *mPathIt;
+
+
+	const PathNode& node = *mPathIt;
+	if( mIsPathFinished )
+	{
+		// if path is finished
+		// crane is stopped, so it must started again
+		mIsPathFinished = false;
 		serial->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos);
 		return;
 	}
 
-	const PathNode& node = *mPathIt;
+
 	if( !node.msec )
 		return;
 
@@ -121,7 +136,10 @@ bool Crane::nextNode(Serial* serial)
 
 	// if there is no path nodes left - clear the path
 	if(mPathIt == mPath.end())
+	{
+		mIsPathFinished = true;
 		return true;
+	}
 
 	// send to the controller new command for movement
 	const PathNode& node = *mPathIt;
