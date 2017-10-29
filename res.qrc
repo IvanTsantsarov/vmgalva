@@ -6,5 +6,14 @@
         <file>res/galvaicon.jpg</file>
         <file>res/crane_hook.svg</file>
         <file>res/crane.svg</file>
+        <file>res/pool_blue.svg</file>
+        <file>res/pool_degreasing.svg</file>
+        <file>res/pool_degreasing_electro.svg</file>
+        <file>res/pool_loading.svg</file>
+        <file>res/pool_none.svg</file>
+        <file>res/pool_pickling.svg</file>
+        <file>res/pool_water.svg</file>
+        <file>res/pool_yellow.svg</file>
+        <file>res/pool_zinc.svg</file>
     </qresource>
 </RCC>

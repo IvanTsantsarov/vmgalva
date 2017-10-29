@@ -50,7 +50,10 @@ void MainWindow::setupConfigTab()
 
 	// fill pool types
 	for( int i = Pool::Type::None; i < Pool::Operation::Last; i ++ )
-		ui->comboLinePoolOp->addItem(Pool::mOperationNames[i]);
+	{
+		QString str = Pool::mOperationNames[i];
+		ui->comboLinePoolOp->addItem(str);
+	}
 }
 
 

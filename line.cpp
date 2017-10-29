@@ -189,7 +189,7 @@ bool Line::cranePick(int fromPool)
 	Q_ASSERT( pool(fromPool) );
 	float d = pool(fromPool)->distance();
 
-	mCrane->pathGotoH( mCrane->pos().x() > d ? d + mCraneParams.mApprH : d - mCraneParams.mApprH );
+	mCrane->pathGotoH( d > mCrane->pos().x() ? d - mCraneParams.mApprH : d + mCraneParams.mApprH );
 	mCrane->pathGotoV(mCraneParams.mDropV);
 	mCrane->pathGotoH(d);
 	mCrane->pathGotoV(mCraneParams.mLoadV, 5000);
@@ -208,13 +208,15 @@ bool Line::craneDrop(int atPool, int nextPool)
 	if( nextPool < 0 )
 	{
 		dnext = mCraneParams.mArea.center().x();
+		mCrane->pathGotoH( dnext > d ? d + mCraneParams.mApprH : d - mCraneParams.mApprH);
 	}else
 	{
 		Q_ASSERT( pool(nextPool) );
 		dnext = pool(nextPool)->distance();
+		mCrane->pathGotoH( dnext > d ? dnext - mCraneParams.mApprH : dnext + mCraneParams.mApprH);
 	}
 
-	mCrane->pathGotoH( dnext > d ? d + mCraneParams.mApprH : d - mCraneParams.mApprH);
+
 	mCrane->pathGotoV( mCraneParams.mEmptyV );
 	return true;
 }

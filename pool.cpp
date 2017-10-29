@@ -12,20 +12,48 @@ QString Pool::mOperationNames[Pool::Operation::Last] =
 {
 	"Празен",
 	"Зареждане",
-	"Обезмасляване",
-	"Електрическо обезмасляване"
+	"Обезмасл.",
+	"Ел. обезмасл.",
 	"Вода",
 	"Байц",
-	"Жълто пасивиране",
-	"Синьо пасивиране",
+	"Жълто пас.",
+	"Синьо пас.",
 	"Цинк"
 };
 
 Pool::Pool(int index, Operation op, QPointF pos, QGraphicsScene* scene) :
 	ControlElement(scene, ControlElement::Pool)
 {
-	mGear = new Svg(":/res/gear.svg", scene);
-	mPool = new Svg(":/res/pool.svg", scene);
+
+	QString poolSvgName;
+	bool isGear = true;
+
+	switch(op)
+	{
+		case None: poolSvgName = "pool_none"; isGear = false; break;
+		case Loading: poolSvgName = "pool_loading";  isGear = false; break;
+		case Degreasing: poolSvgName = "pool_degreasing"; break;
+		case DegreasingElectro: poolSvgName = "pool_degreasing_electro"; break;
+		case Water: poolSvgName = "pool_water"; break;
+		case Pickling: poolSvgName = "pool_pickling"; break;
+		case YellowPass: poolSvgName = "pool_yellow"; break;
+		case BluePass: poolSvgName = "pool_blue"; break;
+		case Zinc: poolSvgName = "pool_zinc"; break;
+		default:
+			poolSvgName = "pool.svg"; break;
+		break;
+
+	}
+
+	if( isGear )
+	{
+		mGear = new Svg(":/res/gear.svg", scene);
+		addSvg(mGear);
+		mGear->startRotation(8);
+	}
+
+
+	mPool = new Svg(QString(":/res/%1.svg").arg(poolSvgName), scene);
 
 	mIndex = index;
 	mPos.setY( pos.y() );
@@ -33,7 +61,7 @@ Pool::Pool(int index, Operation op, QPointF pos, QGraphicsScene* scene) :
 
 	// add Svgs to ControlElement's list
 	addSvg(mPool);
-	addSvg(mGear);
+
 
 	// at last set type
 	mText = scene->addSimpleText("");
@@ -43,7 +71,8 @@ Pool::Pool(int index, Operation op, QPointF pos, QGraphicsScene* scene) :
 Pool::~Pool()
 {
 	delete mPool;
-	delete mGear;
+	if( mGear)
+		delete mGear;
 }
 
 void Pool::setPackage(ProductionPackage* package)
@@ -65,6 +94,9 @@ bool Pool::hasPackage()
 
 void Pool::setRotation(int rpm)
 {
+	if( !mGear )
+		return;
+
 	if( rpm )
 		mGear->startRotation(rpm);
 	else
@@ -99,8 +131,11 @@ void Pool::setDistance(float distance)
 	QRectF r = mPool->rect();
 	QPointF posPool = QPointF(mPos.x() - r.width() * 0.5f,  mPos.y() - r.height());
 	mPool->setPos( posPool );
-	mGear->setPos( QPointF(mPos.x(), mPos.y() - r.height() * 0.5f) );
-	mGear->rotate(0);
+	if( mGear )
+	{
+		mGear->setPos( QPointF(mPos.x(), mPos.y() - r.height() * 0.5f) );
+		mGear->rotate(0);
+	}
 	r.moveTo(posPool);
 	updateSelectionRect(r);
 }

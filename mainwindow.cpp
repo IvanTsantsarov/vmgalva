@@ -121,7 +121,9 @@ void MainWindow::updateScene()
 
 void MainWindow::onSceneMouseMove(QMouseEvent* mouseEvent)
 {
-	setMarker(mouseEvent->pos());
+	if( mouseEvent->button() == Qt::RightButton)
+		setMarker(mouseEvent->pos());
+
 	ControlElement::onMouseMove( pointToScene(mouseEvent->pos()) );
 }
 

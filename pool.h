@@ -26,7 +26,7 @@ public:
 		Pickling, // beizen
 		YellowPass,
 		BluePass,
-		Zink,
+		Zinc,
 		Last
 	};
 
