@@ -237,37 +237,3 @@ void SceneView::mousePressEvent(QMouseEvent* event)
 	gMainWindow->onSceneMousePress(event);
 }
 
-void MainWindow::on_btnManualCranePick_clicked()
-{
-	if( !mSelectedPool)
-	{
-		msgError("Няма селектирана вана!");
-		return;
-	}
-
-	if( !mSelectedPool->package() )
-	{
-		msgError("Товаренето невъзножно! Ваната е празна!");
-		return;
-	}
-
-	mLine->cranePick(mSelectedPool->index());
-}
-
-void MainWindow::on_btnManualCraneDrop_clicked()
-{
-	if( !mSelectedPool)
-	{
-		msgError("Няма селектирана вана!");
-		return;
-	}
-
-	if( mSelectedPool->package() )
-	{
-		msgError("Разтоварването невъзможно! Ваната е пълна!");
-		return;
-	}
-
-	mLine->craneDrop(mSelectedPool->index());
-}
-

@@ -101,6 +101,27 @@ void Crane::pathGotoV(float p, Pool* pool, bool isPick, uint msec)
 	mPath.append(node);
 }
 
+bool Crane::pathCheck()
+{
+	for( QList<PathNode>::iterator it = mPath.begin(); it != mPath.end(); it ++)
+	{
+		if( !it->pool )
+			continue;
+
+		if( it->isPick )
+		{
+			if( !it->pool->package() || mPackage )
+				return false;
+		}else
+		{
+			if( it->pool->package() || !mPackage )
+				return false;
+		}
+	}
+
+	return true;
+}
+
 // called when when crane arrived on destination (horizontal or vertical) position
 // and returns true if switched to the next node
 bool Crane::onPathNode(bool isH, uint msec, Serial* serial)

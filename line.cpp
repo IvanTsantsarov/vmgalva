@@ -181,11 +181,13 @@ QPointF Line::cranePos()
 
 void Line::craneMoveH(int dir)
 {
+	mCrane->pathClear();
 	mSerial->sendInt(Cmd::CraneMoveH, dir);
 }
 
 void Line::craneMoveV(int dir)
 {
+	mCrane->pathClear();
 	mSerial->sendInt(Cmd::CraneMoveV, dir);
 }
 
