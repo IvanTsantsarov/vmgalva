@@ -2,11 +2,12 @@
 #include "svg.h"
 #include "serial.h"
 #include "scenemarker.h"
+#include "pool.h"
+#include "package.h"
 
 
 Crane::Crane(QPointF pos, QGraphicsScene* scene) :
-	ControlElement(scene, ControlElement::Crane)
-
+	ControlElement(scene, ControlElement::TCrane)
 {
 	mCrane = new Svg(":/res/crane.svg", scene);
 	mCraneHook = new Svg(":/res/crane_hook.svg", scene);
@@ -21,6 +22,25 @@ Crane::Crane(QPointF pos, QGraphicsScene* scene) :
 	updateVisuals(scene);
 }
 
+bool Crane::attach(Package* p)
+{
+	if( mPackage )
+		return false;
+
+	mPackage = p;
+	mPackage->setRotation(0);
+
+	return true;
+}
+
+bool Crane::detach()
+{
+	if( !mPackage )
+		return false;
+	mPackage = nullptr;
+	return true;
+}
+
 void Crane::updateVisuals(QGraphicsScene* scene)
 {
 	QRectF r = mCrane->rect();
@@ -31,6 +51,12 @@ void Crane::updateVisuals(QGraphicsScene* scene)
 	{
 		QRectF r = mCraneHook->rect();
 		mMarker->update( pos() + QPointF(0, r.bottom()), scene );
+	}
+
+	if( mPackage)
+	{
+		QPointF p = QPointF( mCraneHook->pos().x() + mCraneHook->center().x(), mCraneHook->pos().y() + mCraneHook->rect().height() + mPackage->handleHeight() );
+		mPackage->setPos(p);
 	}
 }
 
@@ -64,12 +90,14 @@ void Crane::pathGotoH(float p, uint msec)
 	mPath.append(node);
 }
 
-void Crane::pathGotoV(float p, uint msec)
+void Crane::pathGotoV(float p, Pool* pool, bool isPick, uint msec)
 {
 	PathNode node;
 	node.isH = false;
 	node.msec = msec;
 	node.pos = p;
+	node.pool = pool;
+	node.isPick = isPick;
 	mPath.append(node);
 }
 
@@ -109,7 +137,7 @@ void Crane::pathUpdate(ulong msec, Serial* serial)
 		mPathIt = mPath.begin();
 
 
-	const PathNode& node = *mPathIt;
+	PathNode& node = *mPathIt;
 	if( mIsPathFinished )
 	{
 		// if path is finished
@@ -117,6 +145,34 @@ void Crane::pathUpdate(ulong msec, Serial* serial)
 		mIsPathFinished = false;
 		serial->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos);
 		return;
+	}
+
+	// picking and droping packages only on vertical movement
+	if( node.pool && !node.isH )
+	{
+		Package* p = node.isPick ? node.pool->package() : mPackage;
+		float cy = mCraneHook->pos().y() + mCraneHook->rect().height() + p->handleHeight();
+		float py = node.pool->center().y();
+
+		// dropping
+		if(node.isPick)
+		{
+			if( cy < py )
+			{
+				// picking
+				attach( node.pool->pickPackage() );
+				node.pool = nullptr;
+			}
+		}else
+		{
+			if( cy > py)
+			{
+				// dropping
+				node.pool->dropPackage(mPackage);
+				detach();
+				node.pool = nullptr;
+			}
+		}
 	}
 
 
@@ -146,5 +202,6 @@ bool Crane::nextNode(Serial* serial)
 
 	return false;
 }
+
 
 

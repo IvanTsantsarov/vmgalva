@@ -7,7 +7,7 @@
 
 #include "controlelement.h"
 
-class ProductionPackage;
+class Package;
 class Svg;
 class QGraphicsScene;
 class QGraphicsProxyWidget;
@@ -39,12 +39,12 @@ private:
 	ulong mDowntime = 0; // in milliseconds
 	ulong mDowntimeAdd = 0; // additional downtime in milliseconds
 
-	ProductionPackage* mPackage = nullptr;
+	Package* mPackage = nullptr;
 	Svg *mPool = nullptr, *mGear = nullptr;
 	QGraphicsSimpleTextItem* mText = nullptr;
 
 	// QGraphicsProxyWidget* mForm = nullptr;
-
+	int mRPM = 0;
 public:
 	static QString mOperationNames[Operation::Last];
 
@@ -55,9 +55,9 @@ public:
 	void setDistance(float distance);
 	int index(){ return mIndex; }
 
-	void setPackage(ProductionPackage* package);
-	ProductionPackage* pickPackage();
-	bool hasPackage();
+	void dropPackage(Package* package);
+	Package* pickPackage();
+	Package* package(){ return mPackage; }
 
 	float distance(){ return mPos.x(); }
 	Operation operation(){ return mOperation; }
@@ -65,6 +65,7 @@ public:
 	static QString operationString(Operation op){ return mOperationNames[op]; }
 
 	QPointF pos(){ return mPos; }
+	QPointF center();
 	QRectF rect();
 };
 

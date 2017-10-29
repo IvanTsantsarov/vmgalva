@@ -15,7 +15,7 @@
   </property>
   <property name="windowIcon">
    <iconset resource="res.qrc">
-    <normaloff>:/res/galvaicon.jpg</normaloff>:/res/galvaicon.jpg</iconset>
+    <normaloff>:/res/icon.svg</normaloff>:/res/icon.svg</iconset>
   </property>
   <widget class="QWidget" name="centralWidget">
    <layout class="QVBoxLayout" name="verticalLayout_2">
@@ -43,7 +43,7 @@
          </sizepolicy>
         </property>
         <property name="currentIndex">
-         <number>1</number>
+         <number>0</number>
         </property>
         <widget class="QWidget" name="tabControl">
          <attribute name="title">
@@ -90,28 +90,28 @@
                   <item row="0" column="1">
                    <widget class="QPushButton" name="btnManualCraneUp">
                     <property name="text">
-                     <string>Нагоре</string>
+                     <string>Горе</string>
                     </property>
                    </widget>
                   </item>
                   <item row="2" column="1">
                    <widget class="QPushButton" name="btnManualCraneDown">
                     <property name="text">
-                     <string>Надолу</string>
+                     <string>Долу</string>
                     </property>
                    </widget>
                   </item>
                   <item row="1" column="0">
                    <widget class="QPushButton" name="btnManualCraneLeft">
                     <property name="text">
-                     <string>Нляво</string>
+                     <string>Ляво</string>
                     </property>
                    </widget>
                   </item>
                   <item row="1" column="2">
                    <widget class="QPushButton" name="btnManualCraneRight">
                     <property name="text">
-                     <string>Надясно</string>
+                     <string>Дясно</string>
                     </property>
                    </widget>
                   </item>
@@ -153,6 +153,13 @@
                 </size>
                </property>
               </spacer>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnInsertProduction">
+               <property name="text">
+                <string>Зареди продукция</string>
+               </property>
+              </widget>
              </item>
             </layout>
            </widget>

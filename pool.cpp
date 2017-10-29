@@ -5,6 +5,8 @@
 #include <QFontMetrics>
 
 #include "pool.h"
+#include "package.h"
+
 #include "svg.h"
 
 
@@ -22,7 +24,7 @@ QString Pool::mOperationNames[Pool::Operation::Last] =
 };
 
 Pool::Pool(int index, Operation op, QPointF pos, QGraphicsScene* scene) :
-	ControlElement(scene, ControlElement::Pool)
+	ControlElement(scene, ControlElement::TPool)
 {
 
 	QString poolSvgName;
@@ -49,9 +51,8 @@ Pool::Pool(int index, Operation op, QPointF pos, QGraphicsScene* scene) :
 	{
 		mGear = new Svg(":/res/gear.svg", scene);
 		addSvg(mGear);
-		mGear->startRotation(8);
+		setRotation(8);
 	}
-
 
 	mPool = new Svg(QString(":/res/%1.svg").arg(poolSvgName), scene);
 
@@ -75,21 +76,22 @@ Pool::~Pool()
 		delete mGear;
 }
 
-void Pool::setPackage(ProductionPackage* package)
+void Pool::dropPackage(Package* package)
 {
+	Q_ASSERT(package);
 	mPackage = package;
+	if( mGear )
+		mPackage->setRotation(mRPM);
+	mPackage->setPos(center());
 }
 
-ProductionPackage* Pool::pickPackage()
+Package* Pool::pickPackage()
 {
-	ProductionPackage* p = mPackage;
+	Q_ASSERT(mPackage);
+	Package* p = mPackage;
+	mPackage->setRotation(0);
 	mPackage = nullptr;
 	return p;
-}
-
-bool Pool::hasPackage()
-{
-	return mPackage != nullptr;
 }
 
 void Pool::setRotation(int rpm)
@@ -97,10 +99,17 @@ void Pool::setRotation(int rpm)
 	if( !mGear )
 		return;
 
+	mRPM = rpm;
+
 	if( rpm )
 		mGear->startRotation(rpm);
 	else
 		mGear->stopRotation();
+}
+
+QPointF Pool::center()
+{
+	return QPointF( mPos.x(), mPos.y() - mPool->rect().center().y());
 }
 
 QRectF Pool::rect()

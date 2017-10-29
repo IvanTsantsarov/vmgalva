@@ -20,13 +20,13 @@ class ControlElement
 public:
 	enum Type
 	{
-		None = 0,
-		Pool = 1,
-		Crane = 2
+		TNone = 0,
+		TPool = 1,
+		TCrane = 2
 	};
 
 private:
-	Type mType = Type::None;
+	Type mType = Type::TNone;
 
 	bool mIsHover = false;
 	bool mIsSelected = false;
@@ -47,8 +47,8 @@ public:
 	~ControlElement();
 
 	Type type(){ return mType; }
-	bool isCrane(){ return mType == Type::Crane; }
-	bool isPool(){ return mType == Type::Pool; }
+	bool isCrane(){ return mType == Type::TCrane; }
+	bool isPool(){ return mType == Type::TPool; }
 	static void enableMultipleSelection(bool is = true);
 	static void enableDoubleSelection(bool is = true);
 	static uint selectedCount();

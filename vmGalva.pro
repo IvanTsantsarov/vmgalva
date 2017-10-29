@@ -62,6 +62,9 @@ RESOURCES += \
 DISTFILES += \
     questions.txt \
     trash.txt \
-    res/crane_hook.svg \
     res/pool.svg \
-    res/pool.svg
+    res/pool.svg \
+    res/package_drum.svg \
+    res/package_handle.svg \
+    res/package_drum.svg \
+    res/package_handle.svg

@@ -154,6 +154,8 @@ private slots:
 
 	void on_btnManualCraneDrop_clicked();
 
+	void on_btnInsertProduction_clicked();
+
 private:
 	Ui::MainWindow *ui;
 

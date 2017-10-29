@@ -4,7 +4,10 @@
 #include <QPointF>
 #include "controlelement.h"
 
+class Pool;
+class Package;
 class Serial;
+class Package;
 class SceneMarker;
 class Svg;
 class QGraphicsScene;
@@ -17,6 +20,8 @@ class Crane : public ControlElement
 		bool isH; // is horizontal or vertical
 		uint msec = 0; // delay after arriving
 		uint when = 0; // when to lieve this position
+		Pool* pool = nullptr; // pool pointer must be specified if package must be picked/dropped
+		bool isPick = false; // pick or drop from specified pool
 	};
 
 
@@ -34,8 +39,17 @@ class Crane : public ControlElement
 	void updateVisuals(QGraphicsScene* scene = nullptr);
 	bool nextNode(Serial* serial);
 	bool mIsPathFinished = true;
+
+
+	Package* mPackage = nullptr;
+
 public:
 	Crane(QPointF pos, QGraphicsScene* scene);
+
+	// attach package of production to crane's hook
+	bool attach(Package* p);
+	bool detach();
+	Package* package(){ return mPackage; }
 
 	// returns current position of the crane's tool
 	QPointF pos() { return mPosition;}
@@ -48,7 +62,7 @@ public:
 	// Path functions
 	void pathClear(){ mPath.clear(); mIsPathFinished = true; }
 	void pathGotoH(float p, uint msec = 0); // add to path a horizontal node, msec is delay on this node
-	void pathGotoV(float p, uint msec = 0); // add to path a vertical node, msec is delay on this node
+	void pathGotoV(float p, Pool* pool = nullptr, bool isPick = false, uint msec = 0); // add to path a vertical node, msec is delay on this node
 
 
 	bool onPathNode(bool isH, uint msec, Serial* serial);

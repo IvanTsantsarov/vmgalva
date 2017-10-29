@@ -7,14 +7,15 @@ class Svg;
 class QGraphicsScene;
 class Pool;
 
-class ProductionPackage
+class Package
 {
-	Svg* mPackage = nullptr;
+	Svg* mDrum = nullptr;
+	Svg* mHandle = nullptr;
 public:
-	ProductionPackage(QPointF pos, QGraphicsScene* scene);
-	void setDistance(float distance);
+	Package(QPointF pos, QGraphicsScene* scene);
 	void setPos(QPointF pos);
 	void setRotation(int rpm = true);
+	float handleHeight();
 };
 
 #endif // PRODUCTIONPACKAGE_H

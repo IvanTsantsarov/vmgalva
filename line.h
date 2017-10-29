@@ -8,7 +8,7 @@
 #include "pool.h"
 
 class Svg;
-class ProductionPackage;
+class Package;
 class Pool;
 class Crane;
 class QGraphicsScene;
@@ -23,7 +23,7 @@ class Line
 		Auto
 	};
 
-	QList<ProductionPackage*> mPackages;
+	QList<Package*> mPackages;
 	QVector<Pool*> mPools;
 	QSize mSize;
 	float mMinDistPool;

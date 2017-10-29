@@ -44,8 +44,13 @@ int Line::addPackage(const uint poolIndex)
 	if( poolIndex >= (uint)mPools.size() )
 		return -1;
 
-	ProductionPackage* package = new ProductionPackage(mPools[poolIndex]->pos(), mScene);
+	Pool* p = pool(poolIndex);
+	if(p->package())
+		return -1;
+
+	Package* package = new Package(p->center(), mScene);
 	mPackages.append(package);
+	p->dropPackage(package);
 	return mIndexPackage ++;
 }
 
@@ -187,22 +192,40 @@ void Line::craneMoveV(int dir)
 bool Line::cranePick(int fromPool)
 {
 	Q_ASSERT( pool(fromPool) );
+
+	// if pool doesn't have a package, return false
+	if( !pool(fromPool)->package())
+		return false;
+
+	// if crane have a package, return false
+	if( mCrane->package())
+		return false;
+
 	float d = pool(fromPool)->distance();
 
 	mCrane->pathGotoH( d > mCrane->pos().x() ? d - mCraneParams.mApprH : d + mCraneParams.mApprH );
 	mCrane->pathGotoV(mCraneParams.mDropV);
 	mCrane->pathGotoH(d);
-	mCrane->pathGotoV(mCraneParams.mLoadV, 5000);
+	mCrane->pathGotoV(mCraneParams.mLoadV, pool(fromPool), true, 5000);
 	return true;
 }
 
 bool Line::craneDrop(int atPool, int nextPool)
 {
 	Q_ASSERT( pool(atPool) );
+
+	// if pool have a package, return false
+	if( pool(atPool)->package())
+		return false;
+
+	// if crane doesn't have a package, return false
+	if( !mCrane->package())
+		return false;
+
 	float d = pool(atPool)->distance();
 
 	mCrane->pathGotoH(d);
-	mCrane->pathGotoV(mCraneParams.mDropV);
+	mCrane->pathGotoV(mCraneParams.mDropV, pool(atPool) );
 
 	float dnext;
 	if( nextPool < 0 )

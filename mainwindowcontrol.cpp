@@ -41,3 +41,10 @@ void MainWindow::on_btnManualCraneDown_released()
 {
 	mLine->craneMoveV(0);
 }
+
+void MainWindow::on_btnInsertProduction_clicked()
+{
+	if( mLine->addPackage() < 0 )
+		msgError("Грешка при зареждане на продукция! Свободна ли е ваната за зареждане?");
+
+}

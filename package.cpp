@@ -1,27 +1,32 @@
 #include "package.h"
 #include "svg.h"
 
-ProductionPackage::ProductionPackage(QPointF pos, QGraphicsScene* scene)
+Package::Package(QPointF pos, QGraphicsScene* scene)
 {
-	mPackage = new Svg(":/res/package.svg", scene);
-	mPackage->setPos(pos);
+	mDrum = new Svg(":/res/package_drum.svg", scene);
+	mHandle = new Svg(":/res/package_handle.svg", scene);
+
+	setPos(pos);
 }
 
-void ProductionPackage::setDistance(float distance)
+void Package::setPos(QPointF pos)
 {
-	mPackage->setX(distance);
+	QRectF r = mHandle->rect();
+	mHandle->setPos( QPointF(pos.x() - r.center().x(), pos.y() - r.height()) );
+	mDrum->setPos(pos);
+	mDrum->rotate(0);
 }
 
-void ProductionPackage::setPos(QPointF pos)
-{
-	mPackage->setPos(pos);
-}
-
-void ProductionPackage::setRotation(int rpm)
+void Package::setRotation(int rpm)
 {
 	if( rpm )
-		mPackage->startRotation(rpm);
+		mDrum->startRotation(rpm);
 	else
-		mPackage->stopRotation();
+		mDrum->stopRotation();
+}
+
+float Package::handleHeight()
+{
+	return 20;// because of svg file
 }
 

@@ -76,12 +76,12 @@ class Crane
 
 			if( mDir > 0)
 			{
-				mP += mV;
-				if( mP > mMax ) mP = mMax;
+				if( mP < mMax )
+					mP += mV;
 			}else
 			{
-				mP -= mV;
-				if( mP < mMin ) mP = mMin;
+				if( mP > mMin )
+					mP -= mV;
 			}
 		}
 

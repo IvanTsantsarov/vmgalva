@@ -14,6 +14,8 @@ MainWindow* gMainWindow = nullptr;
 
 #define UPDATE_INTERVAL 10
 #define UPDATE_INTERVAL_SERIAL_SETUP 2000
+#define WINDOW_SIZE_X 1600
+#define WINDOW_SIZE_Y 900
 
 #define SCENE_SCALE 1.5
 
@@ -26,6 +28,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
 	setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 	// showFullScreen();
+	setGeometry(0, 0, WINDOW_SIZE_X, WINDOW_SIZE_Y);
 
 	QSettings s(SETTINGS_LINE_PATH);
 	float w = s.value("line/length").toInt();
@@ -83,8 +86,6 @@ void MainWindow::setStatus(QString str, int msec)
 
 void MainWindow::setMarker(QPoint p, bool stayOnScreen)
 {
-	QPointF ps = pointToScene(p);
-
 	if( stayOnScreen )
 	{
 		SceneMarker* marker = new SceneMarker;
@@ -239,7 +240,16 @@ void SceneView::mousePressEvent(QMouseEvent* event)
 void MainWindow::on_btnManualCranePick_clicked()
 {
 	if( !mSelectedPool)
+	{
+		msgError("Няма селектирана вана!");
 		return;
+	}
+
+	if( !mSelectedPool->package() )
+	{
+		msgError("Товаренето невъзножно! Ваната е празна!");
+		return;
+	}
 
 	mLine->cranePick(mSelectedPool->index());
 }
@@ -247,7 +257,17 @@ void MainWindow::on_btnManualCranePick_clicked()
 void MainWindow::on_btnManualCraneDrop_clicked()
 {
 	if( !mSelectedPool)
+	{
+		msgError("Няма селектирана вана!");
 		return;
+	}
+
+	if( mSelectedPool->package() )
+	{
+		msgError("Разтоварването невъзможно! Ваната е пълна!");
+		return;
+	}
 
 	mLine->craneDrop(mSelectedPool->index());
 }
+
