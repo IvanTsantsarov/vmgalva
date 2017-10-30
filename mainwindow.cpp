@@ -1,5 +1,6 @@
 #include <QThread>
 #include <QMessageBox>
+#include <QShortcut>
 #include <QGraphicsSimpleTextItem>
 
 #include "mainwindow.h"
@@ -56,6 +57,11 @@ MainWindow::MainWindow(QWidget *parent) :
 
 	// setup tabs
 	setupConfigTab();
+
+
+	// shoortcuts
+	QShortcut *shortcut = new QShortcut(QKeySequence("F1"), this);
+	QObject::connect(shortcut, SIGNAL(activated()), this, SLOT(onShortcutF1()));
 }
 
 void MainWindow::resizeEvent(QResizeEvent* event)

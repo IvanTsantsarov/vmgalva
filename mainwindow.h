@@ -156,6 +156,9 @@ private slots:
 
 	void on_btnInsertProduction_clicked();
 
+
+	void onShortcutF1();
+
 private:
 	Ui::MainWindow *ui;
 

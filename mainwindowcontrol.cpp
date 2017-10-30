@@ -84,3 +84,9 @@ void MainWindow::on_btnManualCraneDrop_clicked()
 	mLine->craneDrop(mSelectedPool->index());
 }
 
+
+void MainWindow::onShortcutF1()
+{
+	if( mLine->addPackage() < 0 )
+		msgError("Грешка при зареждане на продукция! Свободна ли е ваната за зареждане?");
+}
