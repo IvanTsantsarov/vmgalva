@@ -153,3 +153,25 @@ if( nextPool < 0 )
 }
 
 mCrane->pathGotoV( p.mEmptyV );
+
+
+bool Crane::pathCheck()
+{
+        for( QLinkedList<PathNode>::iterator it = mPath.begin(); it != mPath.end(); it ++)
+        {
+                if( !it->pool )
+                        continue;
+
+                if( it->isPick )
+                {
+                        if( !it->pool->package() || mPackage )
+                                return false;
+                }else
+                {
+                        if( it->pool->package() || !mPackage )
+                                return false;
+                }
+        }
+
+        return true;
+}

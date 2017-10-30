@@ -6,8 +6,8 @@
 
 
 QMutex Task::mMutex;
-QList<Task> Task::mList;
-QList<Task>::iterator Task::mListIt = Task::mList.begin();
+QLinkedList<Task> Task::mList;
+QLinkedList<Task>::Iterator Task::mListIt = Task::mList.end();
 Task::Type Task::mLast = Task::None;
 
 Task::Task(Type t, Crane* c, Pool* p)
@@ -54,9 +54,9 @@ Task::Status Task::work()
 			}
 
 			mCrane->pathGotoH( d > mCrane->pos().x() ? d - p.mApprH : d + p.mApprH );
-			mCrane->pathGotoV(p.mDropV);
-			mCrane->pathGotoH(d);
-			mCrane->pathGotoV(p.mLoadV, mPool, true, 5000);
+			mCrane->pathGotoV( p.mDropV );
+			mCrane->pathGotoH( d );
+			mCrane->pathGotoV( p.mLoadV, mPool, true, mPool->operation() == Pool::Loading ? 0 : 5000 );
 		break;
 
 		case Task::Drop:

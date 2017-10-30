@@ -5,6 +5,8 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
+
+#include "task.h"
 void MainWindow::setupConfigTab()
 {
 	ui->groupBoxLine->setEnabled(false);

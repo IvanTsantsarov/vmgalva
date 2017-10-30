@@ -73,7 +73,7 @@ public:
 	bool cranePick(int fromPool);
 
 	// drop package from the pool
-	bool craneDrop(int atPool, int nextPool = -1);
+	bool craneDrop(int atPool);
 };
 
 #endif // PRODUCTIONLINE_H

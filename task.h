@@ -1,7 +1,7 @@
 #ifndef TASK_H
 #define TASK_H
 
-#include <QList>
+#include <QLinkedList>
 #include <QMutex>
 
 class Pool;
@@ -33,8 +33,8 @@ private:
 	static Type mLast;
 
 	static QMutex mMutex;
-	static QList<Task> mList;
-	static QList<Task>::iterator mListIt;
+	static QLinkedList<Task> mList;
+	static QLinkedList<Task>::Iterator mListIt;
 	Task(Type t, Crane* c, Pool* p);
 	static void create(Type t, Crane* c, Pool* p);
 

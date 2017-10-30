@@ -34,6 +34,7 @@ Line::~Line()
 	delete mSerial;
 }
 
+
 int Line::addPool(Pool::Operation op, float distance)
 {
 	int minDist = mPools.size() ? mPools.last()->distance() + mMinDistPool : mMinDistPool;
@@ -134,7 +135,7 @@ int Line::packagesCount()
 
 Pool* Line::pool(const uint index)
 {
-	if( index > (uint)mPools.size() )
+	if( index >= (uint)mPools.size() )
 		return nullptr;
 	return mPools[index];
 }
@@ -171,7 +172,6 @@ void Line::update()
 			break;
 			case Task::NoTask:
 			break;
-
 		}
 	}
 
@@ -225,7 +225,7 @@ bool Line::cranePick(int fromPool)
 	return true;
 }
 
-bool Line::craneDrop(int atPool, int nextPool)
+bool Line::craneDrop(int atPool)
 {
 	if( !pool(atPool) )
 		return false;
