@@ -90,3 +90,13 @@ void MainWindow::onShortcutF1()
 	if( mLine->addPackage() < 0 )
 		msgError("Грешка при зареждане на продукция! Свободна ли е ваната за зареждане?");
 }
+
+void MainWindow::onShortcutF2()
+{
+	mLine->cranePick(mSelectedPool->index());
+}
+
+void MainWindow::onShortcutF3()
+{
+	mLine->craneDrop(mSelectedPool->index());
+}

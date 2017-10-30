@@ -158,6 +158,8 @@ private slots:
 
 
 	void onShortcutF1();
+	void onShortcutF2();
+	void onShortcutF3();
 
 private:
 	Ui::MainWindow *ui;

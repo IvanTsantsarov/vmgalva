@@ -62,6 +62,8 @@ MainWindow::MainWindow(QWidget *parent) :
 	// shoortcuts
 	QShortcut *shortcut = new QShortcut(QKeySequence("F1"), this);
 	QObject::connect(shortcut, SIGNAL(activated()), this, SLOT(onShortcutF1()));
+	QObject::connect(shortcut, SIGNAL(activated()), this, SLOT(onShortcutF2()));
+	QObject::connect(shortcut, SIGNAL(activated()), this, SLOT(onShortcutF3()));
 }
 
 void MainWindow::resizeEvent(QResizeEvent* event)
