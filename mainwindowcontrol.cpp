@@ -93,10 +93,12 @@ void MainWindow::onShortcutF1()
 
 void MainWindow::onShortcutF2()
 {
-	mLine->cranePick(mSelectedPool->index());
+	if( mSelectedPool )
+		mLine->cranePick(mSelectedPool->index());
 }
 
 void MainWindow::onShortcutF3()
 {
-	mLine->craneDrop(mSelectedPool->index());
+	if( mSelectedPool )
+		mLine->craneDrop(mSelectedPool->index());
 }
