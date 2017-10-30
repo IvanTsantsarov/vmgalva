@@ -130,3 +130,26 @@ for( int i = 0; i < CMD_SIZE; i ++)
 }
 gMainWindow->output(str);
 // trash end
+
+
+// if pool have a package, return false
+if( pool(atPool)->package())
+        return false;
+
+// if crane doesn't have a package, return false
+if( !mCrane->package())
+        return false;
+
+float dnext;
+if( nextPool < 0 )
+{
+        dnext = p.mArea.center().x();
+        mCrane->pathGotoH( dnext > d ? d + p.mApprH : d - p.mApprH);
+}else
+{
+        Q_ASSERT( pool(nextPool) );
+        dnext = pool(nextPool)->distance();
+        mCrane->pathGotoH( dnext > d ? dnext - p.mApprH : dnext + p.mApprH);
+}
+
+mCrane->pathGotoV( p.mEmptyV );

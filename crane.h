@@ -14,6 +14,22 @@ class QGraphicsScene;
 
 class Crane : public ControlElement
 {
+public:
+	struct Params
+	{
+		// area of operation of the crane
+		QRectF mArea;
+
+		// vertical distance of the crane when loaded, emty and when it's dropping package
+		float mLoadV = 0.0f, mEmptyV = 0.0f, mDropV = 0.0f;
+
+		// horisontal approach of the crane's tool (hook) when picking or droping the package
+		float mApprH = 0.0f;
+	};
+
+private:
+	Params mParams;
+
 	struct PathNode
 	{
 		float pos;
@@ -44,7 +60,9 @@ class Crane : public ControlElement
 	Package* mPackage = nullptr;
 
 public:
-	Crane(QPointF pos, QGraphicsScene* scene);
+
+	Crane(QPointF pos, QGraphicsScene* scene, const Params& p);
+	Params params(){ return mParams; }
 
 	// attach package of production to crane's hook
 	bool attach(Package* p);
@@ -67,7 +85,7 @@ public:
 
 
 	bool onPathNode(bool isH, uint msec, Serial* serial);
-	inline bool isPath(){ return mPathIt != mPath.end(); }
+	inline bool isPath(){ return mPath.count() > 0; }
 	void pathUpdate(ulong msec, Serial* serial);
 };
 

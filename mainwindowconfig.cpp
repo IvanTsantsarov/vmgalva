@@ -30,24 +30,6 @@ void MainWindow::setupConfigTab()
 	ui->spinLineCraneVertDrop->setValue( s.value( "crane/vdrop").toFloat() );
 	ui->spinLineCraneHorizApproach->setValue( s.value( "crane/happr").toFloat() );
 
-	mLine->mCraneParams.mArea = QRectF( QPointF(ui->spinLineCraneHorizMin->value(),ui->spinLineCraneVertMin->value()),
-										QPointF(ui->spinLineCraneHorizMax->value(),ui->spinLineCraneVertMax->value()) );
-
-	mLine->mCraneParams.mDropV = ui->spinLineCraneVertDrop->value();
-	mLine->mCraneParams.mEmptyV = ui->spinLineCraneVertEmpty->value();
-	mLine->mCraneParams.mLoadV = ui->spinLineCraneVertLoad->value();
-	mLine->mCraneParams.mApprH = ui->spinLineCraneHorizApproach->value();
-
-
-	// load all pools
-	int count = s.value( "crane/pools").toInt();
-
-	for( int i = 0; i < count; i ++ )
-	{
-		QString path = QString("pool%1/").arg(i);
-		mLine->addPool( (Pool::Operation) s.value(path + "operation").toInt(), s.value(path + "dist").toFloat() );
-	}
-
 	// fill pool types
 	for( int i = Pool::Operation::None; i < Pool::Operation::Last; i ++ )
 	{

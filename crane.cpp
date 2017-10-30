@@ -6,11 +6,12 @@
 #include "package.h"
 
 
-Crane::Crane(QPointF pos, QGraphicsScene* scene) :
+Crane::Crane(QPointF pos, QGraphicsScene* scene, const Params& p) :
 	ControlElement(scene, ControlElement::TCrane)
 {
 	mCrane = new Svg(":/res/crane.svg", scene);
 	mCraneHook = new Svg(":/res/crane_hook.svg", scene);
+	mParams = p;
 
 	setVisualX(pos.x());
 	setVisualY(pos.y());

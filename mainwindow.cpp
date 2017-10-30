@@ -43,7 +43,25 @@ MainWindow::MainWindow(QWidget *parent) :
 	mScene.addRect(0, 0, w, h);
 
 	// create line
-	mLine = new Line(&mScene, w, h, s.value("line/mindistpool").toFloat());
+	mLine = new Line(&mScene, w, h, s.value("line/mindistpool").toFloat(),
+		s.value( "crane/hmin").toFloat(),
+		s.value( "crane/hmax").toFloat(),
+		s.value( "crane/vmin").toFloat(),
+		s.value( "crane/vmax").toFloat(),
+		s.value( "crane/vload").toFloat(),
+		s.value( "crane/vempty").toFloat(),
+		s.value( "crane/vdrop").toFloat(),
+		s.value( "crane/happr").toFloat() );
+
+
+	// load all pools
+	int count = s.value( "crane/pools").toInt();
+
+	for( int i = 0; i < count; i ++ )
+	{
+		QString path = QString("pool%1/").arg(i);
+		mLine->addPool( (Pool::Operation) s.value(path + "operation").toInt(), s.value(path + "dist").toFloat() );
+	}
 
 	// setup timers
 	connect(&mTimer, SIGNAL(timeout()), this, SLOT(onUpdate()) );
@@ -63,9 +81,21 @@ MainWindow::MainWindow(QWidget *parent) :
 	QShortcut *shortcutF1 = new QShortcut(QKeySequence("F1"), this);
 	QShortcut *shortcutF2 = new QShortcut(QKeySequence("F2"), this);
 	QShortcut *shortcutF3 = new QShortcut(QKeySequence("F3"), this);
+	QShortcut *shortcutF4 = new QShortcut(QKeySequence("F4"), this);
+	QShortcut *shortcutF5 = new QShortcut(QKeySequence("F5"), this);
+	QShortcut *shortcutF6 = new QShortcut(QKeySequence("F6"), this);
+	QShortcut *shortcutF7 = new QShortcut(QKeySequence("F7"), this);
+	QShortcut *shortcutF8 = new QShortcut(QKeySequence("F8"), this);
+	QShortcut *shortcutF9 = new QShortcut(QKeySequence("F9"), this);
 	QObject::connect(shortcutF1, SIGNAL(activated()), this, SLOT(onShortcutF1()));
 	QObject::connect(shortcutF2, SIGNAL(activated()), this, SLOT(onShortcutF2()));
 	QObject::connect(shortcutF3, SIGNAL(activated()), this, SLOT(onShortcutF3()));
+	QObject::connect(shortcutF4, SIGNAL(activated()), this, SLOT(onShortcutF4()));
+	QObject::connect(shortcutF5, SIGNAL(activated()), this, SLOT(onShortcutF5()));
+	QObject::connect(shortcutF6, SIGNAL(activated()), this, SLOT(onShortcutF6()));
+	QObject::connect(shortcutF7, SIGNAL(activated()), this, SLOT(onShortcutF7()));
+	QObject::connect(shortcutF8, SIGNAL(activated()), this, SLOT(onShortcutF8()));
+	QObject::connect(shortcutF9, SIGNAL(activated()), this, SLOT(onShortcutF9()));
 }
 
 void MainWindow::resizeEvent(QResizeEvent* event)

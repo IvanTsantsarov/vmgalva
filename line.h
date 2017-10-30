@@ -39,21 +39,11 @@ class Line
 
 
 public:
-	struct CraneParams
-	{
-		// area of operation of the crane
-		QRectF mArea;
 
-		// vertical distance of the crane when loaded, emty and when it's dropping package
-		float mLoadV = 0.0f, mEmptyV = 0.0f, mDropV = 0.0f;
+	Line(QGraphicsScene* scene, float width, float height, float minDistPool,
+		 float craneMinH, float craneMaxH, float craneMinV, float craneMaxV,
+		 float craneLoadV, float craneEmptyV, float craneDropV, float craneApproach);
 
-		// horisontal approach of the crane's tool (hook) when picking or droping the package
-		float mApprH = 0.0f;
-	};
-
-	CraneParams mCraneParams;
-
-	Line(QGraphicsScene* scene, float width, float height, float minDistPool);
 	~Line();
 
 	int addPool(Pool::Operation op = Pool::Water, float distance = -1.0f);

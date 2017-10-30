@@ -93,12 +93,24 @@ void MainWindow::onShortcutF1()
 
 void MainWindow::onShortcutF2()
 {
-	if( mSelectedPool )
-		mLine->cranePick(mSelectedPool->index());
+	if( !mLine->cranePick(0))
+		msgError("Моля първо заредете продукция!");
 }
 
 void MainWindow::onShortcutF3()
 {
 	if( mSelectedPool )
+		mLine->cranePick(mSelectedPool->index());
+}
+
+void MainWindow::onShortcutF4()
+{
+	if( mSelectedPool )
 		mLine->craneDrop(mSelectedPool->index());
 }
+
+void MainWindow::onShortcutF5(){}
+void MainWindow::onShortcutF6(){}
+void MainWindow::onShortcutF7(){}
+void MainWindow::onShortcutF8(){}
+void MainWindow::onShortcutF9(){}

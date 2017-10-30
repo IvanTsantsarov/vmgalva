@@ -1,6 +1,7 @@
 #include <QGraphicsScene>
 
 #include "line.h"
+#include "task.h"
 #include "pool.h"
 #include "package.h"
 #include "crane.h"
@@ -9,13 +10,22 @@
 
 #define PRODUCTION_RPM 6
 
-Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool)
+Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool,
+		   float craneMinH, float craneMaxH, float craneMinV, float craneMaxV,
+		   float craneLoadV, float craneEmptyV, float craneDropV, float craneApproach)
 {
 	mScene = scene;
 	mSize = QSize(width, height);
 	mMinDistPool = minDistPool;
 
-	mCrane = new Crane(QPointF(50, 0), scene);
+	Crane::Params craneParams;
+	craneParams.mArea = QRectF( QPointF(craneMinH, craneMinV), QPoint(craneMaxH, craneMaxV) );
+	craneParams.mLoadV = craneLoadV;
+	craneParams.mEmptyV = craneEmptyV;
+	craneParams.mDropV = craneDropV;
+	craneParams.mApprH = craneApproach;
+
+	mCrane = new Crane(QPointF(50, 0), scene, craneParams);
 	mSerial = new Serial();
 }
 
@@ -151,6 +161,20 @@ void Line::update()
 
 	mCrane->pathUpdate(gMainWindow->msec(), mSerial);
 
+	if( !mCrane->isPath() )
+	{
+		Task::Status status = Task::next();
+		switch(status)
+		{
+			case Task::Error:
+			case Task::Working:
+			break;
+			case Task::NoTask:
+			break;
+
+		}
+	}
+
 	while( mSerial->update() )
 		commandReady();
 }
@@ -165,10 +189,11 @@ void Line::updateSerialSetup()
 	else
 	{
 		// send crane parameters
-		mSerial->sendFloat(Cmd::CraneMinH, mCraneParams.mArea.left());
-		mSerial->sendFloat(Cmd::CraneMaxH, mCraneParams.mArea.right());
-		mSerial->sendFloat(Cmd::CraneMinV, mCraneParams.mArea.top());
-		mSerial->sendFloat(Cmd::CraneMaxV, mCraneParams.mArea.bottom());
+		Crane::Params p = mCrane->params();
+		mSerial->sendFloat(Cmd::CraneMinH, p.mArea.left());
+		mSerial->sendFloat(Cmd::CraneMaxH, p.mArea.right());
+		mSerial->sendFloat(Cmd::CraneMinV, p.mArea.top());
+		mSerial->sendFloat(Cmd::CraneMaxV, p.mArea.bottom());
 
 		gMainWindow->setStatus("Connected!");
 	}
@@ -193,55 +218,18 @@ void Line::craneMoveV(int dir)
 
 bool Line::cranePick(int fromPool)
 {
-	Q_ASSERT( pool(fromPool) );
-
-	// if pool doesn't have a package, return false
-	if( !pool(fromPool)->package())
+	if( !pool(fromPool) )
 		return false;
 
-	// if crane have a package, return false
-	if( mCrane->package())
-		return false;
-
-	float d = pool(fromPool)->distance();
-
-	mCrane->pathGotoH( d > mCrane->pos().x() ? d - mCraneParams.mApprH : d + mCraneParams.mApprH );
-	mCrane->pathGotoV(mCraneParams.mDropV);
-	mCrane->pathGotoH(d);
-	mCrane->pathGotoV(mCraneParams.mLoadV, pool(fromPool), true, 5000);
+	Task::pick(mCrane, pool(fromPool));
 	return true;
 }
 
 bool Line::craneDrop(int atPool, int nextPool)
 {
-	Q_ASSERT( pool(atPool) );
-
-	// if pool have a package, return false
-	if( pool(atPool)->package())
+	if( !pool(atPool) )
 		return false;
 
-	// if crane doesn't have a package, return false
-	if( !mCrane->package())
-		return false;
-
-	float d = pool(atPool)->distance();
-
-	mCrane->pathGotoH(d);
-	mCrane->pathGotoV(mCraneParams.mDropV, pool(atPool) );
-
-	float dnext;
-	if( nextPool < 0 )
-	{
-		dnext = mCraneParams.mArea.center().x();
-		mCrane->pathGotoH( dnext > d ? d + mCraneParams.mApprH : d - mCraneParams.mApprH);
-	}else
-	{
-		Q_ASSERT( pool(nextPool) );
-		dnext = pool(nextPool)->distance();
-		mCrane->pathGotoH( dnext > d ? dnext - mCraneParams.mApprH : dnext + mCraneParams.mApprH);
-	}
-
-
-	mCrane->pathGotoV( mCraneParams.mEmptyV );
+	Task::drop(mCrane, pool(atPool));
 	return true;
 }
