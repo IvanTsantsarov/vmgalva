@@ -72,6 +72,7 @@ public:
 
 	// returns current position of the crane's tool
 	QPointF pos() { return mPosition;}
+	QRectF rect();
 
 	// update visual position of the crane
 	// comming from the controller

@@ -98,6 +98,7 @@ public:
 	bool msgQuestion(const QString& msg);
 	uint msec();
 
+	void ensureVisible(QRectF r);
 private slots:
 	void onUpdate();
 	void onUpdateSerialSetup();

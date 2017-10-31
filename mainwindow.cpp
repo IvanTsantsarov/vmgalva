@@ -155,6 +155,11 @@ uint MainWindow::msec()
 	return (uint) mTime.elapsed();
 }
 
+void MainWindow::ensureVisible(QRectF r)
+{
+	ui->viewScene->ensureVisible(r);
+}
+
 void MainWindow::updateScene()
 {
 	mScene.update();

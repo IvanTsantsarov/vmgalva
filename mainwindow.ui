@@ -128,14 +128,14 @@
                <item>
                 <widget class="QPushButton" name="btnManualCranePick">
                  <property name="text">
-                  <string>Вземи от избраната вана</string>
+                  <string>Вземи (F3)</string>
                  </property>
                 </widget>
                </item>
                <item>
                 <widget class="QPushButton" name="btnManualCraneDrop">
                  <property name="text">
-                  <string>Остави в избраната вана</string>
+                  <string>Остави (F4)</string>
                  </property>
                 </widget>
                </item>
@@ -157,7 +157,7 @@
              <item>
               <widget class="QPushButton" name="btnInsertProduction">
                <property name="text">
-                <string>Зареди продукция</string>
+                <string>Зареди (F1)</string>
                </property>
               </widget>
              </item>

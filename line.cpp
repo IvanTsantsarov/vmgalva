@@ -173,7 +173,8 @@ void Line::update()
 			case Task::NoTask:
 			break;
 		}
-	}
+	}else
+		gMainWindow->ensureVisible(mCrane->rect());
 
 	while( mSerial->update() )
 		commandReady();
@@ -221,7 +222,7 @@ bool Line::cranePick(int fromPool)
 	if( !pool(fromPool) )
 		return false;
 
-	Task::pick(mCrane, pool(fromPool));
+	Task::pick(mCrane, pool(fromPool), pool(fromPool)->operation() == Pool::Loading ? 0 : 5000);
 	return true;
 }
 

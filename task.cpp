@@ -6,7 +6,7 @@
 
 QLinkedList<Task> Task::mList;
 QLinkedList<Task>::Iterator Task::mListIt = Task::mList.end();
-Task::Type Task::mLast = Task::None;
+Task Task::mLast = Task();
 
 Task::Task(Type t, Crane* c, Pool* p, uint msec)
 {
@@ -43,9 +43,17 @@ Task::Status Task::work()
 			if( !mPool->package() )
 				return Error;
 
-			if( Drop == Task::mLast )
+			if( Drop == mLast.type() )
 			{
 				float cx = mCrane->pos().x();
+
+				// if on the same pool - just move verticaly
+				if( mLast.mPool == mPool)
+				{
+					mCrane->pathGotoV( p.mLoadV, mPool, true, mMsec );
+					break;
+				}
+
 				mCrane->pathGotoH( d > cx ? cx + p.mApprH : cx - p.mApprH );
 				mCrane->pathGotoV( p.mEmptyV );
 			}
@@ -75,7 +83,7 @@ Task::Status Task::work()
 			return Error;
 	}
 
-	Task::mLast = mType;
+	Task::mLast = *this;
 
 	return Working;
 }

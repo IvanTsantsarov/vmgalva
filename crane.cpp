@@ -42,6 +42,13 @@ bool Crane::detach()
 	return true;
 }
 
+QRectF Crane::rect()
+{
+	QRectF r = mCraneHook->rect();
+	r.moveTo(mCraneHook->pos());
+	return r;
+}
+
 void Crane::updateVisuals(QGraphicsScene* scene)
 {
 	QRectF r = mCrane->rect();
