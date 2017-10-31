@@ -16,7 +16,7 @@ class Svg
 	float mRotationSpeed = 0.0f;
 
 public:
-	Svg(QString fileName, QGraphicsScene* scene);
+	Svg(QString fileName, QGraphicsScene* scene, float z = 0);
 	~Svg();
 	QGraphicsSvgItem* item(){ return mSvgItem; }
 	operator QGraphicsSvgItem*() {return mSvgItem; }

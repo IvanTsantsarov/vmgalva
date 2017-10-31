@@ -1,16 +1,14 @@
-#include <QMutexLocker>
-
 #include "task.h"
 #include "crane.h"
 #include "pool.h"
 
 
-QMutex Task::mMutex;
+
 QLinkedList<Task> Task::mList;
 QLinkedList<Task>::Iterator Task::mListIt = Task::mList.end();
 Task::Type Task::mLast = Task::None;
 
-Task::Task(Type t, Crane* c, Pool* p)
+Task::Task(Type t, Crane* c, Pool* p, uint msec)
 {
 	Q_ASSERT(t != None);
 	Q_ASSERT(c);
@@ -19,16 +17,15 @@ Task::Task(Type t, Crane* c, Pool* p)
 	mType = t;
 	mCrane = c;
 	mPool = p;
+	mMsec = msec;
 }
 
 
-void Task::create(Type t, Crane* c, Pool* p)
+void Task::create(Type t, Crane* c, Pool* p, uint msec)
 {
-	QMutexLocker m(&mMutex);
+	mList.append(Task(t, c, p, msec));
 
-	mList.append(Task(t, c, p));
-
-	// start ot
+	// start
 	if( 1 == mList.count() )
 		mListIt = mList.begin();
 }
@@ -56,9 +53,10 @@ Task::Status Task::work()
 			mCrane->pathGotoH( d > mCrane->pos().x() ? d - p.mApprH : d + p.mApprH );
 			mCrane->pathGotoV( p.mDropV );
 			mCrane->pathGotoH( d );
-			mCrane->pathGotoV( p.mLoadV, mPool, true, mPool->operation() == Pool::Loading ? 0 : 5000 );
+			mCrane->pathGotoV( p.mLoadV, mPool, true, mMsec );
 		break;
 
+		case Task::Dropick:
 		case Task::Drop:
 			if( !mCrane->package() )
 				return Error;
@@ -66,7 +64,11 @@ Task::Status Task::work()
 				return Error;
 
 			mCrane->pathGotoH(d);
-			mCrane->pathGotoV(p.mDropV, mPool );
+			mCrane->pathGotoV(p.mDropV, mPool, false, mMsec );
+
+			if( Task::Drop == mType)
+				break;
+			mCrane->pathGotoV( p.mLoadV, mPool, true);
 		break;
 
 		default:
@@ -80,8 +82,6 @@ Task::Status Task::work()
 
 Task::Status Task::next()
 {
-	QMutexLocker m(&mMutex);
-
 	if( mListIt == mList.end() )
 		return NoTask;
 

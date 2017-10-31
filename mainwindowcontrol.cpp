@@ -109,7 +109,12 @@ void MainWindow::onShortcutF4()
 		mLine->craneDrop(mSelectedPool->index());
 }
 
-void MainWindow::onShortcutF5(){}
+void MainWindow::onShortcutF5()
+{
+	if( mSelectedPool )
+		mLine->craneDropick(mSelectedPool->index(), 5);
+}
+
 void MainWindow::onShortcutF6(){}
 void MainWindow::onShortcutF7(){}
 void MainWindow::onShortcutF8(){}

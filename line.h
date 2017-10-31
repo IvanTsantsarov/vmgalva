@@ -74,6 +74,9 @@ public:
 
 	// drop package from the pool
 	bool craneDrop(int atPool);
+
+	// drop and pick for specified seconds
+	bool craneDropick(int atPool, uint seconds);
 };
 
 #endif // PRODUCTIONLINE_H

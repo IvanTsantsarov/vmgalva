@@ -3,14 +3,18 @@
 
 #include <QGraphicsView>
 
-struct SceneMarker
+class SceneMarker
 {
+
 	QGraphicsSimpleTextItem *t = nullptr;
 	QGraphicsLineItem* hl = nullptr;
 	QGraphicsLineItem* vl = nullptr;
 
-	void update(const QPoint& p, QGraphicsView* view);
-	void update(const QPointF& ps, QGraphicsScene* scene = nullptr);
+	void create(QGraphicsScene* scene, QString& text, bool isCross = true);
+
+public:
+	void update(const QPoint& p, QGraphicsView* view, bool isCross = true);
+	void update(const QPointF& ps, QGraphicsScene* scene = nullptr, bool isCross = true);
 
 	~SceneMarker();
 };

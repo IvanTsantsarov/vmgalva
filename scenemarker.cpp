@@ -16,18 +16,32 @@ SceneMarker::~SceneMarker()
 	if(vl) delete vl;
 }
 
-void SceneMarker::update(const QPoint& p, QGraphicsView* view)
+void SceneMarker::create(QGraphicsScene* scene, QString& text, bool isCross )
+{
+	float z = 10.0f;
+	t = scene->addSimpleText(text);
+	t->setZValue(z);
+
+	if( isCross )
+	{
+		hl = scene->addLine( MARKER_SIZE_HALF, 0, -MARKER_SIZE_HALF, 0 );
+		hl->setZValue(z);
+		vl = scene->addLine( 0, - MARKER_SIZE_HALF, 0, MARKER_SIZE_HALF );
+		vl->setZValue(z);
+	}
+}
+
+void SceneMarker::update(const QPoint& p, QGraphicsView* view, bool isCross)
 {
 	QPointF ps = view->mapToScene(p);
 	QGraphicsScene* scene = view->scene();
+
 
 	QString text = QString("%1x%2").arg((int)ps.x()).arg((int)ps.y());
 
 	if( !t )
 	{
-		t = scene->addSimpleText(text);
-		hl = scene->addLine( MARKER_SIZE_HALF, 0, -MARKER_SIZE_HALF, 0 );
-		vl = scene->addLine( 0, - MARKER_SIZE_HALF, 0, MARKER_SIZE_HALF );
+		create(scene, text, isCross);
 	}else
 	{
 		t->setText(text);
@@ -47,15 +61,13 @@ void SceneMarker::update(const QPoint& p, QGraphicsView* view)
 }
 
 
-void SceneMarker::update(const QPointF& ps, QGraphicsScene* scene )
+void SceneMarker::update(const QPointF& ps, QGraphicsScene* scene, bool isCross )
 {
 	QString text = QString("%1x%2").arg((int)ps.x()).arg((int)ps.y());
 
 	if( !t && scene )
 	{
-		t = scene->addSimpleText(text);
-		hl = scene->addLine( MARKER_SIZE_HALF, 0, -MARKER_SIZE_HALF, 0 );
-		vl = scene->addLine( 0, - MARKER_SIZE_HALF, 0, MARKER_SIZE_HALF );
+		create(scene, text, isCross);
 	}else
 	{
 		Q_ASSERT(t && hl && vl);

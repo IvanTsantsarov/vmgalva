@@ -233,3 +233,12 @@ bool Line::craneDrop(int atPool)
 	Task::drop(mCrane, pool(atPool));
 	return true;
 }
+
+bool Line::craneDropick(int atPool, uint seconds)
+{
+	if( !pool(atPool) )
+		return false;
+
+	Task::dropick(mCrane, pool(atPool), seconds * 1000);
+	return true;
+}

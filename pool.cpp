@@ -54,7 +54,7 @@ Pool::Pool(int index, Operation op, QPointF pos, QGraphicsScene* scene) :
 		setRotation(8);
 	}
 
-	mPool = new Svg(QString(":/res/%1.svg").arg(poolSvgName), scene);
+	mPool = new Svg(QString(":/res/%1.svg").arg(poolSvgName), scene, 2);
 
 	mIndex = index;
 	mPos.setY( pos.y() );
