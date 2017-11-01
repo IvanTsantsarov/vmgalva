@@ -12,10 +12,10 @@ Task Task::mLast = Task();
 QString Task::mTypeNames[Task::Type::Last] =
 {
 	"Празна",
-	"Взимане",
-	"Поставяне",
-	"Кратко потапяне",
-	"Поставяне осв."
+	"Взимане от",
+	"Поставяне в",
+	"Закратко в",
+	"Поставяне осв. в"
 };
 
 Task::Task(Type t, Crane* c, Pool* p, uint msec)
@@ -123,6 +123,7 @@ Task::Status Task::next()
 {
 	if( mListIt == mList.end() )
 	{
+		mLast.mCrane->setVisualStatus("Чака задача...");
 		gMainWindow->onNextTask();
 		return NoTask;
 	}
@@ -149,7 +150,7 @@ bool Task::isValid()
 
 QString Task::makeInfo(bool newLines)
 {
-	return QString("%1%4вана %2%4(%3)").arg(mTypeNames[mType]).arg(mPool->index()).arg(mPool->operationName()).arg(newLines ? "\n" : " ");
+	return QString("%1 %2%4(%3)").arg(mTypeNames[mType]).arg(mPool->index()).arg(mPool->operationName()).arg(newLines ? "\n" : " ");
 }
 
 bool Task::isWorking()

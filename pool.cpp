@@ -135,7 +135,7 @@ void Pool::setOperation(Pool::Operation op)
 	QFontMetrics fm(f);
 
 	float xpos = r.left() + (r.width() - fm.width(note)) * 0.5f;
-	float ypos = r.bottom() + fm.height();
+	float ypos = r.bottom();
 	mText->setPos( mPool->pos().x() + xpos, mPool->pos().y() + ypos );
 }
 

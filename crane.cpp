@@ -6,7 +6,8 @@
 #include "package.h"
 
 #define VISUAL_PEN_PATH QPen(QColor(200, 50, 50, 50), 5)
-#define VISUAL_PEN_STATUS QPen(QColor(200, 50, 50), 1)
+#define VISUAL_PEN_STATUS QPen( QColor(255, 255, 255, 255), 1)
+#define VISUAL_BRUSH_STATUS QColor(200, 50, 50, 200)
 
 Crane::Crane(QPointF pos, QGraphicsScene* scene, const Params& p) :
 	ControlElement(scene, ControlElement::TCrane)
@@ -19,6 +20,12 @@ Crane::Crane(QPointF pos, QGraphicsScene* scene, const Params& p) :
 
 	mVisualStatus = mScene->addSimpleText("");
 	mVisualStatus->setPen(VISUAL_PEN_STATUS);
+	mVisualStatus->setBrush(VISUAL_BRUSH_STATUS);
+	QFont f = mVisualStatus->font();
+	f.setBold(true);
+	f.setPixelSize(20);
+	mVisualStatus->setFont(f);
+
 
 	setVisualX(pos.x());
 	setVisualY(pos.y());
