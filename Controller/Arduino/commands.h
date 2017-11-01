@@ -33,6 +33,8 @@ enum Cmd
 	CraneArrivedH, // crane arrived at the destination horizontal position
 	CraneArrivedV, // crane arrived at the destination vertical position
 
+        CraneStop, // stops crane and returns CraneArrivedH or CraneArrivedV depending on movement
+
 	CraneMoveH, // starn moving horizotanly. Argument is -1, 0, 1. 0 is stop
 	CraneMoveV, // starn moving verticaly. Argument is -1, 0, 1. 0 is stop
 

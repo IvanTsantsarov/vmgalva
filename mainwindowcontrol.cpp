@@ -1,4 +1,5 @@
 #include "line.h"
+#include "task.h"
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
@@ -85,6 +86,28 @@ void MainWindow::on_btnManualCraneDrop_clicked()
 }
 
 
+void MainWindow::addTask(Task* t)
+{
+	ui->listTasks->addItem(t->makeInfo());
+	ui->listTasks->setCurrentRow(0);
+}
+
+void MainWindow::onNextTask(Task* current)
+{
+	if( !current)
+		ui->labelTaskCurrent->setText("");
+	else
+		ui->labelTaskCurrent->setText(current->makeInfo());
+
+	delete ui->listTasks->item(0);
+}
+
+void MainWindow::on_btnTaskStopCurrent_clicked()
+{
+	mLine->craneCancelCurrentTask();
+}
+
+
 void MainWindow::onShortcutF1()
 {
 	if( mLine->addPackage() < 0 )
@@ -115,7 +138,11 @@ void MainWindow::onShortcutF5()
 		mLine->craneDropick(mSelectedPool->index(), 5);
 }
 
-void MainWindow::onShortcutF6(){}
+void MainWindow::onShortcutF6()
+{
+	if( mSelectedPool )
+		mLine->craneDropret(0);
+}
 void MainWindow::onShortcutF7(){}
 void MainWindow::onShortcutF8(){}
 void MainWindow::onShortcutF9(){}

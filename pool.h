@@ -48,6 +48,8 @@ private:
 public:
 	static QString mOperationNames[Operation::Last];
 
+	QString operationName();
+
 	Pool(int index, Operation op, QPointF pos, QGraphicsScene* scene);
 	~Pool();
 

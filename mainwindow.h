@@ -8,6 +8,7 @@
 #include <QResizeEvent>
 #include <QTimer>
 #include <QTime>
+#include <QVector>
 
 
 #define APPLICATION_NAME "vmGalva"
@@ -27,6 +28,7 @@ class MainWindow;
 class Line;
 class Svg;
 class Pool;
+class Task;
 class SceneMarker;
 
 class SceneView : public QGraphicsView
@@ -99,6 +101,10 @@ public:
 	uint msec();
 
 	void ensureVisible(QRectF r);
+
+	void addTask(Task* t);
+	void onNextTask(Task* current = nullptr);
+
 private slots:
 	void onUpdate();
 	void onUpdateSerialSetup();
@@ -168,6 +174,8 @@ private slots:
 	void onShortcutF8();
 	void onShortcutF9();
 
+
+	void on_btnTaskStopCurrent_clicked();
 
 private:
 	Ui::MainWindow *ui;

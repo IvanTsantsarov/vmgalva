@@ -3,6 +3,7 @@
 
 #include <QPointF>
 #include <QLinkedList>
+#include <QGraphicsLineItem>
 #include "controlelement.h"
 
 class Pool;
@@ -39,6 +40,7 @@ private:
 		uint when = 0; // when to lieve this position
 		Pool* pool = nullptr; // pool pointer must be specified if package must be picked/dropped
 		bool isPick = false; // pick or drop from specified pool
+		QGraphicsLineItem* line = nullptr; // pointer to visual line
 	};
 
 
@@ -47,18 +49,25 @@ private:
 
 	SceneMarker * mMarker = nullptr;
 
+	QGraphicsSimpleTextItem* mVisualStatus = nullptr;
 
 	// crane's tool position
 	QPointF mPosition;
 
 	Svg *mCrane = nullptr, *mCraneHook = nullptr;
 
-	void updateVisuals(QGraphicsScene* scene = nullptr);
+	void updateVisuals();
 	bool nextNode(Serial* serial);
 	bool mIsPathFinished = true;
 
 
 	Package* mPackage = nullptr;
+	QGraphicsScene* mScene = nullptr;
+
+	QPointF mLastGotoPt;
+
+	// crane length
+	float len();
 
 public:
 
@@ -88,6 +97,8 @@ public:
 	bool onPathNode(bool isH, uint msec, Serial* serial);
 	inline bool isPath(){ return mPath.count() > 0; }
 	void pathUpdate(ulong msec, Serial* serial);
+
+	void setVisualStatus(const QString& text = QString());
 };
 
 #endif // Crane_H

@@ -34,6 +34,7 @@ void SceneMarker::create(QGraphicsScene* scene, QString& text, bool isCross )
 void SceneMarker::update(const QPoint& p, QGraphicsView* view, bool isCross)
 {
 	QPointF ps = view->mapToScene(p);
+	mPos = ps;
 	QGraphicsScene* scene = view->scene();
 
 
@@ -63,6 +64,7 @@ void SceneMarker::update(const QPoint& p, QGraphicsView* view, bool isCross)
 
 void SceneMarker::update(const QPointF& ps, QGraphicsScene* scene, bool isCross )
 {
+	mPos = ps;
 	QString text = QString("%1x%2").arg((int)ps.x()).arg((int)ps.y());
 
 	if( !t && scene )

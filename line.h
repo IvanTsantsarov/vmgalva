@@ -77,6 +77,12 @@ public:
 
 	// drop and pick for specified seconds
 	bool craneDropick(int atPool, uint seconds);
+
+	// drop and return back in mpty position
+	bool craneDropret(int atPool);
+
+
+	void craneCancelCurrentTask();
 };
 
 #endif // PRODUCTIONLINE_H

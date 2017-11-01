@@ -175,3 +175,27 @@ bool Crane::pathCheck()
 
         return true;
 }
+
+
+if( isPath() && scene )
+{
+        qDeleteAll(mPathVisual);
+
+        QLinkedList<PathNode>::iterator it = mPath.begin();
+        QPointF p1 = mPosition;
+        QPointF p2;
+        ++it;
+        while( mPath.end() != it )
+        {
+                if( it->isH )
+                        p2 = QPointF( it->pos, p1.y() );
+                else
+                        p2 = QPointF( p1.x(), it->pos );
+
+                QGraphicsLineItem* line = scene->addLine( QLineF(p1, p2) );
+                mPathVisual.append(line);
+                p1 = p2;
+
+                ++it;
+        }
+}

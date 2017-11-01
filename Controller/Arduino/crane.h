@@ -19,6 +19,8 @@ class Crane
 	public:
 		float p(){ return mP; }
 
+		bool isManual(){ return mIsManual; }
+
 		void move(float p)
 		{
 			mDP = p;
@@ -34,11 +36,7 @@ class Crane
 			mIsManual = true;
 		}
 
-		void stop()
-		{
-			mDP = mP;
-			mDir = 0;
-		}
+		bool stop();
 
 		inline bool isMoving(){ return (0 != mDir); }
 
@@ -107,11 +105,7 @@ public:
 
 	void gotoH(float h)	{ mH.move(h); }
 	void gotoV(float v)	{ mV.move(v); }
-	void stop()
-	{
-		mH.stop();
-		mV.stop();
-	}
+	void stop(SerialPort* serial);
 
 	bool isMovingH(){ return mH.isMoving(); }
 	bool isMovingV(){ return mV.isMoving(); }

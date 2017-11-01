@@ -51,6 +51,7 @@ void Controller::commandReady()
 		case CraneMaxH: mCrane->setMaxH(mSerial->toFloat()); break;
 		case CraneMinV: mCrane->setMinV(mSerial->toFloat()); break;
 		case CraneMaxV: mCrane->setMaxV(mSerial->toFloat()); break;
+		case CraneStop: mCrane->stop(mSerial); break;
 
 		default:
 			mSerial->sendError(UnknownCommand);

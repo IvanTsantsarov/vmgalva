@@ -23,6 +23,11 @@ QString Pool::mOperationNames[Pool::Operation::Last] =
 	"Цинк"
 };
 
+QString Pool::operationName()
+{
+	return mOperationNames[mOperation];
+}
+
 Pool::Pool(int index, Operation op, QPointF pos, QGraphicsScene* scene) :
 	ControlElement(scene, ControlElement::TPool)
 {

@@ -5,6 +5,8 @@
 #include "pool.h"
 #include "package.h"
 
+#define VISUAL_PEN_PATH QPen(QColor(200, 50, 50, 50), 5)
+#define VISUAL_PEN_STATUS QPen(QColor(200, 50, 50), 1)
 
 Crane::Crane(QPointF pos, QGraphicsScene* scene, const Params& p) :
 	ControlElement(scene, ControlElement::TCrane)
@@ -12,6 +14,11 @@ Crane::Crane(QPointF pos, QGraphicsScene* scene, const Params& p) :
 	mCrane = new Svg(":/res/crane.svg", scene);
 	mCraneHook = new Svg(":/res/crane_hook.svg", scene);
 	mParams = p;
+	mScene = scene;
+	mPathIt = mPath.end();
+
+	mVisualStatus = mScene->addSimpleText("");
+	mVisualStatus->setPen(VISUAL_PEN_STATUS);
 
 	setVisualX(pos.x());
 	setVisualY(pos.y());
@@ -20,7 +27,7 @@ Crane::Crane(QPointF pos, QGraphicsScene* scene, const Params& p) :
 	addSvg(mCraneHook);
 
 	mMarker = new SceneMarker;
-	updateVisuals(scene);
+	updateVisuals();
 }
 
 bool Crane::attach(Package* p)
@@ -49,24 +56,31 @@ QRectF Crane::rect()
 	return r;
 }
 
-void Crane::updateVisuals(QGraphicsScene* scene)
+void Crane::updateVisuals()
 {
 	QRectF r = mCrane->rect();
 	r.moveTo(mCrane->pos());
 	updateSelectionRect(r);
 
 	if( mMarker )
-	{
-		QRectF r = mCraneHook->rect();
-		mMarker->update( pos() + QPointF(0, r.bottom()), scene );
-	}
+		mMarker->update( pos() + QPointF(0, len()), mScene );
 
 	if( mPackage)
 	{
 		QPointF p = QPointF( mCraneHook->pos().x() + mCraneHook->center().x(), mCraneHook->pos().y() + mCraneHook->rect().height() + mPackage->handleHeight() );
 		mPackage->setPos(p);
 	}
+
+	if( isPath() && mPathIt != mPath.end() )
+	{
+		QLineF line = mPathIt->line->line();
+		mPathIt->line->setLine( QLineF(mMarker->pos(), line.p2()) );
+		mPathIt->line->setPen( VISUAL_PEN_PATH );
+	}
+
+	mVisualStatus->setPos( mCrane->pos() );
 }
+
 
 
 
@@ -95,7 +109,15 @@ void Crane::pathGotoH(float p, uint msec)
 	node.isH = true;
 	node.msec = msec;
 	node.pos = p;
+
+	if( !isPath() )
+		mLastGotoPt = mMarker->pos();
+
+	node.line = mScene->addLine( QLineF(mLastGotoPt, QPointF(p, mLastGotoPt.y())), VISUAL_PEN_PATH );
+	node.line->setZValue(5);
 	mPath.append(node);
+
+	mLastGotoPt.setX(p);
 }
 
 void Crane::pathGotoV(float p, Pool* pool, bool isPick, uint msec)
@@ -106,7 +128,16 @@ void Crane::pathGotoV(float p, Pool* pool, bool isPick, uint msec)
 	node.pos = p;
 	node.pool = pool;
 	node.isPick = isPick;
+
+	if( !isPath() )
+		mLastGotoPt = mMarker->pos();
+
+	float pathY = len() + p;
+	node.line = mScene->addLine( QLineF(mLastGotoPt, QPointF(mLastGotoPt.x(), pathY)), VISUAL_PEN_PATH );
+	node.line->setZValue(5);
 	mPath.append(node);
+
+	mLastGotoPt.setY(pathY);
 }
 
 // called when when crane arrived on destination (horizontal or vertical) position
@@ -192,9 +223,17 @@ void Crane::pathUpdate(ulong msec, Serial* serial)
 		nextNode(serial);
 }
 
+void Crane::setVisualStatus(const QString& text)
+{
+	mVisualStatus->setText(text);
+}
+
 // switch to next movement node
 bool Crane::nextNode(Serial* serial)
 {
+	// remove visual path line
+	delete mPathIt->line;
+
 	mPathIt = mPath.erase(mPathIt);
 
 	// if there is no path nodes left - clear the path
@@ -209,6 +248,11 @@ bool Crane::nextNode(Serial* serial)
 	serial->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos);
 
 	return false;
+}
+
+float Crane::len()
+{
+	return mCraneHook->rect().bottom();
 }
 
 

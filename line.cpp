@@ -243,3 +243,22 @@ bool Line::craneDropick(int atPool, uint seconds)
 	Task::dropick(mCrane, pool(atPool), seconds * 1000);
 	return true;
 }
+
+bool Line::craneDropret(int atPool)
+{
+	if( !pool(atPool) )
+		return false;
+
+	Task::dropret(mCrane, pool(atPool));
+	return true;
+}
+
+void Line::craneCancelCurrentTask()
+{
+	if( !mCrane )
+		return;
+
+	mCrane->pathClear();
+	mSerial->sendFloat(Cmd::CraneMoveH, mCrane->pos().x());
+
+}

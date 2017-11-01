@@ -2,11 +2,21 @@
 #include "crane.h"
 #include "pool.h"
 
+#include "mainwindow.h"
 
 
 QLinkedList<Task> Task::mList;
 QLinkedList<Task>::Iterator Task::mListIt = Task::mList.end();
 Task Task::mLast = Task();
+
+QString Task::mTypeNames[Task::Type::Last] =
+{
+	"Празна",
+	"Взимане",
+	"Поставяне",
+	"Кратко потапяне",
+	"Поставяне осв."
+};
 
 Task::Task(Type t, Crane* c, Pool* p, uint msec)
 {
@@ -23,7 +33,11 @@ Task::Task(Type t, Crane* c, Pool* p, uint msec)
 
 void Task::create(Type t, Crane* c, Pool* p, uint msec)
 {
-	mList.append(Task(t, c, p, msec));
+	Task task(t, c, p, msec);
+	mList.append(task);
+
+	// update tasks in ui
+	gMainWindow->addTask(&task);
 
 	// start
 	if( 1 == mList.count() )
@@ -64,6 +78,7 @@ Task::Status Task::work()
 			mCrane->pathGotoV( p.mLoadV, mPool, true, mMsec );
 		break;
 
+		case Task::Dropret:
 		case Task::Dropick:
 		case Task::Drop:
 			if( !mCrane->package() )
@@ -74,9 +89,14 @@ Task::Status Task::work()
 			mCrane->pathGotoH(d);
 			mCrane->pathGotoV(p.mDropV, mPool, false, mMsec );
 
-			if( Task::Drop == mType)
-				break;
-			mCrane->pathGotoV( p.mLoadV, mPool, true);
+			if( Task::Dropick == mType)
+				mCrane->pathGotoV( p.mLoadV, mPool, true);
+			else
+			if( Task::Dropret == mType)
+			{
+				mCrane->pathGotoH(d > mCrane->pos().x() ? d - p.mApprH : d + p.mApprH);
+				mCrane->pathGotoV( p.mEmptyV );
+			}
 		break;
 
 		default:
@@ -88,22 +108,48 @@ Task::Status Task::work()
 	return Working;
 }
 
+QVector<Task> Task::tasks()
+{
+	QVector<Task> all;
+	all.reserve(mList.count());
+
+	foreach (Task t, mList)
+		all.append(t);
+
+	return all;
+}
+
 Task::Status Task::next()
 {
 	if( mListIt == mList.end() )
+	{
+		gMainWindow->onNextTask();
 		return NoTask;
+	}
 
 	// get next task
 	Task t = *mListIt;
 
 	// remove current task
 	mListIt = mList.erase(mListIt);
+
+	// update tasks in ui
+	gMainWindow->onNextTask(&t);
+
+	// show task on the crane
+	t.mCrane->setVisualStatus(t.makeInfo(true));
+
 	return t.work();
 }
 
 bool Task::isValid()
 {
 	return mType > None && mType < Last;
+}
+
+QString Task::makeInfo(bool newLines)
+{
+	return QString("%1%4вана %2%4(%3)").arg(mTypeNames[mType]).arg(mPool->index()).arg(mPool->operationName()).arg(newLines ? "\n" : " ");
 }
 
 bool Task::isWorking()
