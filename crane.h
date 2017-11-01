@@ -90,7 +90,7 @@ public:
 	void setVisualY(float y);
 
 	// Path functions
-	void pathClear(){ mPath.clear(); mIsPathFinished = true; }
+	void pathClear();
 	void pathGotoH(float p, uint msec = 0); // add to path a horizontal node, msec is delay on this node
 	void pathGotoV(float p, Pool* pool = nullptr, bool isPick = false, uint msec = 0); // add to path a vertical node, msec is delay on this node
 

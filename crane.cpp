@@ -10,7 +10,7 @@
 #define VISUAL_BRUSH_STATUS QColor(200, 50, 50, 200)
 
 #define VISUAL_PROGRESS_RADIUS 10
-#define VISUAL_PROGRESS_PEN Qt::NoPen// QPen( QColor(50, 50, 200, 100), 3)
+#define VISUAL_PROGRESS_PEN QPen( QColor(50, 50, 200, 100), 1)
 #define VISUAL_PROGRESS_BRUSH QColor(50, 50, 200, 50)
 
 Crane::Crane(QPointF pos, QGraphicsScene* scene, const Params& p) :
@@ -96,7 +96,7 @@ void Crane::updateVisuals()
 
 	mVisualStatus->setPos( mCrane->pos() );
 
-	mVisualProgress->setPos( QPointF(mCraneHook->pos().x(), mCraneHook->pos().y() + len() - VISUAL_PROGRESS_RADIUS*2) );
+	mVisualProgress->setPos( QPointF(mCraneHook->pos().x() + mCraneHook->rect().width() * 0.5f, mCraneHook->pos().y() + len() - VISUAL_PROGRESS_RADIUS*6) );
 }
 
 
@@ -119,6 +119,17 @@ void Crane::setVisualY(float y)
 	QPointF p = QPointF(mCrane->pos().x(), mCrane->pos().y() + y);
 	mCraneHook->setPos(p);
 	updateVisuals();
+}
+
+void Crane::pathClear()
+{
+	foreach (PathNode n, mPath)
+	{
+		delete n.line;
+	}
+	mPath.clear();
+	mPathIt = mPath.end();
+	mIsPathFinished = true;
 }
 
 void Crane::pathGotoH(float p, uint msec)

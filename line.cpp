@@ -259,6 +259,5 @@ void Line::craneCancelCurrentTask()
 		return;
 
 	mCrane->pathClear();
-	mSerial->sendFloat(Cmd::CraneMoveH, mCrane->pos().x());
-
+	mSerial->sendCmd(Cmd::CraneStop);
 }

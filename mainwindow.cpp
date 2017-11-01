@@ -42,6 +42,14 @@ MainWindow::MainWindow(QWidget *parent) :
 	mScene.setSceneRect(0, 0, w, h);
 	mScene.addRect(0, 0, w, h);
 
+
+	ui->viewScene->setOptimizationFlags(QGraphicsView::DontAdjustForAntialiasing);
+	ui->viewScene->setRenderHint(QPainter::Antialiasing, true);
+	ui->viewScene->setRenderHint(QPainter::TextAntialiasing, true);
+	ui->viewScene->setRenderHint(QPainter::SmoothPixmapTransform, false);
+	ui->viewScene->setRenderHint(QPainter::HighQualityAntialiasing, true);
+
+
 	// create line
 	mLine = new Line(&mScene, w, h, s.value("line/mindistpool").toFloat(),
 		s.value( "crane/hmin").toFloat(),
