@@ -88,6 +88,7 @@ void Pool::dropPackage(Package* package)
 	if( mGear )
 		mPackage->setRotation(mRPM);
 	mPackage->setPos(center());
+	mTime.start();
 }
 
 Package* Pool::pickPackage()
@@ -152,4 +153,12 @@ void Pool::setDistance(float distance)
 	}
 	r.moveTo(posPool);
 	updateSelectionRect(r);
+}
+
+void Pool::update()
+{
+	if( mPackage )
+	{
+		
+	}
 }

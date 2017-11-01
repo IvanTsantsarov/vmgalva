@@ -4,6 +4,7 @@
 #include <QString>
 #include <QPointF>
 #include <QRectF>
+#include <QTime>
 
 #include "controlelement.h"
 
@@ -15,6 +16,19 @@ class QGraphicsSimpleTextItem;
 
 class Pool : public ControlElement
 {
+	/*
+	class Clock
+	{
+		QGraphicsSimpleTextItem* mText = nullptr;
+		
+	public:		
+		Clock();
+		void setPos()
+		void start();
+		void stop();
+	};
+	*/
+
 public:
 	enum Operation
 	{
@@ -42,6 +56,9 @@ private:
 	Package* mPackage = nullptr;
 	Svg *mPool = nullptr, *mGear = nullptr;
 	QGraphicsSimpleTextItem* mText = nullptr;
+	
+
+	QTime mTime;
 
 	// QGraphicsProxyWidget* mForm = nullptr;
 	int mRPM = 0;
@@ -69,6 +86,8 @@ public:
 	QPointF pos(){ return mPos; }
 	QPointF center();
 	QRectF rect();
+	
+	void update();
 };
 
 
