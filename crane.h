@@ -50,6 +50,7 @@ private:
 	SceneMarker * mMarker = nullptr;
 
 	QGraphicsSimpleTextItem* mVisualStatus = nullptr;
+	QGraphicsEllipseItem* mVisualProgress;
 
 	// crane's tool position
 	QPointF mPosition;
@@ -99,6 +100,8 @@ public:
 	void pathUpdate(ulong msec, Serial* serial);
 
 	void setVisualStatus(const QString& text = QString());
+
+	void setVisualProgress(float pr); // 0..1
 };
 
 #endif // Crane_H

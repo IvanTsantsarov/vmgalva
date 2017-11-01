@@ -123,7 +123,8 @@ Task::Status Task::next()
 {
 	if( mListIt == mList.end() )
 	{
-		mLast.mCrane->setVisualStatus("Чака задача...");
+		if( mLast.mCrane )
+			mLast.mCrane->setVisualStatus("Чака задача...");
 		gMainWindow->onNextTask();
 		return NoTask;
 	}

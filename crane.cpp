@@ -9,6 +9,10 @@
 #define VISUAL_PEN_STATUS QPen( QColor(255, 255, 255, 255), 1)
 #define VISUAL_BRUSH_STATUS QColor(200, 50, 50, 200)
 
+#define VISUAL_PROGRESS_RADIUS 10
+#define VISUAL_PROGRESS_PEN Qt::NoPen// QPen( QColor(50, 50, 200, 100), 3)
+#define VISUAL_PROGRESS_BRUSH QColor(50, 50, 200, 50)
+
 Crane::Crane(QPointF pos, QGraphicsScene* scene, const Params& p) :
 	ControlElement(scene, ControlElement::TCrane)
 {
@@ -26,6 +30,11 @@ Crane::Crane(QPointF pos, QGraphicsScene* scene, const Params& p) :
 	f.setPixelSize(20);
 	mVisualStatus->setFont(f);
 
+	mVisualProgress = mScene->addEllipse(-VISUAL_PROGRESS_RADIUS, -VISUAL_PROGRESS_RADIUS,
+										VISUAL_PROGRESS_RADIUS*2, VISUAL_PROGRESS_RADIUS*2,
+										VISUAL_PROGRESS_PEN,
+										VISUAL_PROGRESS_BRUSH );
+	mVisualProgress->hide();
 
 	setVisualX(pos.x());
 	setVisualY(pos.y());
@@ -86,6 +95,8 @@ void Crane::updateVisuals()
 	}
 
 	mVisualStatus->setPos( mCrane->pos() );
+
+	mVisualProgress->setPos( QPointF(mCraneHook->pos().x(), mCraneHook->pos().y() + len() - VISUAL_PROGRESS_RADIUS*2) );
 }
 
 
@@ -168,8 +179,8 @@ bool Crane::onPathNode(bool isH, uint msec, Serial* serial)
 		return true;
 	}
 
-	// calculate when delay will expire
-	node.when = node.msec + msec;
+	// store when it started waiting
+	node.when = msec;
 	return false;
 }
 
@@ -225,14 +236,28 @@ void Crane::pathUpdate(ulong msec, Serial* serial)
 	if( !node.when )
 		return;
 
-	// if delay expired - move to next path node
-	if( msec >= node.when )
-		nextNode(serial);
+
+	if( msec < (node.when + node.msec) )
+		// show progress of waiting
+		setVisualProgress( (float)(msec-node.when) / (float)node.msec );
+	else
+		nextNode(serial); // if delay expired - move to next path node
 }
 
 void Crane::setVisualStatus(const QString& text)
 {
 	mVisualStatus->setText(text);
+}
+
+void Crane::setVisualProgress(float pr)
+{
+	if( pr > 0.99f )
+		mVisualProgress->hide();
+	else
+	{
+		mVisualProgress->show();
+		mVisualProgress->setSpanAngle(pr * (360.0f * 16.0f));
+	}
 }
 
 // switch to next movement node
