@@ -1,0 +1,77 @@
+#include <QTime>
+#include <QGraphicsScene>
+#include <QGraphicsSimpleTextItem>
+#include <QFontMetricsF>
+
+#include "clock.h"
+
+#define TIME_COL QColor(50, 50, 200, 200)
+#define TIME_UP_COL QColor(200, 50, 50, 200)
+#define TIME_REQ_COL QColor(50, 50, 50, 200)
+#define TIME_ADD_COL QColor(50, 200, 50, 200)
+
+QString Clock::sec2str(uint seconds, bool isPlus)
+{
+	uint minutes = seconds / 60;
+	seconds -= minutes * 60;
+	return QString("%1%2:%3").arg(isPlus ? "+" : "").arg(minutes, 1, 10, QChar('0') ).arg(seconds, 2, 10, QChar('0') );
+}
+
+Clock::Clock(QGraphicsScene* scene, const QPointF& pos, float len)
+{
+	mClock = new QTime;
+	mPos = pos;
+	mLenght = len;
+
+	mTime = scene->addSimpleText("");
+	mTime->setBrush(TIME_COL);
+	mTimeUp = scene->addSimpleText("");
+	mTimeUp->setBrush(TIME_UP_COL);
+
+	mTimeReq = scene->addSimpleText("");
+	mTimeReq->setBrush(TIME_REQ_COL);
+	mTimeAdd = scene->addSimpleText("");
+	mTimeAdd->setBrush(TIME_ADD_COL);
+}
+
+Clock::~Clock()
+{
+	delete mClock;
+	delete mTime;
+	delete mTimeUp;
+	delete mTimeReq;
+	delete mTimeAdd;
+}
+
+void Clock::start(uint secReq)
+{
+	mIsActive = true;
+	mSecReq = secReq;
+	mTime->show();
+	mTimeReq->show();
+	mClock->start();
+	update();
+}
+
+void Clock::stop()
+{
+	mIsActive = false;
+	mTime->hide();
+	mTimeReq->hide();
+	mTimeUp->hide();
+	mTimeAdd->hide();
+	update();
+}
+
+void Clock::update()
+{
+	if( !mIsActive )
+		return;
+
+	QFontMetricsF fm(mTime->font());
+	float h = fm.height();
+
+	mTime->setPos(QPointF(mPos.x(), mPos.y() - h));
+	uint sec = mClock->elapsed() / 1000;
+	mTime->setText(sec2str(sec));
+}

@@ -38,7 +38,9 @@ SOURCES += \
     mainwindowconfig.cpp \
     mainwindowcontrol.cpp \
     scenemarker.cpp \
-    task.cpp
+    task.cpp \
+    clock.cpp \
+    arrow.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -53,7 +55,9 @@ HEADERS += \
     serial.h \
     Controller/Arduino/com.h \
     scenemarker.h \
-    task.h
+    task.h \
+    clock.h \
+    arrow.h
 
 FORMS += \
         mainwindow.ui

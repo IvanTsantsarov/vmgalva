@@ -13,22 +13,10 @@ class Svg;
 class QGraphicsScene;
 class QGraphicsProxyWidget;
 class QGraphicsSimpleTextItem;
+class Clock;
 
 class Pool : public ControlElement
 {
-	/*
-	class Clock
-	{
-		QGraphicsSimpleTextItem* mText = nullptr;
-		
-	public:		
-		Clock();
-		void setPos()
-		void start();
-		void stop();
-	};
-	*/
-
 public:
 	enum Operation
 	{
@@ -58,7 +46,8 @@ private:
 	QGraphicsSimpleTextItem* mText = nullptr;
 	
 
-	QTime mTime;
+
+	Clock* mClock = nullptr;
 
 	// QGraphicsProxyWidget* mForm = nullptr;
 	int mRPM = 0;

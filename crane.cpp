@@ -4,14 +4,21 @@
 #include "scenemarker.h"
 #include "pool.h"
 #include "package.h"
+#include "arrow.h"
 
 #define VISUAL_PEN_PATH QPen(QColor(200, 50, 50, 50), 5)
-#define VISUAL_PEN_STATUS QPen( QColor(255, 255, 255, 255), 1)
-#define VISUAL_BRUSH_STATUS QColor(200, 50, 50, 200)
+//#define VISUAL_PEN_STATUS QPen( QColor(255, 0, 0, 255), 1)
+//#define VISUAL_BRUSH_STATUS QColor(200, 50, 50, 200)
+
+
+#define VISUAL_PEN_STATUS QPen( QColor(100, 100, 100, 100), 1)
+#define VISUAL_BRUSH_STATUS QColor(200, 50, 50, 100)
+
 
 #define VISUAL_PROGRESS_RADIUS 10
 #define VISUAL_PROGRESS_PEN QPen( QColor(50, 50, 200, 100), 1)
 #define VISUAL_PROGRESS_BRUSH QColor(50, 50, 200, 50)
+#define VISUAL_ARROW_PEN QColor(250, 50, 150, 100)
 
 Crane::Crane(QPointF pos, QGraphicsScene* scene, const Params& p) :
 	ControlElement(scene, ControlElement::TCrane)
@@ -27,7 +34,7 @@ Crane::Crane(QPointF pos, QGraphicsScene* scene, const Params& p) :
 	mVisualStatus->setBrush(VISUAL_BRUSH_STATUS);
 	QFont f = mVisualStatus->font();
 	f.setBold(true);
-	f.setPixelSize(20);
+	f.setPixelSize(15);
 	mVisualStatus->setFont(f);
 
 	mVisualProgress = mScene->addEllipse(-VISUAL_PROGRESS_RADIUS, -VISUAL_PROGRESS_RADIUS,
@@ -42,8 +49,10 @@ Crane::Crane(QPointF pos, QGraphicsScene* scene, const Params& p) :
 	addSvg(mCrane);
 	addSvg(mCraneHook);
 
-	mMarker = new SceneMarker;
 	updateVisuals();
+
+	mVisualArrowH = new Arrow(scene, true, VISUAL_ARROW_PEN, 1);
+	mVisualArrowV = new Arrow(scene, false, VISUAL_ARROW_PEN, 0);
 }
 
 bool Crane::attach(Package* p)
@@ -78,8 +87,7 @@ void Crane::updateVisuals()
 	r.moveTo(mCrane->pos());
 	updateSelectionRect(r);
 
-	if( mMarker )
-		mMarker->update( pos() + QPointF(0, len()), mScene );
+	mMarkerPos = QPointF( pos() + QPointF(0, len()) );
 
 	if( mPackage)
 	{
@@ -90,13 +98,19 @@ void Crane::updateVisuals()
 	if( isPath() && mPathIt != mPath.end() )
 	{
 		QLineF line = mPathIt->line->line();
-		mPathIt->line->setLine( QLineF(mMarker->pos(), line.p2()) );
+		mPathIt->line->setLine( QLineF(mMarkerPos, line.p2()) );
 		mPathIt->line->setPen( VISUAL_PEN_PATH );
 	}
 
-	mVisualStatus->setPos( mCrane->pos() );
+	mVisualStatus->setPos( QPointF(mCrane->pos().x() + mCrane->rect().width(), mCrane->pos().y()) );
 
 	mVisualProgress->setPos( QPointF(mCraneHook->pos().x() + mCraneHook->rect().width() * 0.5f, mCraneHook->pos().y() + len() - VISUAL_PROGRESS_RADIUS*6) );
+
+	if( mVisualArrowH )
+		mVisualArrowH->update( QPoint(0, 10), pos().x() - rect().width() * 0.5f );
+
+	if( mVisualArrowV )
+		mVisualArrowV->update( QPointF(pos().x(), 20), pos().y() + rect().height() - 65 );
 }
 
 
@@ -140,7 +154,7 @@ void Crane::pathGotoH(float p, uint msec)
 	node.pos = p;
 
 	if( !isPath() )
-		mLastGotoPt = mMarker->pos();
+		mLastGotoPt = mMarkerPos;
 
 	node.line = mScene->addLine( QLineF(mLastGotoPt, QPointF(p, mLastGotoPt.y())), VISUAL_PEN_PATH );
 	node.line->setZValue(5);
@@ -159,7 +173,7 @@ void Crane::pathGotoV(float p, Pool* pool, bool isPick, uint msec)
 	node.isPick = isPick;
 
 	if( !isPath() )
-		mLastGotoPt = mMarker->pos();
+		mLastGotoPt = mMarkerPos;
 
 	float pathY = len() + p;
 	node.line = mScene->addLine( QLineF(mLastGotoPt, QPointF(mLastGotoPt.x(), pathY)), VISUAL_PEN_PATH );

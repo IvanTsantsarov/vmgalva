@@ -178,6 +178,9 @@ void Line::update()
 
 	while( mSerial->update() )
 		commandReady();
+
+	foreach (Pool* p, mPools)
+		p->update();
 }
 
 void Line::updateSerialSetup()

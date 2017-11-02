@@ -151,7 +151,7 @@ bool Task::isValid()
 
 QString Task::makeInfo(bool newLines)
 {
-	return QString("%1 %2%4(%3)").arg(mTypeNames[mType]).arg(mPool->index()).arg(mPool->operationName()).arg(newLines ? "\n" : " ");
+	return QString("%1 %2%4(%3)").arg(mTypeNames[mType]).arg(mPool->index() + 1).arg(mPool->operationName()).arg(newLines ? "\n" : " ");
 }
 
 bool Task::isWorking()

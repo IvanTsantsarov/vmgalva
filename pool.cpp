@@ -5,6 +5,7 @@
 #include <QFontMetrics>
 
 #include "pool.h"
+#include "clock.h"
 #include "package.h"
 
 #include "svg.h"
@@ -72,6 +73,9 @@ Pool::Pool(int index, Operation op, QPointF pos, QGraphicsScene* scene) :
 	// at last set type
 	mText = scene->addSimpleText("");
 	setOperation(op);
+
+	QRectF r = rect();
+	mClock = new Clock(scene, QPointF(pos.x() - r.width()/2, pos.y() - r.height()), r.width() );
 }
 
 Pool::~Pool()
@@ -88,7 +92,7 @@ void Pool::dropPackage(Package* package)
 	if( mGear )
 		mPackage->setRotation(mRPM);
 	mPackage->setPos(center());
-	mTime.start();
+	mClock->start();
 }
 
 Package* Pool::pickPackage()
@@ -97,6 +101,7 @@ Package* Pool::pickPackage()
 	Package* p = mPackage;
 	mPackage->setRotation(0);
 	mPackage = nullptr;
+	mClock->stop();
 	return p;
 }
 
@@ -157,8 +162,6 @@ void Pool::setDistance(float distance)
 
 void Pool::update()
 {
-	if( mPackage )
-	{
-		
-	}
+	if( mPackage  && mClock )
+		mClock->update();
 }

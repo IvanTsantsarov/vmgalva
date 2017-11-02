@@ -13,6 +13,7 @@ class Package;
 class SceneMarker;
 class Svg;
 class QGraphicsScene;
+class Arrow;
 
 class Crane : public ControlElement
 {
@@ -43,14 +44,16 @@ private:
 		QGraphicsLineItem* line = nullptr; // pointer to visual line
 	};
 
-
 	QLinkedList<PathNode> mPath;
 	QLinkedList<PathNode>::iterator mPathIt;
 
-	SceneMarker * mMarker = nullptr;
+	QPointF mMarkerPos;
 
 	QGraphicsSimpleTextItem* mVisualStatus = nullptr;
 	QGraphicsEllipseItem* mVisualProgress;
+
+	Arrow* mVisualArrowH = nullptr;
+	Arrow* mVisualArrowV = nullptr;
 
 	// crane's tool position
 	QPointF mPosition;
