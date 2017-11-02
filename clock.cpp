@@ -5,10 +5,10 @@
 
 #include "clock.h"
 
-#define TIME_COL QColor(50, 50, 200, 200)
-#define TIME_UP_COL QColor(200, 50, 50, 200)
+#define TIME_COL QColor(50, 50, 100, 200)
+#define TIME_UP_COL QColor(100, 50, 50, 200)
 #define TIME_REQ_COL QColor(50, 50, 50, 200)
-#define TIME_ADD_COL QColor(50, 200, 50, 200)
+#define TIME_ADD_COL QColor(50, 100, 50, 200)
 
 QString Clock::sec2str(uint seconds, bool isPlus)
 {

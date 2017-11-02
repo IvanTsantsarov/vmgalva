@@ -18,7 +18,8 @@
 #define VISUAL_PROGRESS_RADIUS 10
 #define VISUAL_PROGRESS_PEN QPen( QColor(50, 50, 200, 100), 1)
 #define VISUAL_PROGRESS_BRUSH QColor(50, 50, 200, 50)
-#define VISUAL_ARROW_PEN QColor(250, 50, 150, 100)
+
+#define VISUAL_ARROW_PEN QColor(150, 100, 150, 100)
 
 Crane::Crane(QPointF pos, QGraphicsScene* scene, const Params& p) :
 	ControlElement(scene, ControlElement::TCrane)

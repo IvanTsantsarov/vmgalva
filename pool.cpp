@@ -92,7 +92,9 @@ void Pool::dropPackage(Package* package)
 	if( mGear )
 		mPackage->setRotation(mRPM);
 	mPackage->setPos(center());
-	mClock->start();
+
+	if( Operation::Loading < mOperation )
+		mClock->start();
 }
 
 Package* Pool::pickPackage()
