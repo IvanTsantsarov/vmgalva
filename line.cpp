@@ -10,6 +10,10 @@
 
 #define PRODUCTION_RPM 6
 
+#define START_RECT_PEN  QPen(QColor(104, 12, 99, 20), 2, Qt::DashLine)
+#define START_RECT_BRUSH QColor(173, 22, 165, 20)
+#define START_RECT_TEXT_BRUSH QColor(173, 22, 165, 100)
+
 Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool,
 		   float craneMinH, float craneMaxH, float craneMinV, float craneMaxV,
 		   float craneLoadV, float craneEmptyV, float craneDropV, float craneApproach)
@@ -32,6 +36,27 @@ Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool,
 Line::~Line()
 {
 	delete mSerial;
+}
+
+bool Line::setMode(const Line::Mode m)
+{
+	if( m == mMode)
+		return true;
+
+	if( Manual == mMode)
+	{
+		if( SemiAuto == m  || Auto == m )
+		{
+			if( !craneIsInStartRect() )
+			{
+				gMainWindow->msgError("Не може да превключите в (полу)автоматичен режим! Кранът не е в стартовият правоъгълник!");
+				return false;
+			}
+		}
+	}
+
+	mMode = m;
+	return true;
 }
 
 
@@ -174,7 +199,7 @@ void Line::update()
 			break;
 		}
 	}else
-		gMainWindow->ensureVisible(mCrane->rect());
+		gMainWindow->ensureVisible(mCrane->rect(), true);
 
 	while( mSerial->update() )
 		commandReady();
@@ -206,6 +231,32 @@ void Line::updateSerialSetup()
 QPointF Line::cranePos()
 {
 	return mCrane->pos();
+}
+
+bool Line::initStartRect()
+{
+	if( !mPools.count() )
+		return false;
+
+	if( mStartRect )
+		delete mStartRect;
+
+	Pool* p = mPools[0];
+
+
+	QRectF r = p->rect();
+	r.moveTo(p->pos().x() - r.width()*0.5f, 0);
+	r.setHeight(mCrane->rect().height() + 20);
+	r.setWidth(mCrane->rect().width() + 20);
+	mStartRect = mScene->addRect(r, START_RECT_PEN, START_RECT_BRUSH);
+	mStartRectText = mScene->addSimpleText("Стартова зона");
+	QFontMetricsF fm(mStartRectText->font());
+	mStartRectText->setPos(r.topLeft().x() + (r.width() - fm.width(mStartRectText->text())) * 0.5f, 0.0f);
+	mStartRectText->setPen(Qt::NoPen);
+	mStartRectText->setBrush(START_RECT_TEXT_BRUSH);
+
+
+	return true;
 }
 
 void Line::craneMoveH(int dir)
@@ -263,4 +314,11 @@ void Line::craneCancelCurrentTask()
 
 	mCrane->pathClear();
 	mSerial->sendCmd(Cmd::CraneStop);
+}
+
+bool Line::craneIsInStartRect()
+{
+	if( !mStartRect)
+		return false;
+	return mStartRect->rect().contains(mCrane->pos());
 }

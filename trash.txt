@@ -199,3 +199,47 @@ if( isPath() && scene )
                 ++it;
         }
 }
+
+
+void Line::craneInitPosition(bool isEmpty)
+{
+        // find closest pool
+        float d = mCrane->params().mArea.width();
+        QPointF cranePt = mCrane->pos();
+        Crane::Params params = mCrane->params();
+        QPointF gotoPt;
+
+        // test each pool
+        foreach (Pool* p, mPools)
+        {
+                QLineF line;
+                float len;
+
+                QPointF pt;
+
+                // left approach
+                pt = QPointF(p->pos().x() - params.mApprH, isEmpty ? params.mEmptyV : params.mLoadV);
+                line = QLineF( pt, cranePt );
+                len = line.length();
+                if( len < d)
+                {
+                        gotoPt = pt;
+                        d = len;
+                }
+
+                // right approach
+                pt = QPointF(p->pos().x() + params.mApprH, isEmpty ? params.mEmptyV : params.mLoadV);
+                line = QLineF( pt, cranePt );
+                len = line.length();
+                if( len < d)
+                {
+                        gotoPt = pt;
+                        d = len;
+                }
+        }
+
+
+        mCrane->pathClear();
+        mCrane->pathGotoH(gotoPt.x());
+        mCrane->pathGotoV(gotoPt.y());
+}

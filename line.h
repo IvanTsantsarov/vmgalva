@@ -16,18 +16,25 @@ class Serial;
 
 class Line
 {
+public:
 	enum Mode
 	{
 		Off = 0,
-		Manual = 1,
-		Auto
+		Manual,
+		SemiAuto,
+		Auto,
+		Game
 	};
+private:
+	Mode mMode = Manual;
 
 	QList<Package*> mPackages;
 	QVector<Pool*> mPools;
 	QSize mSize;
 	float mMinDistPool;
 	QGraphicsScene* mScene = nullptr;
+	QGraphicsRectItem* mStartRect = nullptr;
+	QGraphicsSimpleTextItem * mStartRectText = nullptr;
 
 	int mIndexPackage = 0;
 
@@ -37,7 +44,6 @@ class Line
 
 	void commandReady();
 
-
 public:
 
 	Line(QGraphicsScene* scene, float width, float height, float minDistPool,
@@ -45,6 +51,13 @@ public:
 		 float craneLoadV, float craneEmptyV, float craneDropV, float craneApproach);
 
 	~Line();
+
+	bool setMode(const Mode m);
+	Mode mode(){ return mMode; }
+	bool isManual(){ return Manual == mMode; }
+	bool isSemiAuto(){ return SemiAuto == mMode; }
+	bool isAuto(){ return Auto == mMode; }
+	bool isGame(){ return Game == mMode; }
 
 	int addPool(Pool::Operation op = Pool::Water, float distance = -1.0f);
 	int addPackage(const uint poolIndex = 0);
@@ -64,6 +77,8 @@ public:
 	void updateSerialSetup();
 	QPointF cranePos();
 
+	bool initStartRect();
+
 	// manual movement
 	// -1, 0, 1
 	void craneMoveH(int dir = 0);
@@ -81,8 +96,11 @@ public:
 	// drop and return back in mpty position
 	bool craneDropret(int atPool);
 
-
+	// cancel current task
 	void craneCancelCurrentTask();
+
+	// test crane initial position
+	bool craneIsInStartRect();
 };
 
 #endif // PRODUCTIONLINE_H

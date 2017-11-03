@@ -68,6 +68,7 @@ class MainWindow : public QMainWindow
 	QPoint pointToWindow(const QPointF& fromScene);
 
 	void setupConfigTab();
+	void setupControlTab();
 
 
 	Pool* mSelectedPool = nullptr;
@@ -100,7 +101,7 @@ public:
 	bool msgQuestion(const QString& msg);
 	uint msec();
 
-	void ensureVisible(QRectF r);
+	void ensureVisible(QRectF r, bool isCrane = false);
 
 	void addTask(Task* t);
 	void onNextTask(Task* current = nullptr);
@@ -176,6 +177,12 @@ private slots:
 
 
 	void on_btnTaskStopCurrent_clicked();
+
+	void on_radioControlModeManual_toggled(bool checked);
+
+	void on_radioControlModeSemiAuto_toggled(bool checked);
+
+	void on_radioControlModeAuto_toggled(bool checked);
 
 private:
 	Ui::MainWindow *ui;

@@ -3,6 +3,14 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
+void MainWindow::setupControlTab()
+{
+	ui->groupBoxControlModeAuto->setEnabled(false);
+	ui->groupBoxControlSemiAuto->setEnabled(false);
+	ui->groupBoxControlManual->setEnabled(false);
+}
+
+
 void MainWindow::on_btnManualCraneUp_pressed()
 {
 	mLine->craneMoveV(-1);
@@ -146,3 +154,25 @@ void MainWindow::onShortcutF6()
 void MainWindow::onShortcutF7(){}
 void MainWindow::onShortcutF8(){}
 void MainWindow::onShortcutF9(){}
+
+
+void MainWindow::on_radioControlModeManual_toggled(bool checked)
+{
+	ui->groupBoxControlModeAuto->setEnabled(false);
+	ui->groupBoxControlSemiAuto->setEnabled(false);
+	ui->groupBoxControlManual->setEnabled(true);
+}
+
+void MainWindow::on_radioControlModeSemiAuto_toggled(bool checked)
+{
+	ui->groupBoxControlModeAuto->setEnabled(false);
+	ui->groupBoxControlSemiAuto->setEnabled(true);
+	ui->groupBoxControlManual->setEnabled(false);
+}
+
+void MainWindow::on_radioControlModeAuto_toggled(bool checked)
+{
+	ui->groupBoxControlModeAuto->setEnabled(true);
+	ui->groupBoxControlSemiAuto->setEnabled(false);
+	ui->groupBoxControlManual->setEnabled(false);
+}

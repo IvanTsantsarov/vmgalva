@@ -83,6 +83,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
 	// setup tabs
 	setupConfigTab();
+	setupControlTab();
 
 
 	// shoortcuts
@@ -163,8 +164,10 @@ uint MainWindow::msec()
 	return (uint) mTime.elapsed();
 }
 
-void MainWindow::ensureVisible(QRectF r)
+void MainWindow::ensureVisible(QRectF r, bool isCrane)
 {
+	if( isCrane && !ui->checkControlCraneEnsureVisible->isChecked())
+		return;
 	ui->viewScene->ensureVisible(r);
 }
 

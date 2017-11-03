@@ -38,6 +38,8 @@ void MainWindow::setupConfigTab()
 		QString str = Pool::mOperationNames[i];
 		ui->comboLinePoolOp->addItem(str);
 	}
+
+	mLine->initStartRect();
 }
 
 
