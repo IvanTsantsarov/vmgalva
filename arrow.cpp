@@ -29,25 +29,30 @@ void Arrow::update(const QPointF& p1, float len, QString str)
 	QFontMetricsF fm(mText->font());
 	float strW = fm.width(str);
 	float strH = fm.height();
+	float chW = fm.width(" ");
 
 	if( mIsH )
 	{
+		float strH_2 = strH*0.5f;
+
 		if( mAllign == 0)
-			pt = QPointF(p1.x() + (len - strW)*0.5f, p1.y());
+			pt = QPointF(p1.x() + (len - strW)*0.5f, p1.y() - strH_2 );
 		else
 		if( mAllign < 0)
-			pt = QPointF(p1.x(), p1.y());
+			pt = QPointF(p1.x() + chW, p1.y() - strH_2);
 		else
-			pt = QPointF(p1.x() + len - strW, p1.y());
+			pt = QPointF(p1.x() + len - strW - chW, p1.y() - strH_2);
 	}else
 	{
+		float strW_2 = strW * 0.5f;
+
 		if( mAllign == 0)
-			pt = QPointF(p1.x(), p1.y() + (len - strH)*0.5f );
+			pt = QPointF(p1.x() - strW_2, p1.y() + (len - strH)*0.5f );
 		else
 		if( mAllign < 0)
-			pt = QPointF(p1.x(), p1.y());
+			pt = QPointF(p1.x() - strW_2, p1.y());
 		else
-			pt = QPointF(p1.x(), p1.y() + len);
+			pt = QPointF(p1.x() - strW_2, p1.y() + len);
 	}
 
 	mText->setPos(pt);

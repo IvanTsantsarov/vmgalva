@@ -2,6 +2,7 @@
 #include <QMessageBox>
 #include <QShortcut>
 #include <QGraphicsSimpleTextItem>
+#include <QFontDatabase>
 
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
@@ -18,14 +19,30 @@ MainWindow* gMainWindow = nullptr;
 #define WINDOW_SIZE_X 1600
 #define WINDOW_SIZE_Y 900
 
-#define SCENE_SCALE 1.5
+#define SCENE_SCALE_FIT_W 0.6f
+#define SCENE_SCALE_FIT_H 1.7f
 
 MainWindow::MainWindow(QWidget *parent) :
 	QMainWindow(parent),
 	ui(new Ui::MainWindow)
 {
+	int id = QFontDatabase::addApplicationFont(":/res/font.ttf");
+	QString family = QFontDatabase::applicationFontFamilies(id).at(0);
+	QFont font(family);
+	font.setLetterSpacing(QFont::PercentageSpacing, 108.0f);
+	font.setStretch(80);
+
+	// ui->viewScene->setFont(font);
+
+	QApplication::setFont(font);
+	font.setPixelSize(12);
+
+
 	ui->setupUi(this);
 	gMainWindow = this;
+	ui->viewScene->setFont(font);
+
+	// set font
 
 	setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 	// showFullScreen();
@@ -37,10 +54,11 @@ MainWindow::MainWindow(QWidget *parent) :
 
 	// setup scene
 	ui->viewScene->setScene(&mScene);
-	ui->viewScene->scale(SCENE_SCALE, SCENE_SCALE);
+	ui->viewScene->scale(SCENE_SCALE_FIT_H, SCENE_SCALE_FIT_H);
 	ui->viewScene->setAlignment(Qt::AlignLeft | Qt::AlignTop);
 	mScene.setSceneRect(0, 0, w, h);
-	mScene.addRect(0, 0, w, h);
+	mBackground = mScene.addRect(0, 0, w, h);
+	mFloor = mScene.addRect( 0, h, w, 5, Qt::NoPen, QBrush(Qt::BDiagPattern));
 
 
 	ui->viewScene->setOptimizationFlags(QGraphicsView::DontAdjustForAntialiasing);
@@ -294,3 +312,52 @@ void SceneView::mousePressEvent(QMouseEvent* event)
 	gMainWindow->onSceneMousePress(event);
 }
 
+
+
+void MainWindow::on_radioZoomH_toggled(bool checked)
+{
+	if( !checked)
+		return;
+
+	ui->sliderZoom->setEnabled(false);
+	ui->viewScene->resetTransform();
+	ui->viewScene->scale(SCENE_SCALE_FIT_H, SCENE_SCALE_FIT_H);
+}
+
+void MainWindow::on_readioZoomW_toggled(bool checked)
+{
+	if( !checked)
+		return;
+
+	ui->sliderZoom->setEnabled(false);
+	ui->viewScene->resetTransform();
+	ui->viewScene->scale(SCENE_SCALE_FIT_W, SCENE_SCALE_FIT_W);
+}
+
+void MainWindow::on_radioZoomBoth_toggled(bool checked)
+{
+	if( !checked)
+		return;
+
+	ui->sliderZoom->setEnabled(false);
+	ui->viewScene->resetTransform();
+	ui->viewScene->scale(SCENE_SCALE_FIT_W, SCENE_SCALE_FIT_H);
+}
+
+void MainWindow::on_radioZoomFree_toggled(bool checked)
+{
+	if( !checked)
+		return;
+
+	ui->sliderZoom->setEnabled(true);
+	ui->viewScene->resetTransform();
+	float s = SCENE_SCALE_FIT_W + (float)ui->sliderZoom->value() / ui->sliderZoom->maximum() * (SCENE_SCALE_FIT_H - SCENE_SCALE_FIT_W);
+	ui->viewScene->scale(s, s);
+}
+
+void MainWindow::on_sliderZoom_sliderMoved(int position)
+{
+	ui->viewScene->resetTransform();
+	float s = SCENE_SCALE_FIT_W + (float)ui->sliderZoom->value() / ui->sliderZoom->maximum() * (SCENE_SCALE_FIT_H - SCENE_SCALE_FIT_W);
+	ui->viewScene->scale(s, s);
+}

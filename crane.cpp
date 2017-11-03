@@ -6,13 +6,13 @@
 #include "package.h"
 #include "arrow.h"
 
-#define VISUAL_PEN_PATH QPen(QColor(200, 50, 50, 50), 5)
+#define VISUAL_PEN_PATH QPen(QColor(200, 50, 50, 50), 5, Qt::DotLine, Qt::RoundCap )
 //#define VISUAL_PEN_STATUS QPen( QColor(255, 0, 0, 255), 1)
 //#define VISUAL_BRUSH_STATUS QColor(200, 50, 50, 200)
 
 
-#define VISUAL_PEN_STATUS QPen( QColor(100, 100, 100, 100), 1)
-#define VISUAL_BRUSH_STATUS QColor(200, 50, 50, 100)
+#define VISUAL_PEN_STATUS QPen( QColor(100, 100, 100, 0), 1)
+#define VISUAL_BRUSH_STATUS QColor(200, 50, 50, 200)
 
 
 #define VISUAL_PROGRESS_RADIUS 10
@@ -103,7 +103,12 @@ void Crane::updateVisuals()
 		mPathIt->line->setPen( VISUAL_PEN_PATH );
 	}
 
-	mVisualStatus->setPos( QPointF(mCrane->pos().x() + mCrane->rect().width(), mCrane->pos().y()) );
+	QFontMetricsF fm(mVisualStatus->font());
+
+	QString txt = mVisualStatus->text();
+	txt = txt.left(txt.indexOf('\n'));
+	float sw = fm.width(txt);
+	mVisualStatus->setPos( QPointF(mCrane->pos().x() + (mCrane->rect().width() - sw) * 0.5f, mCrane->pos().y() + 5 ) );
 
 	mVisualProgress->setPos( QPointF(mCraneHook->pos().x() + mCraneHook->rect().width() * 0.5f, mCraneHook->pos().y() + len() - VISUAL_PROGRESS_RADIUS*6) );
 

@@ -60,6 +60,7 @@ class MainWindow : public QMainWindow
 	void onSceneMouseMove( QMouseEvent * mouseEvent);
 	void onSceneMousePress( QMouseEvent * mouseEvent);
 	QGraphicsRectItem* mBackground = nullptr;
+	QGraphicsRectItem *mFloor = nullptr;
 
 	SceneMarker* mMarker = nullptr;
 	QList<SceneMarker*> mMarkers;
@@ -183,6 +184,16 @@ private slots:
 	void on_radioControlModeSemiAuto_toggled(bool checked);
 
 	void on_radioControlModeAuto_toggled(bool checked);
+
+	void on_radioZoomH_toggled(bool checked);
+
+	void on_readioZoomW_toggled(bool checked);
+
+	void on_radioZoomBoth_toggled(bool checked);
+
+	void on_radioZoomFree_toggled(bool checked);
+
+	void on_sliderZoom_sliderMoved(int position);
 
 private:
 	Ui::MainWindow *ui;

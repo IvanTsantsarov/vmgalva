@@ -16,5 +16,6 @@
         <file>res/package_drum.svg</file>
         <file>res/package_handle.svg</file>
         <file>res/icon.svg</file>
+        <file>res/font.ttf</file>
     </qresource>
 </RCC>

@@ -11,7 +11,7 @@
 #define PRODUCTION_RPM 6
 
 #define START_RECT_PEN  QPen(QColor(104, 12, 99, 20), 2, Qt::DashLine)
-#define START_RECT_BRUSH QColor(173, 22, 165, 20)
+#define START_RECT_BRUSH QBrush(QColor(173, 22, 165, 20), Qt::Dense4Pattern )
 #define START_RECT_TEXT_BRUSH QColor(173, 22, 165, 100)
 
 Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool,
@@ -245,13 +245,15 @@ bool Line::initStartRect()
 
 
 	QRectF r = p->rect();
-	r.moveTo(p->pos().x() - r.width()*0.5f, 0);
-	r.setHeight(mCrane->rect().height() + 20);
-	r.setWidth(mCrane->rect().width() + 20);
+	float w = mCrane->rect().width() + 10;
+	float h = mCrane->rect().height() + 10;
+	r.moveTo(p->pos().x() + mCrane->params().mApprH - w*0.5f, 0);
+	r.setHeight(h);
+	r.setWidth(w);
 	mStartRect = mScene->addRect(r, START_RECT_PEN, START_RECT_BRUSH);
 	mStartRectText = mScene->addSimpleText("Стартова зона");
 	QFontMetricsF fm(mStartRectText->font());
-	mStartRectText->setPos(r.topLeft().x() + (r.width() - fm.width(mStartRectText->text())) * 0.5f, 0.0f);
+	mStartRectText->setPos(r.topLeft().x() + (r.width() - fm.width(mStartRectText->text())) * 0.5f, r.bottom() - fm.height());
 	mStartRectText->setPen(Qt::NoPen);
 	mStartRectText->setBrush(START_RECT_TEXT_BRUSH);
 
