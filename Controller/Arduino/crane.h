@@ -11,10 +11,7 @@ class Crane
 		float mP = 0.0f, mDP = 0.0f, mMax = 0.0f, mMin = 0.0f;
 		int mDir = 0; // -1, 0, 1
 		bool mIsManual = false;
-
-#ifdef SIMULATION
 		float mV = SIM_CRANE_V;
-#endif
 
 	public:
 		float p(){ return mP; }
@@ -67,7 +64,7 @@ class Crane
 			return false;
 		}
 
-		void simulate()
+		void simulate(float k)
 		{
 			if( !mDir )
 				return;
@@ -75,11 +72,11 @@ class Crane
 			if( mDir > 0)
 			{
 				if( mP < mMax )
-					mP += mV;
+					mP += mV * k;
 			}else
 			{
 				if( mP > mMin )
-					mP -= mV;
+					mP -= mV * k;
 			}
 		}
 
@@ -115,13 +112,13 @@ public:
 
 	void update(SerialPort* serial);
 
-#ifdef SIMULATION
-	void simulate()
+
+
+	void simulate(float k)
 	{
-		mH.simulate();
-		mV.simulate();
+		mH.simulate(k);
+		mV.simulate(k);
 	}
-#endif
 };
 
 #endif // CRANE_H

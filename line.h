@@ -44,6 +44,8 @@ private:
 
 	void commandReady();
 
+	float mSimSpeed = 1.0f;
+
 public:
 
 	Line(QGraphicsScene* scene, float width, float height, float minDistPool,
@@ -51,6 +53,10 @@ public:
 		 float craneLoadV, float craneEmptyV, float craneDropV, float craneApproach);
 
 	~Line();
+
+	void simEnable(bool is);
+	void simSetSpeed(float k);
+	float simSpeed(){ return mSimSpeed; }
 
 	bool setMode(const Mode m);
 	Mode mode(){ return mMode; }

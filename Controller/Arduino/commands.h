@@ -33,7 +33,7 @@ enum Cmd
 	CraneArrivedH, // crane arrived at the destination horizontal position
 	CraneArrivedV, // crane arrived at the destination vertical position
 
-        CraneStop, // stops crane and returns CraneArrivedH or CraneArrivedV depending on movement
+	CraneStop, // stops crane and returns CraneArrivedH or CraneArrivedV depending on movement
 
 	CraneMoveH, // starn moving horizotanly. Argument is -1, 0, 1. 0 is stop
 	CraneMoveV, // starn moving verticaly. Argument is -1, 0, 1. 0 is stop
@@ -45,6 +45,9 @@ enum Cmd
 	PoolStop, // returns pool stopped, argument is pool index
 	PoolLoad, // returns pool loaded with producion, argument is pool index
 	PoolFree, // returns pool set free from production, argument is pool index
+
+	Simulation, // starts/stops simulation, argument is boolean (int 1/0)
+	SimulationSpeed // set simulation speed, argument is float (speed koef)
 };
 
 

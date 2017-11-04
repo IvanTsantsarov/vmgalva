@@ -9,6 +9,7 @@
 #include <QTimer>
 #include <QTime>
 #include <QVector>
+#include <QSplashScreen>
 
 
 #define APPLICATION_NAME "vmGalva"
@@ -87,9 +88,6 @@ public:
 
 	void output(QString str);
 
-	// miliseconds since start of the software
-	int elapsed();
-
 	void registerElementScene(Svg* se);
 	void unregisterElementScene(Svg* se);
 	// void registerControlElement
@@ -100,12 +98,14 @@ public:
 	void msgInfo(const QString& msg);
 	void msgError(const QString& msg);
 	bool msgQuestion(const QString& msg);
-	uint msec();
+	uint msec(); // miliseconds since start of the software
 
 	void ensureVisible(QRectF r, bool isCrane = false);
 
 	void addTask(Task* t);
 	void onNextTask(Task* current = nullptr);
+
+	void onConnected();
 
 private slots:
 	void onUpdate();
@@ -194,6 +194,10 @@ private slots:
 	void on_radioZoomFree_toggled(bool checked);
 
 	void on_sliderZoom_sliderMoved(int position);
+
+	void on_checkBoxControlSim_toggled(bool checked);
+
+	void on_sliderControlSimSpeed_valueChanged(int value);
 
 private:
 	Ui::MainWindow *ui;

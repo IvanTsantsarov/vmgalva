@@ -17,5 +17,7 @@
         <file>res/package_handle.svg</file>
         <file>res/icon.svg</file>
         <file>res/font.ttf</file>
+        <file>res/logo.png</file>
+        <file>res/splash.png</file>
     </qresource>
 </RCC>

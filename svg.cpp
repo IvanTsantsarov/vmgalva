@@ -56,7 +56,7 @@ void Svg::rotate(float angle)
 
 void Svg::startRotation(int rpm)
 {
-    mRotationTime = 100; // gMainWindow->elapsed(); // trash
+	mRotationTime = 1;
     mRotationSpeed = (float)rpm * (360.0f / 60000.0f); // convert rpm in angles per millisecond
 }
 
@@ -71,7 +71,7 @@ void Svg::update()
 {
     if( mRotationTime > 0)
     {
-        float angle = (gMainWindow->elapsed() - mRotationTime) * mRotationSpeed;
+		float angle = (gMainWindow->msec() - mRotationTime) * mRotationSpeed;
         rotate(angle);
     }
 }

@@ -158,21 +158,21 @@ void MainWindow::onShortcutF9(){}
 
 void MainWindow::on_radioControlModeManual_toggled(bool checked)
 {
-	ui->groupBoxControlModeAuto->setEnabled(false);
-	ui->groupBoxControlSemiAuto->setEnabled(false);
-	ui->groupBoxControlManual->setEnabled(true);
+	ui->groupBoxControlModeAuto->setEnabled(!checked);
+	ui->groupBoxControlSemiAuto->setEnabled(!checked);
+	ui->groupBoxControlManual->setEnabled(checked);
 }
 
 void MainWindow::on_radioControlModeSemiAuto_toggled(bool checked)
 {
-	ui->groupBoxControlModeAuto->setEnabled(false);
-	ui->groupBoxControlSemiAuto->setEnabled(true);
-	ui->groupBoxControlManual->setEnabled(false);
+	ui->groupBoxControlModeAuto->setEnabled(!checked);
+	ui->groupBoxControlSemiAuto->setEnabled(checked);
+	ui->groupBoxControlManual->setEnabled(!checked);
 }
 
 void MainWindow::on_radioControlModeAuto_toggled(bool checked)
 {
-	ui->groupBoxControlModeAuto->setEnabled(true);
-	ui->groupBoxControlSemiAuto->setEnabled(false);
-	ui->groupBoxControlManual->setEnabled(false);
+	ui->groupBoxControlModeAuto->setEnabled(checked);
+	ui->groupBoxControlSemiAuto->setEnabled(!checked);
+	ui->groupBoxControlManual->setEnabled(!checked);
 }

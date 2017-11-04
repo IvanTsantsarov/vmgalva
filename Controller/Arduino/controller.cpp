@@ -36,7 +36,6 @@ void Controller::commandReady()
 			mIsHello = true;
 			mSerial->sendHello(); // send back hello
 
-			// simulateStart();
 			mSerial->sendFloat(Cmd::CraneH, mCrane->h());
 			mSerial->sendFloat(Cmd::CraneV, mCrane->v());
 			mSerial->flush();
@@ -52,6 +51,9 @@ void Controller::commandReady()
 		case CraneMinV: mCrane->setMinV(mSerial->toFloat()); break;
 		case CraneMaxV: mCrane->setMaxV(mSerial->toFloat()); break;
 		case CraneStop: mCrane->stop(mSerial); break;
+
+		case Simulation: simEnable((bool)mSerial->toInt()); break;
+		case SimulationSpeed: simSetSpeed(mSerial->toFloat()); break;
 
 		default:
 			mSerial->sendError(UnknownCommand);
@@ -81,10 +83,11 @@ void Controller::update()
 		mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
 	}
 
-	simulate();
+	if( mIsSim)
+		simProcess();
 }
 
-void Controller::simulateStart()
+void Controller::simStart()
 {
 	// send all pools started
 	for( int i = 0; i < 26; i++)
@@ -92,7 +95,7 @@ void Controller::simulateStart()
 }
 
 
-void Controller::simulate()
+void Controller::simProcess()
 {
-	mCrane->simulate();
+	mCrane->simulate(mSimSpeed);
 }

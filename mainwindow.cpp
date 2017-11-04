@@ -22,6 +22,8 @@ MainWindow* gMainWindow = nullptr;
 #define SCENE_SCALE_FIT_W 0.6f
 #define SCENE_SCALE_FIT_H 1.7f
 
+extern QSplashScreen* gSplash;
+
 MainWindow::MainWindow(QWidget *parent) :
 	QMainWindow(parent),
 	ui(new Ui::MainWindow)
@@ -123,6 +125,17 @@ MainWindow::MainWindow(QWidget *parent) :
 	QObject::connect(shortcutF7, SIGNAL(activated()), this, SLOT(onShortcutF7()));
 	QObject::connect(shortcutF8, SIGNAL(activated()), this, SLOT(onShortcutF8()));
 	QObject::connect(shortcutF9, SIGNAL(activated()), this, SLOT(onShortcutF9()));
+
+	// dissable window until is connected
+	setEnabled(false);
+	mLine->updateSerialSetup();
+}
+
+void MainWindow::onConnected()
+{
+	setEnabled(true);
+	if( gSplash )
+		gSplash->finish(this);
 }
 
 void MainWindow::resizeEvent(QResizeEvent* event)
@@ -149,6 +162,8 @@ void MainWindow::unregisterElementScene(Svg* se)
 void MainWindow::setStatus(QString str, int msec)
 {
 	statusBar()->showMessage(str, msec);
+	if( gSplash && gSplash->isVisible() )
+		gSplash->showMessage(str);
 }
 
 void MainWindow::setMarker(QPoint p, bool stayOnScreen)
@@ -179,7 +194,7 @@ bool MainWindow::msgQuestion(const QString& msg)
 
 uint MainWindow::msec()
 {
-	return (uint) mTime.elapsed();
+	return (uint) mTime.elapsed() * mLine->simSpeed();
 }
 
 void MainWindow::ensureVisible(QRectF r, bool isCrane)
@@ -255,11 +270,6 @@ bool MainWindow::event(QEvent* e)
 	}
 
 	return QMainWindow::event(e);
-}
-
-int MainWindow::elapsed()
-{
-	return mTime.elapsed();
 }
 
 void MainWindow::onUpdate()
@@ -358,6 +368,20 @@ void MainWindow::on_radioZoomFree_toggled(bool checked)
 void MainWindow::on_sliderZoom_sliderMoved(int position)
 {
 	ui->viewScene->resetTransform();
-	float s = SCENE_SCALE_FIT_W + (float)ui->sliderZoom->value() / ui->sliderZoom->maximum() * (SCENE_SCALE_FIT_H - SCENE_SCALE_FIT_W);
+	float s = SCENE_SCALE_FIT_W + (float)position / ui->sliderZoom->maximum() * (SCENE_SCALE_FIT_H - SCENE_SCALE_FIT_W);
 	ui->viewScene->scale(s, s);
+}
+
+void MainWindow::on_checkBoxControlSim_toggled(bool checked)
+{
+	mLine->simEnable(checked);
+	if( checked)
+		on_sliderControlSimSpeed_valueChanged(ui->sliderControlSimSpeed->value());
+}
+
+void MainWindow::on_sliderControlSimSpeed_valueChanged(int value)
+{
+	float k = (float)value / ((float)ui->sliderControlSimSpeed->maximum() * 0.2f);
+	mLine->simSetSpeed(k);
+	setStatus( QString("Simulation speed:%1").arg(k, 1, 'g', 2) );
 }

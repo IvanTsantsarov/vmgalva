@@ -14,14 +14,19 @@ class Controller
 
 	void commandReady();
 
-	void simulateStart();
-	void simulate();
+	void simStart();
+	void simProcess();
+
+	bool mIsSim = false;
+	float mSimSpeed = 1.0f;
 
 public:
 	Controller();
 
 	void setup();
 	void update();
+	void simEnable(bool is){ mIsSim = is; }
+	void simSetSpeed(float speed) { mSimSpeed = speed; }
 
 };
 

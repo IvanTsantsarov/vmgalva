@@ -1,8 +1,6 @@
 #ifndef DEFINES_H
 #define DEFINES_H
 
-#define SIMULATION 1
-
 #define BAUDRATE 115200
 
 #define SEND_INFO_TIMEOUT 10

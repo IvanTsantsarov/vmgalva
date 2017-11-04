@@ -38,6 +38,17 @@ Line::~Line()
 	delete mSerial;
 }
 
+void Line::simEnable(bool is)
+{
+	mSerial->sendInt(Cmd::Simulation, (int)is);
+}
+
+void Line::simSetSpeed(float k)
+{
+	mSimSpeed = k;
+	mSerial->sendFloat(Cmd::SimulationSpeed, k);
+}
+
 bool Line::setMode(const Line::Mode m)
 {
 	if( m == mMode)
@@ -169,10 +180,10 @@ void Line::commandReady()
 {
 	switch(mSerial->cmd())
 	{
-		case CraneH: mCrane->setVisualX( mSerial->toFloat() ); break;
-		case CraneV: mCrane->setVisualY( mSerial->toFloat() ); break;
-		case CraneArrivedH: mCrane->onPathNode(true, gMainWindow->msec(), mSerial); break;
-		case CraneArrivedV: mCrane->onPathNode(false, gMainWindow->msec(), mSerial); break;
+		case Cmd::CraneH: mCrane->setVisualX( mSerial->toFloat() ); break;
+		case Cmd::CraneV: mCrane->setVisualY( mSerial->toFloat() ); break;
+		case Cmd::CraneArrivedH: mCrane->onPathNode(true, gMainWindow->msec(), mSerial); break;
+		case Cmd::CraneArrivedV: mCrane->onPathNode(false, gMainWindow->msec(), mSerial); break;
 		default:
 		break;
 	}
@@ -217,6 +228,8 @@ void Line::updateSerialSetup()
 		gMainWindow->setStatus("Not connected!");
 	else
 	{
+		gMainWindow->onConnected();
+
 		// send crane parameters
 		Crane::Params p = mCrane->params();
 		mSerial->sendFloat(Cmd::CraneMinH, p.mArea.left());
