@@ -111,10 +111,7 @@ private slots:
 	void onUpdate();
 	void onUpdateSerialSetup();
 
-
 	// CONFIG
-
-
 	//////////////////////////////////////////////////// Configuration
 	void on_btnClearMarkers_clicked();
 

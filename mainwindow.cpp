@@ -22,8 +22,6 @@ MainWindow* gMainWindow = nullptr;
 #define SCENE_SCALE_FIT_W 0.6f
 #define SCENE_SCALE_FIT_H 1.7f
 
-extern QSplashScreen* gSplash;
-
 MainWindow::MainWindow(QWidget *parent) :
 	QMainWindow(parent),
 	ui(new Ui::MainWindow)
@@ -129,13 +127,16 @@ MainWindow::MainWindow(QWidget *parent) :
 	// dissable window until is connected
 	setEnabled(false);
 	mLine->updateSerialSetup();
+
+	//set company logo
+	QLabel* logo = new QLabel();
+	logo->setPixmap(QPixmap(":/res/logo_small.png"));
+	statusBar()->addPermanentWidget(logo);
 }
 
 void MainWindow::onConnected()
 {
 	setEnabled(true);
-	if( gSplash )
-		gSplash->finish(this);
 }
 
 void MainWindow::resizeEvent(QResizeEvent* event)
@@ -162,8 +163,6 @@ void MainWindow::unregisterElementScene(Svg* se)
 void MainWindow::setStatus(QString str, int msec)
 {
 	statusBar()->showMessage(str, msec);
-	if( gSplash && gSplash->isVisible() )
-		gSplash->showMessage(str);
 }
 
 void MainWindow::setMarker(QPoint p, bool stayOnScreen)

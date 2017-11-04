@@ -19,5 +19,6 @@
         <file>res/font.ttf</file>
         <file>res/logo.png</file>
         <file>res/splash.png</file>
+        <file>res/logo_small.png</file>
     </qresource>
 </RCC>
