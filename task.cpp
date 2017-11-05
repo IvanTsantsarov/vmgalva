@@ -154,6 +154,12 @@ QString Task::makeInfo(bool newLines)
 	return QString("%1 %2%4(%3)").arg(mTypeNames[mType]).arg(mPool->index() + 1).arg(mPool->operationName()).arg(newLines ? "\n" : " ");
 }
 
+void Task::removeAll()
+{
+	mList.clear();
+	mListIt = mList.end();
+}
+
 bool Task::isWorking()
 {
 	return Task::mList.count() > 0;

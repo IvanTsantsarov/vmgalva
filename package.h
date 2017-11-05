@@ -13,6 +13,7 @@ class Package
 	Svg* mHandle = nullptr;
 public:
 	Package(QPointF pos, QGraphicsScene* scene);
+	~Package();
 	void setPos(QPointF pos);
 	void setRotation(int rpm = true);
 	float handleHeight();

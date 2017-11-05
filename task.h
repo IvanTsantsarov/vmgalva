@@ -60,6 +60,8 @@ public:
 
 	QString makeInfo(bool newLines = false);
 
+	static void removeAll();
+
 	static bool isWorking();
 };
 #endif // TASK_H

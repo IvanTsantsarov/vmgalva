@@ -72,6 +72,7 @@ class MainWindow : public QMainWindow
 	void setupConfigTab();
 	void setupControlTab();
 
+	void checkStartRect();
 
 	Pool* mSelectedPool = nullptr;
 protected:
@@ -163,6 +164,7 @@ private slots:
 	void on_btnInsertProduction_clicked();
 
 
+	bool isReadyForAutoAndSemi();
 	void onShortcutF1();
 	void onShortcutF2();
 	void onShortcutF3();
@@ -195,6 +197,16 @@ private slots:
 	void on_checkBoxControlSim_toggled(bool checked);
 
 	void on_sliderControlSimSpeed_valueChanged(int value);
+
+	void on_btnManualCranePick0_clicked();
+
+	void on_btnManualCraneDrop0_clicked();
+
+	void on_btnManualAddPackage_clicked();
+
+	void on_btnManualRemovePackage_clicked();
+
+	void on_btnManualFreeCrane_clicked();
 
 private:
 	Ui::MainWindow *ui;

@@ -54,14 +54,22 @@ bool Line::setMode(const Line::Mode m)
 	if( m == mMode)
 		return true;
 
+	if( Manual == m)
+	{
+		craneHideStartRect();
+		craneCancelAllTasks();
+		mIsStartRect = false;
+	}
+	else
 	if( Manual == mMode)
 	{
 		if( SemiAuto == m  || Auto == m )
 		{
 			if( !craneIsInStartRect() )
 			{
-				gMainWindow->msgError("Не може да превключите в (полу)автоматичен режим! Кранът не е в стартовият правоъгълник!");
-				return false;
+				mStartRect->show();
+				mStartRectText->show();
+				gMainWindow->msgError("Моля, позиционирайте първо крана в Стартовата зона с бутоните за ръчно управление!");
 			}
 		}
 	}
@@ -86,9 +94,19 @@ int Line::addPool(Pool::Operation op, float distance)
 	return mPools.size()-1;
 }
 
-int Line::addPackage(const uint poolIndex)
+int Line::addPackage(int poolIndex)
 {
-	if( poolIndex >= (uint)mPools.size() )
+	if( poolIndex < 0 )
+	{
+		if( mCrane->package())
+			return -1;
+
+		Package* package = new Package(mCrane->pos(), mScene);
+		mCrane->attach(package);
+		return -1;
+	}
+
+	if( (uint)poolIndex >= (uint)mPools.size() )
 		return -1;
 
 	Pool* p = pool(poolIndex);
@@ -99,6 +117,23 @@ int Line::addPackage(const uint poolIndex)
 	mPackages.append(package);
 	p->dropPackage(package);
 	return mIndexPackage ++;
+}
+
+bool Line::removePackage(int poolIndex)
+{
+	if( poolIndex < 0)
+	{
+		if( !mCrane->package())
+			return false;
+	}
+
+	Q_ASSERT(pool(poolIndex));
+
+	Package* pack = pool(poolIndex)->package();
+	pool(poolIndex)->pickPackage();
+	mPackages.removeOne(pack);
+	delete pack;
+	return true;
 }
 
 bool Line::removePool(uint index)
@@ -265,6 +300,9 @@ bool Line::initStartRect()
 	r.setWidth(w);
 	mStartRect = mScene->addRect(r, START_RECT_PEN, START_RECT_BRUSH);
 	mStartRectText = mScene->addSimpleText("Стартова зона");
+	mStartRect->hide();
+	mStartRectText->hide();
+
 	QFontMetricsF fm(mStartRectText->font());
 	mStartRectText->setPos(r.topLeft().x() + (r.width() - fm.width(mStartRectText->text())) * 0.5f, r.bottom() - fm.height());
 	mStartRectText->setPen(Qt::NoPen);
@@ -288,6 +326,9 @@ void Line::craneMoveV(int dir)
 
 bool Line::cranePick(int fromPool)
 {
+	if( !craneIsInStartRect() )
+		return false;
+
 	if( !pool(fromPool) )
 		return false;
 
@@ -297,6 +338,9 @@ bool Line::cranePick(int fromPool)
 
 bool Line::craneDrop(int atPool)
 {
+	if( !craneIsInStartRect() )
+		return false;
+
 	if( !pool(atPool) )
 		return false;
 
@@ -306,6 +350,9 @@ bool Line::craneDrop(int atPool)
 
 bool Line::craneDropick(int atPool, uint seconds)
 {
+	if( !craneIsInStartRect() )
+		return false;
+
 	if( !pool(atPool) )
 		return false;
 
@@ -315,6 +362,9 @@ bool Line::craneDropick(int atPool, uint seconds)
 
 bool Line::craneDropret(int atPool)
 {
+	if( !craneIsInStartRect() )
+		return false;
+
 	if( !pool(atPool) )
 		return false;
 
@@ -331,9 +381,22 @@ void Line::craneCancelCurrentTask()
 	mSerial->sendCmd(Cmd::CraneStop);
 }
 
-bool Line::craneIsInStartRect()
+void Line::craneCancelAllTasks()
+{
+	craneCancelCurrentTask();
+	Task::removeAll();
+}
+
+bool Line::craneCheckStartRect()
 {
 	if( !mStartRect)
 		return false;
-	return mStartRect->rect().contains(mCrane->pos());
+	mIsStartRect = mStartRect->rect().contains(mCrane->pos());
+	return mIsStartRect;
+}
+
+void Line::craneHideStartRect()
+{
+	mStartRect->hide();
+	mStartRectText->hide();
 }

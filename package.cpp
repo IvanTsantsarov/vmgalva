@@ -9,6 +9,12 @@ Package::Package(QPointF pos, QGraphicsScene* scene)
 	setPos(pos);
 }
 
+Package::~Package()
+{
+	delete mDrum;
+	delete mHandle;
+}
+
 void Package::setPos(QPointF pos)
 {
 	QRectF r = mHandle->rect();

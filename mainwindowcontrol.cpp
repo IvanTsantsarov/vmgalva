@@ -8,6 +8,21 @@ void MainWindow::setupControlTab()
 	ui->groupBoxControlModeAuto->setEnabled(false);
 	ui->groupBoxControlSemiAuto->setEnabled(false);
 	ui->groupBoxControlManual->setEnabled(false);
+
+	ui->radioControlModeManual->setChecked(true);
+}
+
+void MainWindow::checkStartRect()
+{
+	if( mLine->isAuto() || mLine->isSemiAuto() )
+	{
+		if( mLine->craneCheckStartRect() )
+		{
+			mLine->craneHideStartRect();
+			ui->groupBoxControlManual->setEnabled(false);
+			msgInfo("Крана е позициониран успешно за (полу)автоматичен режим!");
+		}
+	}
 }
 
 
@@ -19,6 +34,7 @@ void MainWindow::on_btnManualCraneUp_pressed()
 void MainWindow::on_btnManualCraneUp_released()
 {
 	mLine->craneMoveV(0);
+	checkStartRect();
 }
 
 void MainWindow::on_btnManualCraneLeft_pressed()
@@ -29,6 +45,7 @@ void MainWindow::on_btnManualCraneLeft_pressed()
 void MainWindow::on_btnManualCraneLeft_released()
 {
 	mLine->craneMoveH(0);
+	checkStartRect();
 }
 
 void MainWindow::on_btnManualCraneRight_pressed()
@@ -39,6 +56,7 @@ void MainWindow::on_btnManualCraneRight_pressed()
 void MainWindow::on_btnManualCraneRight_released()
 {
 	mLine->craneMoveH(0);
+	checkStartRect();
 }
 
 void MainWindow::on_btnManualCraneDown_pressed()
@@ -49,18 +67,34 @@ void MainWindow::on_btnManualCraneDown_pressed()
 void MainWindow::on_btnManualCraneDown_released()
 {
 	mLine->craneMoveV(0);
+	checkStartRect();
 }
 
 void MainWindow::on_btnInsertProduction_clicked()
 {
-	if( mLine->addPackage() < 0 )
+	if( mLine->addPackage(0) < 0 )
 		msgError("Грешка при зареждане на продукция! Свободна ли е ваната за зареждане?");
+}
 
+bool MainWindow::isReadyForAutoAndSemi()
+{
+	if( mLine->mode() != Line::Auto && mLine->mode() != Line::SemiAuto)
+		return false;
+
+	if( !mLine->craneIsInStartRect())
+	{
+		msgError("Моля първо позиционирайте крана в стартовата позиция!");
+		return false;
+	}
+	return true;
 }
 
 
 void MainWindow::on_btnManualCranePick_clicked()
 {
+	if( !isReadyForAutoAndSemi() )
+		return;
+
 	if( !mSelectedPool)
 	{
 		msgError("Няма селектирана вана!");
@@ -76,8 +110,19 @@ void MainWindow::on_btnManualCranePick_clicked()
 	mLine->cranePick(mSelectedPool->index());
 }
 
+void MainWindow::on_btnManualCranePick0_clicked()
+{
+	if( isReadyForAutoAndSemi() )
+		if( !mLine->cranePick(0))
+			msgError("Моля първо заредете продукция!");
+}
+
+
 void MainWindow::on_btnManualCraneDrop_clicked()
 {
+	if( !isReadyForAutoAndSemi() )
+		return;
+
 	if( !mSelectedPool)
 	{
 		msgError("Няма селектирана вана!");
@@ -91,6 +136,53 @@ void MainWindow::on_btnManualCraneDrop_clicked()
 	}
 
 	mLine->craneDrop(mSelectedPool->index());
+}
+
+void MainWindow::on_btnManualCraneDrop0_clicked()
+{
+	if( isReadyForAutoAndSemi() )
+		if( mSelectedPool )
+			mLine->craneDropret(0);
+}
+
+
+void MainWindow::on_btnManualAddPackage_clicked()
+{
+	if( !mSelectedPool)
+	{
+		msgError("Няма селектирана вана!");
+		return;
+	}
+
+	if( mSelectedPool->package() )
+	{
+		msgError("Ваната е пълна!");
+		return;
+	}
+
+	mLine->addPackage(mSelectedPool->index());
+}
+
+void MainWindow::on_btnManualRemovePackage_clicked()
+{
+	if( !mSelectedPool)
+	{
+		msgError("Няма селектирана вана!");
+		return;
+	}
+
+	if( !mSelectedPool->package() )
+	{
+		msgError("Ваната е празна!");
+		return;
+	}
+
+	mLine->removePackage(mSelectedPool->index());
+}
+
+void MainWindow::on_btnManualFreeCrane_clicked()
+{
+	mLine->removePackage();
 }
 
 
@@ -118,38 +210,34 @@ void MainWindow::on_btnTaskStopCurrent_clicked()
 
 void MainWindow::onShortcutF1()
 {
-	if( mLine->addPackage() < 0 )
-		msgError("Грешка при зареждане на продукция! Свободна ли е ваната за зареждане?");
+	on_btnInsertProduction_clicked();
 }
 
 void MainWindow::onShortcutF2()
 {
-	if( !mLine->cranePick(0))
-		msgError("Моля първо заредете продукция!");
+	on_btnManualCranePick0_clicked();
 }
 
 void MainWindow::onShortcutF3()
 {
-	if( mSelectedPool )
-		mLine->cranePick(mSelectedPool->index());
+	on_btnManualCranePick_clicked();
 }
 
 void MainWindow::onShortcutF4()
 {
-	if( mSelectedPool )
-		mLine->craneDrop(mSelectedPool->index());
+	on_btnManualCraneDrop_clicked();
 }
 
 void MainWindow::onShortcutF5()
 {
-	if( mSelectedPool )
-		mLine->craneDropick(mSelectedPool->index(), 5);
+	if( isReadyForAutoAndSemi() )
+		if( mSelectedPool )
+			mLine->craneDropick(mSelectedPool->index(), 5);
 }
 
 void MainWindow::onShortcutF6()
 {
-	if( mSelectedPool )
-		mLine->craneDropret(0);
+	on_btnManualCraneDrop0_clicked();
 }
 void MainWindow::onShortcutF7(){}
 void MainWindow::onShortcutF8(){}
@@ -161,6 +249,13 @@ void MainWindow::on_radioControlModeManual_toggled(bool checked)
 	ui->groupBoxControlModeAuto->setEnabled(!checked);
 	ui->groupBoxControlSemiAuto->setEnabled(!checked);
 	ui->groupBoxControlManual->setEnabled(checked);
+	if( checked)
+	{
+		mLine->setMode(Line::Manual);
+		// clear tasks
+		ui->labelTaskCurrent->clear();
+		ui->listTasks->clear();
+	}
 }
 
 void MainWindow::on_radioControlModeSemiAuto_toggled(bool checked)
@@ -168,6 +263,13 @@ void MainWindow::on_radioControlModeSemiAuto_toggled(bool checked)
 	ui->groupBoxControlModeAuto->setEnabled(!checked);
 	ui->groupBoxControlSemiAuto->setEnabled(checked);
 	ui->groupBoxControlManual->setEnabled(!checked);
+	if( checked )
+	{
+		mLine->setMode(Line::SemiAuto);
+		if( !mLine->craneIsInStartRect() )
+			ui->groupBoxControlManual->setEnabled(true);
+	}
+
 }
 
 void MainWindow::on_radioControlModeAuto_toggled(bool checked)
@@ -175,4 +277,13 @@ void MainWindow::on_radioControlModeAuto_toggled(bool checked)
 	ui->groupBoxControlModeAuto->setEnabled(checked);
 	ui->groupBoxControlSemiAuto->setEnabled(!checked);
 	ui->groupBoxControlManual->setEnabled(!checked);
+
+	if( checked )
+	{
+		mLine->setMode(Line::Auto);
+		if( !mLine->craneIsInStartRect() )
+			ui->groupBoxControlManual->setEnabled(true);
+	}
+
+
 }

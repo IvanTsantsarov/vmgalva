@@ -107,6 +107,38 @@
               </layout>
              </item>
              <item>
+              <layout class="QGridLayout" name="gridLayout_4">
+               <item row="0" column="1">
+                <widget class="QPushButton" name="btnManualRemovePackage">
+                 <property name="text">
+                  <string>Освободи вана</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="0" column="0">
+                <widget class="QPushButton" name="btnManualAddPackage">
+                 <property name="text">
+                  <string>Запълни вана</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="0">
+                <widget class="QPushButton" name="btnManualLoadCrane">
+                 <property name="text">
+                  <string>Натовари крана</string>
+                 </property>
+                </widget>
+               </item>
+               <item row="1" column="1">
+                <widget class="QPushButton" name="btnManualFreeCrane">
+                 <property name="text">
+                  <string>Освободи крана</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
               <spacer name="verticalSpacer">
                <property name="orientation">
                 <enum>Qt::Vertical</enum>

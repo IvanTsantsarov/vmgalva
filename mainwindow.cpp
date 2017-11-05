@@ -137,6 +137,7 @@ MainWindow::MainWindow(QWidget *parent) :
 void MainWindow::onConnected()
 {
 	setEnabled(true);
+	ui->checkBoxControlSim->setChecked(true);
 }
 
 void MainWindow::resizeEvent(QResizeEvent* event)
@@ -384,3 +385,4 @@ void MainWindow::on_sliderControlSimSpeed_valueChanged(int value)
 	mLine->simSetSpeed(k);
 	setStatus( QString("Simulation speed:%1").arg(k, 1, 'g', 2) );
 }
+

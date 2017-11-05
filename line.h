@@ -46,6 +46,8 @@ private:
 
 	float mSimSpeed = 1.0f;
 
+	bool mIsStartRect = false;
+
 public:
 
 	Line(QGraphicsScene* scene, float width, float height, float minDistPool,
@@ -66,7 +68,8 @@ public:
 	bool isGame(){ return Game == mMode; }
 
 	int addPool(Pool::Operation op = Pool::Water, float distance = -1.0f);
-	int addPackage(const uint poolIndex = 0);
+	int addPackage(int poolIndex); // if poolIndex < 0 -> load crane
+	bool removePackage(int poolIndex = -1);
 
 	bool removePool(uint index);
 
@@ -105,8 +108,13 @@ public:
 	// cancel current task
 	void craneCancelCurrentTask();
 
+	void craneCancelAllTasks();
+
 	// test crane initial position
-	bool craneIsInStartRect();
+	bool craneCheckStartRect();
+	bool craneIsInStartRect(){ return mIsStartRect; }
+
+	void craneHideStartRect();
 };
 
 #endif // PRODUCTIONLINE_H
