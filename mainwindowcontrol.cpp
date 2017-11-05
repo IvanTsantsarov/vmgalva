@@ -1,6 +1,7 @@
 #include "line.h"
 #include "task.h"
 #include "mainwindow.h"
+#include "dialogpooltime.h"
 #include "ui_mainwindow.h"
 
 void MainWindow::setupControlTab()
@@ -160,7 +161,10 @@ void MainWindow::on_btnManualAddPackage_clicked()
 		return;
 	}
 
-	mLine->addPackage(mSelectedPool->index());
+
+	DialogPoolTime d(mSelectedPool->index(), this);
+	d.exec();
+	mLine->addPackage(mSelectedPool->index(), d.sec());
 }
 
 void MainWindow::on_btnManualRemovePackage_clicked()
@@ -179,6 +183,12 @@ void MainWindow::on_btnManualRemovePackage_clicked()
 
 	mLine->removePackage(mSelectedPool->index());
 }
+
+void MainWindow::on_btnManualLoadCrane_clicked()
+{
+	mLine->addPackage(-1);
+}
+
 
 void MainWindow::on_btnManualFreeCrane_clicked()
 {

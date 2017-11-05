@@ -1,7 +1,7 @@
-#include <QTime>
 #include <QGraphicsScene>
 #include <QGraphicsSimpleTextItem>
 #include <QFontMetricsF>
+#include "mainwindow.h"
 
 #include "clock.h"
 
@@ -17,9 +17,15 @@ QString Clock::sec2str(uint seconds, bool isPlus)
 	return QString("%1%2:%3").arg(isPlus ? "+" : "").arg(minutes, 1, 10, QChar('0') ).arg(seconds, 2, 10, QChar('0') );
 }
 
+void Clock::rebuildFromSec(uint sec)
+{
+	mSec = sec + mSecInitial;
+	mMin = mSec / 60;
+	mSec = mSec - mMin * 60;
+}
+
 Clock::Clock(QGraphicsScene* scene, const QPointF& pos, float len)
 {
-	mClock = new QTime;
 	mPos = pos;
 	mLenght = len;
 
@@ -36,21 +42,31 @@ Clock::Clock(QGraphicsScene* scene, const QPointF& pos, float len)
 
 Clock::~Clock()
 {
-	delete mClock;
 	delete mTime;
 	delete mTimeUp;
 	delete mTimeReq;
 	delete mTimeAdd;
 }
 
-void Clock::start(uint secReq)
+void Clock::start(uint secReq, uint secInitial)
 {
 	mIsActive = true;
 	mSecReq = secReq;
 	mTime->show();
 	mTimeReq->show();
-	mClock->start();
+
+	mMsecStarted = gMainWindow->msec();
+	mSecInitial = secInitial;
+	mSec = 0;
+	mMin = 0;
+	rebuildFromSec();
+
 	update();
+}
+
+uint Clock::elapsed()
+{
+	return mMin * 60 + mSec;
 }
 
 void Clock::stop()
@@ -71,7 +87,9 @@ void Clock::update()
 	QFontMetricsF fm(mTime->font());
 	float h = fm.height();
 
+	uint sec = (gMainWindow->msec() - mMsecStarted) / 1000;
+	rebuildFromSec(sec);
+
 	mTime->setPos(QPointF(mPos.x(), mPos.y() - h));
-	uint sec = mClock->elapsed() / 1000;
-	mTime->setText(sec2str(sec));
+	mTime->setText(sec2str(elapsed()));
 }

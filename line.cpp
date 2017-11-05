@@ -94,7 +94,7 @@ int Line::addPool(Pool::Operation op, float distance)
 	return mPools.size()-1;
 }
 
-int Line::addPackage(int poolIndex)
+int Line::addPackage(int poolIndex, uint initialSeconds)
 {
 	if( poolIndex < 0 )
 	{
@@ -115,22 +115,28 @@ int Line::addPackage(int poolIndex)
 
 	Package* package = new Package(p->center(), mScene);
 	mPackages.append(package);
-	p->dropPackage(package);
+	p->dropPackage(package, initialSeconds);
 	return mIndexPackage ++;
 }
 
 bool Line::removePackage(int poolIndex)
 {
+	Package* pack = nullptr;
 	if( poolIndex < 0)
 	{
-		if( !mCrane->package())
-			return false;
+		pack = mCrane->package();
+		mCrane->detach();
+	}else
+	{
+		Q_ASSERT( pool(poolIndex) );
+		pack = pool(poolIndex)->package();
+		if( pack )
+			pool(poolIndex)->pickPackage();
 	}
 
-	Q_ASSERT(pool(poolIndex));
+	if( !pack)
+		return false;
 
-	Package* pack = pool(poolIndex)->package();
-	pool(poolIndex)->pickPackage();
 	mPackages.removeOne(pack);
 	delete pack;
 	return true;

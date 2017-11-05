@@ -63,7 +63,7 @@ public:
 	void setDistance(float distance);
 	int index(){ return mIndex; }
 
-	void dropPackage(Package* package);
+	void dropPackage(Package* package, uint secInitial = 0);
 	Package* pickPackage();
 	Package* package(){ return mPackage; }
 

@@ -68,7 +68,7 @@ public:
 	bool isGame(){ return Game == mMode; }
 
 	int addPool(Pool::Operation op = Pool::Water, float distance = -1.0f);
-	int addPackage(int poolIndex); // if poolIndex < 0 -> load crane
+	int addPackage(int poolIndex, uint initialSeconds = 0); // if poolIndex < 0 -> load crane
 	bool removePackage(int poolIndex = -1);
 
 	bool removePool(uint index);

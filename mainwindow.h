@@ -208,6 +208,8 @@ private slots:
 
 	void on_btnManualFreeCrane_clicked();
 
+	void on_btnManualLoadCrane_clicked();
+
 private:
 	Ui::MainWindow *ui;
 

@@ -85,7 +85,7 @@ Pool::~Pool()
 		delete mGear;
 }
 
-void Pool::dropPackage(Package* package)
+void Pool::dropPackage(Package* package, uint secInitial)
 {
 	Q_ASSERT(package);
 	mPackage = package;
@@ -94,7 +94,7 @@ void Pool::dropPackage(Package* package)
 	mPackage->setPos(center());
 
 	if( Operation::Loading < mOperation )
-		mClock->start();
+		mClock->start(0, secInitial);
 }
 
 Package* Pool::pickPackage()

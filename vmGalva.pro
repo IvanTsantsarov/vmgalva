@@ -40,7 +40,8 @@ SOURCES += \
     scenemarker.cpp \
     task.cpp \
     clock.cpp \
-    arrow.cpp
+    arrow.cpp \
+    dialogpooltime.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -57,10 +58,12 @@ HEADERS += \
     scenemarker.h \
     task.h \
     clock.h \
-    arrow.h
+    arrow.h \
+    dialogpooltime.h
 
 FORMS += \
-        mainwindow.ui
+        mainwindow.ui \
+    dialogpooltime.ui
 
 RESOURCES += \
     res.qrc

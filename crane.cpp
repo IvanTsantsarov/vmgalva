@@ -64,6 +64,8 @@ bool Crane::attach(Package* p)
 	mPackage = p;
 	mPackage->setRotation(0);
 
+	updateVisuals();
+
 	return true;
 }
 

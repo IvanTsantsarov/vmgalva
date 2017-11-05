@@ -20,7 +20,7 @@ MainWindow* gMainWindow = nullptr;
 #define WINDOW_SIZE_Y 900
 
 #define SCENE_SCALE_FIT_W 0.6f
-#define SCENE_SCALE_FIT_H 1.7f
+#define SCENE_SCALE_FIT_H 1.6f
 
 MainWindow::MainWindow(QWidget *parent) :
 	QMainWindow(parent),
@@ -385,4 +385,5 @@ void MainWindow::on_sliderControlSimSpeed_valueChanged(int value)
 	mLine->simSetSpeed(k);
 	setStatus( QString("Simulation speed:%1").arg(k, 1, 'g', 2) );
 }
+
 
