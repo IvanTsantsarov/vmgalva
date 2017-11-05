@@ -16,7 +16,7 @@ public:
 	~Package();
 	void setPos(QPointF pos);
 	void setRotation(int rpm = true);
-	float handleHeight();
+	float hookHeight();
 };
 
 #endif // PRODUCTIONPACKAGE_H

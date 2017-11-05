@@ -85,6 +85,7 @@ public:
 
 	// returns current position of the crane's tool
 	QPointF pos() { return mPosition;}
+	QPointF posHook();
 	QRectF rect();
 
 	// update visual position of the crane
@@ -105,6 +106,8 @@ public:
 	void setVisualStatus(const QString& text = QString());
 
 	void setVisualProgress(float pr); // 0..1
+
+
 };
 
 #endif // Crane_H

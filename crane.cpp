@@ -77,6 +77,11 @@ bool Crane::detach()
 	return true;
 }
 
+QPointF Crane::posHook()
+{
+	return QPointF( mCraneHook->pos().x() + mCraneHook->center().x(), mCraneHook->pos().y() + mCraneHook->rect().height() );
+}
+
 QRectF Crane::rect()
 {
 	QRectF r = mCraneHook->rect();
@@ -94,7 +99,8 @@ void Crane::updateVisuals()
 
 	if( mPackage)
 	{
-		QPointF p = QPointF( mCraneHook->pos().x() + mCraneHook->center().x(), mCraneHook->pos().y() + mCraneHook->rect().height() + mPackage->handleHeight() );
+		QPointF p = posHook();
+		p.setY( p.y() + mPackage->hookHeight() );
 		mPackage->setPos(p);
 	}
 
@@ -152,6 +158,8 @@ void Crane::pathClear()
 	mPath.clear();
 	mPathIt = mPath.end();
 	mIsPathFinished = true;
+
+	mVisualProgress->hide();
 }
 
 void Crane::pathGotoH(float p, uint msec)
@@ -241,7 +249,7 @@ void Crane::pathUpdate(ulong msec, Serial* serial)
 	if( node.pool && !node.isH )
 	{
 		Package* p = node.isPick ? node.pool->package() : mPackage;
-		float cy = mCraneHook->pos().y() + mCraneHook->rect().height() + p->handleHeight();
+		float cy = mCraneHook->pos().y() + mCraneHook->rect().height() + p->hookHeight();
 		float py = node.pool->center().y();
 
 		// dropping

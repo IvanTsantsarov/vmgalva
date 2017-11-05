@@ -397,7 +397,7 @@ bool Line::craneCheckStartRect()
 {
 	if( !mStartRect)
 		return false;
-	mIsStartRect = mStartRect->rect().contains(mCrane->pos());
+	mIsStartRect = mStartRect->rect().contains(mCrane->rect());
 	return mIsStartRect;
 }
 
