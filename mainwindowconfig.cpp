@@ -40,6 +40,31 @@ void MainWindow::setupConfigTab()
 	}
 
 	mLine->initStartRect();
+
+	QRegExp re("[0-9][0-9][0-9][0-9]");
+	QRegExpValidator *validator = new QRegExpValidator(re, this);
+	ui->editPinUnlockCurrent->setValidator(validator);
+	ui->editPinUnlockNew->setValidator(validator);
+	ui->editPinConfigCurrrent->setValidator(validator);
+	ui->editPinConfigNew->setValidator(validator);
+
+	ui->editPinUnlockCurrent->setEchoMode(QLineEdit::Password);
+	ui->editPinUnlockNew->setEchoMode(QLineEdit::Password);
+	ui->editPinConfigCurrrent->setEchoMode(QLineEdit::Password);
+	ui->editPinConfigNew->setEchoMode(QLineEdit::Password);
+}
+
+
+#include "dialogpin.h"
+void MainWindow::on_btnConfigUnlock_clicked()
+{
+	DialogPin dpin("Въведи конфигураторски пин", mPinConfig, this);
+	if( mPinConfig.isEmpty() || dpin.check() )
+	{
+		ui->btnConfigUnlock->setEnabled(false);
+		ui->widgetConfigMode->setEnabled(true);
+	}else
+		msgError("Невалиден пин!");
 }
 
 
@@ -65,7 +90,7 @@ void MainWindow::on_radioConfigModeLine_toggled(bool checked)
 	}
 }
 
-void MainWindow::on_radioConfigManifSecurity_toggled(bool checked)
+void MainWindow::on_radioConfigModeSecurity_toggled(bool checked)
 {
 	if( checked )
 	{
@@ -74,6 +99,7 @@ void MainWindow::on_radioConfigManifSecurity_toggled(bool checked)
 		ui->groupBoxSecurity->setEnabled(true);
 	}
 }
+
 
 ////////////////////////////// LINE
 
@@ -173,3 +199,34 @@ void MainWindow::on_btnManifPoolSave_clicked()
 }
 
 
+////////////////////////////////// SECURITY
+
+void MainWindow::on_btnPinUnlockSave_clicked()
+{
+	if( ui->editPinUnlockCurrent->text() != mPinControl )
+	{
+		msgError("Текущият контролен пин не съвпада!");
+		return;
+	}
+
+	QString pin = ui->editPinUnlockNew->text();
+	QSettings s(SETTINGS_LINE_PATH);
+	s.setValue("pin/control", pin);
+	mPinControl = pin;
+	msgInfo("Контролният пин е сменен успешно!");
+}
+
+void MainWindow::on_btnPinConfigSave_clicked()
+{
+	if( ui->editPinConfigCurrrent->text() != mPinControl )
+	{
+		msgError("Текущият конфигураторски пин не съвпада!");
+		return;
+	}
+
+	QString pin = ui->editPinConfigNew->text();
+	QSettings s(SETTINGS_LINE_PATH);
+	s.setValue("pin/config", pin);
+	mPinConfig = pin;
+	msgInfo("Конфигураторският пин е сменен успешно!");
+}

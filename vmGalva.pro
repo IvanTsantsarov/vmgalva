@@ -41,7 +41,8 @@ SOURCES += \
     task.cpp \
     clock.cpp \
     arrow.cpp \
-    dialogpooltime.cpp
+    dialogpooltime.cpp \
+    dialogpin.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -59,11 +60,13 @@ HEADERS += \
     task.h \
     clock.h \
     arrow.h \
-    dialogpooltime.h
+    dialogpooltime.h \
+    dialogpin.h
 
 FORMS += \
         mainwindow.ui \
-    dialogpooltime.ui
+    dialogpooltime.ui \
+    dialogpin.ui
 
 RESOURCES += \
     res.qrc

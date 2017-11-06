@@ -52,6 +52,9 @@ MainWindow::MainWindow(QWidget *parent) :
 	float w = s.value("line/length").toInt();
 	float h = s.value("line/height").toInt();
 
+	mPinConfig = s.value("pin/config").toString();
+	mPinControl = s.value("pin/control").toString();
+
 	// setup scene
 	ui->viewScene->setScene(&mScene);
 	ui->viewScene->scale(SCENE_SCALE_FIT_H, SCENE_SCALE_FIT_H);
@@ -177,19 +180,24 @@ void MainWindow::setMarker(QPoint p, bool stayOnScreen)
 		mMarker->update(p, ui->viewScene);
 }
 
-void MainWindow::msgInfo(const QString& msg)
+void MainWindow::msgInfo(const QString& msg, const QString& title)
 {
-	QMessageBox::information(this, APPLICATION_NAME, msg);
+	QMessageBox::information(this, title.isEmpty() ? "Информация" : title, msg, "Разбрах");
 }
 
-void MainWindow::msgError(const QString& msg)
+void MainWindow::msgError(const QString& msg, const QString& title)
 {
-	QMessageBox::critical(this, APPLICATION_NAME, msg);
+	QMessageBox::critical(this, title.isEmpty() ? "Грешка!" : title, msg, "Разбрах");
+}
+
+void MainWindow::msgWarning(const QString& msg, const QString& title)
+{
+	QMessageBox::warning(this, title.isEmpty() ? "Внимание!" : title, msg, "Разбрах" );
 }
 
 bool MainWindow::msgQuestion(const QString& msg)
 {
-	return QMessageBox::Ok == QMessageBox::question(this, APPLICATION_NAME, msg, QMessageBox::Ok | QMessageBox::Cancel);
+	return QMessageBox::Ok == QMessageBox::question(this, "Въпрос:", msg, "Потвърждавам", "Отказ" );
 }
 
 uint MainWindow::msec()
@@ -386,4 +394,17 @@ void MainWindow::on_sliderControlSimSpeed_valueChanged(int value)
 	setStatus( QString("Simulation speed:%1").arg(k, 1, 'g', 2) );
 }
 
+void MainWindow::on_tabWidget_currentChanged(int index)
+{
+	ui->btnConfigUnlock->setEnabled(true);
+	ui->widgetConfigMode->setEnabled(false);
+
+	ui->radioConfigModeLine->setChecked(false);
+	ui->radioConfigModeManif->setChecked(false);
+	ui->radioConfigModeSecurity->setChecked(false);
+
+	ui->groupBoxLine->setEnabled(false);
+	ui->groupBoxManif->setEnabled(false);
+	ui->groupBoxSecurity->setEnabled(false);
+}
 

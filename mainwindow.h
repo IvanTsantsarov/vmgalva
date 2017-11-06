@@ -75,6 +75,10 @@ class MainWindow : public QMainWindow
 	void checkStartRect();
 
 	Pool* mSelectedPool = nullptr;
+
+	QString mPinConfig;
+	QString mPinControl;
+
 protected:
 	bool event(QEvent *e);
 
@@ -96,8 +100,9 @@ public:
 	void setStatus(QString str, int msec = 3000);
 	void setMarker(QPoint p, bool stayOnScreen = false);
 
-	void msgInfo(const QString& msg);
-	void msgError(const QString& msg);
+	void msgInfo(const QString& msg, const QString& title = "");
+	void msgError(const QString& msg, const QString& title = "");
+	void msgWarning(const QString& msg, const QString& title = "");
 	bool msgQuestion(const QString& msg);
 	uint msec(); // miliseconds since start of the software
 
@@ -108,6 +113,7 @@ public:
 
 	void onConnected();
 
+	bool isReadyForAutoAndSemi(bool checkMode = true);
 private slots:
 	void onUpdate();
 	void onUpdateSerialSetup();
@@ -120,7 +126,7 @@ private slots:
 
 	void on_radioConfigModeLine_toggled(bool checked);
 
-	void on_radioConfigManifSecurity_toggled(bool checked);
+	void on_radioConfigModeSecurity_toggled(bool checked);
 
 	void on_btnLineSave_clicked();
 
@@ -164,7 +170,6 @@ private slots:
 	void on_btnInsertProduction_clicked();
 
 
-	bool isReadyForAutoAndSemi();
 	void onShortcutF1();
 	void onShortcutF2();
 	void onShortcutF3();
@@ -209,6 +214,18 @@ private slots:
 	void on_btnManualFreeCrane_clicked();
 
 	void on_btnManualLoadCrane_clicked();
+
+	void on_btnLockMode_clicked();
+
+	void on_btnConfigUnlock_clicked();
+
+	void on_btnPinUnlockSave_clicked();
+
+	void on_btnPinConfigSave_clicked();
+
+	void on_tabWidget_currentChanged(int index);
+
+
 
 private:
 	Ui::MainWindow *ui;

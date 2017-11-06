@@ -54,24 +54,21 @@ bool Line::setMode(const Line::Mode m)
 	if( m == mMode)
 		return true;
 
-	if( Manual == m)
+	switch(m)
 	{
-		craneHideStartRect();
-		craneCancelAllTasks();
-		mIsStartRect = false;
-	}
-	else
-	if( Manual == mMode)
-	{
-		if( SemiAuto == m  || Auto == m )
-		{
-			if( !craneIsInStartRect() )
-			{
-				mStartRect->show();
-				mStartRectText->show();
-				gMainWindow->msgError("Моля, позиционирайте първо крана в Стартовата зона с бутоните за ръчно управление!");
-			}
-		}
+		case Manual:
+			craneHideStartRect();
+			craneCancelAllTasks();
+			mIsStartRect = false;
+		break;
+		case SemiAuto:
+		case Auto:
+			if( craneCheckStartRect() )
+				break;
+			mStartRect->show();
+			mStartRectText->show();
+			gMainWindow->isReadyForAutoAndSemi(false);
+		break;
 	}
 
 	mMode = m;

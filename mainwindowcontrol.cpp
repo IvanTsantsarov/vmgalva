@@ -77,14 +77,17 @@ void MainWindow::on_btnInsertProduction_clicked()
 		msgError("Грешка при зареждане на продукция! Свободна ли е ваната за зареждане?");
 }
 
-bool MainWindow::isReadyForAutoAndSemi()
+bool MainWindow::isReadyForAutoAndSemi(bool checkMode)
 {
-	if( mLine->mode() != Line::Auto && mLine->mode() != Line::SemiAuto)
-		return false;
+	if( checkMode )
+	{
+		if( mLine->mode() != Line::Auto && mLine->mode() != Line::SemiAuto)
+			return false;
+	}
 
 	if( !mLine->craneIsInStartRect())
 	{
-		msgError("Моля първо позиционирайте крана в стартовата позиция!");
+		msgWarning("Моля първо позиционирайте крана в стартовата позиция!");
 		return false;
 	}
 	return true;
@@ -266,6 +269,9 @@ void MainWindow::on_radioControlModeManual_toggled(bool checked)
 		ui->labelTaskCurrent->clear();
 		ui->listTasks->clear();
 	}
+
+	ui->btnLockMode->setEnabled(true);
+	ui->widgetControlMode->setEnabled(false);
 }
 
 void MainWindow::on_radioControlModeSemiAuto_toggled(bool checked)
@@ -280,6 +286,8 @@ void MainWindow::on_radioControlModeSemiAuto_toggled(bool checked)
 			ui->groupBoxControlManual->setEnabled(true);
 	}
 
+	ui->btnLockMode->setEnabled(true);
+	ui->widgetControlMode->setEnabled(false);
 }
 
 void MainWindow::on_radioControlModeAuto_toggled(bool checked)
@@ -295,5 +303,18 @@ void MainWindow::on_radioControlModeAuto_toggled(bool checked)
 			ui->groupBoxControlManual->setEnabled(true);
 	}
 
+	ui->btnLockMode->setEnabled(true);
+	ui->widgetControlMode->setEnabled(false);
+}
 
+#include "dialogpin.h"
+void MainWindow::on_btnLockMode_clicked()
+{
+	DialogPin dpin("Въведи контролен пин", mPinControl, this);
+	if( mPinControl.isEmpty() || dpin.check() )
+	{
+		ui->btnLockMode->setEnabled(false);
+		ui->widgetControlMode->setEnabled(true);
+	}else
+		msgError("Невалиден пин!");
 }
