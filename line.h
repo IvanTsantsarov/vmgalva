@@ -39,8 +39,8 @@ private:
 	int mIndexPackage = 0;
 
 	void deselectAllPools();
-	Crane *mCrane;
-	Serial* mSerial;
+	Crane *mCrane = nullptr;
+	Serial* mSerial = nullptr;
 
 	void commandReady();
 

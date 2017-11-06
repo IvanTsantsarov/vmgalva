@@ -6,6 +6,7 @@
 #include "package.h"
 #include "arrow.h"
 
+
 #define VISUAL_PEN_PATH QPen(QColor(200, 50, 50, 50), 5, Qt::DotLine, Qt::RoundCap )
 //#define VISUAL_PEN_STATUS QPen( QColor(255, 0, 0, 255), 1)
 //#define VISUAL_BRUSH_STATUS QColor(200, 50, 50, 200)
@@ -29,6 +30,7 @@ Crane::Crane(QPointF pos, QGraphicsScene* scene, const Params& p) :
 	mParams = p;
 	mScene = scene;
 	mPathIt = mPath.end();
+	mTasksIt = mTasks.end();
 
 	mVisualStatus = mScene->addSimpleText("");
 	mVisualStatus->setPen(VISUAL_PEN_STATUS);
@@ -330,3 +332,61 @@ float Crane::len()
 
 
 
+void Crane::taskNew(Task::Type t, Pool* p, uint msec)
+{
+	Task task(t, this, p, msec);
+	mTasks.append(task);
+
+	// update tasks in ui
+	//gMainWindow->addTask(task);
+
+	// start
+	if( 1 == mTasks.count() )
+		mTasksIt = mTasks.begin();
+}
+
+Task::Status Crane::taskNext()
+{
+	if( mTasks.end() == mTasksIt )
+	{
+		setVisualStatus("Чака задача...");
+		// gMainWindow->onNextTask();
+		return Task::NoTask;
+	}
+
+	// get next task
+	Task t = *mTasksIt;
+
+	// remove current task
+	mTasksIt = mTasks.erase(mTasksIt);
+
+	// update tasks in ui
+	// gMainWindow->onNextTask(&t);
+
+	// show task on the crane
+	setVisualStatus(t.makeInfo(true));
+
+	return t.work(mTaskLast);
+}
+
+void Crane::taskClearAll()
+{
+	mTasks.clear();
+	mTasksIt = mTasks.end();
+}
+
+bool Crane::tasksAvailable()
+{
+	return mTasks.count() > 0;
+}
+
+QVector<Task> Crane::tasksAll()
+{
+	QVector<Task> all;
+	all.reserve(mTasks.count());
+
+	foreach (Task t, mTasks)
+		all.append(t);
+
+	return all;
+}

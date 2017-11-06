@@ -238,7 +238,7 @@ void Line::update()
 
 	if( !mCrane->isPath() )
 	{
-		Task::Status status = Task::next();
+		Task::Status status = mCrane->taskNext();
 		switch(status)
 		{
 			case Task::Error:
@@ -335,7 +335,7 @@ bool Line::cranePick(int fromPool)
 	if( !pool(fromPool) )
 		return false;
 
-	Task::pick(mCrane, pool(fromPool), pool(fromPool)->operation() == Pool::Loading ? 0 : 5000);
+	mCrane->taskPick(pool(fromPool), pool(fromPool)->operation() == Pool::Loading ? 0 : 5000);
 	return true;
 }
 
@@ -347,7 +347,7 @@ bool Line::craneDrop(int atPool)
 	if( !pool(atPool) )
 		return false;
 
-	Task::drop(mCrane, pool(atPool));
+	mCrane->taskDrop(pool(atPool));
 	return true;
 }
 
@@ -359,7 +359,7 @@ bool Line::craneDropick(int atPool, uint seconds)
 	if( !pool(atPool) )
 		return false;
 
-	Task::dropick(mCrane, pool(atPool), seconds * 1000);
+	mCrane->taskDropick(pool(atPool), seconds * 1000);
 	return true;
 }
 
@@ -371,7 +371,7 @@ bool Line::craneDropret(int atPool)
 	if( !pool(atPool) )
 		return false;
 
-	Task::dropret(mCrane, pool(atPool));
+	mCrane->taskDropret(pool(atPool));
 	return true;
 }
 
@@ -387,7 +387,7 @@ void Line::craneCancelCurrentTask()
 void Line::craneCancelAllTasks()
 {
 	craneCancelCurrentTask();
-	Task::removeAll();
+	mCrane->taskClearAll();
 }
 
 bool Line::craneCheckStartRect()

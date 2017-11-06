@@ -5,6 +5,7 @@
 #include <QLinkedList>
 #include <QGraphicsLineItem>
 #include "controlelement.h"
+#include "task.h"
 
 class Pool;
 class Package;
@@ -73,6 +74,13 @@ private:
 	// crane length
 	float len();
 
+	// Tasks
+	QLinkedList<Task> mTasks;
+	QLinkedList<Task>::Iterator mTasksIt;
+	Task mTaskLast;
+
+	void taskNew(Task::Type t, Pool* p, uint msec = 0);
+
 public:
 
 	Crane(QPointF pos, QGraphicsScene* scene, const Params& p);
@@ -107,7 +115,17 @@ public:
 
 	void setVisualProgress(float pr); // 0..1
 
+	bool tasksAvailable();
+	QVector<Task> tasksAll();
 
+	// Tasks
+	Task::Status taskNext();
+	void taskClearAll();
+
+	void taskPick(Pool* p, uint msec){ return taskNew(Task::Pick, p, msec); }
+	void taskDrop(Pool* p){ return taskNew(Task::Drop, p); }
+	void taskDropick(Pool* p, uint msec){ return taskNew(Task::Dropick, p, msec); }
+	void taskDropret(Pool* p){ return taskNew(Task::Dropret, p); }
 };
 
 #endif // Crane_H

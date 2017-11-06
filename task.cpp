@@ -5,10 +5,6 @@
 #include "mainwindow.h"
 
 
-QLinkedList<Task> Task::mList;
-QLinkedList<Task>::Iterator Task::mListIt = Task::mList.end();
-Task Task::mLast = Task();
-
 QString Task::mTypeNames[Task::Type::Last] =
 {
 	"Празна",
@@ -31,20 +27,8 @@ Task::Task(Type t, Crane* c, Pool* p, uint msec)
 }
 
 
-void Task::create(Type t, Crane* c, Pool* p, uint msec)
-{
-	Task task(t, c, p, msec);
-	mList.append(task);
 
-	// update tasks in ui
-	gMainWindow->addTask(&task);
-
-	// start
-	if( 1 == mList.count() )
-		mListIt = mList.begin();
-}
-
-Task::Status Task::work()
+Task::Status Task::work(Task& lastTask)
 {
 	Crane::Params p = mCrane->params();
 	float d = mPool->distance();
@@ -57,12 +41,12 @@ Task::Status Task::work()
 			if( !mPool->package() )
 				return Error;
 
-			if( Drop == mLast.type() )
+			if( Drop == lastTask.type() )
 			{
 				float cx = mCrane->pos().x();
 
 				// if on the same pool - just move verticaly
-				if( mLast.mPool == mPool)
+				if( lastTask.mPool == mPool)
 				{
 					mCrane->pathGotoV( p.mLoadV, mPool, true, mMsec );
 					break;
@@ -103,46 +87,11 @@ Task::Status Task::work()
 			return Error;
 	}
 
-	Task::mLast = *this;
+	lastTask = *this;
 
 	return Working;
 }
 
-QVector<Task> Task::tasks()
-{
-	QVector<Task> all;
-	all.reserve(mList.count());
-
-	foreach (Task t, mList)
-		all.append(t);
-
-	return all;
-}
-
-Task::Status Task::next()
-{
-	if( mListIt == mList.end() )
-	{
-		if( mLast.mCrane )
-			mLast.mCrane->setVisualStatus("Чака задача...");
-		gMainWindow->onNextTask();
-		return NoTask;
-	}
-
-	// get next task
-	Task t = *mListIt;
-
-	// remove current task
-	mListIt = mList.erase(mListIt);
-
-	// update tasks in ui
-	gMainWindow->onNextTask(&t);
-
-	// show task on the crane
-	t.mCrane->setVisualStatus(t.makeInfo(true));
-
-	return t.work();
-}
 
 bool Task::isValid()
 {
@@ -154,13 +103,4 @@ QString Task::makeInfo(bool newLines)
 	return QString("%1 %2%4(%3)").arg(mTypeNames[mType]).arg(mPool->index() + 1).arg(mPool->operationName()).arg(newLines ? "\n" : " ");
 }
 
-void Task::removeAll()
-{
-	mList.clear();
-	mListIt = mList.end();
-}
 
-bool Task::isWorking()
-{
-	return Task::mList.count() > 0;
-}
