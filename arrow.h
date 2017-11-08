@@ -7,16 +7,15 @@
 class QGraphicsLineItem;
 class QGraphicsSimpleTextItem;
 class QGraphicsScene;
+class Label;
 
 
 class Arrow
 {
 	bool mIsH;
 	int mAllign;
-	//QGraphicsPolygonItem* mArrow1 = nullptr;
-	//QGraphicsPolygonItem* mArrow2 = nullptr;
 	QGraphicsLineItem* mLine = nullptr;
-	QGraphicsSimpleTextItem* mText = nullptr;
+	Label* mText = nullptr;
 
 public:
 	Arrow(QGraphicsScene* scene, bool isHorizontal, const QPen& pen , int allign);

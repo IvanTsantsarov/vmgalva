@@ -1,16 +1,20 @@
-#include "arrow.h"
-
 #include <QGraphicsLineItem>
 #include <QFontMetricsF>
 #include <QGraphicsSimpleTextItem>
 #include <QGraphicsScene>
 
+#include "arrow.h"
+#include "label.h"
+
 Arrow::Arrow(QGraphicsScene* scene, bool isHorizontal, const QPen& pen, int allign)
+
 {
 	mIsH = isHorizontal;
 	mLine = scene->addLine(0, 0, 0, 0, pen);
-	mText = scene->addSimpleText("");
-	mText->setPen(pen);
+	mText = new Label(scene, scene->font());
+	mText->setPenBack(pen);
+	mText->setBrushText(pen.color());
+	mText->setPenText(Qt::NoPen);
 	mAllign = allign;
 }
 
@@ -26,10 +30,11 @@ void Arrow::update(const QPointF& p1, float len, QString str)
 		str = QString("%1").arg((int)l.length());
 
 	QPointF pt;
-	QFontMetricsF fm(mText->font());
-	float strW = fm.width(str);
-	float strH = fm.height();
-	float chW = fm.width(" ");
+
+	mText->setText( str );
+	float strW = mText->rect().width();
+	float strH = mText->rect().height();
+	float chW = 5;
 
 	if( mIsH )
 	{
@@ -55,7 +60,6 @@ void Arrow::update(const QPointF& p1, float len, QString str)
 			pt = QPointF(p1.x() - strW_2, p1.y() + len);
 	}
 
-	mText->setPos(pt);
 
-	mText->setText( str );
+	mText->setPos(pt);
 }

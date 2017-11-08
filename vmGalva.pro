@@ -43,7 +43,8 @@ SOURCES += \
     clock.cpp \
     arrow.cpp \
     dialogpooltime.cpp \
-    dialogpin.cpp
+    dialogpin.cpp \
+    label.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -62,7 +63,8 @@ HEADERS += \
     clock.h \
     arrow.h \
     dialogpooltime.h \
-    dialogpin.h
+    dialogpin.h \
+    label.h
 
 FORMS += \
         mainwindow.ui \

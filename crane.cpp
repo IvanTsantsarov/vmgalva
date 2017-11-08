@@ -5,6 +5,7 @@
 #include "pool.h"
 #include "package.h"
 #include "arrow.h"
+#include "label.h"
 #include "Controller/Arduino/defines.h"
 
 
@@ -38,13 +39,14 @@ Crane::Crane(uchar index, QPointF pos, QGraphicsScene* scene, const Params& p) :
 	mPathIt = mPath.end();
 	mTasksIt = mTasks.end();
 
-	mVisualStatus = mScene->addSimpleText("");
-	mVisualStatus->setPen(VISUAL_PEN_STATUS);
-	mVisualStatus->setBrush(VISUAL_BRUSH_STATUS);
-	QFont f = mVisualStatus->font();
+	QFont f = mScene->font();
 	f.setBold(true);
 	f.setPixelSize(15);
-	mVisualStatus->setFont(f);
+	mVisualStatus = new Label(scene, f);
+	mVisualStatus->setPenText(VISUAL_PEN_STATUS);
+	mVisualStatus->setBrushText(VISUAL_BRUSH_STATUS);
+
+
 
 	mVisualProgress = mScene->addEllipse(-VISUAL_PROGRESS_RADIUS, -VISUAL_PROGRESS_RADIUS,
 										VISUAL_PROGRESS_RADIUS*2, VISUAL_PROGRESS_RADIUS*2,
@@ -156,12 +158,13 @@ void Crane::updateVisuals()
 		mPathIt->line->setPen( VISUAL_PEN_PATH );
 	}
 
-	QFontMetricsF fm(mVisualStatus->font());
 
-	QString txt = mVisualStatus->text();
-	txt = txt.left(txt.indexOf('\n'));
-	float sw = fm.width(txt);
-	mVisualStatus->setPos( QPointF(mCrane->pos().x() + (mCrane->rect().width() - sw) * 0.5f, mCrane->pos().y() + 5 ) );
+	if( mVisualStatus )
+	{
+		float sw = mVisualStatus->rect().width();
+		mVisualStatus->setPos( QPointF(mCrane->pos().x() + (mCrane->rect().width() - sw) * 0.5f, mCrane->pos().y() + 5 ) );
+	}
+
 
 	mVisualProgress->setPos( QPointF(mCraneHook->pos().x() + mCraneHook->rect().width() * 0.5f, mCraneHook->pos().y() + len() - VISUAL_PROGRESS_RADIUS*6) );
 

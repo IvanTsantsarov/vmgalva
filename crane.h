@@ -15,6 +15,7 @@ class SceneMarker;
 class Svg;
 class QGraphicsScene;
 class Arrow;
+class Label;
 
 class Crane : public ControlElement
 {
@@ -50,7 +51,7 @@ private:
 
 	QPointF mMarkerPos;
 
-	QGraphicsSimpleTextItem* mVisualStatus = nullptr;
+	Label* mVisualStatus = nullptr;
 	QGraphicsEllipseItem* mVisualProgress;
 
 	Arrow* mVisualArrowH = nullptr;

@@ -251,3 +251,10 @@ switch(m)
         case Mode::Auto:
         break;
 }
+
+
+QFontMetricsF fm(mVisualStatus->font());
+
+QString txt = mVisualStatus->text();
+txt = txt.left(txt.indexOf('\n'));
+float sw = fm.width(txt);
