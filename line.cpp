@@ -1,18 +1,15 @@
 #include <QGraphicsScene>
 
+
 #include "line.h"
 #include "task.h"
-#include "pool.h"
 #include "package.h"
 #include "crane.h"
 #include "mainwindow.h"
 #include "serial.h"
+#include "pool.h"
 
 #define PRODUCTION_RPM 6
-
-#define START_RECT_PEN  QPen(QColor(104, 12, 99, 20), 2, Qt::DashLine)
-#define START_RECT_BRUSH QBrush(QColor(173, 22, 165, 20), Qt::Dense4Pattern )
-#define START_RECT_TEXT_BRUSH QColor(173, 22, 165, 100)
 
 Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool,
 		   float craneMinH, float craneMaxH, float craneMinV, float craneMaxV,
@@ -29,7 +26,9 @@ Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool,
 	craneParams.mDropV = craneDropV;
 	craneParams.mApprH = craneApproach;
 
-	mCrane = new Crane(QPointF(50, 0), scene, craneParams);
+	mCranes[(uchar)CraneIndex::Front] = new Crane((uchar)CraneIndex::Front, QPointF(50, 0), scene, craneParams);
+	mCranes[(uchar)CraneIndex::Back] = new Crane((uchar)CraneIndex::Back, QPointF(200, 0), scene, craneParams);
+
 	mSerial = new Serial();
 }
 
@@ -54,29 +53,18 @@ bool Line::setMode(const Line::Mode m)
 	if( m == mMode)
 		return true;
 
-	switch(m)
+	for(uchar i = 0; i < CRANES_COUNT; i ++)
 	{
-		case Manual:
-			craneHideStartRect();
-			craneCancelAllTasks();
-			mIsStartRect = false;
-		break;
-		case SemiAuto:
-		case Auto:
-			if( craneCheckStartRect() )
-				break;
-			mStartRect->show();
-			mStartRectText->show();
-			gMainWindow->isReadyForAutoAndSemi(false);
-		break;
+		mCranes[i]->taskCancelAll(mSerial);
+		mCranes[i]->showStartRect(false);
 	}
 
+	mIsReadyForAuto = false;
 	mMode = m;
 	return true;
 }
 
-
-int Line::addPool(Pool::Operation op, float distance)
+int Line::addPool(uint op, float distance)
 {
 	int minDist = mPools.size() ? mPools.last()->distance() + mMinDistPool : mMinDistPool;
 	if( distance < minDist )
@@ -85,7 +73,7 @@ int Line::addPool(Pool::Operation op, float distance)
 		return -1;
 	}
 
-	Pool* pool = new Pool( mPools.size(), op, QPointF(distance, mSize.height()), mScene );
+	Pool* pool = new Pool( mPools.size(), (Pool::Operation)op, QPointF(distance, mSize.height()), mScene );
 	mPools.append(pool);
 
 	return mPools.size()-1;
@@ -95,6 +83,9 @@ int Line::addPackage(int poolIndex, uint initialSeconds)
 {
 	if( poolIndex < 0 )
 	{
+		if( !mCrane)
+			return -1;
+
 		if( mCrane->package())
 			return -1;
 
@@ -121,6 +112,9 @@ bool Line::removePackage(int poolIndex)
 	Package* pack = nullptr;
 	if( poolIndex < 0)
 	{
+		if( !mCrane )
+			return -1;
+
 		pack = mCrane->package();
 		mCrane->detach();
 	}else
@@ -214,14 +208,20 @@ Pool* Line::pool(const uint index)
 	return mPools[index];
 }
 
+Crane* Line::crane(CraneIndex index)
+{
+	Q_ASSERT( CRANES_COUNT > (uchar)index);
+	return mCranes[(uchar) index];
+}
+
 void Line::commandReady()
 {
 	switch(mSerial->cmd())
 	{
-		case Cmd::CraneH: mCrane->setVisualX( mSerial->toFloat() ); break;
-		case Cmd::CraneV: mCrane->setVisualY( mSerial->toFloat() ); break;
-		case Cmd::CraneArrivedH: mCrane->onPathNode(true, gMainWindow->msec(), mSerial); break;
-		case Cmd::CraneArrivedV: mCrane->onPathNode(false, gMainWindow->msec(), mSerial); break;
+		case Cmd::CraneH: mCranes[mSerial->index()]->setVisualX( mSerial->toFloat() ); break;
+		case Cmd::CraneV: mCranes[mSerial->index()]->setVisualY( mSerial->toFloat() ); break;
+		case Cmd::CraneArrivedH: mCranes[mSerial->index()]->onPathNode(true, gMainWindow->msec(), mSerial); break;
+		case Cmd::CraneArrivedV: mCranes[mSerial->index()]->onPathNode(false, gMainWindow->msec(), mSerial); break;
 		default:
 		break;
 	}
@@ -234,21 +234,40 @@ void Line::update()
 	if( !mSerial->isOK())
 		return;
 
-	mCrane->pathUpdate(gMainWindow->msec(), mSerial);
-
-	if( !mCrane->isPath() )
+	for( uchar i = 0; i < CRANES_COUNT; i ++ )
 	{
-		Task::Status status = mCrane->taskNext();
-		switch(status)
+		mCranes[i]->pathUpdate(gMainWindow->msec(), mSerial);
+
+		if( !mCranes[i]->isPath() )
 		{
-			case Task::Error:
-			case Task::Working:
-			break;
-			case Task::NoTask:
-			break;
+			Task::Status status = mCranes[i]->taskNext();
+			switch(status)
+			{
+				case Task::Status::Error:
+				case Task::Status::Working:
+				break;
+				case Task::Status::NoTask:
+				break;
+			}
+		}else
+			gMainWindow->ensureVisible(mCranes[i]->rect(), true);
+	}
+
+	// manage start rects
+	if( !mIsReadyForAuto && (Mode::SemiAuto == mMode || Mode::Auto == mMode) )
+	{
+		mIsReadyForAuto = true;
+		for(uchar i = 0; i < CRANES_COUNT; i ++)
+		{
+
+			if( !mCranes[i]->checkStartRect() )
+			{
+				mCranes[i]->showStartRect(true);
+				mIsReadyForAuto = false;
+			}else
+				mCranes[i]->showStartRect(false);
 		}
-	}else
-		gMainWindow->ensureVisible(mCrane->rect(), true);
+	}
 
 	while( mSerial->update() )
 		commandReady();
@@ -269,11 +288,14 @@ void Line::updateSerialSetup()
 		gMainWindow->onConnected();
 
 		// send crane parameters
-		Crane::Params p = mCrane->params();
-		mSerial->sendFloat(Cmd::CraneMinH, p.mArea.left());
-		mSerial->sendFloat(Cmd::CraneMaxH, p.mArea.right());
-		mSerial->sendFloat(Cmd::CraneMinV, p.mArea.top());
-		mSerial->sendFloat(Cmd::CraneMaxV, p.mArea.bottom());
+		for( uchar i = 0; i < CRANES_COUNT; i ++)
+		{
+			Crane::Params p = mCranes[i]->params();
+			mSerial->sendFloat(Cmd::CraneMinH, p.mArea.left(), i);
+			mSerial->sendFloat(Cmd::CraneMaxH, p.mArea.right(), i);
+			mSerial->sendFloat(Cmd::CraneMinV, p.mArea.top(), i);
+			mSerial->sendFloat(Cmd::CraneMaxV, p.mArea.bottom(), i);
+		}
 
 		gMainWindow->setStatus("Connected!");
 	}
@@ -284,64 +306,65 @@ QPointF Line::cranePos()
 	return mCrane->pos();
 }
 
-bool Line::initStartRect()
+bool Line::initCranesStartRect()
 {
 	if( !mPools.count() )
 		return false;
 
-	if( mStartRect )
-		delete mStartRect;
-
 	Pool* p = mPools[0];
 
-
 	QRectF r = p->rect();
-	float w = mCrane->rect().width() + 10;
-	float h = mCrane->rect().height() + 10;
-	r.moveTo(p->pos().x() + mCrane->params().mApprH - w*0.5f, 0);
+	float w = mCranes[0]->rect().width() + 10;
+	float h = mCranes[0]->rect().height() + 10;
+	r.moveTo(p->pos().x() + mCranes[0]->params().mApprH - w*0.5f, 0);
 	r.setHeight(h);
 	r.setWidth(w);
-	mStartRect = mScene->addRect(r, START_RECT_PEN, START_RECT_BRUSH);
-	mStartRectText = mScene->addSimpleText("Стартова зона");
-	mStartRect->hide();
-	mStartRectText->hide();
+	mCranes[(uchar)CraneIndex::Front]->initStartRect(r);
 
-	QFontMetricsF fm(mStartRectText->font());
-	mStartRectText->setPos(r.topLeft().x() + (r.width() - fm.width(mStartRectText->text())) * 0.5f, r.bottom() - fm.height());
-	mStartRectText->setPen(Qt::NoPen);
-	mStartRectText->setBrush(START_RECT_TEXT_BRUSH);
-
+	r.moveTo(400, 0);
+	mCranes[(uchar)CraneIndex::Back]->initStartRect(r);
 
 	return true;
 }
 
+bool Line::isReadyForAuto()
+{
+	return mIsReadyForAuto;
+}
+
 void Line::craneMoveH(int dir)
 {
+	if( !mCrane) return;
 	mCrane->pathClear();
-	mSerial->sendInt(Cmd::CraneMoveH, dir);
+	mSerial->sendInt(Cmd::CraneMoveH, dir, mCrane->index());
 }
 
 void Line::craneMoveV(int dir)
 {
+	if( !mCrane) return;
 	mCrane->pathClear();
-	mSerial->sendInt(Cmd::CraneMoveV, dir);
+	mSerial->sendInt(Cmd::CraneMoveV, dir, mCrane->index());
 }
 
 bool Line::cranePick(int fromPool)
 {
-	if( !craneIsInStartRect() )
+	if( !mCrane) return false;
+
+	if( !isReadyForAuto() )
 		return false;
 
 	if( !pool(fromPool) )
 		return false;
 
-	mCrane->taskPick(pool(fromPool), pool(fromPool)->operation() == Pool::Loading ? 0 : 5000);
+	mCrane->taskPick(pool(fromPool), pool(fromPool)->operation() == Pool::Operation::Loading ? 0 : 5000);
 	return true;
 }
 
 bool Line::craneDrop(int atPool)
 {
-	if( !craneIsInStartRect() )
+	if( !mCrane) return false;
+
+	if( !isReadyForAuto() )
 		return false;
 
 	if( !pool(atPool) )
@@ -351,21 +374,25 @@ bool Line::craneDrop(int atPool)
 	return true;
 }
 
-bool Line::craneDropick(int atPool, uint seconds)
+bool Line::craneDropick(int atPool, uint secDown, uint secDry)
 {
-	if( !craneIsInStartRect() )
+	if( !mCrane) return false;
+
+	if( !isReadyForAuto() )
 		return false;
 
 	if( !pool(atPool) )
 		return false;
 
-	mCrane->taskDropick(pool(atPool), seconds * 1000);
+	mCrane->taskDropick(pool(atPool), secDry * 1000, secDown * 1000);
 	return true;
 }
 
 bool Line::craneDropret(int atPool)
 {
-	if( !craneIsInStartRect() )
+	if( !mCrane) return false;
+
+	if( !isReadyForAuto() )
 		return false;
 
 	if( !pool(atPool) )
@@ -377,29 +404,25 @@ bool Line::craneDropret(int atPool)
 
 void Line::craneCancelCurrentTask()
 {
-	if( !mCrane )
-		return;
+	if( !mCrane) return;
 
-	mCrane->pathClear();
-	mSerial->sendCmd(Cmd::CraneStop);
+	mCrane->taskCancelCurrent(mSerial);
 }
 
 void Line::craneCancelAllTasks()
 {
-	craneCancelCurrentTask();
-	mCrane->taskClearAll();
+	if( !mCrane) return;
+
+	mCrane->taskCancelAll(mSerial);
 }
 
-bool Line::craneCheckStartRect()
+void Line::selectCrane(CraneIndex crane)
 {
-	if( !mStartRect)
-		return false;
-	mIsStartRect = mStartRect->rect().contains(mCrane->rect());
-	return mIsStartRect;
+	mCurrentCrane = crane;
+	mCrane = mCranes[(uchar)crane];
 }
 
-void Line::craneHideStartRect()
+Crane*Line::selectedCrane()
 {
-	mStartRect->hide();
-	mStartRectText->hide();
+	return mCrane;
 }

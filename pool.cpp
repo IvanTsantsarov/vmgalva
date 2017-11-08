@@ -11,7 +11,7 @@
 #include "svg.h"
 
 
-QString Pool::mOperationNames[Pool::Operation::Last] =
+QString Pool::mOperationNames[(int)Pool::Operation::Last] =
 {
 	"Празен",
 	"Зареждане",
@@ -26,11 +26,11 @@ QString Pool::mOperationNames[Pool::Operation::Last] =
 
 QString Pool::operationName()
 {
-	return mOperationNames[mOperation];
+	return mOperationNames[(int)mOperation];
 }
 
-Pool::Pool(int index, Operation op, QPointF pos, QGraphicsScene* scene) :
-	ControlElement(scene, ControlElement::TPool)
+Pool::Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene) :
+	ControlElement(scene, ControlElement::Type::Pool, index)
 {
 
 	QString poolSvgName;
@@ -38,15 +38,15 @@ Pool::Pool(int index, Operation op, QPointF pos, QGraphicsScene* scene) :
 
 	switch(op)
 	{
-		case None: poolSvgName = "pool_none"; isGear = false; break;
-		case Loading: poolSvgName = "pool_loading";  isGear = false; break;
-		case Degreasing: poolSvgName = "pool_degreasing"; break;
-		case DegreasingElectro: poolSvgName = "pool_degreasing_electro"; break;
-		case Water: poolSvgName = "pool_water"; break;
-		case Pickling: poolSvgName = "pool_pickling"; break;
-		case YellowPass: poolSvgName = "pool_yellow"; break;
-		case BluePass: poolSvgName = "pool_blue"; break;
-		case Zinc: poolSvgName = "pool_zinc"; break;
+		case Operation::None: poolSvgName = "pool_none"; isGear = false; break;
+		case Operation::Loading: poolSvgName = "pool_loading";  isGear = false; break;
+		case Operation::Degreasing: poolSvgName = "pool_degreasing"; break;
+		case Operation::DegreasingElectro: poolSvgName = "pool_degreasing_electro"; break;
+		case Operation::Water: poolSvgName = "pool_water"; break;
+		case Operation::Pickling: poolSvgName = "pool_pickling"; break;
+		case Operation::YellowPass: poolSvgName = "pool_yellow"; break;
+		case Operation::BluePass: poolSvgName = "pool_blue"; break;
+		case Operation::Zinc: poolSvgName = "pool_zinc"; break;
 		default:
 			poolSvgName = "pool.svg"; break;
 		break;
@@ -62,7 +62,6 @@ Pool::Pool(int index, Operation op, QPointF pos, QGraphicsScene* scene) :
 
 	mPool = new Svg(QString(":/res/%1.svg").arg(poolSvgName), scene, 2);
 
-	mIndex = index;
 	mPos.setY( pos.y() );
 	setDistance( pos.x() );
 

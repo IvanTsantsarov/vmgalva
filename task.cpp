@@ -5,7 +5,7 @@
 #include "mainwindow.h"
 
 
-QString Task::mTypeNames[Task::Type::Last] =
+QString Task::mTypeNames[(int)Task::Type::Last] =
 {
 	"Празна",
 	"Взимане от",
@@ -14,16 +14,17 @@ QString Task::mTypeNames[Task::Type::Last] =
 	"Поставяне осв. в"
 };
 
-Task::Task(Type t, Crane* c, Pool* p, uint msec)
+Task::Task(Type t, Crane* c, Pool* p, uint msec1, uint msec2)
 {
-	Q_ASSERT(t != None);
+	Q_ASSERT(t != Type::None);
 	Q_ASSERT(c);
 	Q_ASSERT(p);
 
 	mType = t;
 	mCrane = c;
 	mPool = p;
-	mMsec = msec;
+	mMsec1 = msec1;
+	mMsec2 = msec2;
 }
 
 
@@ -35,20 +36,20 @@ Task::Status Task::work(Task& lastTask)
 
 	switch(mType)
 	{
-		case Task::Pick:
+		case Type::Pick:
 			if( mCrane->package() )
-				return Error;
+				return Status::Error;
 			if( !mPool->package() )
-				return Error;
+				return Status::Error;
 
-			if( Drop == lastTask.type() )
+			if( Type::Drop == lastTask.type() )
 			{
 				float cx = mCrane->pos().x();
 
 				// if on the same pool - just move verticaly
 				if( lastTask.mPool == mPool)
 				{
-					mCrane->pathGotoV( p.mLoadV, mPool, true, mMsec );
+					mCrane->pathGotoV( p.mLoadV, mPool, true, mMsec1 );
 					break;
 				}
 
@@ -59,24 +60,24 @@ Task::Status Task::work(Task& lastTask)
 			mCrane->pathGotoH( d > mCrane->pos().x() ? d - p.mApprH : d + p.mApprH );
 			mCrane->pathGotoV( p.mDropV );
 			mCrane->pathGotoH( d );
-			mCrane->pathGotoV( p.mLoadV, mPool, true, mMsec );
+			mCrane->pathGotoV( p.mLoadV, mPool, true, mMsec1 );
 		break;
 
-		case Task::Dropret:
-		case Task::Dropick:
-		case Task::Drop:
+		case Type::Dropret:
+		case Type::Dropick:
+		case Type::Drop:
 			if( !mCrane->package() )
-				return Error;
+				return Status::Error;
 			if( mPool->package() )
-				return Error;
+				return Status::Error;
 
 			mCrane->pathGotoH(d);
-			mCrane->pathGotoV(p.mDropV, mPool, false, mMsec );
+			mCrane->pathGotoV(p.mDropV, mPool, false, mMsec2 );
 
-			if( Task::Dropick == mType)
-				mCrane->pathGotoV( p.mLoadV, mPool, true);
+			if( Type::Dropick == mType)
+				mCrane->pathGotoV( p.mLoadV, mPool, true, mMsec1 );
 			else
-			if( Task::Dropret == mType)
+			if( Type::Dropret == mType)
 			{
 				mCrane->pathGotoH(d > mCrane->pos().x() ? d - p.mApprH : d + p.mApprH);
 				mCrane->pathGotoV( p.mEmptyV );
@@ -84,23 +85,23 @@ Task::Status Task::work(Task& lastTask)
 		break;
 
 		default:
-			return Error;
+			return Status::Error;
 	}
 
 	lastTask = *this;
 
-	return Working;
+	return Status::Working;
 }
 
 
 bool Task::isValid()
 {
-	return mType > None && mType < Last;
+	return mType > Type::None && mType < Type::Last;
 }
 
 QString Task::makeInfo(bool newLines)
 {
-	return QString("%1 %2%4(%3)").arg(mTypeNames[mType]).arg(mPool->index() + 1).arg(mPool->operationName()).arg(newLines ? "\n" : " ");
+	return QString("%1 %2%4(%3)").arg(mTypeNames[(int)mType]).arg(mPool->index() + 1).arg(mPool->operationName()).arg(newLines ? "\n" : " ");
 }
 
 

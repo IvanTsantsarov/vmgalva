@@ -17,13 +17,14 @@
 
 #define SELECTION_WIDTH 5
 
-ControlElement::SelectionMode ControlElement::mSelectionMode = ControlElement::Single;
+ControlElement::Selection ControlElement::mSelectionMode = ControlElement::Selection::Single;
 QList<ControlElement*> ControlElement::mElements;
 
-ControlElement::ControlElement(QGraphicsScene* scene, Type type)
+ControlElement::ControlElement(QGraphicsScene* scene, Type type, uint index)
 {
 	mType = type;
 	mScene = scene;
+	mIndex = index;
 	mElements.append(this);
 }
 
@@ -37,12 +38,12 @@ ControlElement::~ControlElement()
 
 void ControlElement::enableMultipleSelection(bool is)
 {
-	ControlElement::mSelectionMode = is ? Multiple : Single;
+	ControlElement::mSelectionMode = is ? Selection::Multiple : Selection::Single;
 }
 
 void ControlElement::enableDoubleSelection(bool is)
 {
-	ControlElement::mSelectionMode = is ? Double : Single;
+	ControlElement::mSelectionMode = is ? Selection::Double : Selection::Single;
 }
 
 uint ControlElement::selectedCount()
@@ -88,16 +89,8 @@ void ControlElement::markSelected(bool is)
 {
 	if( is )
 	{
-		switch(ControlElement::mSelectionMode)
-		{
-			case Disabled: mIsSelected = false;
-			case Single: ControlElement::unmarkAll(); mIsSelected = is; break;
-			case Double:
-				if( ControlElement::selectedCount() > 2 )
-					mIsSelected = false;
-			break;
-			default: break;
-		}
+		ControlElement::unmarkAll(type());
+		mIsSelected = is;
 	}
 
 	desideVisual();
@@ -116,19 +109,25 @@ void ControlElement::markHover(bool is)
 	desideVisual();
 }
 
-void ControlElement::unmarkSelectedAll()
+void ControlElement::unmarkSelectedAll(Type t)
 {
 	foreach(ControlElement* e, ControlElement::mElements)
 	{
+		if( e->type() != t )
+			continue;
+
 		e->mIsSelected = false;
 		e->desideVisual();
 	}
 }
 
-void ControlElement::unmarkErrorAll()
+void ControlElement::unmarkErrorAll(Type t)
 {
 	foreach(ControlElement* e, ControlElement::mElements)
 	{
+		if( e->type() != t )
+			continue;
+
 		e->mIsError = false;
 		e->desideVisual();
 	}
@@ -143,10 +142,10 @@ void ControlElement::unmarkHoverAll()
 	}
 }
 
-void ControlElement::unmarkAll()
+void ControlElement::unmarkAll(Type t)
 {
-	unmarkSelectedAll();
-	unmarkErrorAll();
+	unmarkSelectedAll(t);
+	unmarkErrorAll(t);
 	unmarkHoverAll();
 }
 

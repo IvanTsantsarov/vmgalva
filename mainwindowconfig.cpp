@@ -2,6 +2,7 @@
 #include <QSettings>
 #include <QDir>
 #include "line.h"
+#include "pool.h"
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
@@ -33,13 +34,15 @@ void MainWindow::setupConfigTab()
 	ui->spinLineCraneHorizApproach->setValue( s.value( "crane/happr").toFloat() );
 
 	// fill pool types
-	for( int i = Pool::Operation::None; i < Pool::Operation::Last; i ++ )
+	for( int i = (int)Pool::Operation::None; i < (int)Pool::Operation::Last; i ++ )
 	{
 		QString str = Pool::mOperationNames[i];
 		ui->comboLinePoolOp->addItem(str);
 	}
 
-	mLine->initStartRect();
+
+	mLine->initCranesStartRect();
+
 
 	QRegExp re("[0-9][0-9][0-9][0-9]");
 	QRegExpValidator *validator = new QRegExpValidator(re, this);
@@ -130,7 +133,7 @@ void MainWindow::on_btnLineSave_clicked()
 	{
 		QString path = QString("pool%1/").arg(i);
 		s.setValue( path + "dist", mLine->pool(i)->distance());
-		s.setValue( path + "operation", mLine->pool(i)->operation());
+		s.setValue( path + "operation", (int)mLine->pool(i)->operation());
 	}
 
 	if( s.isWritable() )
@@ -144,7 +147,7 @@ void MainWindow::on_btnLineSave_clicked()
 
 void MainWindow::on_btnLinePoolAdd_clicked()
 {
-	mLine->selectPool(mLine->addPool((Pool::Operation)ui->comboLinePoolOp->currentIndex(), ui->spinLinePoolDist->value()));
+	mLine->selectPool(mLine->addPool(ui->comboLinePoolOp->currentIndex(), ui->spinLinePoolDist->value()));
 }
 
 void MainWindow::on_btnLinePoolRemove_clicked()

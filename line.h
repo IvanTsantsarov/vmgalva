@@ -5,19 +5,21 @@
 #include <QVector>
 #include <QTimer>
 
-#include "pool.h"
+#include "Controller/Arduino/defines.h"
 
 class Svg;
 class Package;
 class Pool;
 class Crane;
 class QGraphicsScene;
+class QGraphicsRectItem;
+class QGraphicsSimpleTextItem;
 class Serial;
 
 class Line
 {
 public:
-	enum Mode
+	enum struct Mode
 	{
 		Off = 0,
 		Manual,
@@ -25,28 +27,31 @@ public:
 		Auto,
 		Game
 	};
+
 private:
-	Mode mMode = Manual;
+	Mode mMode = Mode::Manual;
 
 	QList<Package*> mPackages;
 	QVector<Pool*> mPools;
 	QSize mSize;
 	float mMinDistPool;
 	QGraphicsScene* mScene = nullptr;
-	QGraphicsRectItem* mStartRect = nullptr;
-	QGraphicsSimpleTextItem * mStartRectText = nullptr;
 
 	int mIndexPackage = 0;
 
 	void deselectAllPools();
+	Crane *mCranes[CRANES_COUNT];
 	Crane *mCrane = nullptr;
+	CraneIndex mCurrentCrane = CraneIndex::Front;
+
 	Serial* mSerial = nullptr;
 
 	void commandReady();
 
 	float mSimSpeed = 1.0f;
 
-	bool mIsStartRect = false;
+	bool mIsReadyForAuto = false;
+
 
 public:
 
@@ -62,12 +67,12 @@ public:
 
 	bool setMode(const Mode m);
 	Mode mode(){ return mMode; }
-	bool isManual(){ return Manual == mMode; }
-	bool isSemiAuto(){ return SemiAuto == mMode; }
-	bool isAuto(){ return Auto == mMode; }
-	bool isGame(){ return Game == mMode; }
+	bool isManual(){ return Mode::Manual == mMode; }
+	bool isSemiAuto(){ return Mode::SemiAuto == mMode; }
+	bool isAuto(){ return Mode::Auto == mMode; }
+	bool isGame(){ return Mode::Game == mMode; }
 
-	int addPool(Pool::Operation op = Pool::Water, float distance = -1.0f);
+	int addPool(uint op, float distance = -1.0f);
 	int addPackage(int poolIndex, uint initialSeconds = 0); // if poolIndex < 0 -> load crane
 	bool removePackage(int poolIndex = -1);
 
@@ -81,12 +86,13 @@ public:
 	int poolsCount();
 	int packagesCount();
 	Pool* pool(const uint index = 0);
+	Crane* crane(CraneIndex index);
 
 	void update();
 	void updateSerialSetup();
 	QPointF cranePos();
 
-	bool initStartRect();
+
 
 	// manual movement
 	// -1, 0, 1
@@ -100,7 +106,7 @@ public:
 	bool craneDrop(int atPool);
 
 	// drop and pick for specified seconds
-	bool craneDropick(int atPool, uint seconds);
+	bool craneDropick(int atPool, uint secDown, uint secDry);
 
 	// drop and return back in mpty position
 	bool craneDropret(int atPool);
@@ -111,10 +117,13 @@ public:
 	void craneCancelAllTasks();
 
 	// test crane initial position
-	bool craneCheckStartRect();
-	bool craneIsInStartRect(){ return mIsStartRect; }
+	bool initCranesStartRect();
 
-	void craneHideStartRect();
+	bool isReadyForAuto();
+
+
+	void selectCrane(CraneIndex crane);
+	Crane* selectedCrane();
 };
 
 #endif // PRODUCTIONLINE_H

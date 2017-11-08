@@ -13,20 +13,20 @@ protected:
 	T toValue()
 	{
 		T v;
-		((char*)&v)[0] = mBuffer[1];
-		((char*)&v)[1] = mBuffer[2];
-		((char*)&v)[2] = mBuffer[3];
-		((char*)&v)[3] = mBuffer[4];
+		((char*)&v)[0] = mBuffer[2];
+		((char*)&v)[1] = mBuffer[3];
+		((char*)&v)[2] = mBuffer[4];
+		((char*)&v)[3] = mBuffer[5];
 		return v;
 	}
 
 	template<typename T>
 	void setValue(T v)
 	{
-		mBuffer[1] = ((char*)&v)[0];
-		mBuffer[2] = ((char*)&v)[1];
-		mBuffer[3] = ((char*)&v)[2];
-		mBuffer[4] = ((char*)&v)[3];
+		mBuffer[2] = ((char*)&v)[0];
+		mBuffer[3] = ((char*)&v)[1];
+		mBuffer[4] = ((char*)&v)[2];
+		mBuffer[5] = ((char*)&v)[3];
 	}
 
 public:
@@ -34,6 +34,7 @@ public:
 	int toInt() { return toValue<int>(); }
 	void setFloat(float v){ setValue<float>(v); }
 	void setInt(int v){ setValue<int>(v); }
+
 
 	bool update();
 	char operator [](unsigned char index){ return mBuffer[index]; }
@@ -44,14 +45,15 @@ public:
 	virtual void flush() = 0;
 
 
-	void sendCmd(Cmd cmd);
-	void sendError(Err err);
-	void sendFloat(Cmd cmd, float f);
-	void sendInt(Cmd cmd, int i);
+	void sendCmd(Cmd cmd, unsigned char index = 0);
+	void sendError(Err err, unsigned char index = 0);
+	void sendFloat(Cmd cmd, float f, unsigned char index = 0);
+	void sendInt(Cmd cmd, int i, unsigned char index = 0);
 	void sendHello();
 	bool isHello();
 
-	Cmd cmd(){ return (Cmd) mBuffer[0]; }
+	inline Cmd cmd(){ return (Cmd) mBuffer[0]; }
+	inline unsigned char index(){ return mBuffer[1]; }
 };
 
 #endif // COM_H

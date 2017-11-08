@@ -18,7 +18,7 @@ class Clock;
 class Pool : public ControlElement
 {
 public:
-	enum Operation
+	enum struct Operation
 	{
 		None = 0,
 		Loading,
@@ -34,8 +34,6 @@ public:
 
 private:
 
-
-	int mIndex = -1;
 	Operation mOperation = Operation::None;
 	QPoint mPos;
 	ulong mDowntime = 0; // in milliseconds
@@ -44,24 +42,21 @@ private:
 	Package* mPackage = nullptr;
 	Svg *mPool = nullptr, *mGear = nullptr;
 	QGraphicsSimpleTextItem* mText = nullptr;
-	
-
 
 	Clock* mClock = nullptr;
 
 	// QGraphicsProxyWidget* mForm = nullptr;
 	int mRPM = 0;
 public:
-	static QString mOperationNames[Operation::Last];
+	Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene);
+	~Pool();
+
+	static QString mOperationNames[(int)Operation::Last];
 
 	QString operationName();
 
-	Pool(int index, Operation op, QPointF pos, QGraphicsScene* scene);
-	~Pool();
-
 	void setOperation(Operation op);
 	void setDistance(float distance);
-	int index(){ return mIndex; }
 
 	void dropPackage(Package* package, uint secInitial = 0);
 	Package* pickPackage();
@@ -70,15 +65,13 @@ public:
 	float distance(){ return mPos.x(); }
 	Operation operation(){ return mOperation; }
 	void setRotation(int rpm);
-	static QString operationString(Operation op){ return mOperationNames[op]; }
+	static QString operationString(Operation op){ return mOperationNames[(int)op]; }
 
 	QPointF pos(){ return mPos; }
 	QPointF center();
 	QRectF rect();
-	
+
 	void update();
 };
-
-
 
 #endif // PRODUCTIONPOOL_H

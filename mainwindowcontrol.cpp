@@ -1,8 +1,11 @@
 #include "line.h"
+#include "crane.h"
+#include "pool.h"
 #include "task.h"
 #include "mainwindow.h"
 #include "dialogpooltime.h"
 #include "ui_mainwindow.h"
+
 
 void MainWindow::setupControlTab()
 {
@@ -17,11 +20,13 @@ void MainWindow::checkStartRect()
 {
 	if( mLine->isAuto() || mLine->isSemiAuto() )
 	{
-		if( mLine->craneCheckStartRect() )
+		if( mLine->isReadyForAuto() )
 		{
-			mLine->craneHideStartRect();
 			ui->groupBoxControlManual->setEnabled(false);
-			msgInfo("Крана е позициониран успешно за (полу)автоматичен режим!");
+			if( CRANES_COUNT > 1 )
+				msgInfo("Всички кранове са позиционирани успешно за (полу)автоматичен режим!");
+			else
+				msgInfo("Крана е позициониран успешно за (полу)автоматичен режим!");
 		}
 	}
 }
@@ -81,14 +86,17 @@ bool MainWindow::isReadyForAutoAndSemi(bool checkMode)
 {
 	if( checkMode )
 	{
-		if( mLine->mode() != Line::Auto && mLine->mode() != Line::SemiAuto)
+		if( mLine->mode() != Line::Mode::Auto && mLine->mode() != Line::Mode::SemiAuto)
 			return false;
 	}
 
-	if( !mLine->craneIsInStartRect())
+	for( uchar i = 0; i < CRANES_COUNT; i ++)
 	{
-		msgWarning("Моля първо позиционирайте крана в стартовата позиция!");
-		return false;
+		if( !mLine->isReadyForAuto() )
+		{
+			msgWarning( QString("Моля първо позиционирайте %1 кран в стартовата позиция!").arg((uchar)CraneIndex::Front == i ? "предният" : "задният" ) );
+			return false;
+		}
 	}
 	return true;
 }
@@ -107,7 +115,13 @@ void MainWindow::on_btnManualCranePick_clicked()
 
 	if( !mSelectedPool->package() )
 	{
-		msgError("Товаренето невъзножно! Ваната е празна!");
+		msgError("Ваната е празна!");
+		return;
+	}
+
+	if( !mLine->selectedCrane() )
+	{
+		msgError("Няма селектиран кран!");
 		return;
 	}
 
@@ -135,18 +149,64 @@ void MainWindow::on_btnManualCraneDrop_clicked()
 
 	if( mSelectedPool->package() )
 	{
-		msgError("Разтоварването невъзможно! Ваната е пълна!");
+		msgError("Ваната е пълна!");
 		return;
 	}
+
+	if( !mLine->selectedCrane() )
+	{
+		msgError("Няма селектиран кран!");
+		return;
+	}
+
 
 	mLine->craneDrop(mSelectedPool->index());
 }
 
+void MainWindow::on_btnManualCraneDropick_clicked()
+{
+	if( !isReadyForAutoAndSemi() )
+		return;
+
+	if( !mSelectedPool)
+	{
+		msgError("Няма селектирана вана!");
+		return;
+	}
+
+	if( !mLine->selectedCrane() )
+	{
+		msgError("Няма селектиран кран!");
+		return;
+	}
+
+	if( mSelectedPool->package() )
+	{
+		msgError("Ваната е пълна!");
+		return;
+	}
+
+	if( !mLine->selectedCrane()->package() )
+	{
+		msgError("Селектираният кран е празен!");
+		return;
+	}
+
+	mLine->craneDropick(mSelectedPool->index(), 5, 6);
+}
+
 void MainWindow::on_btnManualCraneDrop0_clicked()
 {
-	if( isReadyForAutoAndSemi() )
-		if( mSelectedPool )
-			mLine->craneDropret(0);
+	if( !isReadyForAutoAndSemi() )
+		return;
+
+	if( !mLine->selectedCrane() )
+	{
+		msgError("Няма селектиран кран!");
+		return;
+	}
+
+	mLine->craneDropret(0);
 }
 
 
@@ -186,6 +246,7 @@ void MainWindow::on_btnManualRemovePackage_clicked()
 
 	mLine->removePackage(mSelectedPool->index());
 }
+
 
 void MainWindow::on_btnManualLoadCrane_clicked()
 {
@@ -243,9 +304,7 @@ void MainWindow::onShortcutF4()
 
 void MainWindow::onShortcutF5()
 {
-	if( isReadyForAutoAndSemi() )
-		if( mSelectedPool )
-			mLine->craneDropick(mSelectedPool->index(), 5);
+	on_btnManualCraneDropick_clicked();
 }
 
 void MainWindow::onShortcutF6()
@@ -264,7 +323,7 @@ void MainWindow::on_radioControlModeManual_toggled(bool checked)
 	ui->groupBoxControlManual->setEnabled(checked);
 	if( checked)
 	{
-		mLine->setMode(Line::Manual);
+		mLine->setMode(Line::Mode::Manual);
 		// clear tasks
 		ui->labelTaskCurrent->clear();
 		ui->listTasks->clear();
@@ -281,8 +340,8 @@ void MainWindow::on_radioControlModeSemiAuto_toggled(bool checked)
 	ui->groupBoxControlManual->setEnabled(!checked);
 	if( checked )
 	{
-		mLine->setMode(Line::SemiAuto);
-		if( !mLine->craneIsInStartRect() )
+		mLine->setMode(Line::Mode::SemiAuto);
+		if( !mLine->isReadyForAuto() )
 			ui->groupBoxControlManual->setEnabled(true);
 	}
 
@@ -298,8 +357,8 @@ void MainWindow::on_radioControlModeAuto_toggled(bool checked)
 
 	if( checked )
 	{
-		mLine->setMode(Line::Auto);
-		if( !mLine->craneIsInStartRect() )
+		mLine->setMode(Line::Mode::Auto);
+		if( !mLine->isReadyForAuto() )
 			ui->groupBoxControlManual->setEnabled(true);
 	}
 

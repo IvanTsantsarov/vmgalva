@@ -113,6 +113,7 @@ public:
 
 	void onConnected();
 
+
 	bool isReadyForAutoAndSemi(bool checkMode = true);
 private slots:
 	void onUpdate();
@@ -223,9 +224,11 @@ private slots:
 
 	void on_btnPinConfigSave_clicked();
 
-	void on_tabWidget_currentChanged(int index);
+	void on_tabWidget_currentChanged(int);
 
 
+
+	void on_btnManualCraneDropick_clicked();
 
 private:
 	Ui::MainWindow *ui;

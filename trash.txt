@@ -243,3 +243,11 @@ void Line::craneInitPosition(bool isEmpty)
         mCrane->pathGotoH(gotoPt.x());
         mCrane->pathGotoV(gotoPt.y());
 }
+switch(m)
+{
+        case Mode::Manual:
+        break;
+        case Mode::SemiAuto:
+        case Mode::Auto:
+        break;
+}

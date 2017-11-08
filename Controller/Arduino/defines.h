@@ -8,4 +8,15 @@
 
 #define SIM_CRANE_V 0.5f
 
+#define SIM_CRANE1_X 100
+#define SIM_CRANE2_X 200
+
+enum struct CraneIndex
+{
+        Front = 0,
+        Back = 1
+};
+
+#define CRANES_COUNT 2
+
 #endif // DEFINES_H

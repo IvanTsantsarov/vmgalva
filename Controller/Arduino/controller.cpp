@@ -8,7 +8,11 @@
 
 Controller::Controller()
 {
-	mCrane = new Crane;
+	for( unsigned char i = 0; i < CRANES_COUNT; i ++)
+	{
+		mCrane[i] = new Crane(i ? SIM_CRANE2_X : SIM_CRANE1_X, 0);
+	}
+
 	mSerial = new SerialPort;
 }
 
@@ -21,6 +25,7 @@ void Controller::setup()
 void Controller::commandReady()
 {
 	Cmd cmd = mSerial->cmd();
+	unsigned char index = mSerial->index();
 
 	// Do not accept commands until handshake
 	if( !mIsHello && !mSerial->isHello() )
@@ -31,32 +36,36 @@ void Controller::commandReady()
 
 	switch(cmd)
 	{
-		case Hello:
+		case Cmd::Hello:
 		{
 			mIsHello = true;
 			mSerial->sendHello(); // send back hello
 
-			mSerial->sendFloat(Cmd::CraneH, mCrane->h());
-			mSerial->sendFloat(Cmd::CraneV, mCrane->v());
+			for( unsigned char i = 0; i < CRANES_COUNT; i ++)
+			{
+				mSerial->sendFloat(Cmd::CraneH, mCrane[i]->h(), i);
+				mSerial->sendFloat(Cmd::CraneV, mCrane[i]->v(), i);
+			}
+
 			mSerial->flush();
 		}
 		break;
-		case CraneGotoH: mCrane->gotoH(mSerial->toFloat()); break;
-		case CraneGotoV: mCrane->gotoV(mSerial->toFloat()); break;
-		case CraneMoveH: mCrane->moveH(mSerial->toInt()); break;
-		case CraneMoveV: mCrane->moveV(mSerial->toInt()); break;
+		case Cmd::CraneGotoH: mCrane[index]->gotoH(mSerial->toFloat()); break;
+		case Cmd::CraneGotoV: mCrane[index]->gotoV(mSerial->toFloat()); break;
+		case Cmd::CraneMoveH: mCrane[index]->moveH(mSerial->toInt()); break;
+		case Cmd::CraneMoveV: mCrane[index]->moveV(mSerial->toInt()); break;
 
-		case CraneMinH: mCrane->setMinH(mSerial->toFloat()); break;
-		case CraneMaxH: mCrane->setMaxH(mSerial->toFloat()); break;
-		case CraneMinV: mCrane->setMinV(mSerial->toFloat()); break;
-		case CraneMaxV: mCrane->setMaxV(mSerial->toFloat()); break;
-		case CraneStop: mCrane->stop(mSerial); break;
+		case Cmd::CraneMinH: mCrane[index]->setMinH(mSerial->toFloat()); break;
+		case Cmd::CraneMaxH: mCrane[index]->setMaxH(mSerial->toFloat()); break;
+		case Cmd::CraneMinV: mCrane[index]->setMinV(mSerial->toFloat()); break;
+		case Cmd::CraneMaxV: mCrane[index]->setMaxV(mSerial->toFloat()); break;
+		case Cmd::CraneStop: mCrane[index]->stop(mSerial, index); break;
 
-		case Simulation: simEnable((bool)mSerial->toInt()); break;
-		case SimulationSpeed: simSetSpeed(mSerial->toFloat()); break;
+		case Cmd::Simulation: simEnable((bool)mSerial->toInt()); break;
+		case Cmd::SimulationSpeed: simSetSpeed(mSerial->toFloat()); break;
 
 		default:
-			mSerial->sendError(UnknownCommand);
+			mSerial->sendError(Err::UnknownCommand);
 			break;
 	}
 }
@@ -67,18 +76,22 @@ void Controller::update()
 	if( mSerial->update() )
 		commandReady();
 
-	mCrane->update(mSerial);
+	for( unsigned char i = 0; i < CRANES_COUNT; i ++)
+		mCrane[i]->update(mSerial, i);
 
 	if( mIsHello && (millis() > mTimeSendInfo) )
 	{
-		if( mCrane->isMovingH() )
-			mSerial->sendFloat(Cmd::CraneH, mCrane->h());
+		for( unsigned char i = 0; i < CRANES_COUNT; i ++)
+		{
+			if( mCrane[i]->isMovingH() )
+				mSerial->sendFloat(Cmd::CraneH, mCrane[i]->h(), i);
 
-		if( mCrane->isMovingV() )
-			mSerial->sendFloat(Cmd::CraneV, mCrane->v());
+			if( mCrane[i]->isMovingV() )
+				mSerial->sendFloat(Cmd::CraneV, mCrane[i]->v(), i);
 
-		if( mCrane->isMovingH() || mCrane->isMovingV() )
-			mSerial->flush();
+			if( mCrane[i]->isMovingH() || mCrane[i]->isMovingV(), i )
+				mSerial->flush();
+		}
 
 		mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
 	}
@@ -87,15 +100,19 @@ void Controller::update()
 		simProcess();
 }
 
+
+
+
 void Controller::simStart()
 {
 	// send all pools started
-	for( int i = 0; i < 26; i++)
-		mSerial->sendInt(PoolStart, (int)i);
+	for( unsigned int i = 0; i < 26; i++)
+		mSerial->sendInt(Cmd::Pool, (int)PoolStatus::Start, i);
 }
 
 
 void Controller::simProcess()
 {
-	mCrane->simulate(mSimSpeed);
+	for( unsigned char i = 0; i < CRANES_COUNT; i ++)
+		mCrane[i]->simulate(mSimSpeed);
 }

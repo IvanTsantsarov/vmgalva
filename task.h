@@ -10,7 +10,7 @@ class Crane;
 class Task
 {
 public:
-	enum Type
+	enum struct Type
 	{
 		None = 0,
 		Pick, // pick production from pool
@@ -20,7 +20,7 @@ public:
 		Last
 	};
 
-	enum Status
+	enum struct Status
 	{
 		Error = 0,
 		Working,
@@ -28,16 +28,17 @@ public:
 	};
 
 private:
-	Type mType = None;
+	Type mType = Type::None;
 	Pool* mPool = nullptr;
 	Crane* mCrane = nullptr;
-	uint mMsec = 0;
+	uint mMsec1 = 0;
+	uint mMsec2 = 0;
 
 public:
-	static QString mTypeNames[Type::Last];
+	static QString mTypeNames[(int)Type::Last];
 
 	Task(){}
-	Task(Type t, Crane* c, Pool* p, uint msec = 0);
+	Task(Type t, Crane* c, Pool* p, uint msec1 = 0, uint msec2 = 0);
 	Type type(){ return mType; }
 	Pool *pool(){ return mPool; }
 	Status work(Task& lastTask);

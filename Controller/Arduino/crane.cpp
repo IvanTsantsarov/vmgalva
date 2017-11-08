@@ -11,21 +11,27 @@ bool Crane::Dim::stop()
 	return true;
 }
 
-void Crane::stop(SerialPort* serial)
+Crane::Crane(float h, float v) :
+	mH(h), mV(v)
 {
-	if( mH.stop() && !mH.isManual() )
-		serial->sendCmd(Cmd::CraneArrivedH);
 
-	if( mV.stop() && !mV.isManual() )
-		serial->sendCmd(Cmd::CraneArrivedV);
 }
 
-void Crane::update(SerialPort* serial)
+void Crane::stop(SerialPort* serial, unsigned char index)
+{
+	if( mH.stop() && !mH.isManual() )
+		serial->sendCmd(Cmd::CraneArrivedH, index);
+
+	if( mV.stop() && !mV.isManual() )
+		serial->sendCmd(Cmd::CraneArrivedV, index);
+}
+
+void Crane::update(SerialPort* serial, unsigned char index)
 {
 	if( mH.update() )
-		serial->sendCmd(Cmd::CraneArrivedH);
+		serial->sendCmd(Cmd::CraneArrivedH, index);
 
 	if( mV.update() )
-		serial->sendCmd(Cmd::CraneArrivedV);
+		serial->sendCmd(Cmd::CraneArrivedV, index);
 }
 

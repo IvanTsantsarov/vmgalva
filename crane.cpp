@@ -5,6 +5,7 @@
 #include "pool.h"
 #include "package.h"
 #include "arrow.h"
+#include "Controller/Arduino/defines.h"
 
 
 #define VISUAL_PEN_PATH QPen(QColor(200, 50, 50, 50), 5, Qt::DotLine, Qt::RoundCap )
@@ -22,8 +23,13 @@
 
 #define VISUAL_ARROW_PEN QColor(150, 100, 150, 100)
 
-Crane::Crane(QPointF pos, QGraphicsScene* scene, const Params& p) :
-	ControlElement(scene, ControlElement::TCrane)
+#define START_RECT_PEN  QPen(QColor(104, 12, 99, 20), 2, Qt::DashLine)
+#define START_RECT_BRUSH QBrush(QColor(173, 22, 165, 20), Qt::Dense4Pattern )
+#define START_RECT_TEXT_BRUSH QColor(173, 22, 165, 100)
+
+
+Crane::Crane(uchar index, QPointF pos, QGraphicsScene* scene, const Params& p) :
+	ControlElement(scene, ControlElement::Type::Crane, index)
 {
 	mCrane = new Svg(":/res/crane.svg", scene);
 	mCraneHook = new Svg(":/res/crane_hook.svg", scene);
@@ -54,8 +60,45 @@ Crane::Crane(QPointF pos, QGraphicsScene* scene, const Params& p) :
 
 	updateVisuals();
 
-	mVisualArrowH = new Arrow(scene, true, VISUAL_ARROW_PEN, 1);
+	mVisualArrowH = new Arrow(scene, true, VISUAL_ARROW_PEN, (uchar)CraneIndex::Front == index? 1 : -1);
 	mVisualArrowV = new Arrow(scene, false, VISUAL_ARROW_PEN, 0);
+}
+
+void Crane::initStartRect(QRectF r)
+{
+	if( mStartRect )
+		delete mStartRect;
+
+	mStartRect = mScene->addRect(r, START_RECT_PEN, START_RECT_BRUSH);
+	mStartRectText = mScene->addSimpleText("Стартова зона");
+	mStartRect->hide();
+	mStartRectText->hide();
+
+	QFontMetricsF fm(mStartRectText->font());
+	mStartRectText->setPos(r.topLeft().x() + (r.width() - fm.width(mStartRectText->text())) * 0.5f, r.bottom() - fm.height());
+	mStartRectText->setPen(Qt::NoPen);
+	mStartRectText->setBrush(START_RECT_TEXT_BRUSH);
+}
+
+void Crane::showStartRect(bool is)
+{
+	if( !mStartRect || !mStartRectText )
+		return;
+
+	if( is )
+	{
+		mStartRect->show();
+		mStartRectText->show();
+	}else
+	{
+		mStartRect->hide();
+		mStartRectText->hide();
+	}
+}
+
+bool Crane::checkStartRect()
+{
+	return mStartRect->rect().contains(rect());
 }
 
 bool Crane::attach(Package* p)
@@ -123,7 +166,12 @@ void Crane::updateVisuals()
 	mVisualProgress->setPos( QPointF(mCraneHook->pos().x() + mCraneHook->rect().width() * 0.5f, mCraneHook->pos().y() + len() - VISUAL_PROGRESS_RADIUS*6) );
 
 	if( mVisualArrowH )
-		mVisualArrowH->update( QPoint(0, 10), pos().x() - rect().width() * 0.5f );
+	{
+		if( (uchar)CraneIndex::Front == index() )
+			mVisualArrowH->update( QPoint(0, 10), pos().x() - rect().width() * 0.5f );
+		else
+			mVisualArrowH->update( QPoint(pos().x() + rect().width()*0.5f, 10), mParams.mArea.right() - pos().x() - rect().width() * 0.5f);
+	}
 
 	if( mVisualArrowV )
 		mVisualArrowV->update( QPointF(pos().x(), 20), pos().y() + rect().height() - 65 );
@@ -243,7 +291,7 @@ void Crane::pathUpdate(ulong msec, Serial* serial)
 		// if path is finished
 		// crane is stopped, so it must started again
 		mIsPathFinished = false;
-		serial->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos);
+		serial->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos, index());
 		return;
 	}
 
@@ -320,7 +368,7 @@ bool Crane::nextNode(Serial* serial)
 
 	// send to the controller new command for movement
 	const PathNode& node = *mPathIt;
-	serial->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos);
+	serial->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos, index());
 
 	return false;
 }
@@ -332,9 +380,9 @@ float Crane::len()
 
 
 
-void Crane::taskNew(Task::Type t, Pool* p, uint msec)
+void Crane::taskNew(Task::Type t, Pool* p, uint msec1, uint msec2)
 {
-	Task task(t, this, p, msec);
+	Task task(t, this, p, msec1, msec2);
 	mTasks.append(task);
 
 	// update tasks in ui
@@ -351,7 +399,7 @@ Task::Status Crane::taskNext()
 	{
 		setVisualStatus("Чака задача...");
 		// gMainWindow->onNextTask();
-		return Task::NoTask;
+		return Task::Status::NoTask;
 	}
 
 	// get next task
@@ -369,8 +417,15 @@ Task::Status Crane::taskNext()
 	return t.work(mTaskLast);
 }
 
-void Crane::taskClearAll()
+void Crane::taskCancelCurrent(Serial* serial)
 {
+	pathClear();
+	serial->sendCmd(Cmd::CraneStop);
+}
+
+void Crane::taskCancelAll(Serial* serial)
+{
+	taskCancelCurrent(serial);
 	mTasks.clear();
 	mTasksIt = mTasks.end();
 }

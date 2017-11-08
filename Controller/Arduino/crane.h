@@ -14,7 +14,9 @@ class Crane
 		float mV = SIM_CRANE_V;
 
 	public:
+		Dim(float p = 0.0f){ mP = p; }
 		float p(){ return mP; }
+
 
 		bool isManual(){ return mIsManual; }
 
@@ -88,6 +90,8 @@ class Crane
 
 public:
 
+	Crane(float h, float v);
+
 	void setMinH(float h){ mH.setMin(h); }
 	void setMaxH(float h){ mH.setMax(h); }
 	void setMinV(float v){ mV.setMin(v); }
@@ -102,7 +106,7 @@ public:
 
 	void gotoH(float h)	{ mH.move(h); }
 	void gotoV(float v)	{ mV.move(v); }
-	void stop(SerialPort* serial);
+	void stop(SerialPort* serial, unsigned char index);
 
 	bool isMovingH(){ return mH.isMoving(); }
 	bool isMovingV(){ return mV.isMoving(); }
@@ -110,7 +114,7 @@ public:
 	bool isMoving(){ return mH.isMoving() && mV.isMoving(); }
 
 
-	void update(SerialPort* serial);
+	void update(SerialPort* serial, unsigned char index);
 
 
 

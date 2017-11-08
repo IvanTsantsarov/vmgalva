@@ -10,6 +10,7 @@
 #include "scenemarker.h"
 #include "controlelement.h"
 #include "line.h"
+#include "pool.h"
 #include "svg.h"
 
 MainWindow* gMainWindow = nullptr;
@@ -89,7 +90,7 @@ MainWindow::MainWindow(QWidget *parent) :
 	for( int i = 0; i < count; i ++ )
 	{
 		QString path = QString("pool%1/").arg(i);
-		mLine->addPool( (Pool::Operation) s.value(path + "operation").toInt(), s.value(path + "dist").toFloat() );
+		mLine->addPool( s.value(path + "operation").toInt(), s.value(path + "dist").toFloat() );
 	}
 
 	// setup timers
@@ -237,6 +238,7 @@ void MainWindow::onSceneMousePress(QMouseEvent* mouseEvent)
 		ControlElement* e = ControlElement::onMousePress( pointToScene(mouseEvent->pos()) );
 		if( e )
 		{
+
 			if( e->isPool() )
 			{
 				mSelectedPool = (Pool*)e;
@@ -244,7 +246,12 @@ void MainWindow::onSceneMousePress(QMouseEvent* mouseEvent)
 				ui->comboLinePoolOp->setCurrentIndex( (int)mSelectedPool->operation() );
 				ui->groupBoxLinePool->setTitle( QString("Вана %1").arg(mSelectedPool->index() + 1) );
 			}else
+			if( e->isCrane())
+			{
 				mSelectedPool = nullptr;
+				mLine->selectCrane((CraneIndex)e->index());
+			}
+
 		}
 	}
 }
@@ -394,7 +401,7 @@ void MainWindow::on_sliderControlSimSpeed_valueChanged(int value)
 	setStatus( QString("Simulation speed:%1").arg(k, 1, 'g', 2) );
 }
 
-void MainWindow::on_tabWidget_currentChanged(int index)
+void MainWindow::on_tabWidget_currentChanged(int )
 {
 	ui->btnConfigUnlock->setEnabled(true);
 	ui->widgetConfigMode->setEnabled(false);

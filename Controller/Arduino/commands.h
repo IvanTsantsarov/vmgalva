@@ -1,12 +1,12 @@
 #ifndef COMMANDS_H
 #define COMMANDS_H
 
-#define CMD_SIZE 5
+#define CMD_SIZE 6
 #define HELLO 0x6A15ADAD
 // Commands are excact 5 bytes long!!!
 // ALL arguments are 8 bits, except crane positions
 
-enum Err
+enum struct Err
 {
 	Ok = 0,
 	UnknownCommand, // unknown command
@@ -17,7 +17,18 @@ enum Err
 	PoolJamed // argument is pool index
 };
 
-enum Cmd
+
+enum struct PoolStatus
+{
+	Error = 0,
+	Start,
+	Stop,
+	Load,
+	Free
+};
+
+
+enum struct Cmd
 {
 	Hello = 1, // system is ready, argument is HELLO definition
 	Error, // returns error, argument is error value from "enum Error"
@@ -41,10 +52,7 @@ enum Cmd
 	CraneH, // returns crane horizontal position
 	CraneV, // returns crane vertical position
 
-	PoolStart, // returns pool started, argument is pool index
-	PoolStop, // returns pool stopped, argument is pool index
-	PoolLoad, // returns pool loaded with producion, argument is pool index
-	PoolFree, // returns pool set free from production, argument is pool index
+	Pool, // PoolStatus is argument
 
 	Simulation, // starts/stops simulation, argument is boolean (int 1/0)
 	SimulationSpeed // set simulation speed, argument is float (speed koef)

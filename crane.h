@@ -79,12 +79,19 @@ private:
 	QLinkedList<Task>::Iterator mTasksIt;
 	Task mTaskLast;
 
-	void taskNew(Task::Type t, Pool* p, uint msec = 0);
+	void taskNew(Task::Type t, Pool* p, uint msec1 = 0, uint msec2 = 0);
+
+	QGraphicsRectItem* mStartRect = nullptr;
+	QGraphicsSimpleTextItem* mStartRectText = nullptr;
 
 public:
 
-	Crane(QPointF pos, QGraphicsScene* scene, const Params& p);
+	Crane(uchar index, QPointF pos, QGraphicsScene* scene, const Params& p);
 	Params params(){ return mParams; }
+	void initStartRect(QRectF r);
+	void showStartRect(bool is);
+	bool checkStartRect();
+
 
 	// attach package of production to crane's hook
 	bool attach(Package* p);
@@ -120,12 +127,14 @@ public:
 
 	// Tasks
 	Task::Status taskNext();
-	void taskClearAll();
+	void taskCancelCurrent(Serial* serial);
+	void taskCancelAll(Serial* serial);
 
-	void taskPick(Pool* p, uint msec){ return taskNew(Task::Pick, p, msec); }
-	void taskDrop(Pool* p){ return taskNew(Task::Drop, p); }
-	void taskDropick(Pool* p, uint msec){ return taskNew(Task::Dropick, p, msec); }
-	void taskDropret(Pool* p){ return taskNew(Task::Dropret, p); }
+
+	void taskPick(Pool* p, uint msec){ return taskNew(Task::Type::Pick, p, msec); }
+	void taskDrop(Pool* p){ return taskNew(Task::Type::Drop, p); }
+	void taskDropick(Pool* p, uint msecDry, uint msecDown){ return taskNew(Task::Type::Dropick, p, msecDry, msecDown); }
+	void taskDropret(Pool* p){ return taskNew(Task::Type::Dropret, p); }
 };
 
 #endif // Crane_H

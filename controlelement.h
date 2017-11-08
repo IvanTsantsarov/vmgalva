@@ -10,7 +10,7 @@ class Svg;
 
 class ControlElement
 {
-	enum SelectionMode{
+	enum struct Selection{
 		Disabled = 0,
 		Single,
 		Double,
@@ -18,22 +18,22 @@ class ControlElement
 	};
 
 public:
-	enum Type
+	enum struct Type
 	{
-		TNone = 0,
-		TPool = 1,
-		TCrane = 2
+		None = 0,
+		Pool = 1,
+		Crane = 2
 	};
 
 private:
-	Type mType = Type::TNone;
+	Type mType = Type::None;
 
 	bool mIsHover = false;
 	bool mIsSelected = false;
 	bool mIsError = false;
 
 	static QList<ControlElement*> mElements;
-	static SelectionMode mSelectionMode;
+	static Selection mSelectionMode;
 
 	void desideVisual();
 
@@ -42,13 +42,16 @@ private:
 
 	QGraphicsScene* mScene = nullptr;
 
+	unsigned int mIndex;
+
 public:
-	ControlElement(QGraphicsScene* scene, Type type);
+	ControlElement(QGraphicsScene* scene, Type type, uint index);
 	~ControlElement();
 
 	Type type(){ return mType; }
-	bool isCrane(){ return mType == Type::TCrane; }
-	bool isPool(){ return mType == Type::TPool; }
+	uint index(){ return mIndex; }
+	bool isCrane(){ return mType == Type::Crane; }
+	bool isPool(){ return mType == Type::Pool; }
 	static void enableMultipleSelection(bool is = true);
 	static void enableDoubleSelection(bool is = true);
 	static uint selectedCount();
@@ -61,10 +64,10 @@ public:
 	bool isError(){ return mIsSelected; }
 	bool isHover(){ return mIsHover; }
 
-	static void unmarkSelectedAll();
-	static void unmarkErrorAll();
+	static void unmarkSelectedAll(Type t);
+	static void unmarkErrorAll(Type t);
 	static void unmarkHoverAll();
-	void unmarkAll();
+	void unmarkAll(Type t);
 
 	bool isPointInside(const QPointF& pt);
 

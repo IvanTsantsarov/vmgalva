@@ -1,6 +1,7 @@
 #include "com.h"
 #include "commands.h"
 
+
 bool Com::update()
 {
 	if( available() )
@@ -19,29 +20,33 @@ bool Com::update()
 	return false;
 }
 
-void Com::sendCmd(Cmd cmd)
+void Com::sendCmd(Cmd cmd, unsigned char index)
 {
 	mBuffer[0] = (char) cmd;
+	mBuffer[1] = index;
 	sendBuffer();
 }
 
-void Com::sendError(Err err)
+void Com::sendError(Err err, unsigned char index)
 {
 	mBuffer[0] = (char)Cmd::Error;
-	mBuffer[1] = err;
+	mBuffer[1] = index;
+	mBuffer[2] = (char)err;
 	sendBuffer();
 }
 
-void Com::sendFloat(Cmd cmd, float f)
+void Com::sendFloat(Cmd cmd, float f, unsigned char index)
 {
 	mBuffer[0] = (char) cmd;
+	mBuffer[1] = index;
 	setFloat(f);
 	sendBuffer();
 }
 
-void Com::sendInt(Cmd cmd, int i)
+void Com::sendInt(Cmd cmd, int i, unsigned char index)
 {
 	mBuffer[0] = (char) cmd;
+	mBuffer[1] = index;
 	setInt(i);
 	sendBuffer();
 }
