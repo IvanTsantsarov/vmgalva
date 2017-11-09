@@ -14,8 +14,9 @@
 //#define VISUAL_BRUSH_STATUS QColor(200, 50, 50, 200)
 
 
-#define VISUAL_PEN_STATUS QPen( QColor(100, 100, 100, 0), 1)
-#define VISUAL_BRUSH_STATUS QColor(200, 50, 50, 200)
+#define VISUAL_PEN_STATUS QPen( QColor(100, 100, 100, 100), 1)
+#define VISUAL_BRUSH_STATUS QColor(191, 142, 36, 200)
+#define VISUAL_BRUSH_STATUS_BACK QColor(255, 255, 255, 200)
 
 
 #define VISUAL_PROGRESS_RADIUS 10
@@ -40,11 +41,14 @@ Crane::Crane(uchar index, QPointF pos, QGraphicsScene* scene, const Params& p) :
 	mTasksIt = mTasks.end();
 
 	QFont f = mScene->font();
-	f.setBold(true);
-	f.setPixelSize(15);
+	//f.setBold(true);
+	// f.setPixelSize(15);
 	mVisualStatus = new Label(scene, f);
-	mVisualStatus->setPenText(VISUAL_PEN_STATUS);
+	mVisualStatus->setPenText(Qt::NoPen);
 	mVisualStatus->setBrushText(VISUAL_BRUSH_STATUS);
+	mVisualStatus->setPenBack(VISUAL_PEN_STATUS);
+	mVisualStatus->setBrushBack(VISUAL_BRUSH_STATUS_BACK);
+
 
 
 
@@ -340,6 +344,7 @@ void Crane::pathUpdate(ulong msec, Serial* serial)
 
 void Crane::setVisualStatus(const QString& text)
 {
+	mVisualStatus->show(!text.isEmpty());
 	mVisualStatus->setText(text);
 }
 
@@ -366,6 +371,7 @@ bool Crane::nextNode(Serial* serial)
 	if(mPathIt == mPath.end())
 	{
 		mIsPathFinished = true;
+		mVisualStatus->hide();
 		return true;
 	}
 
@@ -400,7 +406,6 @@ Task::Status Crane::taskNext()
 {
 	if( mTasks.end() == mTasksIt )
 	{
-		setVisualStatus("Чака задача...");
 		// gMainWindow->onNextTask();
 		return Task::Status::NoTask;
 	}
@@ -410,6 +415,7 @@ Task::Status Crane::taskNext()
 
 	// remove current task
 	mTasksIt = mTasks.erase(mTasksIt);
+
 
 	// update tasks in ui
 	// gMainWindow->onNextTask(&t);

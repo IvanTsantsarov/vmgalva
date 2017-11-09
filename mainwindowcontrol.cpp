@@ -2,6 +2,7 @@
 #include "crane.h"
 #include "pool.h"
 #include "task.h"
+#include "label.h"
 #include "mainwindow.h"
 #include "dialogpooltime.h"
 #include "ui_mainwindow.h"
@@ -99,6 +100,13 @@ bool MainWindow::isReadyForAutoAndSemi(bool checkMode)
 		}
 	}
 	return true;
+}
+
+void MainWindow::updateLabels()
+{
+	foreach (Label* label, mLabels) {
+		label->updateScreenPos();
+	}
 }
 
 

@@ -12,6 +12,7 @@
 #include "line.h"
 #include "pool.h"
 #include "svg.h"
+#include "label.h"
 
 MainWindow* gMainWindow = nullptr;
 
@@ -38,10 +39,14 @@ MainWindow::MainWindow(QWidget *parent) :
 	QApplication::setFont(font);
 	font.setPixelSize(12);
 
-
 	ui->setupUi(this);
 	gMainWindow = this;
 	ui->viewScene->setFont(font);
+
+
+	font.setPixelSize(30);
+	mMessageLabel = new Label(&mScene, font);
+
 
 	// set font
 
@@ -193,7 +198,8 @@ void MainWindow::msgError(const QString& msg, const QString& title)
 
 void MainWindow::msgWarning(const QString& msg, const QString& title)
 {
-	QMessageBox::warning(this, title.isEmpty() ? "Внимание!" : title, msg, "Разбрах" );
+	mMessageLabel->setText(msg);
+	// QMessageBox::warning(this, title.isEmpty() ? "Внимание!" : title, msg, "Разбрах" );
 }
 
 bool MainWindow::msgQuestion(const QString& msg)
@@ -324,6 +330,7 @@ void SceneView::scrollContentsBy ( int dx, int dy )
 {
 	QGraphicsView::scrollContentsBy( dx, dy );
 	// if( g_main_window) g_main_window->updateBackgroundPosition() ;
+	gMainWindow->updateLabels();
 }
 
 void SceneView::mouseMoveEvent ( QMouseEvent * event )

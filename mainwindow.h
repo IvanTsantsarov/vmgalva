@@ -31,6 +31,7 @@ class Svg;
 class Pool;
 class Task;
 class SceneMarker;
+class Label;
 
 class SceneView : public QGraphicsView
 {
@@ -65,6 +66,8 @@ class MainWindow : public QMainWindow
 
 	SceneMarker* mMarker = nullptr;
 	QList<SceneMarker*> mMarkers;
+	QList<Label*> mLabels;
+	Label* mMessageLabel;
 
 	QPointF pointToScene(const QPoint& fromWindow);
 	QPoint pointToWindow(const QPointF& fromScene);
@@ -115,6 +118,7 @@ public:
 
 
 	bool isReadyForAutoAndSemi(bool checkMode = true);
+	void updateLabels();
 private slots:
 	void onUpdate();
 	void onUpdateSerialSetup();
