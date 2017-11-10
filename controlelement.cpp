@@ -183,6 +183,8 @@ void ControlElement::updateSelectionRect(const QRectF& r)
 
 ControlElement* ControlElement::onMouseMove(const QPointF& pt)
 {
+	ControlElement::unmarkHoverAll();
+
 	foreach(ControlElement* e, ControlElement::mElements)
 	{
 		if( e->isPointInside(pt) )

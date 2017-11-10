@@ -2,6 +2,7 @@
 #include <QSvgRenderer>
 #include <QGraphicsScene>
 #include <QGraphicsSvgItem>
+#include <QGraphicsOpacityEffect>
 
 #include "svg.h"
 #include "mainwindow.h"
@@ -15,6 +16,8 @@ Svg::Svg(QString fileName, QGraphicsScene* scene, float z)
     mSvgItem = svgItem.take();
     scene->addItem(mSvgItem);
     gMainWindow->registerElementScene(this);
+
+	// mSvgItem->setGraphicsEffect()
 
     mSvgItem->setZValue(z);
 }
@@ -91,6 +94,18 @@ bool Svg::isInside(QPointF pt)
     QRectF r = mSvgItem->boundingRect();
     r.moveTo(mSvgItem->pos());
     bool is = r.contains(pt);
-    return is;
+	return is;
+}
+
+void Svg::setOpacity(float o)
+{
+	QGraphicsOpacityEffect* effect = new QGraphicsOpacityEffect;
+	mSvgItem->setGraphicsEffect(effect);
+	effect->setOpacity(o);
+}
+
+void Svg::setZValue(int z)
+{
+	mSvgItem->setZValue(z);
 }
 

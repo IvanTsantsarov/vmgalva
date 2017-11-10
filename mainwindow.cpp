@@ -27,9 +27,9 @@ MainWindow* gMainWindow = nullptr;
 #define MESSAGE_TIMEOUT 2000
 #define MESSAGE_FADEOUT 1000
 
-#define COLOR_INFO QColor(71, 168, 229)
-#define COLOR_ERROR QColor(193, 69, 69)
-#define COLOR_WARNING QColor(229, 163, 71)
+#define COLOR_INFO QColor(37, 174, 136)
+#define COLOR_ERROR QColor(215, 90, 74)
+#define COLOR_WARNING QColor(239, 206, 74)
 
 MainWindow::MainWindow(QWidget *parent) :
 	QMainWindow(parent),
@@ -188,9 +188,8 @@ void MainWindow::setMarker(QPoint p, bool stayOnScreen)
 		mMarker->update(p, ui->viewScene);
 }
 
-void MainWindow::msgInternal(const QString& msg, const QString& title, QColor textColor, const QPixmap& icon)
+void MainWindow::msgInternal(const QString& msg, const QString& title, QColor textColor, const QString& icon)
 {
-
 	mMessageLabel->setIcon(icon);
 	mMessageTime = msec() + MESSAGE_TIMEOUT;
 	mMessageLabel->setBrushText(textColor);
@@ -208,19 +207,19 @@ void MainWindow::msgInternal(const QString& msg, const QString& title, QColor te
 
 void MainWindow::msgInfo(const QString& msg, const QString& title)
 {
-	msgInternal(msg, title, COLOR_INFO, QPixmap(":/res/icon_warning.png"));
+	msgInternal(msg, title, COLOR_INFO, ":/res/icon_info.svg");
 	// QMessageBox::information(this, title.isEmpty() ? "Информация" : title, msg, "Разбрах");
 }
 
 void MainWindow::msgError(const QString& msg, const QString& title)
 {
-	msgInternal(msg, title, COLOR_ERROR, QPixmap(":/res/icon_warning.png"));
+	msgInternal(msg, title, COLOR_ERROR, ":/res/icon_error.svg");
 	// QMessageBox::critical(this, title.isEmpty() ? "Грешка!" : title, msg, "Разбрах");
 }
 
 void MainWindow::msgWarning(const QString& msg, const QString& title)
 {
-	msgInternal(msg, title, COLOR_WARNING, QPixmap(":/res/icon_warning.png"));
+	msgInternal(msg, title, COLOR_WARNING, ":/res/icon_warning.svg");
 	// QMessageBox::warning(this, title.isEmpty() ? "Внимание!" : title, msg, "Разбрах" );
 }
 
@@ -272,7 +271,6 @@ void MainWindow::onSceneMousePress(QMouseEvent* mouseEvent)
 		ControlElement* e = ControlElement::onMousePress( pointToScene(mouseEvent->pos()) );
 		if( e )
 		{
-
 			if( e->isPool() )
 			{
 				mSelectedPool = (Pool*)e;

@@ -105,7 +105,7 @@ public:
 	void setStatus(QString str, int msec = 3000);
 	void setMarker(QPoint p, bool stayOnScreen = false);
 
-	void msgInternal(const QString& msg, const QString& title, QColor textColor, const QPixmap& icon);
+	void msgInternal(const QString& msg, const QString& title, QColor textColor, const QString& icon);
 	void msgInfo(const QString& msg, const QString& title = "");
 	void msgError(const QString& msg, const QString& title = "");
 	void msgWarning(const QString& msg, const QString& title = "");

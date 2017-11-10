@@ -1,4 +1,3 @@
-#include "label.h"
 #include <QPen>
 #include <QBrush>
 #include <QGraphicsScene>
@@ -6,8 +5,11 @@
 #include <QGraphicsSimpleTextItem>
 #include <QFontMetrics>
 #include <QGraphicsPixmapItem>
+#include <QGraphicsDropShadowEffect>
 #include <QColor>
 
+#include "label.h"
+#include "svg.h"
 
 #define LABEL_ROUND_SIZE 30
 
@@ -22,8 +24,9 @@
 #define LABEL_PEN_BACK QPen(QColor(50, 50, 50, 200), 1)
 #define LABEL_BRUSH_BACK QColor(255, 255, 255, 255)
 
-#define LABEL_SHADOW_SIZE 5
-#define LABEL_SHADOW_BRUSH QColor(0, 0, 0, 100)
+#define LABEL_SHADOW_SIZE 20
+#define LABEL_SHADOW_COLOR QColor(0, 0, 0, 100)
+
 
 
 Label::Label(QGraphicsScene* scene, const QFont& font)
@@ -49,19 +52,14 @@ void Label::setPos(QPointF p)
 {
 	mPos = p;
 
-	QPointF ptOffset = QPointF(LABEL_TEXT_OFFSET_ALL, LABEL_TEXT_OFFSET_ALL);
-
 	if( mPath )
 	{
 		mPath->setPos(mPos);
-		mText->setPos(mPos + ptOffset + (mIcon?QPointF(mIcon->boundingRect().width(), 0):QPointF()) );
+		mText->setPos(mPos + QPointF(LABEL_TEXT_OFFSET_ALL, LABEL_TEXT_OFFSET_ALL) + (mIcon?QPointF(mIcon->rect().width(), 0):QPointF()) );
 	}
 
-	if( mIsShadow && mShadow)
-		mShadow->setPos( mPos + QPointF(mShadowOffset, mShadowOffset));
-
 	if( mIcon )
-		mIcon->setPos(mPos);
+		mIcon->setPos(mPos + QPointF(LABEL_TEXT_OFFSET, LABEL_TEXT_OFFSET));
 }
 
 void Label::setScreenPos(QPoint p)
@@ -91,8 +89,6 @@ void Label::show(bool is)
 
 	if( mPath)
 		mPath->setVisible(is);
-	if( mShadow && mIsShadow)
-		mShadow->setVisible(is);
 	if( mText)
 		mText->setVisible(is);
 }
@@ -130,19 +126,16 @@ void Label::setOpacity(float v)
 	c = mBrushText.color();
 	mText->setBrush( QColor( c.red(), c.green(), c.blue(), (float)c.alpha() * v ) );
 
-	if( mIsShadow && mShadow )
-		mShadow->setPixmap( mulAlpha( mShadow->pixmap(), v ) );
-
 	if( mIcon )
-		mIcon->setPixmap( mulAlpha( mIconPixmap, v ) );
+		mIcon->setOpacity(v);
 }
 
-void Label::setIcon(const QPixmap& pixmap)
+void Label::setIcon(const QString& svgPath)
 {
-	mIconPixmap = pixmap;
 	if( mIcon )
 		delete mIcon;
-	mIcon = mScene->addPixmap(pixmap);
+
+	mIcon = new Svg(svgPath, mScene);
 }
 
 void Label::removeIcon()
@@ -151,7 +144,6 @@ void Label::removeIcon()
 		return;
 	delete mIcon;
 	mIcon = nullptr;
-	mIconPixmap = QPixmap();
 }
 
 void Label::setText(const QString& str)
@@ -184,8 +176,8 @@ void Label::update()
 	QRectF r = mText->boundingRect();
 	if( mIcon )
 	{
-		r.setWidth(r.width() + mIcon->boundingRect().width());
-		r.setHeight(r.height() > mIcon->boundingRect().height() ? r.height() : mIcon->boundingRect().height());
+		r.setWidth(r.width() + mIcon->rect().width());
+		r.setHeight(r.height() > mIcon->rect().height() ? r.height() : mIcon->rect().height());
 	}
 
 	mRect = QRectF(0, 0, r.width() + 2.0*LABEL_BORDER, r.height()  + 2.0*LABEL_BORDER );
@@ -194,39 +186,20 @@ void Label::update()
 	path.closeSubpath();
 	mPath = mScene->addPath(path, mPenBack, mBrushBack);
 
-	// draw shadow
 	if( mIsShadow )
 	{
-		if( mShadow )
-			delete mShadow;
-
-		QPixmap pixmap(mRect.width() + LABEL_SHADOW_SIZE*2, mRect.height() + LABEL_SHADOW_SIZE*2);
-		pixmap.fill(QColor(255, 255, 255, 0));
-		QPainter paint;
-		paint.begin(&pixmap);
-
-		paint.setBrush(LABEL_SHADOW_BRUSH);
-		paint.setPen(Qt::NoPen);
-
-		paint.drawPath(path);
-		paint.end();
-		mShadow = mScene->addPixmap(pixmap);
-		mShadow->setPos(mPos + QPointF(mShadowOffset, mShadowOffset));
-
-		QGraphicsBlurEffect* blur = new QGraphicsBlurEffect;
-		blur->setBlurRadius(LABEL_SHADOW_SIZE);
-		mShadow->setGraphicsEffect(blur);
-		mShadow->setZValue(9);
+		QGraphicsDropShadowEffect* shadow = new QGraphicsDropShadowEffect();
+		shadow->setBlurRadius(LABEL_SHADOW_SIZE);
+		shadow->setOffset(QPointF(LABEL_SHADOW_SIZE/2, LABEL_SHADOW_SIZE/2));
+		shadow->setColor(LABEL_SHADOW_COLOR);
+		mPath->setGraphicsEffect(shadow);
 	}
 
-
-	if( mShadow )
-		mShadow->setZValue(9);
 	if( mIcon )
 		mIcon->setZValue(11);
+
 	mPath->setZValue(10);
 	mText->setZValue(11);
-	// mPath->setPos(mPos);
 
 	mText->setPen(mPenText);
 	mText->setBrush(mBrushText);

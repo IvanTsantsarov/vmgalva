@@ -6,10 +6,10 @@
 #include <QFont>
 #include <QSizeF>
 
+class Svg;
 class QGraphicsScene;
 class QGraphicsSimpleTextItem;
 class QGraphicsPathItem;
-class QGraphicsPixmapItem;
 class QGraphicsView;
 
 class Label
@@ -17,9 +17,8 @@ class Label
 	QGraphicsScene* mScene = nullptr;
 	QGraphicsPathItem* mPath = nullptr;
 	QGraphicsSimpleTextItem* mText = nullptr;
-	QGraphicsPixmapItem* mShadow = nullptr;
-	QGraphicsPixmapItem* mIcon = nullptr;
-	QPixmap mIconPixmap;
+	Svg* mIcon = nullptr;
+
 	QPen mPenText, mPenBack;
 	QBrush mBrushText, mBrushBack;
 	QSizeF mTextSize;
@@ -28,11 +27,11 @@ class Label
 	QPoint mScreenPos;
 	QRectF mRect;
 
+	bool mIsShadow = false;
+
 
 	void update();
 
-	bool mIsShadow = false;
-	float mShadowOffset = 3.0f;
 	bool mIsVisible = true;
 
 	QGraphicsView* view();
@@ -49,12 +48,12 @@ public:
 	void setBrushText(const QBrush& brush);
 	void setBrushBack(const QBrush& brush){ mBrushBack = brush; }
 	void enableShadow(bool is);
-	void setShadowOffset(float offset){ mShadowOffset = offset; }
+	void setShadowOffset(float offset);
 	void show(bool is = true);
 	void hide(bool is = true){ show(!is); }
 	bool isVisible(){ return mIsVisible; }
 	void setOpacity(float v = 1.0f); // 0..1
-	void setIcon(const QPixmap& pixmap);
+	void setIcon(const QString& svgPath);
 	void removeIcon();
 
 	void setText(const QString& str);

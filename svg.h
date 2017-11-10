@@ -31,6 +31,8 @@ public:
 	QRectF rect();
 	QPointF pos();
 	bool isInside(QPointF pt);
+	void setOpacity(float o); // 0..1
+	void setZValue(int z);
 };
 
 

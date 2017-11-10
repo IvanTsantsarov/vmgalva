@@ -10,8 +10,8 @@ QString Task::mTypeNames[(int)Task::Type::Last] =
 	"Празна",
 	"Взимане от",
 	"Поставяне в",
-	"Закратко в",
-	"Поставяне осв. в"
+	"За кратко в",
+	"Изход в"
 };
 
 Task::Task(Type t, Crane* c, Pool* p, uint msec1, uint msec2)
