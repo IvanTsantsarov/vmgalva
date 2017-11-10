@@ -43,6 +43,7 @@ protected:
 	void scrollContentsBy ( int dx, int dy );
 	void mouseMoveEvent ( QMouseEvent * event );
 	void mousePressEvent( QMouseEvent* event );
+	void wheelEvent(QWheelEvent *event);
 };
 
 
@@ -67,7 +68,8 @@ class MainWindow : public QMainWindow
 	SceneMarker* mMarker = nullptr;
 	QList<SceneMarker*> mMarkers;
 	QList<Label*> mLabels;
-	Label* mMessageLabel;
+	Label* mMessageLabel = nullptr;
+	uint mMessageTime = 0;
 
 	QPointF pointToScene(const QPoint& fromWindow);
 	QPoint pointToWindow(const QPointF& fromScene);
@@ -94,7 +96,7 @@ public:
 
 	void resizeEvent(QResizeEvent* event);
 
-	void output(QString str);
+
 
 	void registerElementScene(Svg* se);
 	void unregisterElementScene(Svg* se);
@@ -103,11 +105,14 @@ public:
 	void setStatus(QString str, int msec = 3000);
 	void setMarker(QPoint p, bool stayOnScreen = false);
 
+	void msgInternal(const QString& msg, const QString& title, QColor textColor, const QPixmap& icon);
 	void msgInfo(const QString& msg, const QString& title = "");
 	void msgError(const QString& msg, const QString& title = "");
 	void msgWarning(const QString& msg, const QString& title = "");
 	bool msgQuestion(const QString& msg);
 	uint msec(); // miliseconds since start of the software
+
+	void output(const QString& str, QColor c = QColor(0, 0, 0));
 
 	void ensureVisible(QRectF r, bool isCrane = false);
 

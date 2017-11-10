@@ -20,5 +20,6 @@
         <file>res/logo.png</file>
         <file>res/splash.png</file>
         <file>res/logo_small.png</file>
+        <file>res/icon_warning.png</file>
     </qresource>
 </RCC>

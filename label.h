@@ -10,16 +10,20 @@ class QGraphicsScene;
 class QGraphicsSimpleTextItem;
 class QGraphicsPathItem;
 class QGraphicsPixmapItem;
+class QGraphicsView;
 
 class Label
 {
 	QGraphicsScene* mScene = nullptr;
 	QGraphicsPathItem* mPath = nullptr;
 	QGraphicsSimpleTextItem* mText = nullptr;
+	QGraphicsPixmapItem* mShadow = nullptr;
+	QGraphicsPixmapItem* mIcon = nullptr;
+	QPixmap mIconPixmap;
 	QPen mPenText, mPenBack;
 	QBrush mBrushText, mBrushBack;
 	QSizeF mTextSize;
-	QGraphicsPixmapItem* mShadow = nullptr;
+
 	QPointF mPos;
 	QPoint mScreenPos;
 	QRectF mRect;
@@ -30,6 +34,10 @@ class Label
 	bool mIsShadow = false;
 	float mShadowOffset = 3.0f;
 	bool mIsVisible = true;
+
+	QGraphicsView* view();
+
+	QPixmap mulAlpha(const QPixmap& pixmap, float alpha);
 
 public:
 	Label(QGraphicsScene* scene, const QFont& font);
@@ -45,9 +53,13 @@ public:
 	void show(bool is = true);
 	void hide(bool is = true){ show(!is); }
 	bool isVisible(){ return mIsVisible; }
+	void setOpacity(float v = 1.0f); // 0..1
+	void setIcon(const QPixmap& pixmap);
+	void removeIcon();
 
 	void setText(const QString& str);
 	QRectF rect(){ return mRect; }
+	QRect screenRect();
 
 	void updateScreenPos();
 };

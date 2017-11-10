@@ -24,6 +24,13 @@ MainWindow* gMainWindow = nullptr;
 #define SCENE_SCALE_FIT_W 0.6f
 #define SCENE_SCALE_FIT_H 1.6f
 
+#define MESSAGE_TIMEOUT 2000
+#define MESSAGE_FADEOUT 1000
+
+#define COLOR_INFO QColor(71, 168, 229)
+#define COLOR_ERROR QColor(193, 69, 69)
+#define COLOR_WARNING QColor(229, 163, 71)
+
 MainWindow::MainWindow(QWidget *parent) :
 	QMainWindow(parent),
 	ui(new Ui::MainWindow)
@@ -42,11 +49,6 @@ MainWindow::MainWindow(QWidget *parent) :
 	ui->setupUi(this);
 	gMainWindow = this;
 	ui->viewScene->setFont(font);
-
-
-	font.setPixelSize(30);
-	mMessageLabel = new Label(&mScene, font);
-
 
 	// set font
 
@@ -141,6 +143,11 @@ MainWindow::MainWindow(QWidget *parent) :
 	QLabel* logo = new QLabel();
 	logo->setPixmap(QPixmap(":/res/logo_small.png"));
 	statusBar()->addPermanentWidget(logo);
+
+	font.setPixelSize(30);
+	mMessageLabel = new Label(&mScene, font);
+	mMessageLabel->enableShadow(true);
+	mLabels.append(mMessageLabel);
 }
 
 void MainWindow::onConnected()
@@ -154,11 +161,6 @@ void MainWindow::resizeEvent(QResizeEvent* event)
 	QMainWindow::resizeEvent(event);
 }
 
-void MainWindow::output(QString str)
-{
-	ui->editSerial->append(str);
-	ui->editSerial->append("\n");
-}
 
 void MainWindow::registerElementScene(Svg* se)
 {
@@ -186,19 +188,39 @@ void MainWindow::setMarker(QPoint p, bool stayOnScreen)
 		mMarker->update(p, ui->viewScene);
 }
 
+void MainWindow::msgInternal(const QString& msg, const QString& title, QColor textColor, const QPixmap& icon)
+{
+
+	mMessageLabel->setIcon(icon);
+	mMessageTime = msec() + MESSAGE_TIMEOUT;
+	mMessageLabel->setBrushText(textColor);
+	mMessageLabel->setPenBack(textColor);
+	mMessageLabel->setText(msg);
+
+	QRect ri = mMessageLabel->screenRect();
+	QRect re = rect();
+	re.setHeight(ui->viewScene->rect().height());
+	mMessageLabel->setScreenPos( QPoint((re.width() - ri.width())*0.5f, ( re.height() - ri.height())*0.5f) );
+	mMessageLabel->setOpacity();
+	mMessageLabel->show();
+	output(msg, textColor);
+}
+
 void MainWindow::msgInfo(const QString& msg, const QString& title)
 {
-	QMessageBox::information(this, title.isEmpty() ? "Информация" : title, msg, "Разбрах");
+	msgInternal(msg, title, COLOR_INFO, QPixmap(":/res/icon_warning.png"));
+	// QMessageBox::information(this, title.isEmpty() ? "Информация" : title, msg, "Разбрах");
 }
 
 void MainWindow::msgError(const QString& msg, const QString& title)
 {
-	QMessageBox::critical(this, title.isEmpty() ? "Грешка!" : title, msg, "Разбрах");
+	msgInternal(msg, title, COLOR_ERROR, QPixmap(":/res/icon_warning.png"));
+	// QMessageBox::critical(this, title.isEmpty() ? "Грешка!" : title, msg, "Разбрах");
 }
 
 void MainWindow::msgWarning(const QString& msg, const QString& title)
 {
-	mMessageLabel->setText(msg);
+	msgInternal(msg, title, COLOR_WARNING, QPixmap(":/res/icon_warning.png"));
 	// QMessageBox::warning(this, title.isEmpty() ? "Внимание!" : title, msg, "Разбрах" );
 }
 
@@ -210,6 +232,12 @@ bool MainWindow::msgQuestion(const QString& msg)
 uint MainWindow::msec()
 {
 	return (uint) mTime.elapsed() * mLine->simSpeed();
+}
+
+void MainWindow::output(const QString& str, QColor c)
+{
+	ui->editLog->setTextColor(c);
+	ui->editLog->append(str);
 }
 
 void MainWindow::ensureVisible(QRectF r, bool isCrane)
@@ -302,6 +330,19 @@ void MainWindow::onUpdate()
 		se->update();
 
 	updateScene();
+
+	if( mMessageTime )
+	{
+		uint tm = msec();
+		uint delta = mMessageTime - tm;
+		if( mMessageTime < tm)
+		{
+			mMessageLabel->hide();
+			mMessageTime = 0;
+		}else
+		if( delta < MESSAGE_FADEOUT )
+			mMessageLabel->setOpacity( (float)delta / (float)MESSAGE_FADEOUT );
+	}
 }
 
 void MainWindow::onUpdateSerialSetup()
@@ -342,6 +383,11 @@ void SceneView::mouseMoveEvent ( QMouseEvent * event )
 void SceneView::mousePressEvent(QMouseEvent* event)
 {
 	gMainWindow->onSceneMousePress(event);
+}
+
+void SceneView::wheelEvent(QWheelEvent* event)
+{
+
 }
 
 
@@ -422,3 +468,10 @@ void MainWindow::on_tabWidget_currentChanged(int )
 	ui->groupBoxSecurity->setEnabled(false);
 }
 
+
+void MainWindow::updateLabels()
+{
+	foreach (Label* label, mLabels) {
+		label->updateScreenPos();
+	}
+}

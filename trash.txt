@@ -258,3 +258,9 @@ QFontMetricsF fm(mVisualStatus->font());
 QString txt = mVisualStatus->text();
 txt = txt.left(txt.indexOf('\n'));
 float sw = fm.width(txt);
+
+if( mIsShadow && mShadow )
+{
+        c = mShadow->color();
+        mShadow->setBrush( QColor( c.red(), c.green(), c.blue(), c.alpha() * v ) );
+}

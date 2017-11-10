@@ -26,7 +26,7 @@
 #define VISUAL_ARROW_PEN QColor(150, 100, 150, 100)
 
 #define START_RECT_PEN  QPen(QColor(104, 12, 99, 20), 2, Qt::DashLine)
-#define START_RECT_BRUSH QBrush(QColor(173, 22, 165, 20), Qt::Dense4Pattern )
+#define START_RECT_BRUSH QBrush(QColor(173, 22, 165, 20))
 #define START_RECT_TEXT_BRUSH QColor(173, 22, 165, 100)
 
 

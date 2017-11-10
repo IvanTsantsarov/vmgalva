@@ -102,14 +102,6 @@ bool MainWindow::isReadyForAutoAndSemi(bool checkMode)
 	return true;
 }
 
-void MainWindow::updateLabels()
-{
-	foreach (Label* label, mLabels) {
-		label->updateScreenPos();
-	}
-}
-
-
 void MainWindow::on_btnManualCranePick_clicked()
 {
 	if( !isReadyForAutoAndSemi() )
