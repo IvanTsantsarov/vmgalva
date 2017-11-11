@@ -243,7 +243,7 @@ void MainWindow::msgWarning(const QString& msg)
 
 bool MainWindow::msgQuestion(const QString& msg)
 {
-	return QMessageBox::Ok == QMessageBox::question(this, "Въпрос:", msg, "Потвърждавам", "Отказ" );
+	return 0 == QMessageBox::question(this, "Въпрос:", msg, "Потвърждавам", "Отказ" );;
 }
 
 uint MainWindow::msec()
@@ -368,11 +368,40 @@ void MainWindow::onUpdateSerialSetup()
 	mLine->updateSerialSetup();
 }
 
+#include <QProcess>
+
 void MainWindow::onPower()
 {
 	if( !msgQuestion("Изключване на пулта за управление?"))
 		return;
 
+	QProcess process1;
+	QProcess process2;
+
+	process1.setStandardOutputProcess(&process2);
+
+	process1.start("echo 7812");
+	process2.start("sudo -S shutdown -P now");
+	process2.setProcessChannelMode(QProcess::ForwardedChannels);
+
+	// Wait for it to start
+	if(!process1.waitForStarted())
+		return;
+
+	bool retval = false;
+	QByteArray buffer;
+	// To be fair: you only need to wait here for a bit with shutdown,
+	// but I will still leave the rest here for a generic solution
+	while ((retval = process2.waitForFinished()));
+		buffer.append(process2.readAll());
+
+	if( !retval )
+	{
+		msgError( QString("Грешка:%1").arg(process2.errorString()) );
+		return;
+	}
+
+	msgInfo("Изключване...");
 }
 
 void MainWindow::onShutdown(QSessionManager& manager)
