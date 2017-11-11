@@ -1,6 +1,7 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
+#include <QSessionManager>
 #include <QSettings>
 #include <QMainWindow>
 #include <QGraphicsScene>
@@ -26,6 +27,7 @@ namespace Ui {
 class MainWindow;
 }
 
+class QLabel;
 class Line;
 class Svg;
 class Pool;
@@ -84,6 +86,8 @@ class MainWindow : public QMainWindow
 	QString mPinConfig;
 	QString mPinControl;
 
+	QLabel* mTimeLabel = nullptr;
+
 protected:
 	bool event(QEvent *e);
 
@@ -105,10 +109,10 @@ public:
 	void setStatus(QString str, int msec = 3000);
 	void setMarker(QPoint p, bool stayOnScreen = false);
 
-	void msgInternal(const QString& msg, const QString& title, QColor textColor, const QString& icon);
-	void msgInfo(const QString& msg, const QString& title = "");
-	void msgError(const QString& msg, const QString& title = "");
-	void msgWarning(const QString& msg, const QString& title = "");
+	void msgInternal(const QString& msg, QColor textColor, const QString& icon);
+	void msgInfo(const QString& msg);
+	void msgError(const QString& msg);
+	void msgWarning(const QString& msg);
 	bool msgQuestion(const QString& msg);
 	uint msec(); // miliseconds since start of the software
 
@@ -127,6 +131,8 @@ public:
 private slots:
 	void onUpdate();
 	void onUpdateSerialSetup();
+	void onPower();
+	void onShutdown(QSessionManager&manager);
 
 	// CONFIG
 	//////////////////////////////////////////////////// Configuration
@@ -234,8 +240,6 @@ private slots:
 	void on_btnPinConfigSave_clicked();
 
 	void on_tabWidget_currentChanged(int);
-
-
 
 	void on_btnManualCraneDropick_clicked();
 

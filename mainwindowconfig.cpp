@@ -10,9 +10,9 @@
 #include "task.h"
 void MainWindow::setupConfigTab()
 {
-	ui->groupBoxLine->setEnabled(false);
-	ui->groupBoxManif->setEnabled(false);
-	ui->groupBoxSecurity->setEnabled(false);
+	ui->groupBoxLine->setVisible(false);
+	ui->groupBoxManif->setVisible(false);
+	ui->groupBoxSecurity->setVisible(false);
 
 	// load settings
 	QSettings s(SETTINGS_LINE_PATH);
@@ -71,15 +71,30 @@ void MainWindow::on_btnConfigUnlock_clicked()
 }
 
 
+void MainWindow::on_tabWidget_currentChanged(int )
+{
+	ui->btnConfigUnlock->setEnabled(true);
+	ui->widgetConfigMode->setEnabled(false);
+
+	ui->radioConfigModeLine->setChecked(false);
+	ui->radioConfigModeManif->setChecked(false);
+	ui->radioConfigModeSecurity->setChecked(false);
+
+	ui->groupBoxLine->setVisible(false);
+	ui->groupBoxManif->setVisible(false);
+	ui->groupBoxSecurity->setVisible(false);
+}
+
+
 ////////////////////////////// MODE
 
 void MainWindow::on_radioConfigModeManif_toggled(bool checked)
 {
 	if( checked )
 	{
-		ui->groupBoxManif->setEnabled(true);
-		ui->groupBoxLine->setEnabled(false);
-		ui->groupBoxSecurity->setEnabled(false);
+		ui->groupBoxManif->setVisible(true);
+		ui->groupBoxLine->setVisible(false);
+		ui->groupBoxSecurity->setVisible(false);
 	}
 }
 
@@ -87,9 +102,9 @@ void MainWindow::on_radioConfigModeLine_toggled(bool checked)
 {
 	if( checked )
 	{
-		ui->groupBoxManif->setEnabled(false);
-		ui->groupBoxLine->setEnabled(true);
-		ui->groupBoxSecurity->setEnabled(false);
+		ui->groupBoxManif->setVisible(false);
+		ui->groupBoxLine->setVisible(true);
+		ui->groupBoxSecurity->setVisible(false);
 	}
 }
 
@@ -97,9 +112,9 @@ void MainWindow::on_radioConfigModeSecurity_toggled(bool checked)
 {
 	if( checked )
 	{
-		ui->groupBoxManif->setEnabled(false);
-		ui->groupBoxLine->setEnabled(false);
-		ui->groupBoxSecurity->setEnabled(true);
+		ui->groupBoxManif->setVisible(false);
+		ui->groupBoxLine->setVisible(false);
+		ui->groupBoxSecurity->setVisible(true);
 	}
 }
 

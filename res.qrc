@@ -23,5 +23,6 @@
         <file>res/icon_warning.svg</file>
         <file>res/icon_info.svg</file>
         <file>res/icon_error.svg</file>
+        <file>res/power.png</file>
     </qresource>
 </RCC>

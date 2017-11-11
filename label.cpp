@@ -148,9 +148,45 @@ void Label::removeIcon()
 
 void Label::setText(const QString& str)
 {
-	QFontMetrics fm(mText->font());
-	mTextSize = QSizeF(fm.width(str), fm.height());
-	mText->setText(str);
+	QString all;
+	QFontMetricsF fm(mText->font());
+	mTextSize = QSizeF(0, 0);
+
+	if( mMaxWidth && str.count() )
+	{
+		QStringList slist = str.split(' ');
+		QString row;
+		float rowW = 0;
+		QStringList::Iterator ilast = slist.end() - 1;
+		for( QStringList::Iterator i = slist.begin(); i < slist.end(); i ++ )
+		{
+			QString s = *i;
+			row.append(s);
+			rowW += fm.width(row);
+
+			if( (i != ilast) && (rowW > mMaxWidth) )
+			{
+				all.append(row);
+				all.append('\n');
+				row.clear();
+
+				if( rowW > mTextSize.width() )
+					mTextSize.setWidth(rowW);
+
+				rowW = 0;
+				mTextSize.setHeight(mTextSize.height() + fm.height());
+			}else
+				row.append(' ');
+		}
+		all.append(row);
+	}else
+	{
+		all = str;
+		mTextSize.setWidth(fm.width(all));
+		mTextSize.setHeight(fm.height());
+	}
+
+	mText->setText(all);
 	update();
 }
 
@@ -173,7 +209,14 @@ void Label::update()
 		delete mPath;
 
 	QPainterPath path;
-	QRectF r = mText->boundingRect();
+	QRectF r = mText->boundingRect();// 0, mTextSize.width(), mTextSize.height());
+
+	if( !r.width() && mTextSize.width() )
+		r.setWidth(mTextSize.width());
+
+	if( !r.height() && mTextSize.height() )
+		r.setHeight(mTextSize.height());
+
 	if( mIcon )
 	{
 		r.setWidth(r.width() + mIcon->rect().width());

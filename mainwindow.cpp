@@ -24,8 +24,8 @@ MainWindow* gMainWindow = nullptr;
 #define SCENE_SCALE_FIT_W 0.6f
 #define SCENE_SCALE_FIT_H 1.6f
 
-#define MESSAGE_TIMEOUT 2000
-#define MESSAGE_FADEOUT 1000
+#define MESSAGE_TIMEOUT_PER_CHAR 50
+#define MESSAGE_FADEOUT 400
 
 #define COLOR_INFO QColor(37, 174, 136)
 #define COLOR_ERROR QColor(215, 90, 74)
@@ -135,19 +135,37 @@ MainWindow::MainWindow(QWidget *parent) :
 	QObject::connect(shortcutF8, SIGNAL(activated()), this, SLOT(onShortcutF8()));
 	QObject::connect(shortcutF9, SIGNAL(activated()), this, SLOT(onShortcutF9()));
 
-	// dissable window until is connected
-	setEnabled(false);
-	mLine->updateSerialSetup();
+	// add time label to status bar
+	mTimeLabel = new QLabel();
+	statusBar()->addPermanentWidget(mTimeLabel);
+
 
 	//set company logo
 	QLabel* logo = new QLabel();
 	logo->setPixmap(QPixmap(":/res/logo_small.png"));
 	statusBar()->addPermanentWidget(logo);
 
+	// init message label
 	font.setPixelSize(30);
 	mMessageLabel = new Label(&mScene, font);
 	mMessageLabel->enableShadow(true);
+	mMessageLabel->setMaxWidth(400);
 	mLabels.append(mMessageLabel);
+
+	QPushButton* btnPower = new QPushButton();
+	btnPower->setIcon(QIcon(":/res/power.png"));
+	btnPower->setText("Изключи");
+	statusBar()->addPermanentWidget(btnPower);
+
+	QObject::connect(btnPower, SIGNAL(clicked()), this, SLOT(onPower()));
+
+
+	QObject::connect(QApplication::instance(), SIGNAL(commitDataRequest(QSessionManager&)), this, SLOT(onShutdown(QSessionManager&)));
+
+
+	// dissable window until is connected
+	setEnabled(false);
+	mLine->updateSerialSetup();
 }
 
 void MainWindow::onConnected()
@@ -188,10 +206,10 @@ void MainWindow::setMarker(QPoint p, bool stayOnScreen)
 		mMarker->update(p, ui->viewScene);
 }
 
-void MainWindow::msgInternal(const QString& msg, const QString& title, QColor textColor, const QString& icon)
+void MainWindow::msgInternal(const QString& msg, QColor textColor, const QString& icon)
 {
 	mMessageLabel->setIcon(icon);
-	mMessageTime = msec() + MESSAGE_TIMEOUT;
+	mMessageTime = msec() + MESSAGE_TIMEOUT_PER_CHAR * msg.length();
 	mMessageLabel->setBrushText(textColor);
 	mMessageLabel->setPenBack(textColor);
 	mMessageLabel->setText(msg);
@@ -205,21 +223,21 @@ void MainWindow::msgInternal(const QString& msg, const QString& title, QColor te
 	output(msg, textColor);
 }
 
-void MainWindow::msgInfo(const QString& msg, const QString& title)
+void MainWindow::msgInfo(const QString& msg)
 {
-	msgInternal(msg, title, COLOR_INFO, ":/res/icon_info.svg");
+	msgInternal(msg, COLOR_INFO, ":/res/icon_info.svg");
 	// QMessageBox::information(this, title.isEmpty() ? "Информация" : title, msg, "Разбрах");
 }
 
-void MainWindow::msgError(const QString& msg, const QString& title)
+void MainWindow::msgError(const QString& msg)
 {
-	msgInternal(msg, title, COLOR_ERROR, ":/res/icon_error.svg");
+	msgInternal(msg, COLOR_ERROR, ":/res/icon_error.svg");
 	// QMessageBox::critical(this, title.isEmpty() ? "Грешка!" : title, msg, "Разбрах");
 }
 
-void MainWindow::msgWarning(const QString& msg, const QString& title)
+void MainWindow::msgWarning(const QString& msg)
 {
-	msgInternal(msg, title, COLOR_WARNING, ":/res/icon_warning.svg");
+	msgInternal(msg, COLOR_WARNING, ":/res/icon_warning.svg");
 	// QMessageBox::warning(this, title.isEmpty() ? "Внимание!" : title, msg, "Разбрах" );
 }
 
@@ -341,11 +359,27 @@ void MainWindow::onUpdate()
 		if( delta < MESSAGE_FADEOUT )
 			mMessageLabel->setOpacity( (float)delta / (float)MESSAGE_FADEOUT );
 	}
+
+	mTimeLabel->setText( QDateTime::currentDateTime().toString("HH:mm:ss dddd dd.MM.yy     ") );
 }
 
 void MainWindow::onUpdateSerialSetup()
 {
 	mLine->updateSerialSetup();
+}
+
+void MainWindow::onPower()
+{
+	if( !msgQuestion("Изключване на пулта за управление?"))
+		return;
+
+}
+
+void MainWindow::onShutdown(QSessionManager& manager)
+{
+	// cancel shutdown
+	msgError("Не може да спирате пулта, когато софтуера работи!");
+	manager.cancel();
 }
 
 MainWindow::~MainWindow()
@@ -450,20 +484,6 @@ void MainWindow::on_sliderControlSimSpeed_valueChanged(int value)
 	float k = (float)value / ((float)ui->sliderControlSimSpeed->maximum() * 0.2f);
 	mLine->simSetSpeed(k);
 	setStatus( QString("Simulation speed:%1").arg(k, 1, 'g', 2) );
-}
-
-void MainWindow::on_tabWidget_currentChanged(int )
-{
-	ui->btnConfigUnlock->setEnabled(true);
-	ui->widgetConfigMode->setEnabled(false);
-
-	ui->radioConfigModeLine->setChecked(false);
-	ui->radioConfigModeManif->setChecked(false);
-	ui->radioConfigModeSecurity->setChecked(false);
-
-	ui->groupBoxLine->setEnabled(false);
-	ui->groupBoxManif->setEnabled(false);
-	ui->groupBoxSecurity->setEnabled(false);
 }
 
 

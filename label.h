@@ -38,6 +38,8 @@ class Label
 
 	QPixmap mulAlpha(const QPixmap& pixmap, float alpha);
 
+	int mMaxWidth = 0;
+
 public:
 	Label(QGraphicsScene* scene, const QFont& font);
 	~Label();
@@ -55,6 +57,7 @@ public:
 	void setOpacity(float v = 1.0f); // 0..1
 	void setIcon(const QString& svgPath);
 	void removeIcon();
+	void setMaxWidth(int maxWidth){ mMaxWidth = maxWidth; }
 
 	void setText(const QString& str);
 	QRectF rect(){ return mRect; }

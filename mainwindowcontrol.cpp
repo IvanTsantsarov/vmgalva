@@ -10,11 +10,11 @@
 
 void MainWindow::setupControlTab()
 {
-	ui->groupBoxControlModeAuto->setEnabled(false);
-	ui->groupBoxControlSemiAuto->setEnabled(false);
-	ui->groupBoxControlManual->setEnabled(false);
+	ui->groupBoxControlModeAuto->setVisible(false);
+	ui->groupBoxControlSemiAuto->setVisible(false);
+	ui->groupBoxControlManual->setVisible(true);
 
-	ui->radioControlModeManual->setChecked(true);
+	ui->radioControlModeManual->setVisible(true);
 }
 
 void MainWindow::checkStartRect()
@@ -23,7 +23,7 @@ void MainWindow::checkStartRect()
 	{
 		if( mLine->isReadyForAuto() )
 		{
-			ui->groupBoxControlManual->setEnabled(false);
+			ui->groupBoxControlManual->setVisible(false);
 			if( CRANES_COUNT > 1 )
 				msgInfo("Всички кранове са позиционирани успешно за (полу)автоматичен режим!");
 			else
@@ -318,9 +318,9 @@ void MainWindow::onShortcutF9(){}
 
 void MainWindow::on_radioControlModeManual_toggled(bool checked)
 {
-	ui->groupBoxControlModeAuto->setEnabled(!checked);
-	ui->groupBoxControlSemiAuto->setEnabled(!checked);
-	ui->groupBoxControlManual->setEnabled(checked);
+	ui->groupBoxControlModeAuto->setVisible(!checked);
+	ui->groupBoxControlSemiAuto->setVisible(!checked);
+	ui->groupBoxControlManual->setVisible(checked);
 	if( checked)
 	{
 		mLine->setMode(Line::Mode::Manual);
@@ -335,14 +335,14 @@ void MainWindow::on_radioControlModeManual_toggled(bool checked)
 
 void MainWindow::on_radioControlModeSemiAuto_toggled(bool checked)
 {
-	ui->groupBoxControlModeAuto->setEnabled(!checked);
-	ui->groupBoxControlSemiAuto->setEnabled(checked);
-	ui->groupBoxControlManual->setEnabled(!checked);
+	ui->groupBoxControlModeAuto->setVisible(!checked);
+	ui->groupBoxControlSemiAuto->setVisible(checked);
+	ui->groupBoxControlManual->setVisible(!checked);
 	if( checked )
 	{
 		mLine->setMode(Line::Mode::SemiAuto);
 		if( !mLine->isReadyForAuto() )
-			ui->groupBoxControlManual->setEnabled(true);
+			ui->groupBoxControlManual->setVisible(true);
 	}
 
 	ui->btnLockMode->setEnabled(true);
@@ -351,15 +351,15 @@ void MainWindow::on_radioControlModeSemiAuto_toggled(bool checked)
 
 void MainWindow::on_radioControlModeAuto_toggled(bool checked)
 {
-	ui->groupBoxControlModeAuto->setEnabled(checked);
-	ui->groupBoxControlSemiAuto->setEnabled(!checked);
-	ui->groupBoxControlManual->setEnabled(!checked);
+	ui->groupBoxControlModeAuto->setVisible(checked);
+	ui->groupBoxControlSemiAuto->setVisible(!checked);
+	ui->groupBoxControlManual->setVisible(!checked);
 
 	if( checked )
 	{
 		mLine->setMode(Line::Mode::Auto);
 		if( !mLine->isReadyForAuto() )
-			ui->groupBoxControlManual->setEnabled(true);
+			ui->groupBoxControlManual->setVisible(true);
 	}
 
 	ui->btnLockMode->setEnabled(true);
