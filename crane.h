@@ -84,11 +84,18 @@ private:
 
 	QGraphicsRectItem* mStartRect = nullptr;
 	QGraphicsSimpleTextItem* mStartRectText = nullptr;
+	QGraphicsSimpleTextItem* mNameText = nullptr;
 
+	QString mName;
+	QColor mColor;
+
+	Task mCurrentTask;
 public:
 
-	Crane(uchar index, QPointF pos, QGraphicsScene* scene, const Params& p);
+	Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene, const Params& p);
+	QString name(){ return mName; }
 	Params params(){ return mParams; }
+	Task currentTask(){ return mCurrentTask; }
 	void initStartRect(QRectF r);
 	void showStartRect(bool is);
 	bool checkStartRect();

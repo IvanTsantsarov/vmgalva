@@ -270,3 +270,8 @@ if( mIsShadow && mShadow )
 QLabel* logo = new QLabel();
 logo->setPixmap(QPixmap(":/res/logo_small.png"));
 statusBar()->addPermanentWidget(logo);
+
+
+#define START_RECT_PEN  QPen(QColor(104, 12, 99, 20), 2, Qt::DashLine)
+#define START_RECT_BRUSH QBrush(QColor(173, 22, 165, 20))
+#define START_RECT_TEXT_BRUSH QColor(173, 22, 165, 100)

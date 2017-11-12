@@ -28,6 +28,7 @@ class MainWindow;
 }
 
 class QLabel;
+class Crane;
 class Line;
 class Svg;
 class Pool;
@@ -127,8 +128,8 @@ public:
 
 	void ensureVisible(QRectF r, bool isCrane = false);
 
-	void addTask(Task* t);
-	void onNextTask(Task* current = nullptr);
+	void addTask(Crane* crane, Task* t);
+	void onNextTask(Crane* crane, Task* current = nullptr);
 
 	void onConnected();
 

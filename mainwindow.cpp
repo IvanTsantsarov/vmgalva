@@ -14,6 +14,7 @@
 #include "pool.h"
 #include "svg.h"
 #include "label.h"
+#include "crane.h"
 #include "dialogrootpass.h"
 
 MainWindow* gMainWindow = nullptr;
@@ -313,16 +314,21 @@ void MainWindow::onSceneMousePress(QMouseEvent* mouseEvent)
 			if( e->isPool() )
 			{
 				mSelectedPool = (Pool*)e;
+
 				ui->spinLinePoolDist->setValue( mSelectedPool->distance() );
 				ui->comboLinePoolOp->setCurrentIndex( (int)mSelectedPool->operation() );
 				ui->groupBoxLinePool->setTitle( QString("Вана %1").arg(mSelectedPool->index() + 1) );
 			}else
 			if( e->isCrane())
 			{
-				mSelectedPool = nullptr;
-				mLine->selectCrane((CraneIndex)e->index());
-			}
+				mLine->craneSelect((CraneIndex)e->index());
+				QVector<Task> tasks = mLine->craneSelected()->tasksAll();
+				ui->listTasks->clear();
+				for( int i = 0; i < tasks.length(); i ++)
+					onNextTask(mLine->craneSelected(), &tasks[i]);
 
+				ui->groupBoxTasks->setTitle(mLine->craneSelected()->name());
+			}
 		}
 	}
 }

@@ -6,11 +6,11 @@
 #include "controlelement.h"
 #include "svg.h"
 
-#define COLOR_SELECT QColor(219, 166, 52, 50)
-#define COLOR_SELECT_HOVER QColor(219, 166, 52, 80)
+#define COLOR_SELECT QColor(219, 166, 52, 150)
+#define COLOR_SELECT_HOVER QColor(219, 166, 52, 150)
 
-#define COLOR_ERROR QColor(158, 49, 49, 50)
-#define COLOR_ERROR_HOVER QColor(158, 49, 49, 80)
+#define COLOR_ERROR QColor(158, 49, 49, 150)
+#define COLOR_ERROR_HOVER QColor(158, 49, 49, 250)
 
 #define COLOR_HOVER QColor(72, 92, 124, 30)
 

@@ -11,6 +11,9 @@
 
 #define PRODUCTION_RPM 6
 
+#define CRANE_FRONT_COLOR QColor(183, 78, 78)
+#define CRANE_BACK_COLOR QColor(78, 78, 183)
+
 Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool,
 		   float craneMinH, float craneMaxH, float craneMinV, float craneMaxV,
 		   float craneLoadV, float craneEmptyV, float craneDropV, float craneApproach)
@@ -26,8 +29,8 @@ Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool,
 	craneParams.mDropV = craneDropV;
 	craneParams.mApprH = craneApproach;
 
-	mCranes[(uchar)CraneIndex::Front] = new Crane((uchar)CraneIndex::Front, QPointF(50, 0), scene, craneParams);
-	mCranes[(uchar)CraneIndex::Back] = new Crane((uchar)CraneIndex::Back, QPointF(200, 0), scene, craneParams);
+	mCranes[(uchar)CraneIndex::Front] = new Crane("Преден манип.", CRANE_FRONT_COLOR, (uchar)CraneIndex::Front, QPointF(50, 0), scene, craneParams);
+	mCranes[(uchar)CraneIndex::Back] = new Crane("Заден манип.", CRANE_BACK_COLOR, (uchar)CraneIndex::Back, QPointF(200, 0), scene, craneParams);
 
 	mSerial = new Serial();
 }
@@ -236,14 +239,17 @@ void Line::update()
 
 	for( uchar i = 0; i < CRANES_COUNT; i ++ )
 	{
-		mCranes[i]->pathUpdate(gMainWindow->msec(), mSerial);
+		Crane* c = mCranes[i];
+		c->pathUpdate(gMainWindow->msec(), mSerial);
 
-		if( !mCranes[i]->isPath() )
+		if( !c->isPath() )
 		{
-			Task::Status status = mCranes[i]->taskNext();
+			Task::Status status = c->taskNext();
 			switch(status)
 			{
 				case Task::Status::Error:
+					gMainWindow->outputError(QString("%1 %2").arg(c->name()).arg(c->currentTask().makeInfo()));
+				break;
 				case Task::Status::Working:
 				break;
 				case Task::Status::NoTask:
@@ -416,13 +422,13 @@ void Line::craneCancelAllTasks()
 	mCrane->taskCancelAll(mSerial);
 }
 
-void Line::selectCrane(CraneIndex crane)
+void Line::craneSelect(CraneIndex crane)
 {
 	mCurrentCrane = crane;
 	mCrane = mCranes[(uchar)crane];
 }
 
-Crane*Line::selectedCrane()
+Crane*Line::craneSelected()
 {
 	return mCrane;
 }

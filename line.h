@@ -93,7 +93,6 @@ public:
 	QPointF cranePos();
 
 
-
 	// manual movement
 	// -1, 0, 1
 	void craneMoveH(int dir = 0);
@@ -122,8 +121,8 @@ public:
 	bool isReadyForAuto();
 
 
-	void selectCrane(CraneIndex crane);
-	Crane* selectedCrane();
+	void craneSelect(CraneIndex crane);
+	Crane* craneSelected();
 };
 
 #endif // PRODUCTIONLINE_H

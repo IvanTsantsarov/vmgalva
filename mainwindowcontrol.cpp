@@ -119,7 +119,7 @@ void MainWindow::on_btnManualCranePick_clicked()
 		return;
 	}
 
-	if( !mLine->selectedCrane() )
+	if( !mLine->craneSelected() )
 	{
 		msgError("Няма селектиран кран!");
 		return;
@@ -153,7 +153,7 @@ void MainWindow::on_btnManualCraneDrop_clicked()
 		return;
 	}
 
-	if( !mLine->selectedCrane() )
+	if( !mLine->craneSelected() )
 	{
 		msgError("Няма селектиран кран!");
 		return;
@@ -174,7 +174,7 @@ void MainWindow::on_btnManualCraneDropick_clicked()
 		return;
 	}
 
-	if( !mLine->selectedCrane() )
+	if( !mLine->craneSelected() )
 	{
 		msgError("Няма селектиран кран!");
 		return;
@@ -186,7 +186,7 @@ void MainWindow::on_btnManualCraneDropick_clicked()
 		return;
 	}
 
-	if( !mLine->selectedCrane()->package() )
+	if( !mLine->craneSelected()->package() )
 	{
 		msgError("Селектираният кран е празен!");
 		return;
@@ -200,7 +200,7 @@ void MainWindow::on_btnManualCraneDrop0_clicked()
 	if( !isReadyForAutoAndSemi() )
 		return;
 
-	if( !mLine->selectedCrane() )
+	if( !mLine->craneSelected() )
 	{
 		msgError("Няма селектиран кран!");
 		return;
@@ -260,20 +260,27 @@ void MainWindow::on_btnManualFreeCrane_clicked()
 }
 
 
-void MainWindow::addTask(Task* t)
+void MainWindow::addTask(Crane* crane, Task* t)
 {
+	if( crane != mLine->craneSelected() )
+		return;
+
 	ui->listTasks->addItem(t->makeInfo());
 	ui->listTasks->setCurrentRow(0);
 }
 
-void MainWindow::onNextTask(Task* current)
+void MainWindow::onNextTask(Crane* crane, Task* current)
 {
+	if( crane != mLine->craneSelected() )
+		return;
+
 	if( !current)
 		ui->labelTaskCurrent->setText("");
 	else
 		ui->labelTaskCurrent->setText(current->makeInfo());
 
-	delete ui->listTasks->item(0);
+	if( ui->listTasks->item(0) )
+		delete ui->listTasks->item(0);
 }
 
 void MainWindow::on_btnTaskStopCurrent_clicked()
@@ -344,6 +351,8 @@ void MainWindow::on_radioControlModeSemiAuto_toggled(bool checked)
 		if( !mLine->isReadyForAuto() )
 			ui->groupBoxControlManual->setVisible(true);
 	}
+
+	msgInfo("Моля, позиционирайте манипулаторите в съответните им стартови зони, докато зоните изчезнат.");
 
 	ui->btnLockMode->setEnabled(true);
 	ui->widgetControlMode->setEnabled(false);

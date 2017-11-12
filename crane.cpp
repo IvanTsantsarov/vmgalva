@@ -2,6 +2,7 @@
 #include "svg.h"
 #include "serial.h"
 #include "scenemarker.h"
+#include "mainwindow.h"
 #include "pool.h"
 #include "package.h"
 #include "arrow.h"
@@ -10,13 +11,6 @@
 
 
 #define VISUAL_PEN_PATH QPen(QColor(200, 50, 50, 50), 5, Qt::DotLine, Qt::RoundCap )
-//#define VISUAL_PEN_STATUS QPen( QColor(255, 0, 0, 255), 1)
-//#define VISUAL_BRUSH_STATUS QColor(200, 50, 50, 200)
-
-
-#define VISUAL_PEN_STATUS QPen( QColor(100, 100, 100, 100), 1)
-#define VISUAL_BRUSH_STATUS QColor(191, 142, 36, 200)
-#define VISUAL_BRUSH_STATUS_BACK QColor(255, 255, 255, 200)
 
 
 #define VISUAL_PROGRESS_RADIUS 10
@@ -25,14 +19,15 @@
 
 #define VISUAL_ARROW_PEN QColor(150, 100, 150, 100)
 
-#define START_RECT_PEN  QPen(QColor(104, 12, 99, 20), 2, Qt::DashLine)
-#define START_RECT_BRUSH QBrush(QColor(173, 22, 165, 20))
-#define START_RECT_TEXT_BRUSH QColor(173, 22, 165, 100)
+#define VISUAL_PEN_STATUS QPen( QColor(100, 100, 100, 100), 1)
+#define VISUAL_BRUSH_STATUS QColor(191, 142, 36, 200)
+#define VISUAL_BRUSH_STATUS_BACK QColor(255, 255, 255, 200)
 
-
-Crane::Crane(uchar index, QPointF pos, QGraphicsScene* scene, const Params& p) :
+Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene, const Params& p) :
 	ControlElement(scene, ControlElement::Type::Crane, index)
 {
+	mName = name;
+	mColor = color;
 	mCrane = new Svg(":/res/crane.svg", scene);
 	mCraneHook = new Svg(":/res/crane_hook.svg", scene);
 	mParams = p;
@@ -50,7 +45,11 @@ Crane::Crane(uchar index, QPointF pos, QGraphicsScene* scene, const Params& p) :
 	mVisualStatus->setBrushBack(VISUAL_BRUSH_STATUS_BACK);
 
 
+	mNameText = mScene->addSimpleText(mName);
+	mNameText->setPen(Qt::NoPen);
 
+	mColor.setAlpha(100);
+	mNameText->setBrush(mColor);
 
 	mVisualProgress = mScene->addEllipse(-VISUAL_PROGRESS_RADIUS, -VISUAL_PROGRESS_RADIUS,
 										VISUAL_PROGRESS_RADIUS*2, VISUAL_PROGRESS_RADIUS*2,
@@ -64,10 +63,10 @@ Crane::Crane(uchar index, QPointF pos, QGraphicsScene* scene, const Params& p) :
 	addSvg(mCrane);
 	addSvg(mCraneHook);
 
-	updateVisuals();
-
 	mVisualArrowH = new Arrow(scene, true, VISUAL_ARROW_PEN, (uchar)CraneIndex::Front == index? 1 : -1);
 	mVisualArrowV = new Arrow(scene, false, VISUAL_ARROW_PEN, 0);
+
+	updateVisuals();
 }
 
 void Crane::initStartRect(QRectF r)
@@ -75,15 +74,23 @@ void Crane::initStartRect(QRectF r)
 	if( mStartRect )
 		delete mStartRect;
 
-	mStartRect = mScene->addRect(r, START_RECT_PEN, START_RECT_BRUSH);
-	mStartRectText = mScene->addSimpleText("Стартова зона");
+	QColor cRectIn, cRectOut, cName;
+	cRectIn = cRectOut = cName = mColor;
+	cRectIn.setAlpha(50);
+	cRectOut.setAlpha(100);
+	cName.setAlpha(150);
+
+
+	mStartRect = mScene->addRect(r, cRectOut, cRectIn);
+	mStartRectText = mScene->addSimpleText( QString("Стартова зона\n%1").arg(mName) );
 	mStartRect->hide();
 	mStartRectText->hide();
 
-	QFontMetricsF fm(mStartRectText->font());
-	mStartRectText->setPos(r.topLeft().x() + (r.width() - fm.width(mStartRectText->text())) * 0.5f, r.bottom() - fm.height());
+
+	QRectF rt = mStartRectText->boundingRect();
+	mStartRectText->setPos(r.topLeft().x() + (r.width() - rt.width()) * 0.5f, r.bottom() - rt.height());
 	mStartRectText->setPen(Qt::NoPen);
-	mStartRectText->setBrush(START_RECT_TEXT_BRUSH);
+	mStartRectText->setBrush(cName);
 }
 
 void Crane::showStartRect(bool is)
@@ -182,6 +189,9 @@ void Crane::updateVisuals()
 
 	if( mVisualArrowV )
 		mVisualArrowV->update( QPointF(pos().x(), 20), pos().y() + rect().height() - 65 );
+
+	mNameText->setRotation(90);
+	mNameText->setPos(mCrane->pos() + QPointF(10, 20));
 }
 
 
@@ -395,7 +405,7 @@ void Crane::taskNew(Task::Type t, Pool* p, uint msec1, uint msec2)
 	mTasks.append(task);
 
 	// update tasks in ui
-	//gMainWindow->addTask(task);
+	gMainWindow->addTask(this, &task);
 
 	// start
 	if( 1 == mTasks.count() )
@@ -406,24 +416,24 @@ Task::Status Crane::taskNext()
 {
 	if( mTasks.end() == mTasksIt )
 	{
-		// gMainWindow->onNextTask();
+		mCurrentTask = Task();
 		return Task::Status::NoTask;
 	}
 
 	// get next task
-	Task t = *mTasksIt;
+	mCurrentTask = *mTasksIt;
+
 
 	// remove current task
 	mTasksIt = mTasks.erase(mTasksIt);
 
-
 	// update tasks in ui
-	// gMainWindow->onNextTask(&t);
+	gMainWindow->onNextTask(this, &mCurrentTask);
 
 	// show task on the crane
-	setVisualStatus(t.makeInfo(true));
+	setVisualStatus(mCurrentTask.makeInfo(true));
 
-	return t.work(mTaskLast);
+	return mCurrentTask.work(mTaskLast);
 }
 
 void Crane::taskCancelCurrent(Serial* serial)
