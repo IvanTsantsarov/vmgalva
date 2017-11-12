@@ -264,3 +264,9 @@ if( mIsShadow && mShadow )
         c = mShadow->color();
         mShadow->setBrush( QColor( c.red(), c.green(), c.blue(), c.alpha() * v ) );
 }
+
+
+//set company logo
+QLabel* logo = new QLabel();
+logo->setPixmap(QPixmap(":/res/logo_small.png"));
+statusBar()->addPermanentWidget(logo);

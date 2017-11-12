@@ -1,3 +1,4 @@
+#include <QProcess>
 #include <QThread>
 #include <QMessageBox>
 #include <QShortcut>
@@ -13,6 +14,7 @@
 #include "pool.h"
 #include "svg.h"
 #include "label.h"
+#include "dialogrootpass.h"
 
 MainWindow* gMainWindow = nullptr;
 
@@ -59,6 +61,15 @@ MainWindow::MainWindow(QWidget *parent) :
 	QSettings s(SETTINGS_LINE_PATH);
 	float w = s.value("line/length").toInt();
 	float h = s.value("line/height").toInt();
+
+	// super user password for executing linux commands
+	mSuPass = s.value("su/pass").toString();
+	if( mSuPass.isEmpty() )
+	{
+		DialogRootPass d;
+		mSuPass = d.ask();
+		s.setValue("su/pass", mSuPass);
+	}
 
 	mPinConfig = s.value("pin/config").toString();
 	mPinControl = s.value("pin/control").toString();
@@ -139,11 +150,6 @@ MainWindow::MainWindow(QWidget *parent) :
 	mTimeLabel = new QLabel();
 	statusBar()->addPermanentWidget(mTimeLabel);
 
-
-	//set company logo
-	QLabel* logo = new QLabel();
-	logo->setPixmap(QPixmap(":/res/logo_small.png"));
-	statusBar()->addPermanentWidget(logo);
 
 	// init message label
 	font.setPixelSize(30);
@@ -257,6 +263,21 @@ void MainWindow::output(const QString& str, QColor c)
 	ui->editLog->append(str);
 }
 
+void MainWindow::outputError(const QString& str)
+{
+	output(str, COLOR_ERROR);
+}
+
+void MainWindow::outputInfo(const QString& str)
+{
+	output(str, COLOR_INFO);
+}
+
+void MainWindow::outputWarning(const QString& str)
+{
+	output(str, COLOR_WARNING);
+}
+
 void MainWindow::ensureVisible(QRectF r, bool isCrane)
 {
 	if( isCrane && !ui->checkControlCraneEnsureVisible->isChecked())
@@ -368,25 +389,20 @@ void MainWindow::onUpdateSerialSetup()
 	mLine->updateSerialSetup();
 }
 
-#include <QProcess>
-
-void MainWindow::onPower()
+bool MainWindow::runRootShellCmd(QString cmd)
 {
-	if( !msgQuestion("Изключване на пулта за управление?"))
-		return;
-
 	QProcess process1;
 	QProcess process2;
 
 	process1.setStandardOutputProcess(&process2);
 
-	process1.start("echo 7812");
-	process2.start("sudo -S shutdown -P now");
+	process1.start( QString("echo %1").arg(mSuPass) );
+	process2.start( QString("sudo -S %1").arg(cmd) );
 	process2.setProcessChannelMode(QProcess::ForwardedChannels);
 
 	// Wait for it to start
 	if(!process1.waitForStarted())
-		return;
+		return false;
 
 	bool retval = false;
 	QByteArray buffer;
@@ -397,12 +413,27 @@ void MainWindow::onPower()
 
 	if( !retval )
 	{
-		msgError( QString("Грешка:%1").arg(process2.errorString()) );
-		return;
+		outputError( QString("%1:%2").arg(cmd).arg(process2.errorString()) );
+		return false;
 	}
 
-	msgInfo("Изключване...");
+	return true;
 }
+
+void MainWindow::onPower()
+{
+	if( !msgQuestion("Изключване на пулта за управление?"))
+		return;
+
+	if( runRootShellCmd("shutdown -P now"))
+		msgInfo("Изключване...");
+}
+
+void MainWindow::chmod(QString path, QString mode)
+{
+	runRootShellCmd( QString("chmod %1 %2").arg(mode).arg(path));
+}
+
 
 void MainWindow::onShutdown(QSessionManager& manager)
 {
@@ -522,3 +553,4 @@ void MainWindow::updateLabels()
 		label->updateScreenPos();
 	}
 }
+

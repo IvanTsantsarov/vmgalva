@@ -55,7 +55,6 @@ class MainWindow : public QMainWindow
 
 	friend class SceneView;
 
-
 	QTimer mTimer;
 	QTime mTime;
 	QTimer mTimerUpdateSerial;
@@ -88,6 +87,10 @@ class MainWindow : public QMainWindow
 
 	QLabel* mTimeLabel = nullptr;
 
+	QString mSuPass;
+
+	bool runRootShellCmd(QString cmd);
+
 protected:
 	bool event(QEvent *e);
 
@@ -117,6 +120,10 @@ public:
 	uint msec(); // miliseconds since start of the software
 
 	void output(const QString& str, QColor c = QColor(0, 0, 0));
+	void outputError(const QString& str);
+	void outputInfo(const QString& str);
+	void outputWarning(const QString& str);
+
 
 	void ensureVisible(QRectF r, bool isCrane = false);
 
@@ -128,6 +135,8 @@ public:
 
 	bool isReadyForAutoAndSemi(bool checkMode = true);
 	void updateLabels();
+
+	void chmod(QString path, QString mode);
 private slots:
 	void onUpdate();
 	void onUpdateSerialSetup();

@@ -12,6 +12,7 @@ bool Serial::findCorrect()
 	foreach(QSerialPortInfo info, ports )
 	{
 		gMainWindow->setStatus(QString("Testing %1 port...").arg(info.portName()));
+		gMainWindow->chmod( QString("/dev/%1").arg(info.portName()), "0777" );
 		mSerialPort.setPort(info);
 		mSerialPort.setBaudRate(BAUDRATE);
 		if( mSerialPort.open(QIODevice::ReadWrite))

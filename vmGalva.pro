@@ -44,7 +44,8 @@ SOURCES += \
     arrow.cpp \
     dialogpooltime.cpp \
     dialogpin.cpp \
-    label.cpp
+    label.cpp \
+    dialogrootpass.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -64,12 +65,14 @@ HEADERS += \
     arrow.h \
     dialogpooltime.h \
     dialogpin.h \
-    label.h
+    label.h \
+    dialogrootpass.h
 
 FORMS += \
         mainwindow.ui \
     dialogpooltime.ui \
-    dialogpin.ui
+    dialogpin.ui \
+    dialogrootpass.ui
 
 RESOURCES += \
     res.qrc
