@@ -345,11 +345,10 @@ bool MainWindow::event(QEvent* e)
 		case QEvent::Close:
 		case QEvent::Quit:
 			if( mMarker)
+			{
 				delete mMarker;
-#ifdef QT_DEBUG
-		//setStatus("Closing application is forbidden!");
-		//return true;
-#endif
+				mMarker = nullptr;
+			}
 		break;
 		default:
 		break;
@@ -554,3 +553,11 @@ void MainWindow::updateLabels()
 	}
 }
 
+
+void MainWindow::closeEvent(QCloseEvent * event)
+{
+#ifndef QT_DEBUG
+	msgWarning("Не може да спирате софтуера!");
+	event->ignore();
+#endif
+}
