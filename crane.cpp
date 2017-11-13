@@ -82,7 +82,7 @@ void Crane::initStartRect(QRectF r)
 
 
 	mStartRect = mScene->addRect(r, cRectOut, cRectIn);
-	mStartRectText = mScene->addSimpleText( QString("Стартова зона\n%1").arg(mName) );
+	mStartRectText = mScene->addSimpleText( mName );
 	mStartRect->hide();
 	mStartRectText->hide();
 
@@ -414,8 +414,13 @@ void Crane::taskNew(Task::Type t, Pool* p, uint msec1, uint msec2)
 
 Task::Status Crane::taskNext()
 {
+	// unlock pool when task has finished
+	if( mCurrentTask.isValid() && mCurrentTask.pool()->isLocked() && mCurrentTask.pool()->isLockedByCrane(this) )
+		mCurrentTask.pool()->unlock(this);
+
 	if( mTasks.end() == mTasksIt )
 	{
+		// clear current task
 		mCurrentTask = Task();
 		return Task::Status::NoTask;
 	}
@@ -423,9 +428,18 @@ Task::Status Crane::taskNext()
 	// get next task
 	mCurrentTask = *mTasksIt;
 
-
 	// remove current task
 	mTasksIt = mTasks.erase(mTasksIt);
+
+	// check for locking (other crane works with this pool)
+	if( mCurrentTask.pool()->isLocked() && !mCurrentTask.pool()->isLockedByCrane(this))
+	{
+		gMainWindow->msgError( QString("Вана %1 е заключена.").arg(mCurrentTask.pool()->index() + 1) );
+		return Task::Status::Error;
+	}
+
+	// lock pool
+	mCurrentTask.pool()->lock(this);
 
 	// update tasks in ui
 	gMainWindow->onNextTask(this, &mCurrentTask);
@@ -433,6 +447,7 @@ Task::Status Crane::taskNext()
 	// show task on the crane
 	setVisualStatus(mCurrentTask.makeInfo(true));
 
+	// check for errors and eventualy build a crane's path
 	return mCurrentTask.work(mTaskLast);
 }
 
@@ -440,6 +455,11 @@ void Crane::taskCancelCurrent(Serial* serial)
 {
 	pathClear();
 	serial->sendCmd(Cmd::CraneStop);
+	if( mCurrentTask.isValid() )
+	{
+		gMainWindow->outputInfo(QString("Задача '%1' отказана!").arg(mCurrentTask.makeInfo()));
+		mCurrentTask = Task();
+	}
 }
 
 void Crane::taskCancelAll(Serial* serial)

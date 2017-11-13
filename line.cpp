@@ -1,6 +1,5 @@
 #include <QGraphicsScene>
 
-
 #include "line.h"
 #include "task.h"
 #include "package.h"
@@ -243,19 +242,8 @@ void Line::update()
 		c->pathUpdate(gMainWindow->msec(), mSerial);
 
 		if( !c->isPath() )
-		{
-			Task::Status status = c->taskNext();
-			switch(status)
-			{
-				case Task::Status::Error:
-					gMainWindow->outputError(QString("%1 %2").arg(c->name()).arg(c->currentTask().makeInfo()));
-				break;
-				case Task::Status::Working:
-				break;
-				case Task::Status::NoTask:
-				break;
-			}
-		}else
+			c->taskNext();
+		else
 			gMainWindow->ensureVisible(mCranes[i]->rect(), true);
 	}
 

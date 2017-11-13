@@ -275,3 +275,18 @@ statusBar()->addPermanentWidget(logo);
 #define START_RECT_PEN  QPen(QColor(104, 12, 99, 20), 2, Qt::DashLine)
 #define START_RECT_BRUSH QBrush(QColor(173, 22, 165, 20))
 #define START_RECT_TEXT_BRUSH QColor(173, 22, 165, 100)
+
+
+Task::Status status = c->taskNext();
+switch(status)
+{
+        case Task::Status::Error:
+                gMainWindow->outputError(QString("%1 %2").arg(c->name()).arg(c->currentTask().makeInfo()));
+        break;
+        case Task::Status::Working:
+        break;
+        case Task::Status::NoTask:
+        break;
+}
+}else
+gMainWindow->ensureVisible(mCranes[i]->rect(), true);

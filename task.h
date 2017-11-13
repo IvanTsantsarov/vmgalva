@@ -42,6 +42,7 @@ public:
 	Type type(){ return mType; }
 	Pool *pool(){ return mPool; }
 	Status work(Task& lastTask);
+	bool check();
 
 	bool isValid();
 

@@ -34,13 +34,12 @@ Task::Status Task::work(Task& lastTask)
 	Crane::Params p = mCrane->params();
 	float d = mPool->distance();
 
+	if( !check() )
+		return Status::Error;
+
 	switch(mType)
 	{
 		case Type::Pick:
-			if( mCrane->package() )
-				return Status::Error;
-			if( !mPool->package() )
-				return Status::Error;
 
 			if( Type::Drop == lastTask.type() )
 			{
@@ -66,10 +65,6 @@ Task::Status Task::work(Task& lastTask)
 		case Type::Dropret:
 		case Type::Dropick:
 		case Type::Drop:
-			if( !mCrane->package() )
-				return Status::Error;
-			if( mPool->package() )
-				return Status::Error;
 
 			mCrane->pathGotoH(d);
 			mCrane->pathGotoV(p.mDropV, mPool, false, mMsec2 );
@@ -91,6 +86,32 @@ Task::Status Task::work(Task& lastTask)
 	lastTask = *this;
 
 	return Status::Working;
+}
+
+bool Task::check()
+{
+	switch(mType)
+	{
+		case Type::Pick:
+			if( mCrane->package() )
+				return false;
+			if( !mPool->package() )
+				return false;
+		break;
+
+		case Type::Dropret:
+		case Type::Dropick:
+		case Type::Drop:
+			if( !mCrane->package() )
+				return false;
+			if( mPool->package() )
+				return false;
+		break;
+		default:
+			return false;
+	}
+
+	return true;
 }
 
 

@@ -14,6 +14,7 @@ class QGraphicsScene;
 class QGraphicsProxyWidget;
 class QGraphicsSimpleTextItem;
 class Clock;
+class Crane;
 
 class Pool : public ControlElement
 {
@@ -40,13 +41,15 @@ private:
 	ulong mDowntimeAdd = 0; // additional downtime in milliseconds
 
 	Package* mPackage = nullptr;
-	Svg *mPool = nullptr, *mGear = nullptr;
+	Svg *mPool = nullptr, *mGear = nullptr, *mLock = nullptr;
 	QGraphicsSimpleTextItem* mText = nullptr;
 
 	Clock* mClock = nullptr;
 
 	// QGraphicsProxyWidget* mForm = nullptr;
 	int mRPM = 0;
+
+	Crane* mCraneLock = nullptr;
 public:
 	Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene);
 	~Pool();
@@ -72,6 +75,11 @@ public:
 	QRectF rect();
 
 	void update();
+
+	bool lock(Crane* byCrane);
+	bool isLockedByCrane(Crane* byCrane);
+	bool isLocked(){ return nullptr != mCraneLock; }
+	bool unlock(Crane* byCrane);
 };
 
 #endif // PRODUCTIONPOOL_H

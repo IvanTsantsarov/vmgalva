@@ -33,6 +33,7 @@ public:
 	bool isInside(QPointF pt);
 	void setOpacity(float o); // 0..1
 	void setZValue(int z);
+	void show(bool is);
 };
 
 

@@ -35,6 +35,7 @@ class Pool;
 class Task;
 class SceneMarker;
 class Label;
+class ControlElement;
 
 class SceneView : public QGraphicsView
 {
@@ -91,6 +92,7 @@ class MainWindow : public QMainWindow
 	QString mSuPass;
 
 	bool runRootShellCmd(QString cmd);
+	void selectControlElement(ControlElement* e);
 
 protected:
 	bool event(QEvent *e);

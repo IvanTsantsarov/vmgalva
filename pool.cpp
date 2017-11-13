@@ -61,6 +61,8 @@ Pool::Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene) :
 	}
 
 	mPool = new Svg(QString(":/res/%1.svg").arg(poolSvgName), scene, 2);
+	mLock = new Svg(":/res/lock.svg", scene, 3);
+	mLock->show(false);
 
 	mPos.setY( pos.y() );
 	setDistance( pos.x() );
@@ -152,6 +154,7 @@ void Pool::setDistance(float distance)
 	QRectF r = mPool->rect();
 	QPointF posPool = QPointF(mPos.x() - r.width() * 0.5f,  mPos.y() - r.height());
 	mPool->setPos( posPool );
+	mLock->setPos( posPool );
 	if( mGear )
 	{
 		mGear->setPos( QPointF(mPos.x(), mPos.y() - r.height() * 0.5f) );
@@ -165,4 +168,27 @@ void Pool::update()
 {
 	if( mPackage  && mClock )
 		mClock->update();
+}
+
+bool Pool::lock(Crane* byCrane)
+{
+	if( isLocked() && !isLockedByCrane(byCrane) )
+		return false;
+	mCraneLock = byCrane;
+	mLock->show(true);
+	return true;
+}
+
+bool Pool::isLockedByCrane(Crane* byCrane)
+{
+	return mCraneLock == byCrane;
+}
+
+bool Pool::unlock(Crane* byCrane)
+{
+	if( !isLocked() || !isLockedByCrane(byCrane) )
+		return false;
+	mCraneLock = nullptr;
+	mLock->show(false);
+	return true;
 }

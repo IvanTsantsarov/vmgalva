@@ -24,5 +24,6 @@
         <file>res/icon_info.svg</file>
         <file>res/icon_error.svg</file>
         <file>res/power.png</file>
+        <file>res/lock.svg</file>
     </qresource>
 </RCC>

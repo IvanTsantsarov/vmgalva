@@ -109,3 +109,8 @@ void Svg::setZValue(int z)
 	mSvgItem->setZValue(z);
 }
 
+void Svg::show(bool is)
+{
+	mSvgItem->setVisible(is);
+}
+

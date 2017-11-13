@@ -179,6 +179,13 @@ void MainWindow::onConnected()
 {
 	setEnabled(true);
 	ui->checkBoxControlSim->setChecked(true);
+	//mLine->selectPool(0);
+	//mLine->craneSelect(CraneIndex::Front);
+	//mLine->crane(CraneIndex::Front)->markSelected(true);
+
+	selectControlElement(mLine->pool(0));
+	// mLine->pool(0)->set
+	selectControlElement(mLine->crane(CraneIndex::Front));
 }
 
 void MainWindow::resizeEvent(QResizeEvent* event)
@@ -300,6 +307,31 @@ void MainWindow::onSceneMouseMove(QMouseEvent* mouseEvent)
 	ControlElement::onMouseMove( pointToScene(mouseEvent->pos()) );
 }
 
+void MainWindow::selectControlElement(ControlElement* e)
+{
+	if( !e )
+		return;
+
+	if( e->isPool() )
+	{
+		mSelectedPool = (Pool*)e;
+
+		ui->spinLinePoolDist->setValue( mSelectedPool->distance() );
+		ui->comboLinePoolOp->setCurrentIndex( (int)mSelectedPool->operation() );
+		ui->groupBoxLinePool->setTitle( QString("Вана %1").arg(mSelectedPool->index() + 1) );
+	}else
+	if( e->isCrane())
+	{
+		mLine->craneSelect((CraneIndex)e->index());
+		QVector<Task> tasks = mLine->craneSelected()->tasksAll();
+		ui->listTasks->clear();
+		for( int i = 0; i < tasks.length(); i ++)
+			onNextTask(mLine->craneSelected(), &tasks[i]);
+
+		ui->groupBoxTasks->setTitle(mLine->craneSelected()->name());
+	}
+}
+
 void MainWindow::onSceneMousePress(QMouseEvent* mouseEvent)
 {
 	QPoint p = mouseEvent->pos();
@@ -309,27 +341,7 @@ void MainWindow::onSceneMousePress(QMouseEvent* mouseEvent)
 	if( mouseEvent->button() == Qt::LeftButton )
 	{
 		ControlElement* e = ControlElement::onMousePress( pointToScene(mouseEvent->pos()) );
-		if( e )
-		{
-			if( e->isPool() )
-			{
-				mSelectedPool = (Pool*)e;
-
-				ui->spinLinePoolDist->setValue( mSelectedPool->distance() );
-				ui->comboLinePoolOp->setCurrentIndex( (int)mSelectedPool->operation() );
-				ui->groupBoxLinePool->setTitle( QString("Вана %1").arg(mSelectedPool->index() + 1) );
-			}else
-			if( e->isCrane())
-			{
-				mLine->craneSelect((CraneIndex)e->index());
-				QVector<Task> tasks = mLine->craneSelected()->tasksAll();
-				ui->listTasks->clear();
-				for( int i = 0; i < tasks.length(); i ++)
-					onNextTask(mLine->craneSelected(), &tasks[i]);
-
-				ui->groupBoxTasks->setTitle(mLine->craneSelected()->name());
-			}
-		}
+		selectControlElement(e);
 	}
 }
 
