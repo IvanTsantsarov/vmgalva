@@ -254,7 +254,7 @@ private slots:
 
 	void on_btnPinConfigSave_clicked();
 
-	void on_tabWidget_currentChanged(int);
+	void on_tabWidget_currentChanged(int tab);
 
 	void on_btnManualCraneDropick_clicked();
 

@@ -78,7 +78,7 @@ void MainWindow::on_btnConfigUnlock_clicked()
 }
 
 
-void MainWindow::on_tabWidget_currentChanged(int )
+void MainWindow::on_tabWidget_currentChanged(int tab)
 {
 	ui->btnConfigUnlock->setEnabled(true);
 	ui->widgetConfigMode->setEnabled(false);
@@ -90,6 +90,15 @@ void MainWindow::on_tabWidget_currentChanged(int )
 	ui->groupBoxLine->setVisible(false);
 	ui->groupBoxManif->setVisible(false);
 	ui->groupBoxSecurity->setVisible(false);
+
+	if( !tab )
+	{
+		for( uchar i = 0; i < CRANES_COUNT; i++)
+			mLine->crane((CraneIndex)i)->showArea(false);
+	}else
+	{
+		mLine->craneSelected()->showArea(true);
+	}
 }
 
 
@@ -159,7 +168,8 @@ void MainWindow::on_btnLineSave_clicked()
 	// save crane
 	for( uchar index = 0; index < CRANES_COUNT; index ++)
 	{
-		Crane::Params p = mLine->crane((CraneIndex)index)->params();
+		Crane* c = mLine->crane((CraneIndex)index);
+		Crane::Params p = c->params();
 
 		s.setValue( QString("crane%1/hmin").arg(index), p.mArea.left());
 		s.setValue( QString("crane%1/hmax").arg(index), p.mArea.right());

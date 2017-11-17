@@ -666,45 +666,52 @@
                     </widget>
                    </item>
                    <item>
-                    <widget class="QGroupBox" name="groupBox_4">
-                     <property name="title">
-                      <string>Селектирана вана</string>
-                     </property>
-                     <layout class="QGridLayout" name="gridLayout_6">
-                      <item row="0" column="1">
+                    <widget class="QTableWidget" name="tableConfigManifSteps"/>
+                   </item>
+                  </layout>
+                 </item>
+                 <item>
+                  <widget class="QGroupBox" name="groupBoxManifStep">
+                   <property name="enabled">
+                    <bool>true</bool>
+                   </property>
+                   <property name="title">
+                    <string>Селектирана стъпка</string>
+                   </property>
+                   <layout class="QGridLayout" name="gridLayout_6">
+                    <item row="4" column="1">
+                     <layout class="QHBoxLayout" name="horizontalLayout_14">
+                      <item>
                        <widget class="QComboBox" name="comboManifPoolProcess"/>
                       </item>
-                      <item row="1" column="1">
-                       <widget class="QTimeEdit" name="timeManifPoolDuration">
-                        <property name="toolTip">
-                         <string/>
-                        </property>
-                        <property name="statusTip">
-                         <string>Престоя е в мин:сек</string>
-                        </property>
-                        <property name="displayFormat">
-                         <string>mm:ss</string>
+                      <item>
+                       <widget class="QSpinBox" name="spinManifPoolIndex">
+                        <property name="maximum">
+                         <number>1000</number>
                         </property>
                        </widget>
                       </item>
+                     </layout>
+                    </item>
+                    <item row="5" column="1">
+                     <widget class="QTimeEdit" name="timeManifPoolDuration">
+                      <property name="toolTip">
+                       <string/>
+                      </property>
+                      <property name="statusTip">
+                       <string>Престоя е в мин:сек</string>
+                      </property>
+                      <property name="displayFormat">
+                       <string>mm:ss</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="4" column="0">
+                     <layout class="QGridLayout" name="gridLayout_3">
                       <item row="0" column="0">
-                       <layout class="QGridLayout" name="gridLayout_3">
-                        <item row="0" column="0">
-                         <widget class="QLabel" name="label">
-                          <property name="text">
-                           <string>Ред:</string>
-                          </property>
-                          <property name="alignment">
-                           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                          </property>
-                         </widget>
-                        </item>
-                       </layout>
-                      </item>
-                      <item row="1" column="0">
-                       <widget class="QLabel" name="label_2">
+                       <widget class="QLabel" name="labelManifStepName">
                         <property name="text">
-                         <string>Престой:</string>
+                         <string>Ред:</string>
                         </property>
                         <property name="alignment">
                          <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -712,16 +719,50 @@
                        </widget>
                       </item>
                      </layout>
-                    </widget>
-                   </item>
-                   <item>
-                    <widget class="QPushButton" name="btnManifPoolSave">
-                     <property name="text">
-                      <string>Запази вана</string>
-                     </property>
-                    </widget>
-                   </item>
-                  </layout>
+                    </item>
+                    <item row="5" column="0">
+                     <widget class="QLabel" name="label_2">
+                      <property name="text">
+                       <string>Престой:</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="1" column="1">
+                     <widget class="QRadioButton" name="radioConfigMainNextFreePool">
+                      <property name="text">
+                       <string>Следваща свободна</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="6" column="1">
+                     <widget class="QPushButton" name="btnManifStepSave">
+                      <property name="text">
+                       <string>Запази стъпка</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="0" column="1">
+                     <widget class="QRadioButton" name="radioConfigMainExactPool">
+                      <property name="text">
+                       <string>Точна вана</string>
+                      </property>
+                      <property name="checked">
+                       <bool>true</bool>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="2" column="1">
+                     <widget class="QRadioButton" name="radioConfigMainPrevFreePool">
+                      <property name="text">
+                       <string>Предишна свободна</string>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
                  </item>
                 </layout>
                </widget>

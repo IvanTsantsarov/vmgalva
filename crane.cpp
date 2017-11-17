@@ -65,6 +65,7 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 	mVisualArrowH = new Arrow(scene, true, VISUAL_ARROW_PEN, (uchar)CraneIndex::Front == index? 1 : -1);
 	mVisualArrowV = new Arrow(scene, false, VISUAL_ARROW_PEN, 0);
 
+	showArea(false);
 	updateVisuals();
 }
 
@@ -89,6 +90,14 @@ void Crane::showArea(bool isShow)
 {
 	if( mArea )
 		mArea->setVisible(isShow);
+}
+
+void Crane::sendParams(Serial* serial)
+{
+	serial->sendFloat(Cmd::CraneMinH, mParams.mArea.left(), index());
+	serial->sendFloat(Cmd::CraneMaxH, mParams.mArea.right(), index());
+	serial->sendFloat(Cmd::CraneMinV, mParams.mArea.top(), index());
+	serial->sendFloat(Cmd::CraneMaxV, mParams.mArea.bottom(), index());
 }
 
 
@@ -508,3 +517,4 @@ QVector<Task> Crane::tasksAll()
 
 	return all;
 }
+

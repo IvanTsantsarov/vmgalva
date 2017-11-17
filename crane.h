@@ -104,6 +104,7 @@ public:
 
 	void setParams(const Crane::Params& p);
 	void showArea(bool isShow = true);
+	void sendParams(Serial* serial);
 
 	// attach package of production to crane's hook
 	bool attach(Package* p);

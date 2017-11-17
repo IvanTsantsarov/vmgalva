@@ -277,13 +277,7 @@ void Line::updateSerialSetup()
 
 		// send crane parameters
 		for( uchar i = 0; i < CRANES_COUNT; i ++)
-		{
-			Crane::Params p = mCranes[i]->params();
-			mSerial->sendFloat(Cmd::CraneMinH, p.mArea.left(), i);
-			mSerial->sendFloat(Cmd::CraneMaxH, p.mArea.right(), i);
-			mSerial->sendFloat(Cmd::CraneMinV, p.mArea.top(), i);
-			mSerial->sendFloat(Cmd::CraneMaxV, p.mArea.bottom(), i);
-		}
+			mCranes[i]->sendParams(mSerial);
 
 		gMainWindow->setStatus("Connected!");
 	}
