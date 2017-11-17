@@ -94,6 +94,9 @@ class MainWindow : public QMainWindow
 	bool runRootShellCmd(QString cmd);
 	void selectControlElement(ControlElement* e);
 
+	void onPoolSelection();
+	void onCraneSelection();
+
 protected:
 	bool event(QEvent *e);
 
@@ -254,6 +257,8 @@ private slots:
 	void on_tabWidget_currentChanged(int);
 
 	void on_btnManualCraneDropick_clicked();
+
+	void on_btnLineCraneSave_clicked();
 
 private:
 	Ui::MainWindow *ui;

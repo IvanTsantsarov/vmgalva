@@ -92,19 +92,11 @@ MainWindow::MainWindow(QWidget *parent) :
 
 
 	// create line
-	mLine = new Line(&mScene, w, h, s.value("line/mindistpool").toFloat(),
-		s.value( "crane/hmin").toFloat(),
-		s.value( "crane/hmax").toFloat(),
-		s.value( "crane/vmin").toFloat(),
-		s.value( "crane/vmax").toFloat(),
-		s.value( "crane/vload").toFloat(),
-		s.value( "crane/vempty").toFloat(),
-		s.value( "crane/vdrop").toFloat(),
-		s.value( "crane/happr").toFloat() );
+	mLine = new Line(&mScene, w, h, s.value("line/mindistpool").toFloat());
 
 
 	// load all pools
-	int count = s.value( "crane/pools").toInt();
+	int count = s.value( "line/pools").toInt();
 
 	for( int i = 0; i < count; i ++ )
 	{
@@ -307,6 +299,61 @@ void MainWindow::onSceneMouseMove(QMouseEvent* mouseEvent)
 	ControlElement::onMouseMove( pointToScene(mouseEvent->pos()) );
 }
 
+void MainWindow::onPoolSelection()
+{
+	if( ui->tabWidget->currentWidget() == ui->tabControl )
+	{
+		// control mode
+
+	}else
+	{
+		// config mode
+		ui->spinLinePoolDist->setValue( mSelectedPool->distance() );
+		ui->comboLinePoolOp->setCurrentIndex( (int)mSelectedPool->operation() );
+		ui->groupBoxLinePool->setTitle( QString("Вана %1").arg(mSelectedPool->index() + 1) );
+	}
+}
+
+void MainWindow::onCraneSelection()
+{
+	Crane* c = mLine->craneSelected();
+
+	if( ui->tabWidget->currentWidget() == ui->tabControl )
+	{
+		// control mode
+
+		// fill tasks
+		QVector<Task> tasks = c->tasksAll();
+		ui->listTasks->clear();
+		for( int i = 0; i < tasks.length(); i ++)
+			onNextTask(c, &tasks[i]);
+
+		ui->groupBoxTasks->setTitle(c->name());
+	}else
+	{
+		// config mode
+		ui->groupBoxLineCrane->setTitle(c->name());
+		Crane::Params p = c->params();
+
+		for( uchar i = 0; i < CRANES_COUNT; i++)
+			mLine->crane((CraneIndex)i)->showArea(false);
+
+		c->showArea(true);
+
+		// load crane
+		ui->spinLineCraneHorizMin->setValue( p.mArea.left() );
+		ui->spinLineCraneHorizMax->setValue( p.mArea.right() );
+		ui->spinLineCraneVertMax->setValue( p.mArea.bottom() );
+		ui->spinLineCraneVertMin->setValue( p.mArea.top() );
+
+		ui->spinLineCraneVertLoad->setValue( p.mLoadV );
+		ui->spinLineCraneVertEmpty->setValue( p.mEmptyV );
+		ui->spinLineCraneVertDrop->setValue( p.mDropV );
+		ui->spinLineCraneHorizApproach->setValue( p.mApprH );
+	}
+}
+
+
 void MainWindow::selectControlElement(ControlElement* e)
 {
 	if( !e )
@@ -315,21 +362,17 @@ void MainWindow::selectControlElement(ControlElement* e)
 	if( e->isPool() )
 	{
 		mSelectedPool = (Pool*)e;
+		onPoolSelection();
 
-		ui->spinLinePoolDist->setValue( mSelectedPool->distance() );
-		ui->comboLinePoolOp->setCurrentIndex( (int)mSelectedPool->operation() );
-		ui->groupBoxLinePool->setTitle( QString("Вана %1").arg(mSelectedPool->index() + 1) );
 	}else
 	if( e->isCrane())
 	{
 		mLine->craneSelect((CraneIndex)e->index());
-		QVector<Task> tasks = mLine->craneSelected()->tasksAll();
-		ui->listTasks->clear();
-		for( int i = 0; i < tasks.length(); i ++)
-			onNextTask(mLine->craneSelected(), &tasks[i]);
-
-		ui->groupBoxTasks->setTitle(mLine->craneSelected()->name());
+		onCraneSelection();
 	}
+
+	 if( !e->isSelected())
+		 e->markSelected(true);
 }
 
 void MainWindow::onSceneMousePress(QMouseEvent* mouseEvent)
@@ -579,3 +622,4 @@ void MainWindow::closeEvent(QCloseEvent * event)
 	event->ignore();
 #endif
 }
+

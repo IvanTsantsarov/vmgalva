@@ -9,7 +9,7 @@
 #define SIM_CRANE_V 0.5f
 
 #define SIM_CRANE1_X 100
-#define SIM_CRANE2_X 200
+#define SIM_CRANE2_X 1670
 
 enum struct CraneIndex
 {

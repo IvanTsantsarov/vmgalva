@@ -55,9 +55,7 @@ private:
 
 public:
 
-	Line(QGraphicsScene* scene, float width, float height, float minDistPool,
-		 float craneMinH, float craneMaxH, float craneMinV, float craneMaxV,
-		 float craneLoadV, float craneEmptyV, float craneDropV, float craneApproach);
+	Line(QGraphicsScene* scene, float width, float height, float minDistPool);
 
 	~Line();
 

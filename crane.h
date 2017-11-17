@@ -86,13 +86,15 @@ private:
 	QGraphicsSimpleTextItem* mStartRectText = nullptr;
 	QGraphicsSimpleTextItem* mNameText = nullptr;
 
+	QGraphicsRectItem* mArea = nullptr;
+
 	QString mName;
 	QColor mColor;
 
 	Task mCurrentTask;
 public:
 
-	Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene, const Params& p);
+	Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene);
 	QString name(){ return mName; }
 	Params params(){ return mParams; }
 	Task currentTask(){ return mCurrentTask; }
@@ -100,6 +102,8 @@ public:
 	void showStartRect(bool is);
 	bool checkStartRect();
 
+	void setParams(const Crane::Params& p);
+	void showArea(bool isShow = true);
 
 	// attach package of production to crane's hook
 	bool attach(Package* p);

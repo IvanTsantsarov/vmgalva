@@ -23,14 +23,13 @@
 #define VISUAL_BRUSH_STATUS QColor(191, 142, 36, 200)
 #define VISUAL_BRUSH_STATUS_BACK QColor(255, 255, 255, 200)
 
-Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene, const Params& p) :
+Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene) :
 	ControlElement(scene, ControlElement::Type::Crane, index)
 {
 	mName = name;
 	mColor = color;
 	mCrane = new Svg(":/res/crane.svg", scene);
 	mCraneHook = new Svg(":/res/crane_hook.svg", scene);
-	mParams = p;
 	mScene = scene;
 	mPathIt = mPath.end();
 	mTasksIt = mTasks.end();
@@ -68,6 +67,30 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 
 	updateVisuals();
 }
+
+void Crane::setParams(const Crane::Params& p)
+{
+	mParams = p;
+
+	if( !mArea)
+	{
+		mArea = mScene->addRect(mParams.mArea);
+		QColor c = mColor;
+		c.setAlpha(30);
+		mArea->setBrush( c );
+		c.setAlpha(100);
+		mArea->setPen(c);
+	}
+	else
+		mArea->setRect(mParams.mArea);
+}
+
+void Crane::showArea(bool isShow)
+{
+	if( mArea )
+		mArea->setVisible(isShow);
+}
+
 
 void Crane::initStartRect(QRectF r)
 {
@@ -113,6 +136,7 @@ bool Crane::checkStartRect()
 {
 	return mStartRect->rect().contains(rect());
 }
+
 
 bool Crane::attach(Package* p)
 {

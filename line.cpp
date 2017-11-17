@@ -13,23 +13,14 @@
 #define CRANE_FRONT_COLOR QColor(183, 78, 78)
 #define CRANE_BACK_COLOR QColor(78, 78, 183)
 
-Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool,
-		   float craneMinH, float craneMaxH, float craneMinV, float craneMaxV,
-		   float craneLoadV, float craneEmptyV, float craneDropV, float craneApproach)
+Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool)
 {
 	mScene = scene;
 	mSize = QSize(width, height);
 	mMinDistPool = minDistPool;
 
-	Crane::Params craneParams;
-	craneParams.mArea = QRectF( QPointF(craneMinH, craneMinV), QPoint(craneMaxH, craneMaxV) );
-	craneParams.mLoadV = craneLoadV;
-	craneParams.mEmptyV = craneEmptyV;
-	craneParams.mDropV = craneDropV;
-	craneParams.mApprH = craneApproach;
-
-	mCranes[(uchar)CraneIndex::Front] = new Crane("Преден манип.", CRANE_FRONT_COLOR, (uchar)CraneIndex::Front, QPointF(50, 0), scene, craneParams);
-	mCranes[(uchar)CraneIndex::Back] = new Crane("Заден манип.", CRANE_BACK_COLOR, (uchar)CraneIndex::Back, QPointF(200, 0), scene, craneParams);
+	mCranes[(uchar)CraneIndex::Front] = new Crane("Преден манип.", CRANE_FRONT_COLOR, (uchar)CraneIndex::Front, QPointF(50, 0), scene);
+	mCranes[(uchar)CraneIndex::Back] = new Crane("Заден манип.", CRANE_BACK_COLOR, (uchar)CraneIndex::Back, QPointF(200, 0), scene);
 
 	mSerial = new Serial();
 }
@@ -243,9 +234,12 @@ void Line::update()
 
 		if( !c->isPath() )
 			c->taskNext();
-		else
-			gMainWindow->ensureVisible(mCranes[i]->rect(), true);
 	}
+
+	// ensure visible crane
+	if( mCrane && mCrane->isPath() )
+		gMainWindow->ensureVisible(mCrane->rect(), true);
+
 
 	// manage start rects
 	if( !mIsReadyForAuto && (Mode::SemiAuto == mMode || Mode::Auto == mMode) )

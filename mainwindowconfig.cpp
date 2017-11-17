@@ -3,6 +3,7 @@
 #include <QDir>
 #include "line.h"
 #include "pool.h"
+#include "crane.h"
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
@@ -22,16 +23,24 @@ void MainWindow::setupConfigTab()
 	ui->spinLineHeight->setValue( s.value("line/height").toInt() );
 	ui->spinLineMinDistPool->setValue( s.value("line/mindistpool").toInt() );
 
-	// load crane
-	ui->spinLineCraneHorizMin->setValue( s.value( "crane/hmin").toFloat() );
-	ui->spinLineCraneHorizMax->setValue( s.value( "crane/hmax").toFloat() );
-	ui->spinLineCraneVertMax->setValue( s.value( "crane/vmax").toFloat() );
-	ui->spinLineCraneVertMin->setValue( s.value( "crane/vmin").toFloat() );
 
-	ui->spinLineCraneVertLoad->setValue( s.value( "crane/vload").toFloat() );
-	ui->spinLineCraneVertEmpty->setValue( s.value( "crane/vempty").toFloat() );
-	ui->spinLineCraneVertDrop->setValue( s.value( "crane/vdrop").toFloat() );
-	ui->spinLineCraneHorizApproach->setValue( s.value( "crane/happr").toFloat() );
+	for( uchar i = 0; i < CRANES_COUNT; i ++ )
+	{
+		// load crane
+		Crane::Params p;
+
+		p.mArea.setLeft( s.value( QString("crane%1/hmin").arg(i)).toFloat() );
+		p.mArea.setRight( s.value( QString("crane%1/hmax").arg(i)).toFloat() );
+		p.mArea.setBottom( s.value( QString("crane%1/vmax").arg(i)).toFloat() );
+		p.mArea.setTop( s.value( QString("crane%1/vmin").arg(i)).toFloat() );
+
+		p.mLoadV =  s.value(QString( "crane%1/vload").arg(i)).toFloat();
+		p.mEmptyV = s.value(QString( "crane%1/vempty").arg(i)).toFloat();
+		p.mDropV = s.value(QString( "crane%1/vdrop").arg(i)).toFloat();
+		p.mApprH = s.value( QString( "crane%1/happr").arg(i)).toFloat();
+
+		mLine->crane((CraneIndex)i)->setParams(p);
+	}
 
 	// fill pool types
 	for( int i = (int)Pool::Operation::None; i < (int)Pool::Operation::Last; i ++ )
@@ -40,9 +49,7 @@ void MainWindow::setupConfigTab()
 		ui->comboLinePoolOp->addItem(str);
 	}
 
-
 	mLine->initCranesStartRect();
-
 
 	QRegExp re("[0-9][0-9][0-9][0-9]");
 	QRegExpValidator *validator = new QRegExpValidator(re, this);
@@ -120,6 +127,25 @@ void MainWindow::on_radioConfigModeSecurity_toggled(bool checked)
 
 
 ////////////////////////////// LINE
+///
+
+
+void MainWindow::on_btnLineCraneSave_clicked()
+{
+	Crane::Params p;
+	p.mArea.setLeft(ui->spinLineCraneHorizMin->value());
+	p.mArea.setRight(ui->spinLineCraneHorizMax->value());
+	p.mArea.setBottom(ui->spinLineCraneVertMax->value());
+	p.mArea.setTop(ui->spinLineCraneVertMin->value());
+
+	p.mApprH = ui->spinLineCraneHorizApproach->value();
+	p.mLoadV = ui->spinLineCraneVertLoad->value();
+	p.mEmptyV = ui->spinLineCraneVertEmpty->value();
+	p.mDropV = ui->spinLineCraneVertDrop->value();
+
+	mLine->craneSelected()->setParams(p);
+}
+
 
 void MainWindow::on_btnLineSave_clicked()
 {
@@ -131,18 +157,23 @@ void MainWindow::on_btnLineSave_clicked()
 	s.setValue("line/mindistpool", ui->spinLineMinDistPool->value());
 
 	// save crane
-	s.setValue( "crane/hmin", ui->spinLineCraneHorizMin->value());
-	s.setValue( "crane/hmax", ui->spinLineCraneHorizMax->value());
-	s.setValue( "crane/vmax", ui->spinLineCraneVertMax->value());
-	s.setValue( "crane/vmin", ui->spinLineCraneVertMin->value());
+	for( uchar index = 0; index < CRANES_COUNT; index ++)
+	{
+		Crane::Params p = mLine->crane((CraneIndex)index)->params();
 
-	s.setValue( "crane/happr", ui->spinLineCraneHorizApproach->value());
-	s.setValue( "crane/vload", ui->spinLineCraneVertLoad->value());
-	s.setValue( "crane/vempty", ui->spinLineCraneVertEmpty->value());
-	s.setValue( "crane/vdrop", ui->spinLineCraneVertDrop->value());
+		s.setValue( QString("crane%1/hmin").arg(index), p.mArea.left());
+		s.setValue( QString("crane%1/hmax").arg(index), p.mArea.right());
+		s.setValue( QString("crane%1/vmax").arg(index), p.mArea.bottom());
+		s.setValue( QString("crane%1/vmin").arg(index), p.mArea.top());
+
+		s.setValue( QString("crane%1/happr").arg(index), p.mApprH);
+		s.setValue( QString("crane%1/vload").arg(index), p.mLoadV);
+		s.setValue( QString("crane%1/vempty").arg(index), p.mEmptyV);
+		s.setValue( QString("crane%1/vdrop").arg(index), p.mDropV);
+	}
 
 	// save all pools
-	s.setValue( "crane/pools", mLine->poolsCount());
+	s.setValue( "line/pools", mLine->poolsCount());
 
 	for( int i = 0; i < mLine->poolsCount(); i ++ )
 	{
