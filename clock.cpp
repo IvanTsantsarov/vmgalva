@@ -1,7 +1,7 @@
 #include <QGraphicsScene>
 #include <QGraphicsSimpleTextItem>
 #include <QFontMetricsF>
-#include "mainwindow.h"
+#include "logger.h"
 
 #include "clock.h"
 
@@ -55,7 +55,7 @@ void Clock::start(uint secReq, uint secInitial)
 	mTime->show();
 	mTimeReq->show();
 
-	mMsecStarted = gMainWindow->msec();
+	mMsecStarted = gLog.msec();
 	mSecInitial = secInitial;
 	mSec = 0;
 	mMin = 0;
@@ -87,7 +87,7 @@ void Clock::update()
 	QFontMetricsF fm(mTime->font());
 	float h = fm.height();
 
-	uint sec = (gMainWindow->msec() - mMsecStarted) / 1000;
+	uint sec = (gLog.msec() - mMsecStarted) / 1000;
 	rebuildFromSec(sec);
 
 	mTime->setPos(QPointF(mPos.x(), mPos.y() - h));

@@ -2,7 +2,6 @@
 #define MAINWINDOW_H
 
 #include <QSessionManager>
-#include <QSettings>
 #include <QMainWindow>
 #include <QGraphicsScene>
 #include <QGraphicsView>
@@ -15,12 +14,6 @@
 
 #define APPLICATION_NAME "vmGalva"
 #define APPLICATION_VERSION "1.0"
-
-#define SETTINGS_DIR "settings/"
-#define SETTINGS_LINE_FILE "line.ini"
-#define SETTINGS_LINE_PATH SETTINGS_DIR SETTINGS_LINE_FILE
-
-#define SETTINGS_MANIF_EXT ".ini"
 
 
 namespace Ui {
@@ -80,7 +73,7 @@ class MainWindow : public QMainWindow
 	void setupConfigTab();
 	void setupControlTab();
 
-	void checkStartRect();
+	void checkAreaStart();
 
 	Pool* mSelectedPool = nullptr;
 
@@ -89,9 +82,7 @@ class MainWindow : public QMainWindow
 
 	QLabel* mTimeLabel = nullptr;
 
-	QString mSuPass;
 
-	bool runRootShellCmd(QString cmd);
 	void selectControlElement(ControlElement* e);
 
 	void onPoolSelection();
@@ -108,7 +99,6 @@ public:
 	Line* mLine = nullptr;
 
 	void resizeEvent(QResizeEvent* event);
-
 
 
 	void registerElementScene(Svg* se);
@@ -130,7 +120,6 @@ public:
 	void outputInfo(const QString& str);
 	void outputWarning(const QString& str);
 
-
 	void ensureVisible(QRectF r, bool isCrane = false);
 
 	void addTask(Crane* crane, Task* t);
@@ -142,7 +131,7 @@ public:
 	bool isReadyForAutoAndSemi(bool checkMode = true);
 	void updateLabels();
 
-	void chmod(QString path, QString mode);
+
 private slots:
 	void onUpdate();
 	void onUpdateSerialSetup();

@@ -27,12 +27,23 @@ public:
 		NoTask
 	};
 
+	enum struct Error
+	{
+		OK = 0,
+		CraneEmpty,
+		CraneFull,
+		PoolEmpty,
+		PoolFull,
+		AutsideArea
+	};
+
 private:
 	Type mType = Type::None;
 	Pool* mPool = nullptr;
 	Crane* mCrane = nullptr;
 	uint mMsec1 = 0;
 	uint mMsec2 = 0;
+	Error mError = Error::OK;
 
 public:
 	static QString mTypeNames[(int)Type::Last];
@@ -43,6 +54,7 @@ public:
 	Pool *pool(){ return mPool; }
 	Status work(Task& lastTask);
 	bool check();
+	Error error(){ return mError; }
 
 	bool isValid();
 

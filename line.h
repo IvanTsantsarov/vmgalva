@@ -85,9 +85,12 @@ public:
 	int packagesCount();
 	Pool* pool(const uint index = 0);
 	Crane* crane(CraneIndex index);
+	Serial* serial(){ return mSerial; }
+
+	void sendParams();
 
 	void update();
-	void updateSerialSetup();
+
 	QPointF cranePos();
 
 
@@ -113,11 +116,7 @@ public:
 
 	void craneCancelAllTasks();
 
-	// test crane initial position
-	bool initCranesStartRect();
-
 	bool isReadyForAuto();
-
 
 	void craneSelect(CraneIndex crane);
 	Crane* craneSelected();

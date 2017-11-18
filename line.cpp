@@ -4,7 +4,7 @@
 #include "task.h"
 #include "package.h"
 #include "crane.h"
-#include "mainwindow.h"
+#include "logger.h"
 #include "serial.h"
 #include "pool.h"
 
@@ -49,7 +49,7 @@ bool Line::setMode(const Line::Mode m)
 	for(uchar i = 0; i < CRANES_COUNT; i ++)
 	{
 		mCranes[i]->taskCancelAll(mSerial);
-		mCranes[i]->showStartRect(false);
+		mCranes[i]->showAreaStart(false);
 	}
 
 	mIsReadyForAuto = false;
@@ -62,7 +62,7 @@ int Line::addPool(uint op, float distance)
 	int minDist = mPools.size() ? mPools.last()->distance() + mMinDistPool : mMinDistPool;
 	if( distance < minDist )
 	{
-		gMainWindow->msgError(QString("Ваната трябва да бъде на минимално разстояние от %1 см!").arg(minDist) );
+		gLog.error(QString("Ваната трябва да бъде на минимално разстояние от %1 см!").arg(minDist) );
 		return -1;
 	}
 
@@ -207,14 +207,28 @@ Crane* Line::crane(CraneIndex index)
 	return mCranes[(uchar) index];
 }
 
+void Line::sendParams()
+{
+	// send crane parameters
+	for( uchar i = 0; i < CRANES_COUNT; i ++)
+		mCranes[i]->sendParams(mSerial);
+}
+
 void Line::commandReady()
 {
+	Crane* c = mCranes[mSerial->index()];
 	switch(mSerial->cmd())
 	{
-		case Cmd::CraneH: mCranes[mSerial->index()]->setVisualX( mSerial->toFloat() ); break;
-		case Cmd::CraneV: mCranes[mSerial->index()]->setVisualY( mSerial->toFloat() ); break;
-		case Cmd::CraneArrivedH: mCranes[mSerial->index()]->onPathNode(true, gMainWindow->msec(), mSerial); break;
-		case Cmd::CraneArrivedV: mCranes[mSerial->index()]->onPathNode(false, gMainWindow->msec(), mSerial); break;
+		case Cmd::CraneH:
+			c->setVisualX( mSerial->toFloat() );
+			gLog.ensureVisible(c->rect(), true);
+		break;
+		case Cmd::CraneV:
+			c->setVisualY( mSerial->toFloat() );
+			gLog.ensureVisible(c->rect(), true);
+		break;
+		case Cmd::CraneArrivedH: c->onPathNode(true, gLog.msec(), mSerial); break;
+		case Cmd::CraneArrivedV: c->onPathNode(false, gLog.msec(), mSerial); break;
 		default:
 		break;
 	}
@@ -230,16 +244,11 @@ void Line::update()
 	for( uchar i = 0; i < CRANES_COUNT; i ++ )
 	{
 		Crane* c = mCranes[i];
-		c->pathUpdate(gMainWindow->msec(), mSerial);
+		c->pathUpdate(gLog.msec(), mSerial);
 
 		if( !c->isPath() )
 			c->taskNext();
 	}
-
-	// ensure visible crane
-	if( mCrane && mCrane->isPath() )
-		gMainWindow->ensureVisible(mCrane->rect(), true);
-
 
 	// manage start rects
 	if( !mIsReadyForAuto && (Mode::SemiAuto == mMode || Mode::Auto == mMode) )
@@ -248,12 +257,12 @@ void Line::update()
 		for(uchar i = 0; i < CRANES_COUNT; i ++)
 		{
 
-			if( !mCranes[i]->checkStartRect() )
+			if( !mCranes[i]->checkAreaStart() )
 			{
-				mCranes[i]->showStartRect(true);
+				mCranes[i]->showAreaStart(true);
 				mIsReadyForAuto = false;
 			}else
-				mCranes[i]->showStartRect(false);
+				mCranes[i]->showAreaStart(false);
 		}
 	}
 
@@ -264,50 +273,11 @@ void Line::update()
 		p->update();
 }
 
-void Line::updateSerialSetup()
-{
-	if( mSerial->isOK() )
-		return;
-
-	if( !mSerial->findCorrect())
-		gMainWindow->setStatus("Not connected!");
-	else
-	{
-		gMainWindow->onConnected();
-
-		// send crane parameters
-		for( uchar i = 0; i < CRANES_COUNT; i ++)
-			mCranes[i]->sendParams(mSerial);
-
-		gMainWindow->setStatus("Connected!");
-	}
-}
-
 QPointF Line::cranePos()
 {
 	return mCrane->pos();
 }
 
-bool Line::initCranesStartRect()
-{
-	if( !mPools.count() )
-		return false;
-
-	Pool* p = mPools[0];
-
-	QRectF r = p->rect();
-	float w = mCranes[0]->rect().width() + 10;
-	float h = mCranes[0]->rect().height() + 10;
-	r.moveTo(p->pos().x() + mCranes[0]->params().mApprH - w*0.5f, 0);
-	r.setHeight(h);
-	r.setWidth(w);
-	mCranes[(uchar)CraneIndex::Front]->initStartRect(r);
-
-	r.moveTo(400, 0);
-	mCranes[(uchar)CraneIndex::Back]->initStartRect(r);
-
-	return true;
-}
 
 bool Line::isReadyForAuto()
 {

@@ -1,6 +1,6 @@
-
-#include <QSettings>
 #include <QDir>
+
+#include "settings.h"
 #include "line.h"
 #include "pool.h"
 #include "crane.h"
@@ -34,12 +34,20 @@ void MainWindow::setupConfigTab()
 		p.mArea.setBottom( s.value( QString("crane%1/vmax").arg(i)).toFloat() );
 		p.mArea.setTop( s.value( QString("crane%1/vmin").arg(i)).toFloat() );
 
+		p.mAreaStart.setLeft( s.value( QString("crane%1/hmins").arg(i)).toFloat() );
+		p.mAreaStart.setRight( s.value( QString("crane%1/hmaxs").arg(i)).toFloat() );
+		p.mAreaStart.setBottom( s.value( QString("crane%1/vmaxs").arg(i)).toFloat() );
+		p.mAreaStart.setTop( s.value( QString("crane%1/vmins").arg(i)).toFloat() );
+
 		p.mLoadV =  s.value(QString( "crane%1/vload").arg(i)).toFloat();
 		p.mEmptyV = s.value(QString( "crane%1/vempty").arg(i)).toFloat();
 		p.mDropV = s.value(QString( "crane%1/vdrop").arg(i)).toFloat();
 		p.mApprH = s.value( QString( "crane%1/happr").arg(i)).toFloat();
 
-		mLine->crane((CraneIndex)i)->setParams(p);
+		p.mPoolMin = s.value( QString( "crane%1/pmin").arg(i)).toFloat();
+		p.mPoolMax = s.value( QString( "crane%1/pmax").arg(i)).toFloat();
+
+		mLine->crane((CraneIndex)i)->setParams(p, mLine->serial());
 	}
 
 	// fill pool types
@@ -48,8 +56,6 @@ void MainWindow::setupConfigTab()
 		QString str = Pool::mOperationNames[i];
 		ui->comboLinePoolOp->addItem(str);
 	}
-
-	mLine->initCranesStartRect();
 
 	QRegExp re("[0-9][0-9][0-9][0-9]");
 	QRegExpValidator *validator = new QRegExpValidator(re, this);
@@ -147,12 +153,20 @@ void MainWindow::on_btnLineCraneSave_clicked()
 	p.mArea.setBottom(ui->spinLineCraneVertMax->value());
 	p.mArea.setTop(ui->spinLineCraneVertMin->value());
 
+	p.mAreaStart.setLeft(ui->spinLineCraneStartHorizMin->value());
+	p.mAreaStart.setRight(ui->spinLineCraneStartHorizMax->value());
+	p.mAreaStart.setBottom(ui->spinLineCraneStartVertMax->value());
+	p.mAreaStart.setTop(ui->spinLineCraneStartVertMin->value());
+
 	p.mApprH = ui->spinLineCraneHorizApproach->value();
 	p.mLoadV = ui->spinLineCraneVertLoad->value();
 	p.mEmptyV = ui->spinLineCraneVertEmpty->value();
 	p.mDropV = ui->spinLineCraneVertDrop->value();
 
-	mLine->craneSelected()->setParams(p);
+	p.mPoolMin = ui->spinLineCranePoolMin->value() - 1;
+	p.mPoolMax = ui->spinLineCranePoolMax->value() - 1;
+
+	mLine->craneSelected()->setParams(p, mLine->serial());
 }
 
 
@@ -176,10 +190,18 @@ void MainWindow::on_btnLineSave_clicked()
 		s.setValue( QString("crane%1/vmax").arg(index), p.mArea.bottom());
 		s.setValue( QString("crane%1/vmin").arg(index), p.mArea.top());
 
+		s.setValue( QString("crane%1/hmins").arg(index), p.mAreaStart.left());
+		s.setValue( QString("crane%1/hmaxs").arg(index), p.mAreaStart.right());
+		s.setValue( QString("crane%1/vmaxs").arg(index), p.mAreaStart.bottom());
+		s.setValue( QString("crane%1/vmins").arg(index), p.mAreaStart.top());
+
 		s.setValue( QString("crane%1/happr").arg(index), p.mApprH);
 		s.setValue( QString("crane%1/vload").arg(index), p.mLoadV);
 		s.setValue( QString("crane%1/vempty").arg(index), p.mEmptyV);
 		s.setValue( QString("crane%1/vdrop").arg(index), p.mDropV);
+
+		s.setValue( QString("crane%1/pmin").arg(index), p.mPoolMin);
+		s.setValue( QString("crane%1/pmax").arg(index), p.mPoolMax);
 	}
 
 	// save all pools

@@ -1,5 +1,3 @@
-#include <QProcess>
-#include <QThread>
 #include <QMessageBox>
 #include <QShortcut>
 #include <QGraphicsSimpleTextItem>
@@ -15,7 +13,9 @@
 #include "svg.h"
 #include "label.h"
 #include "crane.h"
-#include "dialogrootpass.h"
+#include "serial.h"
+#include "os.h"
+#include "settings.h"
 
 MainWindow* gMainWindow = nullptr;
 
@@ -63,14 +63,7 @@ MainWindow::MainWindow(QWidget *parent) :
 	float w = s.value("line/length").toInt();
 	float h = s.value("line/height").toInt();
 
-	// super user password for executing linux commands
-	mSuPass = s.value("su/pass").toString();
-	if( mSuPass.isEmpty() )
-	{
-		DialogRootPass d;
-		mSuPass = d.ask();
-		s.setValue("su/pass", mSuPass);
-	}
+	gOS.init();
 
 	mPinConfig = s.value("pin/config").toString();
 	mPinControl = s.value("pin/control").toString();
@@ -164,7 +157,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
 	// dissable window until is connected
 	setEnabled(false);
-	mLine->updateSerialSetup();
+	onUpdateSerialSetup();
 }
 
 void MainWindow::onConnected()
@@ -178,6 +171,9 @@ void MainWindow::onConnected()
 	selectControlElement(mLine->pool(0));
 	// mLine->pool(0)->set
 	selectControlElement(mLine->crane(CraneIndex::Front));
+
+	// send line params
+	mLine->sendParams();
 }
 
 void MainWindow::resizeEvent(QResizeEvent* event)
@@ -336,9 +332,13 @@ void MainWindow::onCraneSelection()
 		Crane::Params p = c->params();
 
 		for( uchar i = 0; i < CRANES_COUNT; i++)
+		{
 			mLine->crane((CraneIndex)i)->showArea(false);
+			mLine->crane((CraneIndex)i)->showAreaStart(false);
+		}
 
 		c->showArea(true);
+		c->showAreaStart(true);
 
 		// load crane
 		ui->spinLineCraneHorizMin->setValue( p.mArea.left() );
@@ -346,10 +346,18 @@ void MainWindow::onCraneSelection()
 		ui->spinLineCraneVertMax->setValue( p.mArea.bottom() );
 		ui->spinLineCraneVertMin->setValue( p.mArea.top() );
 
+		ui->spinLineCraneStartHorizMin->setValue( p.mAreaStart.left() );
+		ui->spinLineCraneStartHorizMax->setValue( p.mAreaStart.right() );
+		ui->spinLineCraneStartVertMax->setValue( p.mAreaStart.bottom() );
+		ui->spinLineCraneStartVertMin->setValue( p.mAreaStart.top() );
+
 		ui->spinLineCraneVertLoad->setValue( p.mLoadV );
 		ui->spinLineCraneVertEmpty->setValue( p.mEmptyV );
 		ui->spinLineCraneVertDrop->setValue( p.mDropV );
 		ui->spinLineCraneHorizApproach->setValue( p.mApprH );
+
+		ui->spinLineCranePoolMin->setValue( p.mPoolMin + 1 );
+		ui->spinLineCranePoolMax->setValue( p.mPoolMax + 1 );
 	}
 }
 
@@ -446,54 +454,29 @@ void MainWindow::onUpdate()
 
 void MainWindow::onUpdateSerialSetup()
 {
-	mLine->updateSerialSetup();
-}
+	if( mLine->serial()->isOK() )
+		return;
 
-bool MainWindow::runRootShellCmd(QString cmd)
-{
-	QProcess process1;
-	QProcess process2;
-
-	process1.setStandardOutputProcess(&process2);
-
-	process1.start( QString("echo %1").arg(mSuPass) );
-	process2.start( QString("sudo -S %1").arg(cmd) );
-	process2.setProcessChannelMode(QProcess::ForwardedChannels);
-
-	// Wait for it to start
-	if(!process1.waitForStarted())
-		return false;
-
-	bool retval = false;
-	QByteArray buffer;
-	// To be fair: you only need to wait here for a bit with shutdown,
-	// but I will still leave the rest here for a generic solution
-	while ((retval = process2.waitForFinished()));
-		buffer.append(process2.readAll());
-
-	if( !retval )
+	if( !mLine->serial()->findCorrect())
 	{
-		outputError( QString("%1:%2").arg(cmd).arg(process2.errorString()) );
-		return false;
+		setStatus("Not connected!");
 	}
-
-	return true;
+	else
+	{
+		onConnected();
+		setStatus("Connected!");
+	}
 }
+
 
 void MainWindow::onPower()
 {
 	if( !msgQuestion("Изключване на пулта за управление?"))
 		return;
 
-	if( runRootShellCmd("shutdown -P now"))
+	if( gOS.runRootShellCmd("shutdown -P now"))
 		msgInfo("Изключване...");
 }
-
-void MainWindow::chmod(QString path, QString mode)
-{
-	runRootShellCmd( QString("chmod %1 %2").arg(mode).arg(path));
-}
-
 
 void MainWindow::onShutdown(QSessionManager& manager)
 {
@@ -622,4 +605,5 @@ void MainWindow::closeEvent(QCloseEvent * event)
 	event->ignore();
 #endif
 }
+
 

@@ -17,7 +17,7 @@ void MainWindow::setupControlTab()
 	ui->radioControlModeManual->setVisible(true);
 }
 
-void MainWindow::checkStartRect()
+void MainWindow::checkAreaStart()
 {
 	if( mLine->isAuto() || mLine->isSemiAuto() )
 	{
@@ -41,7 +41,7 @@ void MainWindow::on_btnManualCraneUp_pressed()
 void MainWindow::on_btnManualCraneUp_released()
 {
 	mLine->craneMoveV(0);
-	checkStartRect();
+	checkAreaStart();
 }
 
 void MainWindow::on_btnManualCraneLeft_pressed()
@@ -52,7 +52,7 @@ void MainWindow::on_btnManualCraneLeft_pressed()
 void MainWindow::on_btnManualCraneLeft_released()
 {
 	mLine->craneMoveH(0);
-	checkStartRect();
+	checkAreaStart();
 }
 
 void MainWindow::on_btnManualCraneRight_pressed()
@@ -63,7 +63,7 @@ void MainWindow::on_btnManualCraneRight_pressed()
 void MainWindow::on_btnManualCraneRight_released()
 {
 	mLine->craneMoveH(0);
-	checkStartRect();
+	checkAreaStart();
 }
 
 void MainWindow::on_btnManualCraneDown_pressed()
@@ -74,7 +74,7 @@ void MainWindow::on_btnManualCraneDown_pressed()
 void MainWindow::on_btnManualCraneDown_released()
 {
 	mLine->craneMoveV(0);
-	checkStartRect();
+	checkAreaStart();
 }
 
 void MainWindow::on_btnInsertProduction_clicked()

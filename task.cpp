@@ -1,8 +1,7 @@
 #include "task.h"
 #include "crane.h"
 #include "pool.h"
-
-#include "mainwindow.h"
+#include "logger.h"
 
 
 QString Task::mTypeNames[(int)Task::Type::Last] =
@@ -90,22 +89,40 @@ Task::Status Task::work(Task& lastTask)
 
 bool Task::check()
 {
+	if( !mCrane->params().mArea.contains(mPool->pos()) )
+	{
+		mError = Error::AutsideArea;
+		return false;
+	}
+
 	switch(mType)
 	{
 		case Type::Pick:
 			if( mCrane->package() )
+			{
+				mError = Error::CraneFull;
 				return false;
+			}
 			if( !mPool->package() )
+			{
+				mError = Error::PoolEmpty;
 				return false;
+			}
 		break;
 
 		case Type::Dropret:
 		case Type::Dropick:
 		case Type::Drop:
 			if( !mCrane->package() )
+			{
+				mError = Error::CraneEmpty;
 				return false;
+			}
 			if( mPool->package() )
+			{
+				mError = Error::PoolFull;
 				return false;
+			}
 		break;
 		default:
 			return false;

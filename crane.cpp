@@ -2,7 +2,7 @@
 #include "svg.h"
 #include "serial.h"
 #include "scenemarker.h"
-#include "mainwindow.h"
+#include "logger.h"
 #include "pool.h"
 #include "package.h"
 #include "arrow.h"
@@ -65,31 +65,53 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 	mVisualArrowH = new Arrow(scene, true, VISUAL_ARROW_PEN, (uchar)CraneIndex::Front == index? 1 : -1);
 	mVisualArrowV = new Arrow(scene, false, VISUAL_ARROW_PEN, 0);
 
+	// crate area
+	mArea = mScene->addRect(mParams.mArea);
+	QColor c = mColor;
+	c.setAlpha(30);
+	mArea->setBrush( QBrush(c, Qt::BDiagPattern) );
+	c.setAlpha(100);
+	mArea->setPen(c);
+
+	// create start area
+	QColor cRectIn, cRectOut, cName;
+	cRectIn = cRectOut = cName = mColor;
+	cRectIn.setAlpha(50);
+	cRectOut.setAlpha(100);
+	cName.setAlpha(150);
+	mAreaStart = mScene->addRect(mParams.mAreaStart, cRectOut, cRectIn);
+
+	mAreaStartText = mScene->addSimpleText(mName);
+	mAreaStartText->setPen(Qt::NoPen);
+	mAreaStartText->setBrush(cName);
+
+
 	showArea(false);
+	showAreaStart(false);
 	updateVisuals();
 }
 
-void Crane::setParams(const Crane::Params& p)
+void Crane::setParams(const Crane::Params& p, Serial* serial)
 {
 	mParams = p;
 
-	if( !mArea)
-	{
-		mArea = mScene->addRect(mParams.mArea);
-		QColor c = mColor;
-		c.setAlpha(30);
-		mArea->setBrush( c );
-		c.setAlpha(100);
-		mArea->setPen(c);
-	}
-	else
-		mArea->setRect(mParams.mArea);
+	// update area
+	mArea->setRect(mParams.mArea);
+
+	// update start rect
+	mAreaStart->setRect(mParams.mAreaStart);
+
+	QRectF r = mParams.mAreaStart;
+	QRectF rt = mAreaStartText->boundingRect();
+	mAreaStartText->setPos(r.topLeft().x() + (r.width() - rt.width()) * 0.5f, r.bottom() - rt.height());
+
+	if( serial->isOK())
+		sendParams(serial);
 }
 
 void Crane::showArea(bool isShow)
 {
-	if( mArea )
-		mArea->setVisible(isShow);
+	mArea->setVisible(isShow);
 }
 
 void Crane::sendParams(Serial* serial)
@@ -101,49 +123,23 @@ void Crane::sendParams(Serial* serial)
 }
 
 
-void Crane::initStartRect(QRectF r)
+
+void Crane::showAreaStart(bool is)
 {
-	if( mStartRect )
-		delete mStartRect;
-
-	QColor cRectIn, cRectOut, cName;
-	cRectIn = cRectOut = cName = mColor;
-	cRectIn.setAlpha(50);
-	cRectOut.setAlpha(100);
-	cName.setAlpha(150);
-
-
-	mStartRect = mScene->addRect(r, cRectOut, cRectIn);
-	mStartRectText = mScene->addSimpleText( mName );
-	mStartRect->hide();
-	mStartRectText->hide();
-
-
-	QRectF rt = mStartRectText->boundingRect();
-	mStartRectText->setPos(r.topLeft().x() + (r.width() - rt.width()) * 0.5f, r.bottom() - rt.height());
-	mStartRectText->setPen(Qt::NoPen);
-	mStartRectText->setBrush(cName);
-}
-
-void Crane::showStartRect(bool is)
-{
-	if( !mStartRect || !mStartRectText )
-		return;
-
 	if( is )
 	{
-		mStartRect->show();
-		mStartRectText->show();
+		mAreaStart->show();
+		mAreaStartText->show();
 	}else
 	{
-		mStartRect->hide();
-		mStartRectText->hide();
+		mAreaStart->hide();
+		mAreaStartText->hide();
 	}
 }
 
-bool Crane::checkStartRect()
+bool Crane::checkAreaStart()
 {
-	return mStartRect->rect().contains(rect());
+	return mAreaStart->rect().contains(rect());
 }
 
 
@@ -438,7 +434,7 @@ void Crane::taskNew(Task::Type t, Pool* p, uint msec1, uint msec2)
 	mTasks.append(task);
 
 	// update tasks in ui
-	gMainWindow->addTask(this, &task);
+	gLog.taskAdd(this, &task);
 
 	// start
 	if( 1 == mTasks.count() )
@@ -467,7 +463,7 @@ Task::Status Crane::taskNext()
 	// check for locking (other crane works with this pool)
 	if( mCurrentTask.pool()->isLocked() && !mCurrentTask.pool()->isLockedByCrane(this))
 	{
-		gMainWindow->msgError( QString("Вана %1 е заключена.").arg(mCurrentTask.pool()->index() + 1) );
+		gLog.error( QString("Вана %1 е заключена.").arg(mCurrentTask.pool()->index() + 1) );
 		return Task::Status::Error;
 	}
 
@@ -475,7 +471,7 @@ Task::Status Crane::taskNext()
 	mCurrentTask.pool()->lock(this);
 
 	// update tasks in ui
-	gMainWindow->onNextTask(this, &mCurrentTask);
+	gLog.taskNew(this, &mCurrentTask);
 
 	// show task on the crane
 	setVisualStatus(mCurrentTask.makeInfo(true));
@@ -490,7 +486,7 @@ void Crane::taskCancelCurrent(Serial* serial)
 	serial->sendCmd(Cmd::CraneStop);
 	if( mCurrentTask.isValid() )
 	{
-		gMainWindow->outputInfo(QString("Задача '%1' отказана!").arg(mCurrentTask.makeInfo()));
+		gLog.warning(QString("Задача '%1' отказана!").arg(mCurrentTask.makeInfo()));
 		mCurrentTask = Task();
 	}
 }

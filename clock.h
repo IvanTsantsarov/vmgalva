@@ -38,7 +38,6 @@ public:
 	uint elapsed(); // elapsed seconds
 	void stop();
 	void update();
-
 };
 
 #endif // CLOCK_H

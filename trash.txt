@@ -290,3 +290,10 @@ switch(status)
 }
 }else
 gMainWindow->ensureVisible(mCranes[i]->rect(), true);
+
+
+void Line::initCranesStartRect()
+{
+        mCranes[(uchar)CraneIndex::Front]->updateAreaStart();
+        mCranes[(uchar)CraneIndex::Back]->updateAreaStart();
+}

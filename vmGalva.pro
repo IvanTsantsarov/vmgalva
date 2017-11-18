@@ -45,7 +45,9 @@ SOURCES += \
     dialogpooltime.cpp \
     dialogpin.cpp \
     label.cpp \
-    dialogrootpass.cpp
+    dialogrootpass.cpp \
+    logger.cpp \
+    os.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -66,7 +68,10 @@ HEADERS += \
     dialogpooltime.h \
     dialogpin.h \
     label.h \
-    dialogrootpass.h
+    dialogrootpass.h \
+    logger.h \
+    os.h \
+    settings.h
 
 FORMS += \
         mainwindow.ui \

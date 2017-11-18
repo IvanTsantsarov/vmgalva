@@ -3,7 +3,8 @@
 
 #include "serial.h"
 #include "Controller/Arduino/defines.h"
-#include "mainwindow.h"
+#include "logger.h"
+#include "os.h"
 
 
 bool Serial::findCorrect()
@@ -11,8 +12,8 @@ bool Serial::findCorrect()
 	QList<QSerialPortInfo> ports = QSerialPortInfo::availablePorts();
 	foreach(QSerialPortInfo info, ports )
 	{
-		gMainWindow->setStatus(QString("Testing %1 port...").arg(info.portName()));
-		gMainWindow->chmod( QString("/dev/%1").arg(info.portName()), "0777" );
+		gLog.status(QString("Testing %1 port...").arg(info.portName()));
+		gOS.chmod( QString("/dev/%1").arg(info.portName()), "0777" );
 		mSerialPort.setPort(info);
 		mSerialPort.setBaudRate(BAUDRATE);
 		if( mSerialPort.open(QIODevice::ReadWrite))

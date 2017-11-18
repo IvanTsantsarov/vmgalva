@@ -30,6 +30,11 @@ public:
 
 		// horisontal approach of the crane's tool (hook) when picking or droping the package
 		float mApprH = 0.0f;
+
+		// from where automatic mode should start
+		QRectF mAreaStart;
+
+		uchar mPoolMin = 0, mPoolMax = 0;
 	};
 
 private:
@@ -82,8 +87,8 @@ private:
 
 	void taskNew(Task::Type t, Pool* p, uint msec1 = 0, uint msec2 = 0);
 
-	QGraphicsRectItem* mStartRect = nullptr;
-	QGraphicsSimpleTextItem* mStartRectText = nullptr;
+	QGraphicsRectItem* mAreaStart = nullptr;
+	QGraphicsSimpleTextItem* mAreaStartText = nullptr;
 	QGraphicsSimpleTextItem* mNameText = nullptr;
 
 	QGraphicsRectItem* mArea = nullptr;
@@ -98,11 +103,11 @@ public:
 	QString name(){ return mName; }
 	Params params(){ return mParams; }
 	Task currentTask(){ return mCurrentTask; }
-	void initStartRect(QRectF r);
-	void showStartRect(bool is);
-	bool checkStartRect();
+	void updateAreaStart();
+	void showAreaStart(bool is);
+	bool checkAreaStart();
 
-	void setParams(const Crane::Params& p);
+	void setParams(const Crane::Params& p, Serial* serial);
 	void showArea(bool isShow = true);
 	void sendParams(Serial* serial);
 
