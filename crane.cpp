@@ -69,7 +69,7 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 	mArea = mScene->addRect(mParams.mArea);
 	QColor c = mColor;
 	c.setAlpha(30);
-	mArea->setBrush( QBrush(c, Qt::BDiagPattern) );
+	mArea->setBrush( QBrush(c, ControlElement::index() ? Qt::BDiagPattern : Qt::FDiagPattern) );
 	c.setAlpha(100);
 	mArea->setPen(c);
 

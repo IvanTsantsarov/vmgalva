@@ -331,15 +331,6 @@ void MainWindow::onCraneSelection()
 		ui->groupBoxLineCrane->setTitle(c->name());
 		Crane::Params p = c->params();
 
-		for( uchar i = 0; i < CRANES_COUNT; i++)
-		{
-			mLine->crane((CraneIndex)i)->showArea(false);
-			mLine->crane((CraneIndex)i)->showAreaStart(false);
-		}
-
-		c->showArea(true);
-		c->showAreaStart(true);
-
 		// load crane
 		ui->spinLineCraneHorizMin->setValue( p.mArea.left() );
 		ui->spinLineCraneHorizMax->setValue( p.mArea.right() );

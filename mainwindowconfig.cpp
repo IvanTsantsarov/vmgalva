@@ -103,7 +103,11 @@ void MainWindow::on_tabWidget_currentChanged(int tab)
 			mLine->crane((CraneIndex)i)->showArea(false);
 	}else
 	{
-		mLine->craneSelected()->showArea(true);
+		for( uchar i = 0; i < CRANES_COUNT; i++)
+		{
+			mLine->crane((CraneIndex)i)->showArea(true);
+			mLine->crane((CraneIndex)i)->showAreaStart(true);
+		}
 	}
 }
 
