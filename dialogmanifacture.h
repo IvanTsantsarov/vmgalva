@@ -1,0 +1,33 @@
+#ifndef DIALOGMANIFACTURE_H
+#define DIALOGMANIFACTURE_H
+
+#include <QDialog>
+
+namespace Ui {
+class DialogManifacture;
+}
+
+class DialogManifacture : public QDialog
+{
+	Q_OBJECT
+
+	bool mResult;
+public:
+	explicit DialogManifacture(QWidget *parent = 0);
+	~DialogManifacture();
+
+	bool select();
+	QString name();
+	bool isNew();
+
+private slots:
+	void on_buttonBox_accepted();
+
+	void on_checkNew_toggled(bool checked);
+
+private:
+	Ui::DialogManifacture *ui;
+
+};
+
+#endif // DIALOGMANIFACTURE_H

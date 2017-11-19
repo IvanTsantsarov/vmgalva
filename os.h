@@ -11,8 +11,11 @@ public:
 
 	void init();
 	void setSuPassword(const QString& pass){ mSuPass = pass; }
-	bool runRootShellCmd(QString cmd);
+	bool runShellCmd(QString cmd, bool isRoot = false, QString* out = nullptr);
 	void chmod(QString path, QString mode);
+	bool shuthdown();
+	bool restart();
+
 };
 
 extern OS gOS;

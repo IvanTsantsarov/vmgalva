@@ -58,6 +58,8 @@ MainWindow::MainWindow(QWidget *parent) :
 	setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 	// showFullScreen();
 	setGeometry(0, 0, WINDOW_SIZE_X, WINDOW_SIZE_Y);
+	setMinimumSize( QSize(WINDOW_SIZE_X, WINDOW_SIZE_Y) );
+	setMaximumSize( QSize(WINDOW_SIZE_X, WINDOW_SIZE_Y) );
 
 	QSettings s(SETTINGS_LINE_PATH);
 	float w = s.value("line/length").toInt();
@@ -208,13 +210,19 @@ void MainWindow::setMarker(QPoint p, bool stayOnScreen)
 		mMarker->update(p, ui->viewScene);
 }
 
-void MainWindow::msgInternal(const QString& msg, QColor textColor, const QString& icon)
+void MainWindow::msgInternal(const QString& msg, QColor textColor, const QString& icon, bool isScreenMsg)
 {
+	output(msg, textColor);
+
+	if( !isScreenMsg)
+		return;
+
 	mMessageLabel->setIcon(icon);
 	mMessageTime = msec() + MESSAGE_TIMEOUT_PER_CHAR * msg.length();
 	mMessageLabel->setBrushText(textColor);
 	mMessageLabel->setPenBack(textColor);
 	mMessageLabel->setText(msg);
+
 
 	QRect ri = mMessageLabel->screenRect();
 	QRect re = rect();
@@ -222,24 +230,24 @@ void MainWindow::msgInternal(const QString& msg, QColor textColor, const QString
 	mMessageLabel->setScreenPos( QPoint((re.width() - ri.width())*0.5f, ( re.height() - ri.height())*0.5f) );
 	mMessageLabel->setOpacity();
 	mMessageLabel->show();
-	output(msg, textColor);
+
 }
 
-void MainWindow::msgInfo(const QString& msg)
+void MainWindow::msgInfo(const QString& msg, bool isScreenMsg)
 {
-	msgInternal(msg, COLOR_INFO, ":/res/icon_info.svg");
+	msgInternal(msg, COLOR_INFO, ":/res/icon_info.svg", isScreenMsg);
 	// QMessageBox::information(this, title.isEmpty() ? "Информация" : title, msg, "Разбрах");
 }
 
-void MainWindow::msgError(const QString& msg)
+void MainWindow::msgError(const QString& msg, bool isScreenMsg)
 {
-	msgInternal(msg, COLOR_ERROR, ":/res/icon_error.svg");
+	msgInternal(msg, COLOR_ERROR, ":/res/icon_error.svg", isScreenMsg);
 	// QMessageBox::critical(this, title.isEmpty() ? "Грешка!" : title, msg, "Разбрах");
 }
 
-void MainWindow::msgWarning(const QString& msg)
+void MainWindow::msgWarning(const QString& msg, bool isScreenMsg)
 {
-	msgInternal(msg, COLOR_WARNING, ":/res/icon_warning.svg");
+	msgInternal(msg, COLOR_WARNING, ":/res/icon_warning.svg", isScreenMsg);
 	// QMessageBox::warning(this, title.isEmpty() ? "Внимание!" : title, msg, "Разбрах" );
 }
 
@@ -465,7 +473,7 @@ void MainWindow::onPower()
 	if( !msgQuestion("Изключване на пулта за управление?"))
 		return;
 
-	if( gOS.runRootShellCmd("shutdown -P now"))
+	if( gOS.shuthdown() )
 		msgInfo("Изключване...");
 }
 
@@ -598,3 +606,13 @@ void MainWindow::closeEvent(QCloseEvent * event)
 }
 
 
+
+void MainWindow::on_btnShowCraneFront_clicked()
+{
+	ensureVisible(mLine->crane(CraneIndex::Front)->rect());
+}
+
+void MainWindow::on_btnShowCraneBack_clicked()
+{
+	ensureVisible(mLine->crane(CraneIndex::Back)->rect());
+}

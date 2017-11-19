@@ -47,7 +47,9 @@ SOURCES += \
     label.cpp \
     dialogrootpass.cpp \
     logger.cpp \
-    os.cpp
+    os.cpp \
+    dialogmanifacture.cpp \
+    manifacture.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -71,13 +73,16 @@ HEADERS += \
     dialogrootpass.h \
     logger.h \
     os.h \
-    settings.h
+    settings.h \
+    dialogmanifacture.h \
+    manifacture.h
 
 FORMS += \
         mainwindow.ui \
     dialogpooltime.ui \
     dialogpin.ui \
-    dialogrootpass.ui
+    dialogrootpass.ui \
+    dialogmanifacture.ui
 
 RESOURCES += \
     res.qrc

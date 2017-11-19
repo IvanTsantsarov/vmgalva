@@ -1,0 +1,60 @@
+#include <QPushButton>
+#include <QMessageBox>
+
+#include "manifacture.h"
+#include "dialogmanifacture.h"
+#include "ui_dialogmanifacture.h"
+
+
+DialogManifacture::DialogManifacture(QWidget *parent) :
+	QDialog(parent),
+	ui(new Ui::DialogManifacture)
+{
+	ui->setupUi(this);
+
+	ui->buttonBox->button(QDialogButtonBox::Cancel)->setText("Отказ");
+	ui->buttonBox->button(QDialogButtonBox::Open)->setText("Избери");
+}
+
+DialogManifacture::~DialogManifacture()
+{
+	delete ui;
+}
+
+bool DialogManifacture::select()
+{
+	mResult = false;
+	QStringList all = Manifacture::files();
+
+	ui->combo->clear();
+	foreach(QString file, all)
+		ui->combo->addItem(file);
+
+	setWindowTitle("Изберете производство");
+	exec();
+	return mResult;
+}
+
+QString DialogManifacture::name()
+{
+	return ui->combo->currentText();
+}
+
+bool DialogManifacture::isNew()
+{
+	return ui->checkNew->isChecked();
+}
+
+void DialogManifacture::on_buttonBox_accepted()
+{
+	mResult = true;
+}
+
+void DialogManifacture::on_checkNew_toggled(bool checked)
+{
+	ui->combo->setEditable(checked);
+	if( checked )
+		ui->combo->clearEditText();
+	else
+		ui->combo->setCurrentIndex(0);
+}

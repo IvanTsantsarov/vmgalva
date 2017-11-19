@@ -3,10 +3,15 @@
 
 #include <QSettings>
 
-#define SETTINGS_DIR "settings/"
-#define SETTINGS_LINE_FILE "line.ini"
+#define APPLICATION_NAME "vmGalva"
+#define APPLICATION_VERSION "1.0"
+
+#define SETTINGS_DIR APPLICATION_NAME "/"
+#define SETTINGS_LINE_FILE "line"
 #define SETTINGS_LINE_PATH SETTINGS_DIR SETTINGS_LINE_FILE
 
-#define SETTINGS_MANIF_EXT ".ini"
+#define SETTINGS_MANIF_DIR SETTINGS_DIR "manif"
+
+
 
 #endif // SETTINGS_H

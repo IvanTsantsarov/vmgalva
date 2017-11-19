@@ -12,10 +12,6 @@
 #include <QSplashScreen>
 
 
-#define APPLICATION_NAME "vmGalva"
-#define APPLICATION_VERSION "1.0"
-
-
 namespace Ui {
 class MainWindow;
 }
@@ -29,6 +25,7 @@ class Task;
 class SceneMarker;
 class Label;
 class ControlElement;
+class Manifacture;
 
 class SceneView : public QGraphicsView
 {
@@ -88,6 +85,8 @@ class MainWindow : public QMainWindow
 	void onPoolSelection();
 	void onCraneSelection();
 
+	Manifacture* mManif = nullptr;
+
 protected:
 	bool event(QEvent *e);
 
@@ -108,10 +107,10 @@ public:
 	void setStatus(QString str, int msec = 3000);
 	void setMarker(QPoint p, bool stayOnScreen = false);
 
-	void msgInternal(const QString& msg, QColor textColor, const QString& icon);
-	void msgInfo(const QString& msg);
-	void msgError(const QString& msg);
-	void msgWarning(const QString& msg);
+	void msgInternal(const QString& msg, QColor textColor, const QString& icon, bool isScreenMsg = true);
+	void msgInfo(const QString& msg, bool isScreenMsg = true);
+	void msgError(const QString& msg, bool isScreenMsg = true);
+	void msgWarning(const QString& msg, bool isScreenMsg = true);
 	bool msgQuestion(const QString& msg);
 	uint msec(); // miliseconds since start of the software
 
@@ -159,11 +158,6 @@ private slots:
 	void on_btnLinePoolStore_clicked();
 
 	//////////////////////////////////////////////////////// Manifacturing
-	void on_comboManifName_activated(const QString &arg1);
-
-	void on_btnManifSave_clicked();
-
-	void on_btnManifPoolSave_clicked();
 
 	void on_btnManualCraneUp_pressed();
 
@@ -248,6 +242,26 @@ private slots:
 	void on_btnManualCraneDropick_clicked();
 
 	void on_btnLineCraneSave_clicked();
+
+	void on_btnShowCraneFront_clicked();
+
+	void on_btnShowCraneBack_clicked();
+
+	void on_btnManifSelect_clicked();
+
+	void on_radioConfigMainExactPool_toggled(bool checked);
+
+	void on_radioConfigMainNextFreePool_toggled(bool checked);
+
+	void on_radioConfigMainPrevFreePool_toggled(bool checked);
+
+	void on_btnConfigStepAdd_clicked();
+
+	void on_btnConfigStepRemove_clicked();
+
+	void on_btnManifStepSave_clicked();
+
+	void on_btnManifSave_clicked();
 
 private:
 	Ui::MainWindow *ui;

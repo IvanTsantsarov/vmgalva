@@ -1,0 +1,115 @@
+#include <QDir>
+#include <QStandardPaths>
+
+#include "manifacture.h"
+
+
+Manifacture::Manifacture()
+{
+
+}
+
+
+
+void Manifacture::Step::save(QSettings& s, uint index)
+{
+	s.setValue(QString("%1/type").arg(index), (int)mType);
+	s.setValue(QString("%1/op").arg(index), (int)mOperation);
+	s.setValue(QString("%1/pool").arg(index), (int)mPool);
+	s.setValue(QString("%1/sec").arg(index), (int)mSeconds);
+}
+
+bool Manifacture::save()
+{
+	if( mName.isEmpty())
+		return false;
+
+	if( mSteps.count() < 1 )
+		return false;
+
+	QSettings s(SETTINGS_MANIF_DIR, mName);
+	s.setValue("count", mSteps.count());
+
+	for( uint i = 0; i < (uint)mSteps.count(); i ++ )
+		mSteps[i].save(s, i);
+
+	return true;
+}
+
+
+
+Manifacture::Step Manifacture::Step::load(QSettings& s, uint index)
+{
+	Step step(
+		(Step::Type)s.value(QString("%1/type").arg(index)).toInt(),
+		(Pool::Operation)s.value(QString("%1/op").arg(index)).toInt(),
+		(uchar)s.value(QString("%1/pool").arg(index)).toInt(),
+		(uint)s.value(QString("%1/sec").arg(index)).toInt() );
+
+		return step;
+}
+
+bool Manifacture::load(const QString& name)
+{
+	mName = name;
+
+	QSettings s(SETTINGS_MANIF_DIR, name);
+	uint count = s.value("count").toInt();
+	if( !count)
+		return false;
+
+	mSteps.clear();
+	mSteps.reserve(count);
+
+	for( uint i = 0; i < count; i ++ )
+		mSteps.append(Step::load(s, i));
+
+	return true;
+}
+
+Manifacture::Step Manifacture::current()
+{
+	if( (mSteps.count() < 1) || (mSteps.count() <= mCurrentStep) )
+		return Step();
+	return mSteps[mCurrentStep];
+}
+
+
+bool Manifacture::makeStep()
+{
+	if( (mSteps.count() < 1) || (mSteps.count() <= mCurrentStep) )
+		return false;
+
+	mCurrentStep ++;
+
+	if( mSteps.count() <= mCurrentStep )
+		return false;
+
+	return true;
+}
+
+bool Manifacture::removeLast()
+{
+	if( mSteps.count() < 1)
+		return false;
+	mSteps.removeLast();
+	return true;
+}
+
+QStringList Manifacture::files()
+{
+	QString path = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
+	path.append("/").append(SETTINGS_DIR).append("/").append(SETTINGS_MANIF_DIR);
+
+	QDir dir(path);
+
+	QStringList filter;
+	filter.append("*.*");
+	QFileInfoList list = dir.entryInfoList(filter);
+	QStringList result;
+	foreach (QFileInfo fi, list)
+		result.append(fi.baseName());
+
+	return result;
+}
+

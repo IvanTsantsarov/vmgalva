@@ -9,20 +9,20 @@ Logger::Logger()
 
 }
 
-bool Logger::error(const QString& txt)
+bool Logger::error(const QString& txt, bool isScreenMsg)
 {
-	gMainWindow->msgError(txt);
+	gMainWindow->msgError(txt, isScreenMsg);
 	return false;
 }
 
-void Logger::warning(const QString& txt)
+void Logger::warning(const QString& txt, bool isScreenMsg)
 {
-	gMainWindow->msgWarning(txt);
+	gMainWindow->msgWarning(txt, isScreenMsg);
 }
 
-void Logger::info(const QString& txt)
+void Logger::info(const QString& txt, bool isScreenMsg)
 {
-	gMainWindow->msgInfo(txt);
+	gMainWindow->msgInfo(txt, isScreenMsg);
 }
 
 unsigned int Logger::msec()

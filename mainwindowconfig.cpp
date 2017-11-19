@@ -7,10 +7,17 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
+#include "manifacture.h"
+#include "dialogmanifacture.h"
+
+
+
 
 #include "task.h"
 void MainWindow::setupConfigTab()
 {
+	mManif = new Manifacture;
+
 	ui->groupBoxLine->setVisible(false);
 	ui->groupBoxManif->setVisible(false);
 	ui->groupBoxSecurity->setVisible(false);
@@ -54,7 +61,8 @@ void MainWindow::setupConfigTab()
 	for( int i = (int)Pool::Operation::None; i < (int)Pool::Operation::Last; i ++ )
 	{
 		QString str = Pool::mOperationNames[i];
-		ui->comboLinePoolOp->addItem(str);
+		ui->comboLinePoolOp->addItem(str, i);
+		ui->comboManifPoolOperation->addItem(str, i);
 	}
 
 	QRegExp re("[0-9][0-9][0-9][0-9]");
@@ -68,6 +76,14 @@ void MainWindow::setupConfigTab()
 	ui->editPinUnlockNew->setEchoMode(QLineEdit::Password);
 	ui->editPinConfigCurrrent->setEchoMode(QLineEdit::Password);
 	ui->editPinConfigNew->setEchoMode(QLineEdit::Password);
+
+	ui->comboManifPoolOperation->setVisible(false);
+	ui->groupBoxManifStep->setEnabled(false);
+	ui->groupBoxManifSteps->setEnabled(false);
+
+	ui->tableConfigManifSteps->setColumnCount(2);
+	ui->tableConfigManifSteps->setHorizontalHeaderItem(0, new QTableWidgetItem("Операция"));
+	ui->tableConfigManifSteps->setHorizontalHeaderItem(1, new QTableWidgetItem("Престой"));
 }
 
 
@@ -100,7 +116,10 @@ void MainWindow::on_tabWidget_currentChanged(int tab)
 	if( !tab )
 	{
 		for( uchar i = 0; i < CRANES_COUNT; i++)
+		{
 			mLine->crane((CraneIndex)i)->showArea(false);
+			mLine->crane((CraneIndex)i)->showAreaStart(false);
+		}
 	}else
 	{
 		for( uchar i = 0; i < CRANES_COUNT; i++)
@@ -118,6 +137,8 @@ void MainWindow::on_radioConfigModeManif_toggled(bool checked)
 {
 	if( checked )
 	{
+		ui->spinManifPoolIndex->setMaximum(mLine->poolsCount());
+
 		ui->groupBoxManif->setVisible(true);
 		ui->groupBoxLine->setVisible(false);
 		ui->groupBoxSecurity->setVisible(false);
@@ -266,22 +287,145 @@ void MainWindow::on_btnLinePoolStore_clicked()
 	}
 }
 
-////////////////////////////// MANIF
+////////////////////////////////////////////////////////////// MANIFACTURE
 
-void MainWindow::on_comboManifName_activated(const QString &arg1)
+void MainWindow::on_btnManifSelect_clicked()
 {
+	DialogManifacture d;
+	if( !d.select() )
+		return;
 
+	while( d.isNew() && d.name().isEmpty() )
+	{
+		msgError( "Липсва име на производството");
+		if( !d.select() )
+			return;
+	};
+
+	if( d.isNew() )
+	{
+		mManif->create(d.name());
+		msgInfo( QString("Производството '%1' създадено").arg(mManif->name()) );
+	}else
+	{
+		if( !mManif->load(d.name()) )
+			msgError("Грешка при зареждането на производството!");
+		else
+			msgInfo( QString("Производството '%1' заредено (%2 стъпки)").arg(d.name()).arg(mManif->count()) );
+	}
+
+	ui->groupBoxManif->setTitle(mManif->name());
+	ui->groupBoxManifStep->setEnabled(true);
+	ui->groupBoxManifSteps->setEnabled(true);
+}
+
+void MainWindow::on_radioConfigMainExactPool_toggled(bool checked)
+{
+	if( !checked)
+		return;
+	ui->comboManifPoolOperation->hide();
+	ui->spinManifPoolIndex->show();
+	ui->labelManifStepName->setText("Вана:");
+}
+
+void MainWindow::on_radioConfigMainNextFreePool_toggled(bool checked)
+{
+	if( !checked)
+		return;
+	ui->comboManifPoolOperation->show();
+	ui->spinManifPoolIndex->hide();
+	ui->labelManifStepName->setText("Операция:");
+}
+
+void MainWindow::on_radioConfigMainPrevFreePool_toggled(bool checked)
+{
+	if( !checked)
+		return;
+	ui->comboManifPoolOperation->show();
+	ui->spinManifPoolIndex->hide();
+	ui->labelManifStepName->setText("Операция:");
 }
 
 void MainWindow::on_btnManifSave_clicked()
 {
+	if( mManif->name().isEmpty())
+	{
+		msgError("Няма избрано производство!");
+		return;
+	}
 
+	if( mManif->count() < 1)
+	{
+		msgError("Няма въведени стъпки в производството!");
+		return;
+	}
+
+	mManif->save();
 }
 
-void MainWindow::on_btnManifPoolSave_clicked()
+
+void MainWindow::on_btnConfigStepAdd_clicked()
 {
+	int row = mManif->count();
+	ui->tableConfigManifSteps->insertRow(row);
 
+	// create items
+	ui->tableConfigManifSteps->setItem(row, 0, new QTableWidgetItem("<празно>") );
+	ui->tableConfigManifSteps->setItem(row, 1, new QTableWidgetItem("<празно>") );
 }
+
+void MainWindow::on_btnManifStepSave_clicked()
+{
+	QTime tm = ui->timeManifPoolDuration->time();
+	if( !tm.second() && !tm.minute() )
+	{
+		msgError("Не е зададено време за престой!");
+		return;
+	}
+
+	if( !ui->tableConfigManifSteps->currentItem())
+	{
+		msgError("Не е селектирана стъпка!");
+		return;
+	}
+
+
+	Manifacture::Step::Type type = Manifacture::Step::Type::None;
+	if( ui->radioConfigMainExactPool->isChecked())
+		type = Manifacture::Step::Type::Exact;
+	else
+	if( ui->radioConfigMainNextFreePool->isChecked())
+		type = Manifacture::Step::Type::NextFree;
+	else
+	if( ui->radioConfigMainPrevFreePool->isChecked())
+		type = Manifacture::Step::Type::PrevFree;
+
+	Pool::Operation op = (Pool::Operation)ui->comboManifPoolOperation->currentIndex();
+
+	mManif->add( Manifacture::Step( type,
+									op,
+									ui->spinManifPoolIndex->value()-1,
+									tm.second() + tm.minute() * 60) );
+
+	// fill table
+	int row = ui->tableConfigManifSteps->currentItem()->row();
+	ui->tableConfigManifSteps->item(row, 0)->setText(Pool::operationString(op));
+	ui->tableConfigManifSteps->item(row, 1)->setText(tm.toString("mm:ss"));
+}
+
+
+void MainWindow::on_btnConfigStepRemove_clicked()
+{
+	if( mManif->count() < 1)
+	{
+		msgError("Няма въведени стъпки!");
+		return;
+	}
+
+	mManif->removeLast();
+	ui->tableConfigManifSteps->setRowCount(mManif->count());
+}
+
 
 
 ////////////////////////////////// SECURITY
@@ -303,7 +447,7 @@ void MainWindow::on_btnPinUnlockSave_clicked()
 
 void MainWindow::on_btnPinConfigSave_clicked()
 {
-	if( ui->editPinConfigCurrrent->text() != mPinControl )
+	if( ui->editPinConfigCurrrent->text() != mPinConfig )
 	{
 		msgError("Текущият конфигураторски пин не съвпада!");
 		return;
