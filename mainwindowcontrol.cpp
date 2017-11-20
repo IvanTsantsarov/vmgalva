@@ -5,6 +5,7 @@
 #include "label.h"
 #include "mainwindow.h"
 #include "dialogpooltime.h"
+#include "dialogmanifacture.h"
 #include "ui_mainwindow.h"
 
 
@@ -15,6 +16,8 @@ void MainWindow::setupControlTab()
 	ui->groupBoxControlManual->setVisible(true);
 
 	ui->radioControlModeManual->setVisible(true);
+
+	mDlgManifacture = new DialogManifacture(this);
 }
 
 void MainWindow::checkAreaStart()
@@ -79,7 +82,10 @@ void MainWindow::on_btnManualCraneDown_released()
 
 void MainWindow::on_btnInsertProduction_clicked()
 {
-	if( mLine->addPackage(0) < 0 )
+	if( !mDlgManifacture->select(false))
+		return;
+
+	if( mLine->addPackage(0, mDlgManifacture->name()) < 0 )
 		msgError("Грешка при зареждане на продукция! Свободна ли е ваната за зареждане?");
 }
 
@@ -227,7 +233,7 @@ void MainWindow::on_btnManualAddPackage_clicked()
 
 	DialogPoolTime d(mSelectedPool->index(), this);
 	d.exec();
-	mLine->addPackage(mSelectedPool->index(), d.sec());
+	mLine->addPackage(mSelectedPool->index(), "", d.sec()); /// TODO!! Manual production
 }
 
 void MainWindow::on_btnManualRemovePackage_clicked()
@@ -250,7 +256,7 @@ void MainWindow::on_btnManualRemovePackage_clicked()
 
 void MainWindow::on_btnManualLoadCrane_clicked()
 {
-	mLine->addPackage(-1);
+	mLine->addPackage(-1, ""); /// TODO: set manual manifacture
 }
 
 

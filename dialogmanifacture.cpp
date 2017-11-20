@@ -21,8 +21,10 @@ DialogManifacture::~DialogManifacture()
 	delete ui;
 }
 
-bool DialogManifacture::select()
+bool DialogManifacture::select(bool isNew )
 {
+	ui->checkNew->setVisible(isNew);
+
 	mResult = false;
 	QStringList all = Manifacture::files();
 

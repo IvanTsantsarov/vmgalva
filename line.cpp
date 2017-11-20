@@ -7,6 +7,7 @@
 #include "logger.h"
 #include "serial.h"
 #include "pool.h"
+#include "manifacture.h"
 
 #define PRODUCTION_RPM 6
 
@@ -72,8 +73,11 @@ int Line::addPool(uint op, float distance)
 	return mPools.size()-1;
 }
 
-int Line::addPackage(int poolIndex, uint initialSeconds)
+int Line::addPackage(int poolIndex, const QString& manifacture, uint initialSeconds)
 {
+	Manifacture* manifactureObject = new Manifacture();
+	manifactureObject->load(manifacture);
+
 	if( poolIndex < 0 )
 	{
 		if( !mCrane)
@@ -82,7 +86,7 @@ int Line::addPackage(int poolIndex, uint initialSeconds)
 		if( mCrane->package())
 			return -1;
 
-		Package* package = new Package(mCrane->pos(), mScene);
+		Package* package = new Package(mCrane->pos(), mScene, manifactureObject);
 		mCrane->attach(package);
 		return -1;
 	}
@@ -94,7 +98,7 @@ int Line::addPackage(int poolIndex, uint initialSeconds)
 	if(p->package())
 		return -1;
 
-	Package* package = new Package(p->center(), mScene);
+	Package* package = new Package(p->center(), mScene, manifactureObject);
 	mPackages.append(package);
 	p->dropPackage(package, initialSeconds);
 	return mIndexPackage ++;

@@ -71,7 +71,7 @@ public:
 	bool isGame(){ return Mode::Game == mMode; }
 
 	int addPool(uint op, float distance = -1.0f);
-	int addPackage(int poolIndex, uint initialSeconds = 0); // if poolIndex < 0 -> load crane
+	int addPackage(int poolIndex, const QString& manifacture, uint initialSeconds = 0); // if poolIndex < 0 -> load crane
 	bool removePackage(int poolIndex = -1);
 
 	bool removePool(uint index);

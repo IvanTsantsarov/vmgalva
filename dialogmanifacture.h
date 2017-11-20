@@ -16,7 +16,7 @@ public:
 	explicit DialogManifacture(QWidget *parent = 0);
 	~DialogManifacture();
 
-	bool select();
+	bool select(bool isNew = true);
 	QString name();
 	bool isNew();
 

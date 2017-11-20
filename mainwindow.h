@@ -27,6 +27,7 @@ class SceneMarker;
 class Label;
 class ControlElement;
 class Manifacture;
+class DialogManifacture;
 
 class SceneView : public QGraphicsView
 {
@@ -87,6 +88,7 @@ class MainWindow : public QMainWindow
 	void onCraneSelection();
 
 	Manifacture* mManif = nullptr;
+	DialogManifacture* mDlgManifacture = nullptr;
 
 protected:
 	bool event(QEvent *e);

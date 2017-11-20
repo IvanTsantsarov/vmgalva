@@ -304,8 +304,13 @@ void MainWindow::on_btnManifSelect_clicked()
 			return;
 	};
 
+
+	ui->tableConfigManifSteps->clear();
+	ui->tableConfigManifSteps->setRowCount(0);
+
 	if( d.isNew() )
 	{
+		ui->tableConfigManifSteps->clear();
 		mManif->create(d.name());
 		msgInfo( QString("Производството '%1' създадено").arg(mManif->name()) );
 	}else
@@ -316,7 +321,6 @@ void MainWindow::on_btnManifSelect_clicked()
 		{
 			msgInfo( QString("Производството '%1' заредено (%2 стъпки)").arg(d.name()).arg(mManif->count()) );
 
-			ui->tableConfigManifSteps->clear();
 			ui->tableConfigManifSteps->setRowCount(mManif->count());
 			for( uint i = 0; i < mManif->count(); i ++)
 			{
