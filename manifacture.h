@@ -2,6 +2,7 @@
 #define MANIFACTURE_H
 
 #include <QVector>
+#include <QTime>
 #include "pool.h"
 #include "settings.h"
 
@@ -37,10 +38,13 @@ public:
 		static Step load(QSettings& s, uint index);
 
 		bool isValid(){ return mType != Type::None; }
-		uint seconds(){ return mSeconds; }
+
 		Type type(){ return mType; }
-		uchar pool(){ return mPool; }
 		Pool::Operation operation(){ return mOperation; }
+		uchar pool(){ return mPool; }
+		uint seconds(){ return mSeconds; }
+		QTime toTime();
+
 	};
 
 private:
@@ -58,10 +62,12 @@ public:
 
 	Step current();
 	bool makeStep();
-	void add(Step step)	{ mSteps.append(step); }
+	void add(Step step, int before = -1);
 	uint count() { return mSteps.count(); }
 	bool removeLast();
 
+	Step& at(const uint index);
+	Step& operator[](const uint index){ return at(index); }
 
 	static QStringList files();
 };

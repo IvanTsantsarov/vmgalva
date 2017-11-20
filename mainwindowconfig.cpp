@@ -84,6 +84,8 @@ void MainWindow::setupConfigTab()
 	ui->tableConfigManifSteps->setColumnCount(2);
 	ui->tableConfigManifSteps->setHorizontalHeaderItem(0, new QTableWidgetItem("Операция"));
 	ui->tableConfigManifSteps->setHorizontalHeaderItem(1, new QTableWidgetItem("Престой"));
+	ui->tableConfigManifSteps->horizontalHeader()->setStretchLastSection(true);
+
 }
 
 
@@ -311,7 +313,18 @@ void MainWindow::on_btnManifSelect_clicked()
 		if( !mManif->load(d.name()) )
 			msgError("Грешка при зареждането на производството!");
 		else
+		{
 			msgInfo( QString("Производството '%1' заредено (%2 стъпки)").arg(d.name()).arg(mManif->count()) );
+
+			ui->tableConfigManifSteps->clear();
+			ui->tableConfigManifSteps->setRowCount(mManif->count());
+			for( uint i = 0; i < mManif->count(); i ++)
+			{
+				Manifacture::Step s = mManif->at(i);
+				ui->tableConfigManifSteps->setItem( i, 0, new QTableWidgetItem(Pool::operationString(s.operation())) );
+				ui->tableConfigManifSteps->setItem( i, 1, new QTableWidgetItem(s.toTime().toString("mm:ss")) );
+			}
+		}
 	}
 
 	ui->groupBoxManif->setTitle(mManif->name());
@@ -334,7 +347,7 @@ void MainWindow::on_radioConfigMainNextFreePool_toggled(bool checked)
 		return;
 	ui->comboManifPoolOperation->show();
 	ui->spinManifPoolIndex->hide();
-	ui->labelManifStepName->setText("Операция:");
+	ui->labelManifStepName->setText("Опер.");
 }
 
 void MainWindow::on_radioConfigMainPrevFreePool_toggled(bool checked)
@@ -360,7 +373,13 @@ void MainWindow::on_btnManifSave_clicked()
 		return;
 	}
 
-	mManif->save();
+	if( !mManif->save() )
+	{
+		msgError(QString("Възникна грешка при запазване на производство '%1'!").arg(mManif->name()));
+		return;
+	}
+
+	msgInfo(QString("Производство %1 запазено успешно!").arg(mManif->name()));
 }
 
 
@@ -369,10 +388,27 @@ void MainWindow::on_btnConfigStepAdd_clicked()
 	int row = mManif->count();
 	ui->tableConfigManifSteps->insertRow(row);
 
+	mManif->add( Manifacture::Step() );
+
 	// create items
 	ui->tableConfigManifSteps->setItem(row, 0, new QTableWidgetItem("<празно>") );
 	ui->tableConfigManifSteps->setItem(row, 1, new QTableWidgetItem("<празно>") );
+	ui->tableConfigManifSteps->selectRow(row);
 }
+
+void MainWindow::on_btnConfigStepInsert_clicked()
+{
+	QList<QTableWidgetItem *> list = ui->tableConfigManifSteps->selectedItems();
+	int row = list.count() ? list.first()->row() : mManif->count();
+	ui->tableConfigManifSteps->insertRow(row);
+	mManif->add( Manifacture::Step(), row );
+
+	// create items
+	ui->tableConfigManifSteps->setItem(row, 0, new QTableWidgetItem("<празно>") );
+	ui->tableConfigManifSteps->setItem(row, 1, new QTableWidgetItem("<празно>") );
+	ui->tableConfigManifSteps->selectRow(row);
+}
+
 
 void MainWindow::on_btnManifStepSave_clicked()
 {
@@ -383,7 +419,9 @@ void MainWindow::on_btnManifStepSave_clicked()
 		return;
 	}
 
-	if( !ui->tableConfigManifSteps->currentItem())
+	QList<QTableWidgetItem *> list = ui->tableConfigManifSteps->selectedItems();
+
+	if( !list.count())
 	{
 		msgError("Не е селектирана стъпка!");
 		return;
@@ -402,13 +440,13 @@ void MainWindow::on_btnManifStepSave_clicked()
 
 	Pool::Operation op = (Pool::Operation)ui->comboManifPoolOperation->currentIndex();
 
-	mManif->add( Manifacture::Step( type,
+	int row = list.first()->row();
+	mManif->at(row) = Manifacture::Step( type,
 									op,
 									ui->spinManifPoolIndex->value()-1,
-									tm.second() + tm.minute() * 60) );
+									tm.second() + tm.minute() * 60);
 
 	// fill table
-	int row = ui->tableConfigManifSteps->currentItem()->row();
 	ui->tableConfigManifSteps->item(row, 0)->setText(Pool::operationString(op));
 	ui->tableConfigManifSteps->item(row, 1)->setText(tm.toString("mm:ss"));
 }
@@ -424,6 +462,32 @@ void MainWindow::on_btnConfigStepRemove_clicked()
 
 	mManif->removeLast();
 	ui->tableConfigManifSteps->setRowCount(mManif->count());
+}
+
+
+void MainWindow::on_tableConfigManifSteps_itemSelectionChanged()
+{
+	int row = ui->tableConfigManifSteps->selectedItems().first()->row();
+	Manifacture::Step step = mManif->at(row);
+
+	switch( step.type() )
+	{
+		case Manifacture::Step::Type::Exact:
+			ui->radioConfigMainExactPool->setChecked(true);
+			ui->spinManifPoolIndex->setValue(step.pool() + 1);
+		break;
+		case Manifacture::Step::Type::NextFree:
+			ui->radioConfigMainNextFreePool->setChecked(true);
+			ui->comboManifPoolOperation->setCurrentIndex((uint)step.operation());
+		break;
+		case Manifacture::Step::Type::PrevFree:
+			ui->radioConfigMainPrevFreePool->setChecked(true);
+			ui->comboManifPoolOperation->setCurrentIndex((uint)step.operation());
+		break;
+	}
+
+
+	ui->timeManifPoolDuration->setTime(step.toTime());
 }
 
 

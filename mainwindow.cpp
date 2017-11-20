@@ -315,6 +315,9 @@ void MainWindow::onPoolSelection()
 		ui->spinLinePoolDist->setValue( mSelectedPool->distance() );
 		ui->comboLinePoolOp->setCurrentIndex( (int)mSelectedPool->operation() );
 		ui->groupBoxLinePool->setTitle( QString("Вана %1").arg(mSelectedPool->index() + 1) );
+		ui->spinManifPoolIndex->setValue(mSelectedPool->index() + 1);
+		ui->comboManifPoolOperation->setCurrentIndex((uint)mSelectedPool->operation());
+		ui->radioConfigMainExactPool->setChecked(true);
 	}
 }
 
@@ -616,3 +619,5 @@ void MainWindow::on_btnShowCraneBack_clicked()
 {
 	ensureVisible(mLine->crane(CraneIndex::Back)->rect());
 }
+
+

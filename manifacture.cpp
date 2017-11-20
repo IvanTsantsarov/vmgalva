@@ -27,7 +27,7 @@ bool Manifacture::save()
 	if( mSteps.count() < 1 )
 		return false;
 
-	QSettings s(SETTINGS_MANIF_DIR, mName);
+	QSettings s(SETTINGS_MANIF_PATH, mName);
 	s.setValue("count", mSteps.count());
 
 	for( uint i = 0; i < (uint)mSteps.count(); i ++ )
@@ -46,14 +46,20 @@ Manifacture::Step Manifacture::Step::load(QSettings& s, uint index)
 		(uchar)s.value(QString("%1/pool").arg(index)).toInt(),
 		(uint)s.value(QString("%1/sec").arg(index)).toInt() );
 
-		return step;
+	return step;
+}
+
+QTime Manifacture::Step::toTime()
+{
+	QTime t(0, 0, 0);
+	return t.addSecs(mSeconds);
 }
 
 bool Manifacture::load(const QString& name)
 {
 	mName = name;
 
-	QSettings s(SETTINGS_MANIF_DIR, name);
+	QSettings s(SETTINGS_MANIF_PATH, name);
 	uint count = s.value("count").toInt();
 	if( !count)
 		return false;
@@ -88,6 +94,14 @@ bool Manifacture::makeStep()
 	return true;
 }
 
+void Manifacture::add(Manifacture::Step step, int before)
+{
+	if( before < 0)
+		mSteps.append(step);
+	else
+		mSteps.insert(before, step);
+}
+
 bool Manifacture::removeLast()
 {
 	if( mSteps.count() < 1)
@@ -96,16 +110,22 @@ bool Manifacture::removeLast()
 	return true;
 }
 
+Manifacture::Step& Manifacture::at(const uint index)
+{
+	Q_ASSERT(index < (uint)mSteps.count());
+	return mSteps[index];
+}
+
 QStringList Manifacture::files()
 {
 	QString path = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
-	path.append("/").append(SETTINGS_DIR).append("/").append(SETTINGS_MANIF_DIR);
+	path.append("/").append(SETTINGS_MANIF_DIR);
 
 	QDir dir(path);
 
 	QStringList filter;
 	filter.append("*.*");
-	QFileInfoList list = dir.entryInfoList(filter);
+	QFileInfoList list = dir.entryInfoList(filter, QDir::Files|QDir::NoDot|QDir::NoDotDot);
 	QStringList result;
 	foreach (QFileInfo fi, list)
 		result.append(fi.baseName());

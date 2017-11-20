@@ -585,6 +585,9 @@
                               <height>16777215</height>
                              </size>
                             </property>
+                            <property name="editTriggers">
+                             <set>QAbstractItemView::NoEditTriggers</set>
+                            </property>
                             <property name="selectionMode">
                              <enum>QAbstractItemView::SingleSelection</enum>
                             </property>
@@ -612,6 +615,13 @@
                              <widget class="QPushButton" name="btnConfigStepAdd">
                               <property name="text">
                                <string>+</string>
+                              </property>
+                             </widget>
+                            </item>
+                            <item>
+                             <widget class="QPushButton" name="btnConfigStepInsert">
+                              <property name="text">
+                               <string>&lt;-</string>
                               </property>
                              </widget>
                             </item>

@@ -54,7 +54,10 @@ void DialogManifacture::on_checkNew_toggled(bool checked)
 {
 	ui->combo->setEditable(checked);
 	if( checked )
+	{
 		ui->combo->clearEditText();
+		ui->combo->setFocus();
+	}
 	else
 		ui->combo->setCurrentIndex(0);
 }

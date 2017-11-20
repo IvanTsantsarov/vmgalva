@@ -17,6 +17,7 @@ class MainWindow;
 }
 
 class QLabel;
+class QTableWidgetItem;
 class Crane;
 class Line;
 class Svg;
@@ -262,6 +263,10 @@ private slots:
 	void on_btnManifStepSave_clicked();
 
 	void on_btnManifSave_clicked();
+
+	void on_tableConfigManifSteps_itemSelectionChanged();
+
+	void on_btnConfigStepInsert_clicked();
 
 private:
 	Ui::MainWindow *ui;
