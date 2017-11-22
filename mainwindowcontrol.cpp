@@ -20,7 +20,7 @@ void MainWindow::setupControlTab()
 	mDlgManifacture = new DialogManifacture(this);
 }
 
-void MainWindow::checkAreaStart()
+bool MainWindow::checkAreaStart()
 {
 	if( mLine->isAuto() || mLine->isSemiAuto() )
 	{
@@ -28,11 +28,14 @@ void MainWindow::checkAreaStart()
 		{
 			ui->groupBoxControlManual->setVisible(false);
 			if( CRANES_COUNT > 1 )
-				msgInfo("Всички кранове са позиционирани успешно за (полу)автоматичен режим!");
+				msgInfo("Всички манипулатори са позиционирани успешно за (полу)автоматичен режим!");
 			else
-				msgInfo("Крана е позициониран успешно за (полу)автоматичен режим!");
+				msgInfo("Манипулатора е позициониран успешно за (полу)автоматичен режим!");
+			return true;
 		}
 	}
+
+	return false;
 }
 
 
@@ -113,24 +116,6 @@ void MainWindow::on_btnManualCranePick_clicked()
 	if( !isReadyForAutoAndSemi() )
 		return;
 
-	if( !mSelectedPool)
-	{
-		msgError("Няма селектирана вана!");
-		return;
-	}
-
-	if( !mSelectedPool->package() )
-	{
-		msgError("Ваната е празна!");
-		return;
-	}
-
-	if( !mLine->craneSelected() )
-	{
-		msgError("Няма селектиран кран!");
-		return;
-	}
-
 	mLine->cranePick(mSelectedPool->index());
 }
 
@@ -147,25 +132,6 @@ void MainWindow::on_btnManualCraneDrop_clicked()
 	if( !isReadyForAutoAndSemi() )
 		return;
 
-	if( !mSelectedPool)
-	{
-		msgError("Няма селектирана вана!");
-		return;
-	}
-
-	if( mSelectedPool->package() )
-	{
-		msgError("Ваната е пълна!");
-		return;
-	}
-
-	if( !mLine->craneSelected() )
-	{
-		msgError("Няма селектиран кран!");
-		return;
-	}
-
-
 	mLine->craneDrop(mSelectedPool->index());
 }
 
@@ -174,30 +140,6 @@ void MainWindow::on_btnManualCraneDropick_clicked()
 	if( !isReadyForAutoAndSemi() )
 		return;
 
-	if( !mSelectedPool)
-	{
-		msgError("Няма селектирана вана!");
-		return;
-	}
-
-	if( !mLine->craneSelected() )
-	{
-		msgError("Няма селектиран кран!");
-		return;
-	}
-
-	if( mSelectedPool->package() )
-	{
-		msgError("Ваната е пълна!");
-		return;
-	}
-
-	if( !mLine->craneSelected()->package() )
-	{
-		msgError("Селектираният кран е празен!");
-		return;
-	}
-
 	mLine->craneDropick(mSelectedPool->index(), 5, 6);
 }
 
@@ -205,12 +147,6 @@ void MainWindow::on_btnManualCraneDrop0_clicked()
 {
 	if( !isReadyForAutoAndSemi() )
 		return;
-
-	if( !mLine->craneSelected() )
-	{
-		msgError("Няма селектиран кран!");
-		return;
-	}
 
 	mLine->craneDropret(0);
 }
@@ -280,7 +216,7 @@ void MainWindow::onNextTask(Crane* crane, Task* current)
 	if( crane != mLine->craneSelected() )
 		return;
 
-	if( !current)
+	if( !current || !current->isValid() )
 		ui->labelTaskCurrent->setText("");
 	else
 		ui->labelTaskCurrent->setText(current->makeInfo());
@@ -358,7 +294,9 @@ void MainWindow::on_radioControlModeSemiAuto_toggled(bool checked)
 			ui->groupBoxControlManual->setVisible(true);
 	}
 
-	msgInfo("Моля, позиционирайте манипулаторите в съответните им стартови зони, докато зоните изчезнат.");
+	mLine->update();
+	if( !checkAreaStart() )
+		msgInfo("Моля, позиционирайте манипулаторите в съответните им стартови зони, докато зоните изчезнат.");
 
 	ui->btnLockMode->setEnabled(true);
 	ui->widgetControlMode->setEnabled(false);

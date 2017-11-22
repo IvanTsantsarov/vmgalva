@@ -29,6 +29,7 @@ public:
 	void update();
 	void simEnable(bool is)	{ mIsSim = is; }
 	void simSetSpeed(float speed) { mSimSpeed = speed; }
+	int memFree(); // free memory
 
 };
 

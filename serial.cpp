@@ -36,6 +36,11 @@ bool Serial::findCorrect()
 	return false;
 }
 
+void Serial::disconnect()
+{
+	mSerialPort.close();
+}
+
 
 int Serial::available()
 {

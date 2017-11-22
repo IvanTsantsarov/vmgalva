@@ -17,6 +17,7 @@ public:
 		Drop, // drop production to pool
 		Dropick, // drop and pick
 		Dropret, // return to loading pool
+		Goto, // goto to pool
 		Last
 	};
 
@@ -34,7 +35,8 @@ public:
 		CraneFull,
 		PoolEmpty,
 		PoolFull,
-		AutsideArea
+		AutsideArea,
+		PoolLocked
 	};
 
 private:
@@ -55,6 +57,8 @@ public:
 	Status work(Task& lastTask);
 	bool check();
 	Error error(){ return mError; }
+	QString errorString();
+	QString typeString();
 
 	bool isValid();
 

@@ -64,7 +64,7 @@ public:
 	bool makeStep();
 	void add(Step step, int before = -1);
 	uint count() { return mSteps.count(); }
-	bool removeLast();
+	bool removeAt(uint index);
 
 	Step& at(const uint index);
 	Step& operator[](const uint index){ return at(index); }

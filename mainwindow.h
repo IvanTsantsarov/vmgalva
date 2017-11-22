@@ -39,6 +39,7 @@ protected:
 	void scrollContentsBy ( int dx, int dy );
 	void mouseMoveEvent ( QMouseEvent * event );
 	void mousePressEvent( QMouseEvent* event );
+	void mouseDoubleClickEvent(QMouseEvent *event);
 	void wheelEvent(QWheelEvent *event);
 };
 
@@ -57,6 +58,7 @@ class MainWindow : public QMainWindow
 	void updateScene();
 	void onSceneMouseMove( QMouseEvent * mouseEvent);
 	void onSceneMousePress( QMouseEvent * mouseEvent);
+	void onSceneMouseDoubleClick( QMouseEvent * mouseEvent);
 	QGraphicsRectItem* mBackground = nullptr;
 	QGraphicsRectItem *mFloor = nullptr;
 
@@ -72,7 +74,7 @@ class MainWindow : public QMainWindow
 	void setupConfigTab();
 	void setupControlTab();
 
-	void checkAreaStart();
+	bool checkAreaStart();
 
 	Pool* mSelectedPool = nullptr;
 
@@ -90,6 +92,8 @@ class MainWindow : public QMainWindow
 	Manifacture* mManif = nullptr;
 	DialogManifacture* mDlgManifacture = nullptr;
 
+	bool mIsClosing = true;
+
 protected:
 	bool event(QEvent *e);
 
@@ -101,6 +105,8 @@ public:
 	Line* mLine = nullptr;
 
 	void resizeEvent(QResizeEvent* event);
+
+	bool isClosing(){ return mIsClosing; }
 
 
 	void registerElementScene(Svg* se);
@@ -269,6 +275,10 @@ private slots:
 	void on_tableConfigManifSteps_itemSelectionChanged();
 
 	void on_btnConfigStepInsert_clicked();
+
+	void on_btnDebugControllerFreeMem_clicked();
+
+	void on_btnDebugControllerReconect_clicked();
 
 private:
 	Ui::MainWindow *ui;

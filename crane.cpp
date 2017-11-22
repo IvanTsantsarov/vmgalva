@@ -210,14 +210,17 @@ void Crane::updateVisuals()
 
 	if( mVisualArrowH )
 	{
+		QString posStr = QString("%1").arg((int)pos().x());
 		if( (uchar)CraneIndex::Front == index() )
-			mVisualArrowH->update( QPoint(0, 10), pos().x() - rect().width() * 0.5f );
+			mVisualArrowH->update( QPoint(0, 10), pos().x() - rect().width() * 0.5f, posStr );
 		else
-			mVisualArrowH->update( QPoint(pos().x() + rect().width()*0.5f, 10), mParams.mArea.right() - pos().x() - rect().width() * 0.5f);
+			mVisualArrowH->update( QPoint(pos().x() + rect().width()*0.5f, 10), mParams.mArea.right() - pos().x() - rect().width() * 0.5f, posStr);
 	}
 
 	if( mVisualArrowV )
-		mVisualArrowV->update( QPointF(pos().x(), 20), pos().y() + rect().height() - 65 );
+	{
+		mVisualArrowV->update( QPointF(pos().x(), 20), pos().y() + rect().height() - 65, QString("%1").arg((int)pos().y()) );
+	}
 
 	mNameText->setRotation(90);
 	mNameText->setPos(mCrane->pos() + QPointF(10, 20));
@@ -451,6 +454,7 @@ Task::Status Crane::taskNext()
 	{
 		// clear current task
 		mCurrentTask = Task();
+		gLog.taskNew(this, &mCurrentTask);
 		return Task::Status::NoTask;
 	}
 
@@ -460,24 +464,25 @@ Task::Status Crane::taskNext()
 	// remove current task
 	mTasksIt = mTasks.erase(mTasksIt);
 
-	// check for locking (other crane works with this pool)
-	if( mCurrentTask.pool()->isLocked() && !mCurrentTask.pool()->isLockedByCrane(this))
-	{
-		gLog.error( QString("Вана %1 е заключена.").arg(mCurrentTask.pool()->index() + 1) );
-		return Task::Status::Error;
-	}
-
-	// lock pool
-	mCurrentTask.pool()->lock(this);
-
 	// update tasks in ui
 	gLog.taskNew(this, &mCurrentTask);
 
-	// show task on the crane
-	setVisualStatus(mCurrentTask.makeInfo(true));
+
+	// begin working
+	const Task::Status status = mCurrentTask.work(mTaskLast);
 
 	// check for errors and eventualy build a crane's path
-	return mCurrentTask.work(mTaskLast);
+	if( Task::Status::Working ==  status)
+	{
+		// lock pool
+		mCurrentTask.pool()->lock(this);
+		setVisualStatus(mCurrentTask.makeInfo(true)); // show task on the crane
+	}
+	else
+		setVisualStatus(); // hide task info
+
+
+	return status;
 }
 
 void Crane::taskCancelCurrent(Serial* serial)

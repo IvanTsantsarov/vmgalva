@@ -21,11 +21,16 @@ MainWindow* gMainWindow = nullptr;
 
 #define UPDATE_INTERVAL 10
 #define UPDATE_INTERVAL_SERIAL_SETUP 2000
-#define WINDOW_SIZE_X 1600
-#define WINDOW_SIZE_Y 900
+#define WINDOW_SIZE_X 1920
+#define WINDOW_SIZE_Y 1080
+#define APPLICATION_TAB_HEIGHT 300
 
-#define SCENE_SCALE_FIT_W 0.6f
-#define SCENE_SCALE_FIT_H 1.6f
+//#define SCENE_SCALE_FIT_W 0.6f
+//#define SCENE_SCALE_FIT_H 1.6f
+
+#define SCENE_SCALE_FIT_W 0.8f
+#define SCENE_SCALE_FIT_H 2.2f
+
 
 #define MESSAGE_TIMEOUT_PER_CHAR 50
 #define MESSAGE_FADEOUT 400
@@ -160,6 +165,11 @@ MainWindow::MainWindow(QWidget *parent) :
 	// dissable window until is connected
 	setEnabled(false);
 	onUpdateSerialSetup();
+
+	ui->tabWidget->setMaximumHeight(APPLICATION_TAB_HEIGHT);
+	ui->tabWidget->setMinimumHeight(APPLICATION_TAB_HEIGHT);
+
+	setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
 }
 
 void MainWindow::onConnected()
@@ -171,7 +181,7 @@ void MainWindow::onConnected()
 	//mLine->crane(CraneIndex::Front)->markSelected(true);
 
 	selectControlElement(mLine->pool(0));
-	// mLine->pool(0)->set
+
 	selectControlElement(mLine->crane(CraneIndex::Front));
 
 	// send line params
@@ -373,7 +383,6 @@ void MainWindow::selectControlElement(ControlElement* e)
 	{
 		mSelectedPool = (Pool*)e;
 		onPoolSelection();
-
 	}else
 	if( e->isCrane())
 	{
@@ -397,6 +406,15 @@ void MainWindow::onSceneMousePress(QMouseEvent* mouseEvent)
 		selectControlElement(e);
 	}
 }
+
+void MainWindow::onSceneMouseDoubleClick(QMouseEvent* mouseEvent)
+{
+	ControlElement* e = ControlElement::onMousePress( pointToScene(mouseEvent->pos()) );
+	if( mLine->craneSelected() && e->type() == ControlElement::Type::Pool )
+		mLine->craneGoto( e->index() );
+}
+
+
 
 QPointF MainWindow::pointToScene(const QPoint& fromWindow)
 {
@@ -508,7 +526,8 @@ void SceneView::scrollContentsBy ( int dx, int dy )
 {
 	QGraphicsView::scrollContentsBy( dx, dy );
 	// if( g_main_window) g_main_window->updateBackgroundPosition() ;
-	gMainWindow->updateLabels();
+	if( !gMainWindow->isClosing())
+		gMainWindow->updateLabels();
 }
 
 void SceneView::mouseMoveEvent ( QMouseEvent * event )
@@ -520,6 +539,11 @@ void SceneView::mouseMoveEvent ( QMouseEvent * event )
 void SceneView::mousePressEvent(QMouseEvent* event)
 {
 	gMainWindow->onSceneMousePress(event);
+}
+
+void SceneView::mouseDoubleClickEvent(QMouseEvent* event)
+{
+	gMainWindow->onSceneMouseDoubleClick(event);
 }
 
 void SceneView::wheelEvent(QWheelEvent* event)
@@ -594,7 +618,8 @@ void MainWindow::on_sliderControlSimSpeed_valueChanged(int value)
 
 void MainWindow::updateLabels()
 {
-	foreach (Label* label, mLabels) {
+	foreach (Label* label, mLabels)
+	{
 		label->updateScreenPos();
 	}
 }
@@ -602,6 +627,7 @@ void MainWindow::updateLabels()
 
 void MainWindow::closeEvent(QCloseEvent * event)
 {
+	mIsClosing = true;
 #ifndef QT_DEBUG
 	msgWarning("Не може да спирате софтуера!");
 	event->ignore();
@@ -612,12 +638,14 @@ void MainWindow::closeEvent(QCloseEvent * event)
 
 void MainWindow::on_btnShowCraneFront_clicked()
 {
-	ensureVisible(mLine->crane(CraneIndex::Front)->rect());
+	Crane* c = mLine->crane(CraneIndex::Front);
+	ensureVisible(c->rect());
+	selectControlElement(c);
 }
 
 void MainWindow::on_btnShowCraneBack_clicked()
 {
-	ensureVisible(mLine->crane(CraneIndex::Back)->rect());
+	Crane* c = mLine->crane(CraneIndex::Back);
+	ensureVisible(c->rect());
+	selectControlElement(c);
 }
-
-

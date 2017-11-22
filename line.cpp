@@ -227,12 +227,24 @@ void Line::commandReady()
 			c->setVisualX( mSerial->toFloat() );
 			gLog.ensureVisible(c->rect(), true);
 		break;
+
 		case Cmd::CraneV:
 			c->setVisualY( mSerial->toFloat() );
 			gLog.ensureVisible(c->rect(), true);
 		break;
-		case Cmd::CraneArrivedH: c->onPathNode(true, gLog.msec(), mSerial); break;
-		case Cmd::CraneArrivedV: c->onPathNode(false, gLog.msec(), mSerial); break;
+
+		case Cmd::CraneArrivedH:
+			c->onPathNode(true, gLog.msec(), mSerial);
+		break;
+
+		case Cmd::CraneArrivedV:
+			c->onPathNode(false, gLog.msec(), mSerial);
+		break;
+
+		case Cmd::MemFree:
+			gLog.info(QString("Free mem:%1").arg(mSerial->toInt()));
+		break;
+
 		default:
 		break;
 	}
@@ -251,7 +263,13 @@ void Line::update()
 		c->pathUpdate(gLog.msec(), mSerial);
 
 		if( !c->isPath() )
-			c->taskNext();
+			if( (c->tasksAvailable() || c->currentTask().isValid()) && Task::Status::Error == c->taskNext())
+			{
+				gLog.error(QString("%1 грешка '%2' при задача '%3'")
+						   .arg(c->name())
+						   .arg(c->currentTask().errorString())
+						   .arg(c->currentTask().typeString()) );
+			}
 	}
 
 	// manage start rects
@@ -302,14 +320,14 @@ void Line::craneMoveV(int dir)
 	mSerial->sendInt(Cmd::CraneMoveV, dir, mCrane->index());
 }
 
+bool Line::craneTaskCheck(int poolIndex)
+{
+	return mCrane && isReadyForAuto() && pool(poolIndex);
+}
+
 bool Line::cranePick(int fromPool)
 {
-	if( !mCrane) return false;
-
-	if( !isReadyForAuto() )
-		return false;
-
-	if( !pool(fromPool) )
+	if( !craneTaskCheck(fromPool) )
 		return false;
 
 	mCrane->taskPick(pool(fromPool), pool(fromPool)->operation() == Pool::Operation::Loading ? 0 : 5000);
@@ -318,12 +336,7 @@ bool Line::cranePick(int fromPool)
 
 bool Line::craneDrop(int atPool)
 {
-	if( !mCrane) return false;
-
-	if( !isReadyForAuto() )
-		return false;
-
-	if( !pool(atPool) )
+	if( !craneTaskCheck(atPool) )
 		return false;
 
 	mCrane->taskDrop(pool(atPool));
@@ -332,12 +345,7 @@ bool Line::craneDrop(int atPool)
 
 bool Line::craneDropick(int atPool, uint secDown, uint secDry)
 {
-	if( !mCrane) return false;
-
-	if( !isReadyForAuto() )
-		return false;
-
-	if( !pool(atPool) )
+	if( !craneTaskCheck(atPool) )
 		return false;
 
 	mCrane->taskDropick(pool(atPool), secDry * 1000, secDown * 1000);
@@ -346,29 +354,32 @@ bool Line::craneDropick(int atPool, uint secDown, uint secDry)
 
 bool Line::craneDropret(int atPool)
 {
-	if( !mCrane) return false;
-
-	if( !isReadyForAuto() )
-		return false;
-
-	if( !pool(atPool) )
+	if( !craneTaskCheck(atPool) )
 		return false;
 
 	mCrane->taskDropret(pool(atPool));
 	return true;
 }
 
+bool Line::craneGoto(int atPool)
+{
+	if( !craneTaskCheck(atPool) )
+		return false;
+
+	mCrane->taskGoto(pool(atPool));
+	return true;
+
+}
+
 void Line::craneCancelCurrentTask()
 {
 	if( !mCrane) return;
-
 	mCrane->taskCancelCurrent(mSerial);
 }
 
 void Line::craneCancelAllTasks()
 {
 	if( !mCrane) return;
-
 	mCrane->taskCancelAll(mSerial);
 }
 
@@ -381,4 +392,11 @@ void Line::craneSelect(CraneIndex crane)
 Crane*Line::craneSelected()
 {
 	return mCrane;
+}
+
+
+bool Line::cranePool(Crane* c, Pool* p)
+{
+	mCrane->taskGoto(p);
+	return false;
 }

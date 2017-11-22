@@ -102,11 +102,11 @@ void Manifacture::add(Manifacture::Step step, int before)
 		mSteps.insert(before, step);
 }
 
-bool Manifacture::removeLast()
+bool Manifacture::removeAt(uint index)
 {
-	if( mSteps.count() < 1)
+	if( (uint) mSteps.count() <= index)
 		return false;
-	mSteps.removeLast();
+	mSteps.removeAt(index);
 	return true;
 }
 

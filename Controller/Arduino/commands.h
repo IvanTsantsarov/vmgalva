@@ -32,6 +32,7 @@ enum struct Cmd
 {
 	Hello = 1, // system is ready, argument is HELLO definition
 	Error, // returns error, argument is error value from "enum Error"
+	MemFree,	// free memory
 
 	CraneMinH, // sets crane minimum horizontal distance
 	CraneMaxH, // sets crane maximum horizontal distance

@@ -297,3 +297,66 @@ void Line::initCranesStartRect()
         mCranes[(uchar)CraneIndex::Front]->updateAreaStart();
         mCranes[(uchar)CraneIndex::Back]->updateAreaStart();
 }
+
+
+if( !mSelectedPool)
+{
+        msgError("Няма селектирана вана!");
+        return;
+}
+
+if( !mSelectedPool->package() )
+{
+        msgError("Ваната е празна!");
+        return;
+}
+
+if( !mLine->craneSelected() )
+{
+        msgError("Няма селектиран кран!");
+        return;
+}
+
+
+if( !mSelectedPool)
+{
+        msgError("Няма селектирана вана!");
+        return;
+}
+
+if( mSelectedPool->package() )
+{
+        msgError("Ваната е пълна!");
+        return;
+}
+
+if( !mLine->craneSelected() )
+{
+        msgError("Няма селектиран кран!");
+        return;
+}
+
+
+if( !mSelectedPool)
+{
+        msgError("Няма селектирана вана!");
+        return;
+}
+
+if( !mLine->craneSelected() )
+{
+        msgError("Няма селектиран кран!");
+        return;
+}
+
+if( mSelectedPool->package() )
+{
+        msgError("Ваната е пълна!");
+        return;
+}
+
+if( !mLine->craneSelected()->package() )
+{
+        msgError("Селектираният кран е празен!");
+        return;
+}

@@ -464,8 +464,16 @@ void MainWindow::on_btnConfigStepRemove_clicked()
 		return;
 	}
 
-	mManif->removeLast();
-	ui->tableConfigManifSteps->setRowCount(mManif->count());
+	QList<QTableWidgetItem *> list = ui->tableConfigManifSteps->selectedItems();
+	if( !list.count())
+	{
+		msgError("Няма избрана стъпка!");
+		return;
+	}
+
+	uint row = list.first()->row();
+	mManif->removeAt(row);
+	ui->tableConfigManifSteps->removeRow(row);
 }
 
 

@@ -52,6 +52,7 @@ private:
 
 	bool mIsReadyForAuto = false;
 
+	bool craneTaskCheck(int poolIndex);
 
 public:
 
@@ -111,6 +112,9 @@ public:
 	// drop and return back in mpty position
 	bool craneDropret(int atPool);
 
+	// go to pool
+	bool craneGoto(int atPool);
+
 	// cancel current task
 	void craneCancelCurrentTask();
 
@@ -120,6 +124,8 @@ public:
 
 	void craneSelect(CraneIndex crane);
 	Crane* craneSelected();
+
+	bool cranePool(Crane*c, Pool* p);
 };
 
 #endif // PRODUCTIONLINE_H

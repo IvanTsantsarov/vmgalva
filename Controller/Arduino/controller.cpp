@@ -1,3 +1,5 @@
+#include <malloc.h>
+
 #include "controller.h"
 #include "includes.h"
 #include "defines.h"
@@ -5,6 +7,7 @@
 #include "serialport.h"
 #include "crane.h"
 
+extern "C" char *sbrk(int i); // black magic
 
 Controller::Controller()
 {
@@ -50,6 +53,11 @@ void Controller::commandReady()
 			mSerial->flush();
 		}
 		break;
+
+		case Cmd::MemFree:
+			mSerial->sendInt( Cmd::MemFree, memFree() );
+		break;
+
 		case Cmd::CraneGotoH: mCrane[index]->gotoH(mSerial->toFloat()); break;
 		case Cmd::CraneGotoV: mCrane[index]->gotoV(mSerial->toFloat()); break;
 		case Cmd::CraneMoveH: mCrane[index]->moveH(mSerial->toInt()); break;
@@ -98,6 +106,14 @@ void Controller::update()
 
 	if( mIsSim)
 		simProcess();
+}
+
+int Controller::memFree()
+{
+	register char * stack_ptr asm ("sp"); // stack pointer register
+	struct mallinfo mi = mallinfo();
+	char *heapend=sbrk(0);
+	return stack_ptr - heapend + mi.fordblks;
 }
 
 

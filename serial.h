@@ -13,6 +13,7 @@ public:
 	bool findCorrect();
 	bool isOK(){ return mIsOK; }
 	virtual ~Serial(){}
+	void disconnect();
 
 	int available();
 	char recieveChar();

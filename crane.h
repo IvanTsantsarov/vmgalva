@@ -153,6 +153,10 @@ public:
 	void taskDrop(Pool* p){ return taskNew(Task::Type::Drop, p); }
 	void taskDropick(Pool* p, uint msecDry, uint msecDown){ return taskNew(Task::Type::Dropick, p, msecDry, msecDown); }
 	void taskDropret(Pool* p){ return taskNew(Task::Type::Dropret, p); }
+	void taskGoto(Pool* p){ return taskNew(Task::Type::Goto, p); }
+
+	bool isEmpty(){ return nullptr == package(); }
+	bool isFull(){ return nullptr != package(); }
 };
 
 #endif // Crane_H

@@ -49,7 +49,8 @@ SOURCES += \
     logger.cpp \
     os.cpp \
     dialogmanifacture.cpp \
-    manifacture.cpp
+    manifacture.cpp \
+    mainwindowdebug.cpp
 
 HEADERS += \
         mainwindow.h \

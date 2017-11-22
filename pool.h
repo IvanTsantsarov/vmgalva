@@ -80,6 +80,10 @@ public:
 	bool isLockedByCrane(Crane* byCrane);
 	bool isLocked(){ return nullptr != mCraneLock; }
 	bool unlock(Crane* byCrane);
+
+	bool isEmpty(){ return nullptr == package(); }
+	bool isFull(){ return nullptr != package(); }
+
 };
 
 #endif // PRODUCTIONPOOL_H
