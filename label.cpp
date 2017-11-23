@@ -91,6 +91,8 @@ void Label::show(bool is)
 		mPath->setVisible(is);
 	if( mText)
 		mText->setVisible(is);
+	if( mIcon)
+		mIcon->show(is);
 }
 
 QPixmap Label::mulAlpha(const QPixmap& pixmap, float alpha)

@@ -225,12 +225,12 @@ void Line::commandReady()
 	{
 		case Cmd::CraneH:
 			c->setVisualX( mSerial->toFloat() );
-			gLog.ensureVisible(c->rect(), true);
+			gLog.ensureVisible(c);
 		break;
 
 		case Cmd::CraneV:
 			c->setVisualY( mSerial->toFloat() );
-			gLog.ensureVisible(c->rect(), true);
+			gLog.ensureVisible(c);
 		break;
 
 		case Cmd::CraneArrivedH:

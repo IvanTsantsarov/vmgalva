@@ -1,4 +1,5 @@
 #include <QMessageBox>
+#include <QScrollBar>
 #include <QShortcut>
 #include <QGraphicsSimpleTextItem>
 #include <QFontDatabase>
@@ -176,9 +177,6 @@ void MainWindow::onConnected()
 {
 	setEnabled(true);
 	ui->checkBoxControlSim->setChecked(true);
-	//mLine->selectPool(0);
-	//mLine->craneSelect(CraneIndex::Front);
-	//mLine->crane(CraneIndex::Front)->markSelected(true);
 
 	selectControlElement(mLine->pool(0));
 
@@ -292,11 +290,16 @@ void MainWindow::outputWarning(const QString& str)
 	output(str, COLOR_WARNING);
 }
 
-void MainWindow::ensureVisible(QRectF r, bool isCrane)
+void MainWindow::ensureVisible(QRectF r)
 {
-	if( isCrane && !ui->checkControlCraneEnsureVisible->isChecked())
-		return;
 	ui->viewScene->ensureVisible(r);
+}
+
+void MainWindow::ensureVisible(Crane* c)
+{
+	if( !ui->checkControlCraneEnsureVisible->isChecked() || !mLine->craneSelected() || mLine->craneSelected() != c )
+		return;
+	ui->viewScene->ensureVisible(mLine->craneSelected()->rect());
 }
 
 
@@ -305,13 +308,6 @@ void MainWindow::updateScene()
 	mScene.update();
 }
 
-void MainWindow::onSceneMouseMove(QMouseEvent* mouseEvent)
-{
-	if( mouseEvent->button() == Qt::RightButton)
-		setMarker(mouseEvent->pos());
-
-	ControlElement::onMouseMove( pointToScene(mouseEvent->pos()) );
-}
 
 void MainWindow::onPoolSelection()
 {
@@ -405,7 +401,31 @@ void MainWindow::onSceneMousePress(QMouseEvent* mouseEvent)
 		ControlElement* e = ControlElement::onMousePress( pointToScene(mouseEvent->pos()) );
 		selectControlElement(e);
 	}
+
+	if( mouseEvent->button() == Qt::RightButton )
+	{
+		mIsScrolling  = true;
+		mScrollStart = p;
+		mScrollVaueStart = ui->viewScene->horizontalScrollBar()->value();
+	}
+
+
 }
+
+void MainWindow::onSceneMouseRelease(QMouseEvent* mouseEvent)
+{
+	if( mouseEvent->button() == Qt::RightButton )
+		mIsScrolling = false;
+}
+
+void MainWindow::onSceneMouseMove(QMouseEvent* mouseEvent)
+{
+	if( mIsScrolling )
+		ui->viewScene->horizontalScrollBar()->setValue(mScrollVaueStart + mScrollStart.x() - mouseEvent->pos().x() ); // TODO
+
+	ControlElement::onMouseMove( pointToScene(mouseEvent->pos()) );
+}
+
 
 void MainWindow::onSceneMouseDoubleClick(QMouseEvent* mouseEvent)
 {
@@ -541,6 +561,11 @@ void SceneView::mousePressEvent(QMouseEvent* event)
 	gMainWindow->onSceneMousePress(event);
 }
 
+void SceneView::mouseReleaseEvent(QMouseEvent* event)
+{
+	gMainWindow->onSceneMouseRelease(event);
+}
+
 void SceneView::mouseDoubleClickEvent(QMouseEvent* event)
 {
 	gMainWindow->onSceneMouseDoubleClick(event);
@@ -639,13 +664,13 @@ void MainWindow::closeEvent(QCloseEvent * event)
 void MainWindow::on_btnShowCraneFront_clicked()
 {
 	Crane* c = mLine->crane(CraneIndex::Front);
-	ensureVisible(c->rect());
 	selectControlElement(c);
+	ensureVisible(c);
 }
 
 void MainWindow::on_btnShowCraneBack_clicked()
 {
 	Crane* c = mLine->crane(CraneIndex::Back);
-	ensureVisible(c->rect());
 	selectControlElement(c);
+	ensureVisible(c);
 }

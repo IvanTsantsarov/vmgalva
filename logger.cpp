@@ -30,9 +30,14 @@ unsigned int Logger::msec()
 	return gMainWindow->msec();
 }
 
-void Logger::ensureVisible(const QRectF& r, bool isCrane)
+void Logger::ensureVisible(const QRectF& r)
 {
-	gMainWindow->ensureVisible(r, isCrane);
+	gMainWindow->ensureVisible(r);
+}
+
+void Logger::ensureVisible(Crane* c)
+{
+	gMainWindow->ensureVisible(c);
 }
 
 void Logger::status(const QString& txt, int msec)

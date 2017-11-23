@@ -39,6 +39,7 @@ protected:
 	void scrollContentsBy ( int dx, int dy );
 	void mouseMoveEvent ( QMouseEvent * event );
 	void mousePressEvent( QMouseEvent* event );
+	void mouseReleaseEvent( QMouseEvent* event );
 	void mouseDoubleClickEvent(QMouseEvent *event);
 	void wheelEvent(QWheelEvent *event);
 };
@@ -58,6 +59,7 @@ class MainWindow : public QMainWindow
 	void updateScene();
 	void onSceneMouseMove( QMouseEvent * mouseEvent);
 	void onSceneMousePress( QMouseEvent * mouseEvent);
+	void onSceneMouseRelease( QMouseEvent * mouseEvent);
 	void onSceneMouseDoubleClick( QMouseEvent * mouseEvent);
 	QGraphicsRectItem* mBackground = nullptr;
 	QGraphicsRectItem *mFloor = nullptr;
@@ -93,6 +95,9 @@ class MainWindow : public QMainWindow
 	DialogManifacture* mDlgManifacture = nullptr;
 
 	bool mIsClosing = true;
+	bool mIsScrolling = false;
+	QPoint mScrollStart;
+	int mScrollVaueStart;
 
 protected:
 	bool event(QEvent *e);
@@ -128,7 +133,8 @@ public:
 	void outputInfo(const QString& str);
 	void outputWarning(const QString& str);
 
-	void ensureVisible(QRectF r, bool isCrane = false);
+	void ensureVisible(QRectF r);
+	void ensureVisible(Crane* c);
 
 	void addTask(Crane* crane, Task* t);
 	void onNextTask(Crane* crane, Task* current = nullptr);
