@@ -360,7 +360,7 @@ void MainWindow::on_radioConfigMainPrevFreePool_toggled(bool checked)
 		return;
 	ui->comboManifPoolOperation->show();
 	ui->spinManifPoolIndex->hide();
-	ui->labelManifStepName->setText("Операция:");
+	ui->labelManifStepName->setText("Опер.:");
 }
 
 void MainWindow::on_btnManifSave_clicked()
@@ -472,13 +472,18 @@ void MainWindow::on_btnConfigStepRemove_clicked()
 	}
 
 	uint row = list.first()->row();
-	mManif->removeAt(row);
+
 	ui->tableConfigManifSteps->removeRow(row);
+	mManif->removeAt(row);
 }
 
 
 void MainWindow::on_tableConfigManifSteps_itemSelectionChanged()
 {
+	QList<QTableWidgetItem *> list = ui->tableConfigManifSteps->selectedItems();
+	if( !list.count() )
+		return;
+
 	int row = ui->tableConfigManifSteps->selectedItems().first()->row();
 	Manifacture::Step step = mManif->at(row);
 

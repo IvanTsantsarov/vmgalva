@@ -208,6 +208,9 @@ private slots:
 	void onShortcutF7();
 	void onShortcutF8();
 	void onShortcutF9();
+	void onShortcutF10();
+	void onShortcutF11();
+	void onShortcutF12();
 
 
 	void on_btnTaskStopCurrent_clicked();
@@ -285,6 +288,11 @@ private slots:
 	void on_btnDebugControllerFreeMem_clicked();
 
 	void on_btnDebugControllerReconect_clicked();
+
+
+	void on_btnControlAutoRemove_clicked();
+
+	void on_btnControlSemiRemove_clicked();
 
 private:
 	Ui::MainWindow *ui;

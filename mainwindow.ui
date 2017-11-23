@@ -172,26 +172,16 @@
                   </widget>
                  </item>
                  <item>
-                  <widget class="QComboBox" name="comboControlAutoManif">
-                   <property name="sizePolicy">
-                    <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                     <horstretch>0</horstretch>
-                     <verstretch>0</verstretch>
-                    </sizepolicy>
+                  <widget class="QPushButton" name="btnControlAutoInsert">
+                   <property name="text">
+                    <string>Зареди (F1)</string>
                    </property>
                   </widget>
                  </item>
                  <item>
-                  <widget class="QPushButton" name="btnControlAutoStart">
+                  <widget class="QPushButton" name="btnControlAutoRemove">
                    <property name="text">
-                    <string>Старт</string>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
-                  <widget class="QPushButton" name="btnControlAutoProduction">
-                   <property name="text">
-                    <string>Продукция</string>
+                    <string>Освободи (F12)</string>
                    </property>
                   </widget>
                  </item>
@@ -467,6 +457,13 @@
                    </property>
                    <property name="text">
                     <string>Върни (F6)</string>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="btnControlSemiRemove">
+                   <property name="text">
+                    <string>Освободи (F12)</string>
                    </property>
                   </widget>
                  </item>

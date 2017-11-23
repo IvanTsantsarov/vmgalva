@@ -130,6 +130,9 @@ MainWindow::MainWindow(QWidget *parent) :
 	QShortcut *shortcutF7 = new QShortcut(QKeySequence("F7"), this);
 	QShortcut *shortcutF8 = new QShortcut(QKeySequence("F8"), this);
 	QShortcut *shortcutF9 = new QShortcut(QKeySequence("F9"), this);
+	QShortcut *shortcutF10 = new QShortcut(QKeySequence("F10"), this);
+	QShortcut *shortcutF11 = new QShortcut(QKeySequence("F11"), this);
+	QShortcut *shortcutF12 = new QShortcut(QKeySequence("F12"), this);
 	QObject::connect(shortcutF1, SIGNAL(activated()), this, SLOT(onShortcutF1()));
 	QObject::connect(shortcutF2, SIGNAL(activated()), this, SLOT(onShortcutF2()));
 	QObject::connect(shortcutF3, SIGNAL(activated()), this, SLOT(onShortcutF3()));
@@ -139,6 +142,10 @@ MainWindow::MainWindow(QWidget *parent) :
 	QObject::connect(shortcutF7, SIGNAL(activated()), this, SLOT(onShortcutF7()));
 	QObject::connect(shortcutF8, SIGNAL(activated()), this, SLOT(onShortcutF8()));
 	QObject::connect(shortcutF9, SIGNAL(activated()), this, SLOT(onShortcutF9()));
+	QObject::connect(shortcutF10, SIGNAL(activated()), this, SLOT(onShortcutF10()));
+	QObject::connect(shortcutF11, SIGNAL(activated()), this, SLOT(onShortcutF11()));
+	QObject::connect(shortcutF12, SIGNAL(activated()), this, SLOT(onShortcutF12()));
+
 
 	// add time label to status bar
 	mTimeLabel = new QLabel();
@@ -674,3 +681,5 @@ void MainWindow::on_btnShowCraneBack_clicked()
 	selectControlElement(c);
 	ensureVisible(c);
 }
+
+

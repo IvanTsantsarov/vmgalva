@@ -85,8 +85,11 @@ void MainWindow::on_btnManualCraneDown_released()
 
 void MainWindow::on_btnInsertProduction_clicked()
 {
-	if( !mDlgManifacture->select(false))
-		return;
+	if( Line::Mode::Auto == mLine->mode() )
+	{
+		if( !mDlgManifacture->select(false))
+			return;
+	}
 
 	if( mLine->addPackage(0, mDlgManifacture->name()) < 0 )
 		msgError("Грешка при зареждане на продукция! Свободна ли е ваната за зареждане?");
@@ -263,6 +266,34 @@ void MainWindow::onShortcutF6()
 void MainWindow::onShortcutF7(){}
 void MainWindow::onShortcutF8(){}
 void MainWindow::onShortcutF9(){}
+void MainWindow::onShortcutF10(){}
+void MainWindow::onShortcutF11(){}
+
+void MainWindow::on_btnControlSemiRemove_clicked()
+{
+	if( !isReadyForAutoAndSemi())
+		return;
+
+	mLine->removePackage(0);
+}
+
+
+void MainWindow::on_btnControlAutoRemove_clicked()
+{
+	if( !isReadyForAutoAndSemi())
+		return;
+
+	mLine->removePackage(0);
+}
+
+
+void MainWindow::onShortcutF12()
+{
+	if( Line::Mode::Auto == mLine->mode() )
+		on_btnControlSemiRemove_clicked();
+	else
+		on_btnControlAutoRemove_clicked();
+}
 
 
 void MainWindow::on_radioControlModeManual_toggled(bool checked)
