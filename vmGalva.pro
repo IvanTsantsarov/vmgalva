@@ -50,7 +50,8 @@ SOURCES += \
     os.cpp \
     dialogmanifacture.cpp \
     manifacture.cpp \
-    mainwindowdebug.cpp
+    mainwindowdebug.cpp \
+    manager.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -76,7 +77,8 @@ HEADERS += \
     os.h \
     settings.h \
     dialogmanifacture.h \
-    manifacture.h
+    manifacture.h \
+    manager.h
 
 FORMS += \
         mainwindow.ui \
@@ -90,4 +92,5 @@ RESOURCES += \
 
 DISTFILES += \
     questions.txt \
-    trash.txt
+    trash.txt \
+    todo.txt

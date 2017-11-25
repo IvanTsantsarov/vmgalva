@@ -73,26 +73,28 @@ int Line::addPool(uint op, float distance)
 	return mPools.size()-1;
 }
 
-int Line::addPackage(int poolIndex, const QString& manifacture, uint initialSeconds)
+int Line::addPackage(CraneIndex ci, const QString& manifacture, uint initialSeconds)
 {
+	Crane* c = crane(ci);
+	if( c->package())
+		return -1;
+
 	Manifacture* manifactureObject = new Manifacture();
 	manifactureObject->load(manifacture);
 
-	if( poolIndex < 0 )
-	{
-		if( !mCrane)
-			return -1;
+	Package* package = new Package(c->pos(), mScene, manifactureObject);
+	c->attach(package);
 
-		if( mCrane->package())
-			return -1;
+	return -1;
+}
 
-		Package* package = new Package(mCrane->pos(), mScene, manifactureObject);
-		mCrane->attach(package);
+int Line::addPackage(uint poolIndex, const QString& manifacture, uint initialSeconds)
+{
+	if( poolIndex >= (uint)mPools.size() )
 		return -1;
-	}
 
-	if( (uint)poolIndex >= (uint)mPools.size() )
-		return -1;
+	Manifacture* manifactureObject = new Manifacture();
+	manifactureObject->load(manifacture);
 
 	Pool* p = pool(poolIndex);
 	if(p->package())
@@ -104,27 +106,30 @@ int Line::addPackage(int poolIndex, const QString& manifacture, uint initialSeco
 	return mIndexPackage ++;
 }
 
-bool Line::removePackage(int poolIndex)
+bool Line::removePackage(CraneIndex ci)
 {
-	Package* pack = nullptr;
-	if( poolIndex < 0)
-	{
-		if( !mCrane )
-			return -1;
+	Crane* c = crane(ci);
 
-		pack = mCrane->package();
-		mCrane->detach();
-	}else
-	{
-		Q_ASSERT( pool(poolIndex) );
-		pack = pool(poolIndex)->package();
-		if( pack )
-			pool(poolIndex)->pickPackage();
-	}
-
-	if( !pack)
+	if( !c->detach())
 		return false;
 
+	Package* pack = c->package();
+	mPackages.removeOne(pack);
+	delete pack;
+
+	return true;
+}
+
+bool Line::removePackage(uint poolIndex)
+{
+	Package* pack = nullptr;
+	Q_ASSERT( pool(poolIndex) );
+	pack = pool(poolIndex)->package();
+
+	if( !pack )
+		return false;
+
+	pool(poolIndex)->pickPackage();
 	mPackages.removeOne(pack);
 	delete pack;
 	return true;
@@ -188,9 +193,9 @@ bool Line::hoverPool(const uint index)
 	return true;
 }
 
-int Line::poolsCount()
+uint Line::poolsCount()
 {
-	return mPools.size();
+	return (uint) mPools.size();
 }
 
 int Line::packagesCount()
@@ -220,17 +225,18 @@ void Line::sendParams()
 
 void Line::commandReady()
 {
-	Crane* c = mCranes[mSerial->index()];
+	CraneIndex ci = (CraneIndex)mSerial->index();
+	Crane* c = crane(ci);
 	switch(mSerial->cmd())
 	{
 		case Cmd::CraneH:
 			c->setVisualX( mSerial->toFloat() );
-			gLog.ensureVisible(c);
+			gLog.ensureVisible(ci);
 		break;
 
 		case Cmd::CraneV:
 			c->setVisualY( mSerial->toFloat() );
-			gLog.ensureVisible(c);
+			gLog.ensureVisible(ci);
 		break;
 
 		case Cmd::CraneArrivedH:
@@ -295,9 +301,9 @@ void Line::update()
 		p->update();
 }
 
-QPointF Line::cranePos()
+QPointF Line::cranePos(CraneIndex ci)
 {
-	return mCrane->pos();
+	return crane(ci)->pos();
 }
 
 
@@ -306,97 +312,91 @@ bool Line::isReadyForAuto()
 	return mIsReadyForAuto;
 }
 
-void Line::craneMoveH(int dir)
+void Line::craneMoveH(CraneIndex ci, int dir)
 {
-	if( !mCrane) return;
-	mCrane->pathClear();
-	mSerial->sendInt(Cmd::CraneMoveH, dir, mCrane->index());
+	Crane* c = crane(ci);
+	c->pathClear();
+	mSerial->sendInt(Cmd::CraneMoveH, dir, c->index());
 }
 
-void Line::craneMoveV(int dir)
+void Line::craneMoveV(CraneIndex ci, int dir)
 {
-	if( !mCrane) return;
-	mCrane->pathClear();
-	mSerial->sendInt(Cmd::CraneMoveV, dir, mCrane->index());
+	Crane* c = crane(ci);
+	c->pathClear();
+	mSerial->sendInt(Cmd::CraneMoveV, dir, c->index());
 }
 
-bool Line::craneTaskCheck(int poolIndex)
+bool Line::craneTaskCheck(Crane* c, int poolIndex)
 {
-	return mCrane && isReadyForAuto() && pool(poolIndex);
+	return c && isReadyForAuto() && pool(poolIndex);
 }
 
-bool Line::cranePick(int fromPool)
+bool Line::cranePick(CraneIndex ci, int fromPool)
 {
-	if( !craneTaskCheck(fromPool) )
+	Crane* c = crane(ci);
+	if( !craneTaskCheck(c, fromPool) )
 		return false;
-
-	mCrane->taskPick(pool(fromPool), pool(fromPool)->operation() == Pool::Operation::Loading ? 0 : 5000);
+	c->taskPick(pool(fromPool), pool(fromPool)->operation() == Pool::Operation::Loading ? 0 : 5000);
 	return true;
 }
 
-bool Line::craneDrop(int atPool)
+bool Line::craneDrop(CraneIndex ci, int atPool)
 {
-	if( !craneTaskCheck(atPool) )
+	Crane* c = crane(ci);
+	if( !craneTaskCheck(c, atPool) )
 		return false;
-
-	mCrane->taskDrop(pool(atPool));
+	c->taskDrop(pool(atPool));
 	return true;
 }
 
-bool Line::craneDropick(int atPool, uint secDown, uint secDry)
+bool Line::craneDropick(CraneIndex ci, int atPool, uint secDown, uint secDry)
 {
-	if( !craneTaskCheck(atPool) )
+	Crane* c = crane(ci);
+	if( !craneTaskCheck(c, atPool) )
 		return false;
-
-	mCrane->taskDropick(pool(atPool), secDry * 1000, secDown * 1000);
+	c->taskDropick(pool(atPool), secDry * 1000, secDown * 1000);
 	return true;
 }
 
-bool Line::craneDropret(int atPool)
+bool Line::craneDropret(CraneIndex ci, int atPool)
 {
-	if( !craneTaskCheck(atPool) )
+	Crane* c = crane(ci);
+	if( !craneTaskCheck(c, atPool) )
 		return false;
-
-	mCrane->taskDropret(pool(atPool));
+	c->taskDropret(pool(atPool));
 	return true;
 }
 
-bool Line::craneGoto(int atPool)
+bool Line::craneGoto(CraneIndex ci, int atPool)
 {
-	if( !craneTaskCheck(atPool) )
+	Crane* c = crane(ci);
+	if( !craneTaskCheck(c, atPool) )
 		return false;
-
-	mCrane->taskGoto(pool(atPool));
+	c->taskGoto(pool(atPool));
 	return true;
 
 }
 
-void Line::craneCancelCurrentTask()
+void Line::craneCancelCurrentTask(CraneIndex ci)
 {
-	if( !mCrane) return;
-	mCrane->taskCancelCurrent(mSerial);
+	Crane* c = crane(ci);
+	c->taskCancelCurrent(mSerial);
 }
 
-void Line::craneCancelAllTasks()
+void Line::craneCancelAllTasks(CraneIndex ci)
 {
-	if( !mCrane) return;
-	mCrane->taskCancelAll(mSerial);
-}
-
-void Line::craneSelect(CraneIndex crane)
-{
-	mCurrentCrane = crane;
-	mCrane = mCranes[(uchar)crane];
-}
-
-Crane*Line::craneSelected()
-{
-	return mCrane;
+	crane(ci)->taskCancelAll(mSerial);
 }
 
 
-bool Line::cranePool(Crane* c, Pool* p)
+bool Line::cranePool(CraneIndex ci, uint pi)
 {
-	mCrane->taskGoto(p);
+	if( !isReadyForAuto() )
+		return false;
+
+	Crane* c = crane(ci);
+	Pool* p = pool(pi);
+
+	c->taskGoto(p, Pool::Operation::Loading == p->operation() ? 0 : 5000);
 	return false;
 }

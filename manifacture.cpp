@@ -33,6 +33,7 @@ bool Manifacture::save()
 	for( uint i = 0; i < (uint)mSteps.count(); i ++ )
 		mSteps[i].save(s, i);
 
+	calcDuration();
 	return true;
 }
 
@@ -55,6 +56,13 @@ QTime Manifacture::Step::toTime()
 	return t.addSecs(mSeconds);
 }
 
+// returns true if step elapsed and productoin is ready to move to another step
+bool Manifacture::Step::setElapsed(uint seconds)
+{
+	mElapsed = seconds;
+	return mElapsed >= mSeconds;
+}
+
 bool Manifacture::load(const QString& name)
 {
 	mName = name;
@@ -70,6 +78,7 @@ bool Manifacture::load(const QString& name)
 	for( uint i = 0; i < count; i ++ )
 		mSteps.append(Step::load(s, i));
 
+	calcDuration();
 	return true;
 }
 
@@ -78,6 +87,14 @@ Manifacture::Step Manifacture::current()
 	if( (mSteps.count() < 1) || (mSteps.count() <= mCurrentStep) )
 		return Step();
 	return mSteps[mCurrentStep];
+}
+
+Manifacture::Step Manifacture::next()
+{
+	if( 0 > mCurrentStep || mSteps.count() <= (mCurrentStep-1))
+		return Step();
+
+	return mSteps[mCurrentStep+1];
 }
 
 
@@ -131,5 +148,22 @@ QStringList Manifacture::files()
 		result.append(fi.baseName());
 
 	return result;
+}
+
+uint Manifacture::elapsed()
+{
+	Q_ASSERT(mCurrentStep >= 0);
+	uint seconds = 0;
+	for( uint i = 0; i <= (uint)mCurrentStep; i++ )
+		seconds += mSteps[i].elapsed();
+	return seconds;
+}
+
+
+void Manifacture::calcDuration()
+{
+	mDuration = 0;
+	foreach (Step step, mSteps)
+		mDuration += step.seconds();
 }
 

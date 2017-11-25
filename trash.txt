@@ -360,3 +360,13 @@ if( !mLine->craneSelected()->package() )
         msgError("Селектираният кран е празен!");
         return;
 }
+
+
+CraneIndex Line::craneSelected()
+{
+        for( uchar i = 0; i < CRANES_COUNT; i ++)
+                if(mCranes[i]->isSelected())
+                        return (CraneIndex) mCranes[i]->index();
+
+        return CraneIndex::Invalid;
+}

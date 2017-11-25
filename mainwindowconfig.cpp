@@ -102,37 +102,6 @@ void MainWindow::on_btnConfigUnlock_clicked()
 }
 
 
-void MainWindow::on_tabWidget_currentChanged(int tab)
-{
-	ui->btnConfigUnlock->setEnabled(true);
-	ui->widgetConfigMode->setEnabled(false);
-
-	ui->radioConfigModeLine->setChecked(false);
-	ui->radioConfigModeManif->setChecked(false);
-	ui->radioConfigModeSecurity->setChecked(false);
-
-	ui->groupBoxLine->setVisible(false);
-	ui->groupBoxManif->setVisible(false);
-	ui->groupBoxSecurity->setVisible(false);
-
-	if( !tab )
-	{
-		for( uchar i = 0; i < CRANES_COUNT; i++)
-		{
-			mLine->crane((CraneIndex)i)->showArea(false);
-			mLine->crane((CraneIndex)i)->showAreaStart(false);
-		}
-	}else
-	{
-		for( uchar i = 0; i < CRANES_COUNT; i++)
-		{
-			mLine->crane((CraneIndex)i)->showArea(true);
-			mLine->crane((CraneIndex)i)->showAreaStart(true);
-		}
-	}
-}
-
-
 ////////////////////////////// MODE
 
 void MainWindow::on_radioConfigModeManif_toggled(bool checked)
@@ -193,7 +162,7 @@ void MainWindow::on_btnLineCraneSave_clicked()
 	p.mPoolMin = ui->spinLineCranePoolMin->value() - 1;
 	p.mPoolMax = ui->spinLineCranePoolMax->value() - 1;
 
-	mLine->craneSelected()->setParams(p, mLine->serial());
+	mLine->crane(mSelectedCrane)->setParams(p, mLine->serial());
 }
 
 
@@ -234,7 +203,7 @@ void MainWindow::on_btnLineSave_clicked()
 	// save all pools
 	s.setValue( "line/pools", mLine->poolsCount());
 
-	for( int i = 0; i < mLine->poolsCount(); i ++ )
+	for( uint i = 0; i < mLine->poolsCount(); i ++ )
 	{
 		QString path = QString("pool%1/").arg(i);
 		s.setValue( path + "dist", mLine->pool(i)->distance());
@@ -277,16 +246,14 @@ void MainWindow::on_btnLinePoolRemove_clicked()
 
 void MainWindow::on_btnLinePoolDistCurrent_clicked()
 {
-	ui->spinLinePoolDist->setValue( (int) mLine->cranePos().x() );
+	ui->spinLinePoolDist->setValue( (int) mLine->cranePos(mSelectedCrane).x() );
 }
 
 void MainWindow::on_btnLinePoolStore_clicked()
 {
-	if( mSelectedPool )
-	{
-		mSelectedPool->setOperation( (Pool::Operation) ui->comboLinePoolOp->currentIndex() );
-		mSelectedPool->setDistance( ui->spinLinePoolDist->value() );
-	}
+	Pool* p = mLine->pool(mSelectedPool);
+	p->setOperation( (Pool::Operation) ui->comboLinePoolOp->currentIndex() );
+	p->setDistance( ui->spinLinePoolDist->value() );
 }
 
 ////////////////////////////////////////////////////////////// MANIFACTURE
@@ -489,6 +456,9 @@ void MainWindow::on_tableConfigManifSteps_itemSelectionChanged()
 
 	switch( step.type() )
 	{
+		case Manifacture::Step::Type::None:
+			Q_ASSERT(Manifacture::Step::Type::None != step.type());
+		break;
 		case Manifacture::Step::Type::Exact:
 			ui->radioConfigMainExactPool->setChecked(true);
 			ui->spinManifPoolIndex->setValue(step.pool() + 1);

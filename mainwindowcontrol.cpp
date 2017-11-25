@@ -3,6 +3,7 @@
 #include "pool.h"
 #include "task.h"
 #include "label.h"
+#include "manager.h"
 #include "mainwindow.h"
 #include "dialogpooltime.h"
 #include "dialogmanifacture.h"
@@ -41,45 +42,45 @@ bool MainWindow::checkAreaStart()
 
 void MainWindow::on_btnManualCraneUp_pressed()
 {
-	mLine->craneMoveV(-1);
+	mLine->craneMoveV(mSelectedCrane, -1);
 }
 
 void MainWindow::on_btnManualCraneUp_released()
 {
-	mLine->craneMoveV(0);
+	mLine->craneMoveV(mSelectedCrane, 0);
 	checkAreaStart();
 }
 
 void MainWindow::on_btnManualCraneLeft_pressed()
 {
-	mLine->craneMoveH(-1);
+	mLine->craneMoveH(mSelectedCrane, -1);
 }
 
 void MainWindow::on_btnManualCraneLeft_released()
 {
-	mLine->craneMoveH(0);
+	mLine->craneMoveH(mSelectedCrane, 0);
 	checkAreaStart();
 }
 
 void MainWindow::on_btnManualCraneRight_pressed()
 {
-	mLine->craneMoveH(1);
+	mLine->craneMoveH(mSelectedCrane, 1);
 }
 
 void MainWindow::on_btnManualCraneRight_released()
 {
-	mLine->craneMoveH(0);
+	mLine->craneMoveH(mSelectedCrane, 0);
 	checkAreaStart();
 }
 
 void MainWindow::on_btnManualCraneDown_pressed()
 {
-	mLine->craneMoveV(1);
+	mLine->craneMoveV(mSelectedCrane, 1);
 }
 
 void MainWindow::on_btnManualCraneDown_released()
 {
-	mLine->craneMoveV(0);
+	mLine->craneMoveV(mSelectedCrane, 0);
 	checkAreaStart();
 }
 
@@ -119,13 +120,13 @@ void MainWindow::on_btnManualCranePick_clicked()
 	if( !isReadyForAutoAndSemi() )
 		return;
 
-	mLine->cranePick(mSelectedPool->index());
+	mLine->cranePick(mSelectedCrane, mSelectedPool);
 }
 
 void MainWindow::on_btnManualCranePick0_clicked()
 {
 	if( isReadyForAutoAndSemi() )
-		if( !mLine->cranePick(0))
+		if( !mLine->cranePick(mSelectedCrane, 0))
 			msgError("Моля първо заредете продукция!");
 }
 
@@ -135,7 +136,7 @@ void MainWindow::on_btnManualCraneDrop_clicked()
 	if( !isReadyForAutoAndSemi() )
 		return;
 
-	mLine->craneDrop(mSelectedPool->index());
+	mLine->craneDrop(mSelectedCrane, mSelectedPool);
 }
 
 void MainWindow::on_btnManualCraneDropick_clicked()
@@ -143,7 +144,7 @@ void MainWindow::on_btnManualCraneDropick_clicked()
 	if( !isReadyForAutoAndSemi() )
 		return;
 
-	mLine->craneDropick(mSelectedPool->index(), 5, 6);
+	mLine->craneDropick(mSelectedCrane,mSelectedPool, 5, 6);
 }
 
 void MainWindow::on_btnManualCraneDrop0_clicked()
@@ -151,72 +152,60 @@ void MainWindow::on_btnManualCraneDrop0_clicked()
 	if( !isReadyForAutoAndSemi() )
 		return;
 
-	mLine->craneDropret(0);
+	mLine->craneDropret(mSelectedCrane, 0);
 }
 
 
 void MainWindow::on_btnManualAddPackage_clicked()
 {
-	if( !mSelectedPool)
-	{
-		msgError("Няма селектирана вана!");
-		return;
-	}
-
-	if( mSelectedPool->package() )
+	if( mLine->pool(mSelectedPool)->package() )
 	{
 		msgError("Ваната е пълна!");
 		return;
 	}
 
 
-	DialogPoolTime d(mSelectedPool->index(), this);
+	DialogPoolTime d(mSelectedPool, this);
 	d.exec();
-	mLine->addPackage(mSelectedPool->index(), "", d.sec()); /// TODO!! Manual production
+	mLine->addPackage(mSelectedPool, "", d.sec()); /// TODO!! Manual production
 }
 
 void MainWindow::on_btnManualRemovePackage_clicked()
 {
-	if( !mSelectedPool)
-	{
-		msgError("Няма селектирана вана!");
-		return;
-	}
-
-	if( !mSelectedPool->package() )
+	if( !mLine->pool(mSelectedPool)->package() )
 	{
 		msgError("Ваната е празна!");
 		return;
 	}
 
-	mLine->removePackage(mSelectedPool->index());
+	mLine->removePackage(mSelectedPool);
 }
 
 
 void MainWindow::on_btnManualLoadCrane_clicked()
 {
-	mLine->addPackage(-1, ""); /// TODO: set manual manifacture
+	mLine->addPackage(mSelectedCrane, ""); /// TODO: set manual manifacture
 }
 
 
 void MainWindow::on_btnManualFreeCrane_clicked()
 {
-	mLine->removePackage();
+	mLine->removePackage(mSelectedCrane);
 }
 
 
-void MainWindow::addTask(Crane* crane, Task* t)
+void MainWindow::addTask(CraneIndex ci, Task* t)
 {
-	if( crane != mLine->craneSelected() )
+	if( ci != mSelectedCrane )
 		return;
 
 	ui->listTasks->addItem(t->makeInfo());
 	ui->listTasks->setCurrentRow(0);
 }
 
-void MainWindow::onNextTask(Crane* crane, Task* current)
+void MainWindow::onNextTask(CraneIndex ci, Task* current)
 {
-	if( crane != mLine->craneSelected() )
+	if( ci != mSelectedCrane )
 		return;
 
 	if( !current || !current->isValid() )
@@ -230,7 +219,7 @@ void MainWindow::onNextTask(Crane* crane, Task* current)
 
 void MainWindow::on_btnTaskStopCurrent_clicked()
 {
-	mLine->craneCancelCurrentTask();
+	mLine->craneCancelCurrentTask(mSelectedCrane);
 }
 
 
@@ -348,6 +337,8 @@ void MainWindow::on_radioControlModeAuto_toggled(bool checked)
 
 	ui->btnLockMode->setEnabled(true);
 	ui->widgetControlMode->setEnabled(false);
+
+	mManager->on(checked);
 }
 
 #include "dialogpin.h"

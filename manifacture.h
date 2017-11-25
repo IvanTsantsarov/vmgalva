@@ -25,6 +25,7 @@ public:
 		Pool::Operation mOperation;
 		uchar mPool;
 		uint mSeconds;
+		uint mElapsed; // seconds
 	public:
 		Step( Type type = Type::None, Pool::Operation op = Pool::Operation::None, uchar pool = 0, uint seconds = 0)
 		{
@@ -44,13 +45,18 @@ public:
 		uchar pool(){ return mPool; }
 		uint seconds(){ return mSeconds; }
 		QTime toTime();
-
+		bool setElapsed(uint seconds);
+		uint elapsed(){ return mElapsed; }
 	};
+
 
 private:
 	QVector<Step> mSteps;
 	int mCurrentStep = -1;
 	QString mName;
+
+	void calcDuration();
+	uint mDuration = 0;
 public:
 	Manifacture();
 	bool load(const QString& name);
@@ -61,6 +67,7 @@ public:
 	bool isValid(){ return !mName.isEmpty() && mSteps.count() > 0; }
 
 	Step current();
+	Step next();
 	bool makeStep();
 	void add(Step step, int before = -1);
 	uint count() { return mSteps.count(); }
@@ -70,6 +77,11 @@ public:
 	Step& operator[](const uint index){ return at(index); }
 
 	static QStringList files();
+
+	// all in seconds
+	uint duration(){ return mDuration; }
+	uint elapsed();
+	uint remaining(){ return duration() - elapsed(); }
 };
 
 #endif // MANIFACTURE_H

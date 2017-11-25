@@ -5,6 +5,7 @@
 #include <QFontMetrics>
 
 #include "pool.h"
+#include "manifacture.h"
 #include "clock.h"
 #include "package.h"
 
@@ -94,8 +95,15 @@ void Pool::dropPackage(Package* package, uint secInitial)
 		mPackage->setRotation(mRPM);
 	mPackage->setPos(center());
 
+	uint secRequired = 0;
+	if( mPackage->manifacture() )
+	{
+		mPackage->manifacture()->makeStep();
+		secRequired = mPackage->manifacture()->current().seconds();
+	}
+
 	if( Operation::Loading < mOperation )
-		mClock->start(0, secInitial);
+		mClock->start(secRequired, secInitial);
 }
 
 Package* Pool::pickPackage()
@@ -105,6 +113,7 @@ Package* Pool::pickPackage()
 	mPackage->setRotation(0);
 	mPackage = nullptr;
 	mClock->stop();
+	mIsStepReady = false;
 	return p;
 }
 
@@ -167,7 +176,11 @@ void Pool::setDistance(float distance)
 void Pool::update()
 {
 	if( mPackage  && mClock )
+	{
 		mClock->update();
+		if( mPackage->manifacture() )
+			mIsStepReady = mPackage->manifacture()->current().setElapsed(mClock->elapsed());
+	}
 }
 
 bool Pool::lock(Crane* byCrane)

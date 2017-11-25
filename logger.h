@@ -4,6 +4,8 @@
 #include <QString>
 #include <QRectF>
 
+#include "Controller/Arduino/defines.h"
+
 class Crane;
 class Task;
 
@@ -16,11 +18,11 @@ public:
 	void info(const QString& txt, bool isScreenMsg = true);
 	unsigned int msec();
 	void ensureVisible(const QRectF& r);
-	void ensureVisible(Crane* c);
+	void ensureVisible(CraneIndex ci);
 	void status(const QString& txt, int msec = 3000);
 
-	void taskAdd(Crane* crane, Task* t);
-	void taskNew(Crane* crane, Task* current);
+	void taskAdd(CraneIndex ci, Task* t);
+	void taskNew(CraneIndex ci, Task* current);
 };
 
 extern Logger gLog;

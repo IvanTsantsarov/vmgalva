@@ -1,5 +1,6 @@
 #include "package.h"
 #include "svg.h"
+#include "manifacture.h"
 
 Package::Package(QPointF pos, QGraphicsScene* scene, Manifacture* m)
 {

@@ -11,10 +11,11 @@
 #define SIM_CRANE1_X 400
 #define SIM_CRANE2_X 1910
 
-enum struct CraneIndex
+enum CraneIndex
 {
-        Front = 0,
-        Back = 1
+    Invalid = -1,
+    Front = 0,
+    Back = 1,
 };
 
 #define CRANES_COUNT 2

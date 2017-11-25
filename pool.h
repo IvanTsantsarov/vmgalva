@@ -50,6 +50,7 @@ private:
 	int mRPM = 0;
 
 	Crane* mCraneLock = nullptr;
+	bool mIsStepReady = false; // is production ready for moving into new pool
 public:
 	Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene);
 	~Pool();
@@ -83,6 +84,8 @@ public:
 
 	bool isEmpty(){ return nullptr == package(); }
 	bool isFull(){ return nullptr != package(); }
+
+	bool isStepReady(){ return mIsStepReady; }
 
 };
 

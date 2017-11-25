@@ -437,7 +437,7 @@ void Crane::taskNew(Task::Type t, Pool* p, uint msec1, uint msec2)
 	mTasks.append(task);
 
 	// update tasks in ui
-	gLog.taskAdd(this, &task);
+	gLog.taskAdd( (CraneIndex) index(), &task);
 
 	// start
 	if( 1 == mTasks.count() )
@@ -454,7 +454,7 @@ Task::Status Crane::taskNext()
 	{
 		// clear current task
 		mCurrentTask = Task();
-		gLog.taskNew(this, &mCurrentTask);
+		gLog.taskNew((CraneIndex)index(), &mCurrentTask);
 		return Task::Status::NoTask;
 	}
 
@@ -465,7 +465,7 @@ Task::Status Crane::taskNext()
 	mTasksIt = mTasks.erase(mTasksIt);
 
 	// update tasks in ui
-	gLog.taskNew(this, &mCurrentTask);
+	gLog.taskNew((CraneIndex) index(), &mCurrentTask);
 
 
 	// begin working
@@ -519,3 +519,12 @@ QVector<Task> Crane::tasksAll()
 	return all;
 }
 
+bool Crane::isReachable(Pool* p)
+{
+	return mParams.mArea.contains( p->rect() );
+}
+
+bool Crane::isBusy()
+{
+	return mPath.count() > 0;
+}

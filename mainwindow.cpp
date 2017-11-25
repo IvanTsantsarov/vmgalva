@@ -17,6 +17,7 @@
 #include "serial.h"
 #include "os.h"
 #include "settings.h"
+#include "manager.h"
 
 MainWindow* gMainWindow = nullptr;
 
@@ -95,7 +96,6 @@ MainWindow::MainWindow(QWidget *parent) :
 	// create line
 	mLine = new Line(&mScene, w, h, s.value("line/mindistpool").toFloat());
 
-
 	// load all pools
 	int count = s.value( "line/pools").toInt();
 
@@ -104,6 +104,9 @@ MainWindow::MainWindow(QWidget *parent) :
 		QString path = QString("pool%1/").arg(i);
 		mLine->addPool( s.value(path + "operation").toInt(), s.value(path + "dist").toFloat() );
 	}
+
+	// create line manager
+	mManager = new Manager(mLine);
 
 	// setup timers
 	connect(&mTimer, SIGNAL(timeout()), this, SLOT(onUpdate()) );
@@ -302,11 +305,11 @@ void MainWindow::ensureVisible(QRectF r)
 	ui->viewScene->ensureVisible(r);
 }
 
-void MainWindow::ensureVisible(Crane* c)
+void MainWindow::ensureVisible(CraneIndex ci)
 {
-	if( !ui->checkControlCraneEnsureVisible->isChecked() || !mLine->craneSelected() || mLine->craneSelected() != c )
+	if( !ui->checkControlCraneEnsureVisible->isChecked() || mSelectedCrane != ci )
 		return;
-	ui->viewScene->ensureVisible(mLine->craneSelected()->rect());
+	ui->viewScene->ensureVisible(mLine->crane(ci)->rect());
 }
 
 
@@ -325,28 +328,30 @@ void MainWindow::onPoolSelection()
 	}else
 	{
 		// config mode
-		ui->spinLinePoolDist->setValue( mSelectedPool->distance() );
-		ui->comboLinePoolOp->setCurrentIndex( (int)mSelectedPool->operation() );
-		ui->groupBoxLinePool->setTitle( QString("Вана %1").arg(mSelectedPool->index() + 1) );
-		ui->spinManifPoolIndex->setValue(mSelectedPool->index() + 1);
-		ui->comboManifPoolOperation->setCurrentIndex((uint)mSelectedPool->operation());
+		Pool *p = mLine->pool(mSelectedPool);
+		ui->spinLinePoolDist->setValue( p->distance() );
+		ui->comboLinePoolOp->setCurrentIndex( (int)p->operation() );
+		ui->groupBoxLinePool->setTitle( QString("Вана %1").arg(p->index() + 1) );
+		ui->spinManifPoolIndex->setValue(p->index() + 1);
+		ui->comboManifPoolOperation->setCurrentIndex((uint)p->operation());
 		ui->radioConfigMainExactPool->setChecked(true);
 	}
 }
 
 void MainWindow::onCraneSelection()
 {
-	Crane* c = mLine->craneSelected();
+	Crane* c = mLine->crane(mSelectedCrane);
 
 	if( ui->tabWidget->currentWidget() == ui->tabControl )
 	{
 		// control mode
 
 		// fill tasks
+
 		QVector<Task> tasks = c->tasksAll();
 		ui->listTasks->clear();
 		for( int i = 0; i < tasks.length(); i ++)
-			onNextTask(c, &tasks[i]);
+			onNextTask(mSelectedCrane, &tasks[i]);
 
 		ui->groupBoxTasks->setTitle(c->name());
 	}else
@@ -384,12 +389,12 @@ void MainWindow::selectControlElement(ControlElement* e)
 
 	if( e->isPool() )
 	{
-		mSelectedPool = (Pool*)e;
+		mSelectedPool = e->index();
 		onPoolSelection();
 	}else
 	if( e->isCrane())
 	{
-		mLine->craneSelect((CraneIndex)e->index());
+		mSelectedCrane = (CraneIndex)e->index();
 		onCraneSelection();
 	}
 
@@ -437,8 +442,8 @@ void MainWindow::onSceneMouseMove(QMouseEvent* mouseEvent)
 void MainWindow::onSceneMouseDoubleClick(QMouseEvent* mouseEvent)
 {
 	ControlElement* e = ControlElement::onMousePress( pointToScene(mouseEvent->pos()) );
-	if( mLine->craneSelected() && e->type() == ControlElement::Type::Pool )
-		mLine->craneGoto( e->index() );
+	if( mSelectedCrane && e->type() == ControlElement::Type::Pool )
+		mLine->cranePool( mSelectedCrane, e->index() );
 }
 
 
@@ -497,6 +502,9 @@ void MainWindow::onUpdate()
 	}
 
 	mTimeLabel->setText( QDateTime::currentDateTime().toString("HH:mm:ss dddd dd.MM.yy     ") );
+
+	// for auto mode
+	mManager->update();
 }
 
 void MainWindow::onUpdateSerialSetup()
@@ -672,14 +680,42 @@ void MainWindow::on_btnShowCraneFront_clicked()
 {
 	Crane* c = mLine->crane(CraneIndex::Front);
 	selectControlElement(c);
-	ensureVisible(c);
+	ensureVisible(CraneIndex::Front);
 }
 
 void MainWindow::on_btnShowCraneBack_clicked()
 {
 	Crane* c = mLine->crane(CraneIndex::Back);
 	selectControlElement(c);
-	ensureVisible(c);
+	ensureVisible(CraneIndex::Back);
 }
 
+void MainWindow::on_tabWidget_currentChanged(int tab)
+{
+	ui->btnConfigUnlock->setEnabled(true);
+	ui->widgetConfigMode->setEnabled(false);
 
+	ui->radioConfigModeLine->setChecked(false);
+	ui->radioConfigModeManif->setChecked(false);
+	ui->radioConfigModeSecurity->setChecked(false);
+
+	ui->groupBoxLine->setVisible(false);
+	ui->groupBoxManif->setVisible(false);
+	ui->groupBoxSecurity->setVisible(false);
+
+	if( !tab )
+	{
+		for( uchar i = 0; i < CRANES_COUNT; i++)
+		{
+			mLine->crane((CraneIndex)i)->showArea(false);
+			mLine->crane((CraneIndex)i)->showAreaStart(false);
+		}
+	}else
+	{
+		for( uchar i = 0; i < CRANES_COUNT; i++)
+		{
+			mLine->crane((CraneIndex)i)->showArea(true);
+			mLine->crane((CraneIndex)i)->showAreaStart(true);
+		}
+	}
+}

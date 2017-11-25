@@ -11,6 +11,8 @@
 #include <QVector>
 #include <QSplashScreen>
 
+#include "Controller/Arduino/defines.h"
+
 
 namespace Ui {
 class MainWindow;
@@ -27,6 +29,7 @@ class SceneMarker;
 class Label;
 class ControlElement;
 class Manifacture;
+class Manager;
 class DialogManifacture;
 
 class SceneView : public QGraphicsView
@@ -78,7 +81,8 @@ class MainWindow : public QMainWindow
 
 	bool checkAreaStart();
 
-	Pool* mSelectedPool = nullptr;
+	uint mSelectedPool = 0;
+	CraneIndex mSelectedCrane = CraneIndex::Front;
 
 	QString mPinConfig;
 	QString mPinControl;
@@ -98,6 +102,8 @@ class MainWindow : public QMainWindow
 	bool mIsScrolling = false;
 	QPoint mScrollStart;
 	int mScrollVaueStart;
+
+	Manager* mManager = nullptr;
 
 protected:
 	bool event(QEvent *e);
@@ -134,10 +140,10 @@ public:
 	void outputWarning(const QString& str);
 
 	void ensureVisible(QRectF r);
-	void ensureVisible(Crane* c);
+	void ensureVisible(CraneIndex ci);
 
-	void addTask(Crane* crane, Task* t);
-	void onNextTask(Crane* crane, Task* current = nullptr);
+	void addTask(CraneIndex ci, Task* t);
+	void onNextTask(CraneIndex ci, Task* current = nullptr);
 
 	void onConnected();
 

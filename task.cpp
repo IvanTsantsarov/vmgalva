@@ -43,9 +43,14 @@ Task::Status Task::work(Task& lastTask)
 			mType = Type::Pick;
 		else
 		if( mCrane->isFull() && mPool->isEmpty())
+		{
+			mMsec1 = 0;
 			mType = Type::Drop;
+		}else
+			mMsec1 = 0;
 		// else just stay same type
 	}
+
 
 	switch(mType)
 	{

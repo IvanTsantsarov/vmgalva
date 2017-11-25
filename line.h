@@ -41,8 +41,6 @@ private:
 
 	void deselectAllPools();
 	Crane *mCranes[CRANES_COUNT];
-	Crane *mCrane = nullptr;
-	CraneIndex mCurrentCrane = CraneIndex::Front;
 
 	Serial* mSerial = nullptr;
 
@@ -52,7 +50,8 @@ private:
 
 	bool mIsReadyForAuto = false;
 
-	bool craneTaskCheck(int poolIndex);
+	bool craneTaskCheck(Crane* c, int poolIndex);
+
 
 public:
 
@@ -71,9 +70,13 @@ public:
 	bool isAuto(){ return Mode::Auto == mMode; }
 	bool isGame(){ return Mode::Game == mMode; }
 
+	bool isReadyForAuto();
+
 	int addPool(uint op, float distance = -1.0f);
-	int addPackage(int poolIndex, const QString& manifacture, uint initialSeconds = 0); // if poolIndex < 0 -> load crane
-	bool removePackage(int poolIndex = -1);
+	int addPackage(uint poolIndex, const QString& manifacture, uint initialSeconds = 0); // if poolIndex < 0 -> load crane
+	int addPackage(CraneIndex ci, const QString& manifacture, uint initialSeconds = 0); // if poolIndex < 0 -> load crane
+	bool removePackage(uint poolIndex);
+	bool removePackage(CraneIndex ci);
 
 	bool removePool(uint index);
 
@@ -82,7 +85,7 @@ public:
 	int selectedPool();
 	bool hoverPool(const uint index);
 
-	int poolsCount();
+	uint poolsCount();
 	int packagesCount();
 	Pool* pool(const uint index = 0);
 	Crane* crane(CraneIndex index);
@@ -92,40 +95,35 @@ public:
 
 	void update();
 
-	QPointF cranePos();
+	QPointF cranePos(CraneIndex ci);
 
 
 	// manual movement
 	// -1, 0, 1
-	void craneMoveH(int dir = 0);
-	void craneMoveV(int dir = 0);
+	void craneMoveH(CraneIndex ci, int dir = 0);
+	void craneMoveV(CraneIndex ci, int dir = 0);
 
 	// pick package from the pool
-	bool cranePick(int fromPool);
+	bool cranePick(CraneIndex ci, int fromPool);
 
 	// drop package from the pool
-	bool craneDrop(int atPool);
+	bool craneDrop(CraneIndex ci, int atPool);
 
 	// drop and pick for specified seconds
-	bool craneDropick(int atPool, uint secDown, uint secDry);
+	bool craneDropick(CraneIndex ci, int atPool, uint secDown, uint secDry);
 
 	// drop and return back in mpty position
-	bool craneDropret(int atPool);
+	bool craneDropret(CraneIndex ci, int atPool);
 
 	// go to pool
-	bool craneGoto(int atPool);
+	bool craneGoto(CraneIndex ci, int atPool);
 
 	// cancel current task
-	void craneCancelCurrentTask();
+	void craneCancelCurrentTask(CraneIndex ci);
 
-	void craneCancelAllTasks();
+	void craneCancelAllTasks(CraneIndex ci);
 
-	bool isReadyForAuto();
-
-	void craneSelect(CraneIndex crane);
-	Crane* craneSelected();
-
-	bool cranePool(Crane*c, Pool* p);
+	bool cranePool(CraneIndex ci, uint pi);
 };
 
 #endif // PRODUCTIONLINE_H
