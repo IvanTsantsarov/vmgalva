@@ -457,7 +457,6 @@ void MainWindow::on_tableConfigManifSteps_itemSelectionChanged()
 	switch( step.type() )
 	{
 		case Manifacture::Step::Type::None:
-			Q_ASSERT(Manifacture::Step::Type::None != step.type());
 		break;
 		case Manifacture::Step::Type::Exact:
 			ui->radioConfigMainExactPool->setChecked(true);

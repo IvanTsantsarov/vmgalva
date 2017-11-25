@@ -521,7 +521,7 @@ QVector<Task> Crane::tasksAll()
 
 bool Crane::isReachable(Pool* p)
 {
-	return mParams.mArea.contains( p->rect() );
+	return mParams.mArea.contains(p->rect());
 }
 
 bool Crane::isBusy()

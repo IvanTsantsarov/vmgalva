@@ -104,6 +104,8 @@ void Pool::dropPackage(Package* package, uint secInitial)
 
 	if( Operation::Loading < mOperation )
 		mClock->start(secRequired, secInitial);
+	else
+		mIsStepReady = true;
 }
 
 Package* Pool::pickPackage()
@@ -137,7 +139,9 @@ QPointF Pool::center()
 
 QRectF Pool::rect()
 {
-	return mPool->rect();
+	QRectF r = mPool->rect();
+	r.moveTo(mPos - QPointF(r.width(), r.height()) );
+	return r;
 }
 
 void Pool::setOperation(Pool::Operation op)
@@ -178,7 +182,7 @@ void Pool::update()
 	if( mPackage  && mClock )
 	{
 		mClock->update();
-		if( mPackage->manifacture() )
+		if( mPackage->manifacture() && !mIsStepReady )
 			mIsStepReady = mPackage->manifacture()->current().setElapsed(mClock->elapsed());
 	}
 }

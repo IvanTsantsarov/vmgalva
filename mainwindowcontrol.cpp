@@ -90,9 +90,12 @@ void MainWindow::on_btnInsertProduction_clicked()
 	{
 		if( !mDlgManifacture->select(false))
 			return;
+		if( !mManager->addPackage(mDlgManifacture->name()))
+			msgError("Грешка при зареждане на продукция от мениджъра.");
+		return;
 	}
 
-	if( mLine->addPackage(0, mDlgManifacture->name()) < 0 )
+	if( mLine->addPackage(0) )
 		msgError("Грешка при зареждане на продукция! Свободна ли е ваната за зареждане?");
 }
 
@@ -321,7 +324,6 @@ void MainWindow::on_radioControlModeSemiAuto_toggled(bool checked)
 	ui->btnLockMode->setEnabled(true);
 	ui->widgetControlMode->setEnabled(false);
 }
-
 void MainWindow::on_radioControlModeAuto_toggled(bool checked)
 {
 	ui->groupBoxControlModeAuto->setVisible(checked);

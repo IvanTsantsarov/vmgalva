@@ -6,7 +6,7 @@ Package::Package(QPointF pos, QGraphicsScene* scene, Manifacture* m)
 {
 	mDrum = new Svg(":/res/package_drum.svg", scene);
 	mHandle = new Svg(":/res/package_handle.svg", scene);
-
+	mManifacture = m;
 	setPos(pos);
 }
 

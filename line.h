@@ -73,8 +73,8 @@ public:
 	bool isReadyForAuto();
 
 	int addPool(uint op, float distance = -1.0f);
-	int addPackage(uint poolIndex, const QString& manifacture, uint initialSeconds = 0); // if poolIndex < 0 -> load crane
-	int addPackage(CraneIndex ci, const QString& manifacture, uint initialSeconds = 0); // if poolIndex < 0 -> load crane
+	int addPackage(uint poolIndex, const QString& manifacture = "", uint initialSeconds = 0); // if poolIndex < 0 -> load crane
+	int addPackage(CraneIndex ci, const QString& manifacture = "", uint initialSeconds = 0); // if poolIndex < 0 -> load crane
 	bool removePackage(uint poolIndex);
 	bool removePackage(CraneIndex ci);
 

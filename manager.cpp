@@ -22,6 +22,27 @@ void Manager::off(bool is)
 	mIsOn = !is;
 }
 
+Pool*Manager::firstFreePool(const Pool::Operation op)
+{
+	for( uint i = 0; i < mLine->poolsCount(); i++)
+	{
+		Pool* p = mLine->pool(i);
+		if( op == p->operation() && p->isEmpty() && !p->isLocked() )
+			return p;
+	}
+
+	return nullptr;
+}
+
+bool Manager::addPackage(const QString& manifacture)
+{
+	Pool* p = firstFreePool(Pool::Operation::Loading);
+	if( !p)
+		return false;
+
+	return mLine->addPackage(p->index(), manifacture) >= 0;
+}
+
 void Manager::update()
 {
 	if( !mIsOn )
@@ -35,7 +56,6 @@ void Manager::update()
 		if( pool->isFull() && pool->isStepReady() )
 			nextStep(pool->package());
 	}
-
 }
 
 bool Manager::nextStep(Package* p)
@@ -59,7 +79,10 @@ bool Manager::nextStep(Package* p)
 	return true;
 }
 
+
+
 bool Manager::isHungry()
 {
 	return true;
 }
+
