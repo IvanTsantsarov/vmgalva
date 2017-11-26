@@ -82,6 +82,8 @@ public:
 	uint duration(){ return mDuration; }
 	uint elapsed();
 	uint remaining(){ return duration() - elapsed(); }
+
+	bool isFinished() { return mCurrentStep >= mSteps.count();	}
 };
 
 #endif // MANIFACTURE_H

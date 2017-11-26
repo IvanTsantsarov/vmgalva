@@ -84,17 +84,17 @@ bool Manifacture::load(const QString& name)
 
 Manifacture::Step Manifacture::current()
 {
-	if( (mSteps.count() < 1) || (mSteps.count() <= mCurrentStep) )
+	if( mCurrentStep < 0 || mSteps.count() <= mCurrentStep )
 		return Step();
 	return mSteps[mCurrentStep];
 }
 
 Manifacture::Step Manifacture::next()
 {
-	if( 0 > mCurrentStep || mSteps.count() <= (mCurrentStep-1))
+	int step = mCurrentStep+1;
+	if( mSteps.count() <= step)
 		return Step();
-
-	return mSteps[mCurrentStep+1];
+	return mSteps[step];
 }
 
 
@@ -158,6 +158,8 @@ uint Manifacture::elapsed()
 		seconds += mSteps[i].elapsed();
 	return seconds;
 }
+
+
 
 
 void Manifacture::calcDuration()

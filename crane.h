@@ -159,6 +159,7 @@ public:
 	bool isFull(){ return nullptr != package(); }
 
 	bool isReachable(Pool* p);
+	bool isOutOfArea(Pool* p);
 	bool isBusy();
 };
 

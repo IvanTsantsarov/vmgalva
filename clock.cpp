@@ -5,7 +5,7 @@
 
 #include "clock.h"
 
-#define TIME_COL QColor(50, 50, 100, 200)
+#define TIME_COL QColor(100, 100, 200, 200)
 #define TIME_UP_COL QColor(100, 50, 50, 200)
 #define TIME_REQ_COL QColor(50, 50, 50, 200)
 #define TIME_ADD_COL QColor(50, 100, 50, 200)
@@ -86,10 +86,18 @@ void Clock::update()
 
 	QFontMetricsF fm(mTime->font());
 	float h = fm.height();
+	float chW = fm.width("0");
 
 	uint sec = (gLog.msec() - mMsecStarted) / 1000;
 	rebuildFromSec(sec);
 
-	mTime->setPos(QPointF(mPos.x(), mPos.y() - h));
+	mTime->setPos(QPointF(mPos.x() + chW, mPos.y() - h));
 	mTime->setText(sec2str(elapsed()));
+
+
+	QString str = sec2str(mSecReq);
+	float w = fm.width(str);
+
+	mTimeReq->setPos(QPointF(mPos.x() + mLenght - w - chW, mPos.y() - h));
+	mTimeReq->setText(str);
 }

@@ -34,6 +34,8 @@ void Package::setRotation(int rpm)
 		mDrum->stopRotation();
 }
 
+
+
 float Package::hookHeight()
 {
 	return 20;// because of svg file

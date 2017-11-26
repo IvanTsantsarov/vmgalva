@@ -524,6 +524,11 @@ bool Crane::isReachable(Pool* p)
 	return mParams.mArea.contains(p->rect());
 }
 
+bool Crane::isOutOfArea(Pool* p)
+{
+	return !mParams.mArea.intersects(p->rect());
+}
+
 bool Crane::isBusy()
 {
 	return mPath.count() > 0;

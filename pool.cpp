@@ -37,6 +37,7 @@ Pool::Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene) :
 	QString poolSvgName;
 	bool isGear = true;
 
+	// decide witch svg file to open from the resource file for specified operation
 	switch(op)
 	{
 		case Operation::None: poolSvgName = "pool_none"; isGear = false; break;
@@ -76,6 +77,7 @@ Pool::Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene) :
 	mText = scene->addSimpleText("");
 	setOperation(op);
 
+	// create clock for measuring downtime
 	QRectF r = rect();
 	mClock = new Clock(scene, QPointF(pos.x() - r.width()/2, pos.y() - r.height()), r.width() );
 }
@@ -87,6 +89,8 @@ Pool::~Pool()
 		delete mGear;
 }
 
+// drop package in this pool
+// secInitial is used in configuration mode only, not in real production
 void Pool::dropPackage(Package* package, uint secInitial)
 {
 	Q_ASSERT(package);
@@ -95,16 +99,24 @@ void Pool::dropPackage(Package* package, uint secInitial)
 		mPackage->setRotation(mRPM);
 	mPackage->setPos(center());
 
+	// set current pool index for using it in Manager
+	mPackage->setPool(index());
+
+	// if there is Manifacture object in the package
+	// must be required seconds downtime
 	uint secRequired = 0;
-	if( mPackage->manifacture() )
+	if( mPackage->manifacture() && mPackage->manifacture()->current().isValid() )
 	{
-		mPackage->manifacture()->makeStep();
+		// proceed to the next step in manifacturing when package is droped
 		secRequired = mPackage->manifacture()->current().seconds();
 	}
 
+	// for different then Loading operation pool clock will beused
 	if( Operation::Loading < mOperation )
 		mClock->start(secRequired, secInitial);
 	else
+		// make mIsStepReady true for the Loading pool to trigger
+		// manager to pick this package ;)
 		mIsStepReady = true;
 }
 
@@ -140,7 +152,7 @@ QPointF Pool::center()
 QRectF Pool::rect()
 {
 	QRectF r = mPool->rect();
-	r.moveTo(mPos - QPointF(r.width(), r.height()) );
+	r.moveTo(mPos - QPointF(r.width()*0.5f, r.height()) );
 	return r;
 }
 
@@ -161,6 +173,7 @@ void Pool::setOperation(Pool::Operation op)
 	mText->setPos( mPool->pos().x() + xpos, mPool->pos().y() + ypos );
 }
 
+// set distance from inital point in the map
 void Pool::setDistance(float distance)
 {
 	mPos.setX(distance);
@@ -186,6 +199,7 @@ void Pool::update()
 			mIsStepReady = mPackage->manifacture()->current().setElapsed(mClock->elapsed());
 	}
 }
+
 
 bool Pool::lock(Crane* byCrane)
 {

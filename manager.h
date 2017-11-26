@@ -12,7 +12,7 @@ class Manager
 	bool mIsOn = false;
 	bool nextStep(Package* p);
 	bool isHungry();
-	Pool* firstFreePool(const Pool::Operation op);
+	Pool* firstFreePool(const Pool::Operation op, int from, bool isBackward = false);
 public:
 	Manager(Line* line);
 	void on(bool is = true);
