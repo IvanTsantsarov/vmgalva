@@ -105,10 +105,10 @@ void Pool::dropPackage(Package* package, uint secInitial)
 	// if there is Manifacture object in the package
 	// must be required seconds downtime
 	uint secRequired = 0;
-	if( mPackage->manifacture() && mPackage->manifacture()->current().isValid() )
+	if( mPackage->manifacture() && mPackage->manifacture()->current() )
 	{
 		// proceed to the next step in manifacturing when package is droped
-		secRequired = mPackage->manifacture()->current().seconds();
+		secRequired = mPackage->manifacture()->current()->seconds();
 	}
 
 	// for different then Loading operation pool clock will beused
@@ -195,8 +195,8 @@ void Pool::update()
 	if( mPackage  && mClock )
 	{
 		mClock->update();
-		if( mPackage->manifacture() && !mIsStepReady )
-			mIsStepReady = mPackage->manifacture()->current().setElapsed(mClock->elapsed());
+		if( mPackage->manifacture() && !mIsStepReady && mPackage->manifacture()->current() )
+			mIsStepReady = mPackage->manifacture()->current()->setElapsed(mClock->elapsed());
 	}
 }
 

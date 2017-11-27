@@ -370,3 +370,12 @@ CraneIndex Line::craneSelected()
 
         return CraneIndex::Invalid;
 }
+
+// build line
+uint poolsCount = mLine->poolsCount();
+int pools[poolsCount];
+
+for( uint i = 0; i < poolsCount; i ++)
+{
+        pools[i] = mLine->pool(i)->package() ? mLine->pool(i)->package()
+}

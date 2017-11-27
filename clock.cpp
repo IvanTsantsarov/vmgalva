@@ -86,7 +86,7 @@ void Clock::update()
 
 	QFontMetricsF fm(mTime->font());
 	float h = fm.height();
-	float chW = fm.width("0");
+	float chW = fm.width("0") * 0.5f;
 
 	uint sec = (gLog.msec() - mMsecStarted) / 1000;
 	rebuildFromSec(sec);

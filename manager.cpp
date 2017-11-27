@@ -3,6 +3,7 @@
 #include "pool.h"
 #include "crane.h"
 #include "package.h"
+#include "logger.h"
 #include "manifacture.h"
 
 
@@ -46,6 +47,31 @@ bool Manager::addPackage(const QString& manifacture)
 	return mLine->addPackage(p->index(), manifacture) >= 0;
 }
 
+bool Manager::setError(Manager::Error err, CraneIndex crane, int poolSrc, int poolDst)
+{
+	mError = err;
+	gLog.error( QString("Мениджър:Грешка '%1', кран %2%3%4")
+				.arg(getErrorString())
+				.arg(mLine->crane(crane) ? mLine->crane(crane)->name() : "Невалиден")
+				.arg(0 <= poolSrc ? QString(", стартова вана %1" ).arg(poolSrc) : "")
+				.arg(0 <= poolDst ? QString(", крайна вана %1" ).arg(poolDst) : "") );
+	return false;
+}
+
+QString Manager::getErrorString()
+{
+	QString str;
+	switch(mError)
+	{
+		case Error::Ok: str = ""; break;
+		case Error::NoneStep: str = ""; break;
+		case Error::NoFreePool: str = ""; break;
+		case Error::NextPoolFull: str = ""; break;
+	}
+
+	return str;
+}
+
 // must be called periodicaly
 void Manager::update()
 {
@@ -82,7 +108,7 @@ bool Manager::nextStep(Package* p)
 	{
 		case Manifacture::Step::Type::None:
 			// WARNING!!! This kind of step must not persist in the manifacturing process!!
-			return false;
+			return setError(Error::NoneStep, CraneIndex::Invalid, currentPool, -1); // Jam
 		break;
 
 		case Manifacture::Step::Type::Exact:
@@ -94,10 +120,15 @@ bool Manager::nextStep(Package* p)
 		case Manifacture::Step::Type::PrevFree:
 			nextPoolPtr = firstFreePool(s.operation(), currentPool, s.type() == Manifacture::Step::Type::PrevFree);
 			if( !nextPoolPtr)
-				return false; // WARNING!!! This is a jam in the manifacturign process and should be reported!!!!
+				return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Jam
 			nextPool = nextPoolPtr->index();
 		break;
 	}
+
+
+	// cannot move to next pool
+	if( nextPoolPtr->isFull() )
+		return setError(Error::NextPoolFull, CraneIndex::Invalid, currentPool, nextPool); // jam
 
 	// find suitable crane to move the package
 	// the crane must reach both source and destination pools
@@ -119,7 +150,7 @@ bool Manager::nextStep(Package* p)
 	// if there is no free crane - exit function
 	// next time...
 	if( !crane )
-		return false;
+		return true;
 
 	// make step when crane is available
 	p->manifacture()->makeStep();
@@ -169,8 +200,56 @@ bool Manager::nextStep(Package* p)
 
 // this function should decide when the line is capable of
 // inserting another package of production
-bool Manager::isHungry()
+bool Manager::canPass(Manifacture* manifacture)
 {
+	// build line
+	uint packCount = mLine->packagesCount() + 1;
+	Manifacture all[packCount];
+
+	// put tested manifacture in index 0
+	all[0] = *manifacture;
+
+	// start tested manifacture
+	all[0].makeStep();
+
+	// add other manifactures to the array
+	for( uint i = 1; i < packCount; i ++)
+		all[i] = *mLine->package(i)->manifacture();
+
+	// simulate by seconds
+	int duration = manifacture->duration();
+	int addSeconds = 1;
+	for( int sec = 0; sec < duration; sec += addSeconds)
+	{
+		for( uint i = 0; i < packCount; i ++)
+		{
+			all[i].current()->setElapsed(all[i].current()->elapsed() + addSeconds); // !!!!!!!!!!
+
+			if( !all[i].remaining() )
+			{
+				all[i].makeStep();
+				uint pool = all[i].current()->pool();
+
+				for( uint ip = 0; ip < packCount; ip ++)
+				{
+					if( i == ip)
+						continue;
+					if( all[i].current()->pool() == pool)
+						return false;// COLLISION
+				}
+			}
+		}
+
+		// find nearest in time step
+		addSeconds = duration;
+		for( uint i = 0; i < packCount; i ++)
+		{
+			uint rem = all[i].current()->seconds();
+			if( rem < addSeconds )
+				addSeconds = rem;
+		}
+	}
+
 	return true;
 }
 

@@ -210,6 +210,13 @@ Pool* Line::pool(const uint index)
 	return mPools[index];
 }
 
+Package*Line::package(const uint index)
+{
+	if( index >= (uint)mPackages.size() )
+		return nullptr;
+	return mPackages.at(index);
+}
+
 Crane* Line::crane(CraneIndex index)
 {
 	Q_ASSERT( CRANES_COUNT > (uchar)index);
@@ -271,10 +278,12 @@ void Line::update()
 		if( !c->isPath() )
 			if( (c->tasksAvailable() || c->currentTask().isValid()) && Task::Status::Error == c->taskNext())
 			{
-				gLog.error(QString("%1 грешка '%2' при задача '%3'")
+				Task t = c->currentTask();
+				gLog.error(QString("%1 грешка '%2' при задача '%3' (Вана %4)")
 						   .arg(c->name())
-						   .arg(c->currentTask().errorString())
-						   .arg(c->currentTask().typeString()) );
+						   .arg(t.errorString())
+						   .arg(t.typeString())
+						   .arg(t.pool() ? t.pool()->index() : -1));
 			}
 	}
 

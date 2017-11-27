@@ -2,16 +2,28 @@
 #define MANAGER_H
 
 #include "pool.h"
+#include "Controller/Arduino/defines.h"
 
 class Line;
 class Package;
+class Manifacture;
 
 class Manager
 {
+	enum struct Error
+	{
+		Ok = 0, // not an error
+		NoneStep, // step is type None
+		NoFreePool, // no free pool (jam)
+		NextPoolFull, // Next pool is full (jam)
+	};
+
+	Error mError = Error::Ok;
+
 	Line* mLine = nullptr;
 	bool mIsOn = false;
 	bool nextStep(Package* p);
-	bool isHungry();
+	bool canPass(Manifacture* manifacture);
 	Pool* firstFreePool(const Pool::Operation op, int from, bool isBackward = false);
 public:
 	Manager(Line* line);
@@ -19,6 +31,8 @@ public:
 	void off(bool is = true);
 	void update();
 	bool addPackage(const QString& manifacture);
+	bool setError(Error err, CraneIndex crane = CraneIndex::Invalid, int poolSrc = -1, int poolDst = -1);
+	QString getErrorString();
 };
 
 #endif // MANAGER_H

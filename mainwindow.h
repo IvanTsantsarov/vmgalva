@@ -57,6 +57,7 @@ class MainWindow : public QMainWindow
 	QTimer mTimer;
 	QTime mTime;
 	QTimer mTimerUpdateSerial;
+	QTimer mTimerManager;
 
 	QList<Svg*> mElementScenes;
 	void updateScene();
@@ -155,6 +156,8 @@ public:
 private slots:
 	void onUpdate();
 	void onUpdateSerialSetup();
+	void onUpdateManager();
+
 	void onPower();
 	void onShutdown(QSessionManager&manager);
 

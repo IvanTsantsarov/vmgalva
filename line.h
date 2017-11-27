@@ -88,6 +88,7 @@ public:
 	uint poolsCount();
 	int packagesCount();
 	Pool* pool(const uint index = 0);
+	Package* package(const uint index = 0);
 	Crane* crane(CraneIndex index);
 	Serial* serial(){ return mSerial; }
 

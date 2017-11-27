@@ -50,6 +50,12 @@ Manifacture::Step Manifacture::Step::load(QSettings& s, uint index)
 	return step;
 }
 
+uint Manifacture::Step::remaining()
+{
+	int rem = (int)mSeconds - (int)mElapsed;
+	return rem < 0 ? 0 : (uint)rem;
+}
+
 QTime Manifacture::Step::toTime()
 {
 	QTime t(0, 0, 0);
@@ -79,14 +85,15 @@ bool Manifacture::load(const QString& name)
 		mSteps.append(Step::load(s, i));
 
 	calcDuration();
+	mCurrentStep = -1;
 	return true;
 }
 
-Manifacture::Step Manifacture::current()
+Manifacture::Step* Manifacture::current()
 {
 	if( mCurrentStep < 0 || mSteps.count() <= mCurrentStep )
-		return Step();
-	return mSteps[mCurrentStep];
+		return nullptr;
+	return &mSteps[mCurrentStep];
 }
 
 Manifacture::Step Manifacture::next()

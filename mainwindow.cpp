@@ -23,6 +23,8 @@ MainWindow* gMainWindow = nullptr;
 
 #define UPDATE_INTERVAL 10
 #define UPDATE_INTERVAL_SERIAL_SETUP 2000
+#define UPDATE_INTERVAL_MANAGER 1000
+
 #define WINDOW_SIZE_X 1920
 #define WINDOW_SIZE_Y 1080
 #define APPLICATION_TAB_HEIGHT 300
@@ -115,6 +117,10 @@ MainWindow::MainWindow(QWidget *parent) :
 
 	connect(&mTimerUpdateSerial, SIGNAL(timeout()), this, SLOT(onUpdateSerialSetup()) );
 	mTimerUpdateSerial.start(UPDATE_INTERVAL_SERIAL_SETUP);
+
+	connect(&mTimerManager, SIGNAL(timeout()), this, SLOT(onUpdateManager()) );
+	mTimerManager.start(UPDATE_INTERVAL_MANAGER);
+
 
 	mMarker = new SceneMarker;
 
@@ -502,9 +508,6 @@ void MainWindow::onUpdate()
 	}
 
 	mTimeLabel->setText( QDateTime::currentDateTime().toString("HH:mm:ss dddd dd.MM.yy     ") );
-
-	// for auto mode
-	mManager->update();
 }
 
 void MainWindow::onUpdateSerialSetup()
@@ -521,6 +524,11 @@ void MainWindow::onUpdateSerialSetup()
 		onConnected();
 		setStatus("Connected!");
 	}
+}
+
+void MainWindow::onUpdateManager()
+{
+	mManager->update();
 }
 
 

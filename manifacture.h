@@ -44,6 +44,7 @@ public:
 		Pool::Operation operation(){ return mOperation; }
 		uchar pool(){ return mPool; }
 		uint seconds(){ return mSeconds; }
+		uint remaining();
 		QTime toTime();
 		bool setElapsed(uint seconds);
 		uint elapsed(){ return mElapsed; }
@@ -66,7 +67,7 @@ public:
 	QString name(){ return mName; }
 	bool isValid(){ return !mName.isEmpty() && mSteps.count() > 0; }
 
-	Step current();
+	Step* current();
 	Step next();
 	bool makeStep();
 	void add(Step step, int before = -1);
@@ -83,7 +84,7 @@ public:
 	uint elapsed();
 	uint remaining(){ return duration() - elapsed(); }
 
-	bool isFinished() { return mCurrentStep >= mSteps.count();	}
+	bool isFinished() { return mCurrentStep >= (mSteps.count() - 1);	}
 };
 
 #endif // MANIFACTURE_H
