@@ -23,16 +23,17 @@ class Manager
 	Line* mLine = nullptr;
 	bool mIsOn = false;
 	bool nextStep(Package* p);
-	bool canPass(Manifacture* manifacture);
+
 	Pool* firstFreePool(const Pool::Operation op, int from, bool isBackward = false);
 public:
 	Manager(Line* line);
 	void on(bool is = true);
 	void off(bool is = true);
 	void update();
-	bool addPackage(const QString& manifacture);
+	bool addPackage(Manifacture* manifacture);
 	bool setError(Error err, CraneIndex crane = CraneIndex::Invalid, int poolSrc = -1, int poolDst = -1);
 	QString getErrorString();
+	bool canPass(Manifacture* manifacture);
 };
 
 #endif // MANAGER_H

@@ -90,7 +90,7 @@ void MainWindow::on_btnInsertProduction_clicked()
 	{
 		if( !mDlgManifacture->select(false))
 			return;
-		if( !mManager->addPackage(mDlgManifacture->name()))
+		if( !mManager->addPackage(mDlgManifacture->object()))
 			msgError("Грешка при зареждане на продукция от мениджъра.");
 		return;
 	}

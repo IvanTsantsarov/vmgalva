@@ -42,6 +42,13 @@ QString DialogManifacture::name()
 	return ui->combo->currentText();
 }
 
+Manifacture*DialogManifacture::object()
+{
+	Manifacture* m = new Manifacture;
+	m->load(name());
+	return m;
+}
+
 bool DialogManifacture::isNew()
 {
 	return ui->checkNew->isChecked();

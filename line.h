@@ -15,6 +15,7 @@ class QGraphicsScene;
 class QGraphicsRectItem;
 class QGraphicsSimpleTextItem;
 class Serial;
+class Manifacture;
 
 class Line
 {
@@ -73,8 +74,9 @@ public:
 	bool isReadyForAuto();
 
 	int addPool(uint op, float distance = -1.0f);
-	int addPackage(uint poolIndex, const QString& manifacture = "", uint initialSeconds = 0); // if poolIndex < 0 -> load crane
-	int addPackage(CraneIndex ci, const QString& manifacture = "", uint initialSeconds = 0); // if poolIndex < 0 -> load crane
+	int addPackage(uint poolIndex, const QString& manifacture = "", uint initialSeconds = 0);
+	int addPackage(uint poolIndex, Manifacture* manifacture, uint initialSeconds = 0);
+	int addPackage(CraneIndex ci, const QString& manifacture = "", uint initialSeconds = 0);
 	bool removePackage(uint poolIndex);
 	bool removePackage(CraneIndex ci);
 

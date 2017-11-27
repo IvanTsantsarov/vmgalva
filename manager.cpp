@@ -37,12 +37,18 @@ Pool*Manager::firstFreePool(const Pool::Operation op, int from, bool isBackward)
 	return nullptr;
 }
 
-bool Manager::addPackage(const QString& manifacture)
+bool Manager::addPackage(Manifacture* manifacture)
 {
 	// add package to the first free pool of type "Loading"
 	Pool* p = firstFreePool(Pool::Operation::Loading, -1);
 	if( !p)
 		return false;
+
+	if( !canPass(manifacture) )
+	{
+		gLog.error("В момента не може да бъде добавен барабан! Ще предизвика задръстване по линията!");
+		return false;
+	}
 
 	return mLine->addPackage(p->index(), manifacture) >= 0;
 }

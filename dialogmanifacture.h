@@ -2,6 +2,7 @@
 #define DIALOGMANIFACTURE_H
 
 #include <QDialog>
+class Manifacture;
 
 namespace Ui {
 class DialogManifacture;
@@ -18,11 +19,11 @@ public:
 
 	bool select(bool isNew = true);
 	QString name();
+	Manifacture* object();
 	bool isNew();
 
 private slots:
 	void on_buttonBox_accepted();
-
 	void on_checkNew_toggled(bool checked);
 
 private:

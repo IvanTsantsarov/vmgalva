@@ -90,21 +90,26 @@ int Line::addPackage(CraneIndex ci, const QString& manifacture, uint initialSeco
 
 int Line::addPackage(uint poolIndex, const QString& manifacture, uint initialSeconds)
 {
-	if( poolIndex >= (uint)mPools.size() )
-		return -1;
-
 	Manifacture* manifactureObject = new Manifacture();
 	manifactureObject->load(manifacture);
+	return addPackage(poolIndex, manifactureObject, initialSeconds );
+}
+
+int Line::addPackage(uint poolIndex, Manifacture* manifacture, uint initialSeconds )
+{
+	if( poolIndex >= (uint)mPools.size() )
+		return -1;
 
 	Pool* p = pool(poolIndex);
 	if(p->package())
 		return -1;
 
-	Package* package = new Package(p->center(), mScene, manifactureObject);
+	Package* package = new Package(p->center(), mScene, manifacture);
 	mPackages.append(package);
 	p->dropPackage(package, initialSeconds);
 	return mIndexPackage ++;
 }
+
 
 bool Line::removePackage(CraneIndex ci)
 {
