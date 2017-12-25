@@ -29,7 +29,7 @@ bool MainWindow::checkAreaStart()
 		{
 			ui->groupBoxControlManual->setVisible(false);
 			if( CRANES_COUNT > 1 )
-				msgInfo("Всички манипулатори са позиционирани успешно за (полу)автоматичен режим!");
+				msgInfo(QString("Всички манипулатори са позиционирани успешно за %1 режим!").arg(mLine->isSemiAuto() ? "полуавтоматичен" : "автоматичен") );
 			else
 				msgInfo("Манипулатора е позициониран успешно за (полу)автоматичен режим!");
 			return true;
@@ -317,12 +317,12 @@ void MainWindow::on_radioControlModeSemiAuto_toggled(bool checked)
 			ui->groupBoxControlManual->setVisible(true);
 	}
 
+	ui->btnLockMode->setEnabled(true);
+	ui->widgetControlMode->setEnabled(false);
+
 	mLine->update();
 	if( !checkAreaStart() )
 		msgInfo("Моля, позиционирайте манипулаторите в съответните им стартови зони, докато зоните изчезнат.");
-
-	ui->btnLockMode->setEnabled(true);
-	ui->widgetControlMode->setEnabled(false);
 }
 void MainWindow::on_radioControlModeAuto_toggled(bool checked)
 {
@@ -339,6 +339,10 @@ void MainWindow::on_radioControlModeAuto_toggled(bool checked)
 
 	ui->btnLockMode->setEnabled(true);
 	ui->widgetControlMode->setEnabled(false);
+
+	mLine->update();
+	if( !checkAreaStart() )
+		msgInfo("Моля, позиционирайте манипулаторите в съответните им стартови зони, докато зоните изчезнат.");
 
 	mManager->on(checked);
 }

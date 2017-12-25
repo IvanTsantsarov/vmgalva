@@ -338,9 +338,15 @@ void MainWindow::on_btnManifSave_clicked()
 		return;
 	}
 
-	if( mManif->count() < 1)
+	if( mManif->count() < 1 )
 	{
 		msgError("Няма въведени стъпки в производството!");
+		return;
+	}
+
+	if( Pool::Operation::Loading != mLine->pool( mManif->last().pool() )->operation() )
+	{
+		msgError("Последната стъпка трябва да бъде във вана за зареждане/освобождаване на продукция!");
 		return;
 	}
 
@@ -384,11 +390,6 @@ void MainWindow::on_btnConfigStepInsert_clicked()
 void MainWindow::on_btnManifStepSave_clicked()
 {
 	QTime tm = ui->timeManifPoolDuration->time();
-	if( !tm.second() && !tm.minute() )
-	{
-		msgError("Не е зададено време за престой!");
-		return;
-	}
 
 	QList<QTableWidgetItem *> list = ui->tableConfigManifSteps->selectedItems();
 
@@ -397,6 +398,8 @@ void MainWindow::on_btnManifStepSave_clicked()
 		msgError("Не е селектирана стъпка!");
 		return;
 	}
+
+	int poolIndex = ui->spinManifPoolIndex->value()-1;
 
 
 	Manifacture::Step::Type type = Manifacture::Step::Type::None;
@@ -409,12 +412,19 @@ void MainWindow::on_btnManifStepSave_clicked()
 	if( ui->radioConfigMainPrevFreePool->isChecked())
 		type = Manifacture::Step::Type::PrevFree;
 
+
+	if( Manifacture::Step::Type::Exact == type && Pool::Operation::Loading != mLine->pool(poolIndex)->operation())
+	{
+		if( !tm.second() && !tm.minute() )
+			msgWarning("Не е зададено време за престой!");
+	}
+
 	Pool::Operation op = (Pool::Operation)ui->comboManifPoolOperation->currentIndex();
 
 	int row = list.first()->row();
 	mManif->at(row) = Manifacture::Step( type,
 									op,
-									ui->spinManifPoolIndex->value()-1,
+									poolIndex,
 									tm.second() + tm.minute() * 60);
 
 	// fill table

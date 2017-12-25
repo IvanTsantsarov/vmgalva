@@ -24,7 +24,7 @@ bool Manifacture::save()
 	if( mName.isEmpty())
 		return false;
 
-	if( mSteps.count() < 1 )
+	if( 1 > mSteps.count() )
 		return false;
 
 	QSettings s(SETTINGS_MANIF_PATH, mName);

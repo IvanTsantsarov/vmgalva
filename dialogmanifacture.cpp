@@ -28,9 +28,16 @@ bool DialogManifacture::select(bool isNew )
 	mResult = false;
 	QStringList all = Manifacture::files();
 
+	int currentIndex = ui->combo->currentIndex();
+
 	ui->combo->clear();
 	foreach(QString file, all)
 		ui->combo->addItem(file);
+
+	if( currentIndex < 0 )
+		currentIndex = 0;
+
+	ui->combo->setCurrentIndex(currentIndex);
 
 	setWindowTitle("Изберете производство");
 	exec();

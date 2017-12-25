@@ -58,7 +58,7 @@ bool Manager::setError(Manager::Error err, CraneIndex crane, int poolSrc, int po
 	mError = err;
 	gLog.error( QString("Мениджър:Грешка '%1', кран %2%3%4")
 				.arg(getErrorString())
-				.arg(mLine->crane(crane) ? mLine->crane(crane)->name() : "Невалиден")
+				.arg( CraneIndex::Invalid == crane ? "<неустановен>" : mLine->crane(crane)->name())
 				.arg(0 <= poolSrc ? QString(", стартова вана %1" ).arg(poolSrc) : "")
 				.arg(0 <= poolDst ? QString(", крайна вана %1" ).arg(poolDst) : "") );
 	return false;
@@ -70,9 +70,10 @@ QString Manager::getErrorString()
 	switch(mError)
 	{
 		case Error::Ok: str = ""; break;
-		case Error::NoneStep: str = ""; break;
-		case Error::NoFreePool: str = ""; break;
-		case Error::NextPoolFull: str = ""; break;
+		case Error::NoneStep: str = "Невалидна стъпка"; break;
+		case Error::NoFreePool: str = "Няма свободна вана"; break;
+		case Error::NextPoolFull: str = "Следващата вана е заета"; break;
+		case Error::NextPoolLocked: str = "Следващата вана е заключена"; break;
 	}
 
 	return str;
@@ -81,7 +82,7 @@ QString Manager::getErrorString()
 // must be called periodicaly
 void Manager::update()
 {
-	if( !mIsOn )
+	if( !mIsOn || !mLine->isReadyForAuto() )
 		return;
 
 	// check for events
@@ -131,11 +132,6 @@ bool Manager::nextStep(Package* p)
 		break;
 	}
 
-
-	// cannot move to next pool
-	if( nextPoolPtr->isFull() )
-		return setError(Error::NextPoolFull, CraneIndex::Invalid, currentPool, nextPool); // jam
-
 	// find suitable crane to move the package
 	// the crane must reach both source and destination pools
 	// must be free and empty also
@@ -156,7 +152,22 @@ bool Manager::nextStep(Package* p)
 	// if there is no free crane - exit function
 	// next time...
 	if( !crane )
+	{
 		return true;
+	}
+
+
+
+
+
+
+	// cannot move to next pool
+	if( nextPoolPtr->isFull() )
+		return setError(Error::NextPoolFull, CraneIndex::Invalid, currentPool, nextPool); // jam
+
+	// cannot move to next pool
+	if( nextPoolPtr->isLocked() )
+		return setError(Error::NextPoolLocked, CraneIndex::Invalid, currentPool, nextPool); // jam
 
 	// make step when crane is available
 	p->manifacture()->makeStep();
@@ -220,33 +231,44 @@ bool Manager::canPass(Manifacture* manifacture)
 
 	// add other manifactures to the array
 	for( uint i = 1; i < packCount; i ++)
-		all[i] = *mLine->package(i)->manifacture();
+		all[i] = *mLine->package(i-1)->manifacture();
 
 	// simulate by seconds
 	int duration = manifacture->duration();
-	int addSeconds = 1;
+	int addSeconds = 1; // jumping interval of simulation
 	for( int sec = 0; sec < duration; sec += addSeconds)
 	{
 		for( uint i = 0; i < packCount; i ++)
 		{
-			all[i].current()->setElapsed(all[i].current()->elapsed() + addSeconds); // !!!!!!!!!!
+			// increment elapsed seconds with jumping interval of simulation
+			all[i].current()->setElapsed(all[i].current()->elapsed() + addSeconds);
 
-			if( !all[i].remaining() )
+			uint pool = all[i].current()->pool();
+
+			// find the collision with some other package
+			// in the same pool
+			for( uint ip = 0; ip < packCount; ip ++)
 			{
-				all[i].makeStep();
-				uint pool = all[i].current()->pool();
+				// if this is the same package - continue
+				if( i == ip)
+					continue;
 
-				for( uint ip = 0; ip < packCount; ip ++)
-				{
-					if( i == ip)
-						continue;
-					if( all[i].current()->pool() == pool)
-						return false;// COLLISION
-				}
+				// if there other package in this pool
+				// register a collision and return false
+				if( all[ip].current()->pool() == pool)
+					return false;
 			}
+
+
+			// if package should be removed
+			if( !all[i].remaining() )
+				// make a step
+				all[i].makeStep();
 		}
 
-		// find nearest in time step
+
+		// determine simulation step
+		// as closest event in time
 		addSeconds = duration;
 		for( uint i = 0; i < packCount; i ++)
 		{
@@ -256,6 +278,7 @@ bool Manager::canPass(Manifacture* manifacture)
 		}
 	}
 
+	// there is no collision in the pools
 	return true;
 }
 

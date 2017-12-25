@@ -14,18 +14,18 @@ public:
 	public:
 		enum struct Type
 		{
-			None = 0,
-			Exact,
-			NextFree,
-			PrevFree
+			None = 0,	// non valid step
+			Exact,		// exact pool index
+			NextFree,	// next free pool in the line from specified type
+			PrevFree    // previous free pool in the line from specified type
 		};
 	private:
 
 		Type mType;
 		Pool::Operation mOperation;
-		uchar mPool;
-		uint mSeconds;
-		uint mElapsed; // seconds
+		uchar mPool; // in the pool index
+		uint mSeconds; // downtime
+		uint mElapsed; // seconds elapsed, if mElapsed > mSeconds then next step should occure
 	public:
 		Step( Type type = Type::None, Pool::Operation op = Pool::Operation::None, uchar pool = 0, uint seconds = 0)
 		{
@@ -76,6 +76,7 @@ public:
 
 	Step& at(const uint index);
 	Step& operator[](const uint index){ return at(index); }
+	Step& last(){ return mSteps.last(); }
 
 	static QStringList files();
 

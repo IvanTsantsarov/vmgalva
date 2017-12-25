@@ -16,6 +16,7 @@ class Manager
 		NoneStep, // step is type None
 		NoFreePool, // no free pool (jam)
 		NextPoolFull, // Next pool is full (jam)
+		NextPoolLocked, // Next pool is locked (jam)
 	};
 
 	Error mError = Error::Ok;
