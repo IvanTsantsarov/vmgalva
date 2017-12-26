@@ -69,6 +69,8 @@ void DialogManifacture::on_buttonBox_accepted()
 void DialogManifacture::on_checkNew_toggled(bool checked)
 {
 	ui->combo->setEditable(checked);
+	ui->btnRemove->setVisible(!checked);
+
 	if( checked )
 	{
 		ui->combo->clearEditText();
@@ -76,4 +78,16 @@ void DialogManifacture::on_checkNew_toggled(bool checked)
 	}
 	else
 		ui->combo->setCurrentIndex(0);
+}
+
+void DialogManifacture::on_btnRemove_clicked()
+{
+	if( QMessageBox::Ok != QMessageBox::question(this, "Въпрос:",
+												 QString("Изтриване на избраното производство %1?").arg(ui->combo->currentText()),
+												 "Потвърждавам", "Отказ" )) return;
+
+	if( Settings::remove( QString(SETTINGS_MANIF_DIR) + "/" + ui->combo->currentText()) )
+		QMessageBox::information(this, "Готово", "Производството е изтрито успешно!");
+	else
+		QMessageBox::critical(this, "Грешка", "Производството не може да бъде изтрито!");
 }

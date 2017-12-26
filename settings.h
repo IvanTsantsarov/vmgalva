@@ -13,6 +13,11 @@
 #define SETTINGS_MANIF_DIR "manif"
 #define SETTINGS_MANIF_PATH SETTINGS_DIR "manif"
 
-
+class Settings
+{
+public:
+	static QString fullPath(QString subPath);
+	static bool remove(QString path);
+};
 
 #endif // SETTINGS_H

@@ -51,7 +51,8 @@ SOURCES += \
     dialogmanifacture.cpp \
     manifacture.cpp \
     mainwindowdebug.cpp \
-    manager.cpp
+    manager.cpp \
+    settings.cpp
 
 HEADERS += \
         mainwindow.h \

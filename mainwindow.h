@@ -79,6 +79,7 @@ class MainWindow : public QMainWindow
 
 	void setupConfigTab();
 	void setupControlTab();
+	void setupDebugTab();
 
 	bool checkAreaStart();
 
@@ -302,6 +303,8 @@ private slots:
 	void on_btnControlAutoRemove_clicked();
 
 	void on_btnControlSemiRemove_clicked();
+
+	void on_treeDebugConfigFiles_activated(const QModelIndex &index);
 
 private:
 	Ui::MainWindow *ui;

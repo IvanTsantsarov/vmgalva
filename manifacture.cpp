@@ -1,5 +1,4 @@
 #include <QDir>
-#include <QStandardPaths>
 
 #include "manifacture.h"
 
@@ -142,10 +141,7 @@ Manifacture::Step& Manifacture::at(const uint index)
 
 QStringList Manifacture::files()
 {
-	QString path = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
-	path.append("/").append(SETTINGS_MANIF_DIR);
-
-	QDir dir(path);
+	QDir dir(Settings::fullPath(SETTINGS_MANIF_DIR));
 
 	QStringList filter;
 	filter.append("*.*");

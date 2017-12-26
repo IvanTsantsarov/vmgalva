@@ -26,6 +26,8 @@ private slots:
 	void on_buttonBox_accepted();
 	void on_checkNew_toggled(bool checked);
 
+	void on_btnRemove_clicked();
+
 private:
 	Ui::DialogManifacture *ui;
 

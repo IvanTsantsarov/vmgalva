@@ -1,7 +1,36 @@
+#include <QFileSystemModel>
+#include <QIODevice>
+#include <QFile>
+#include <QFileInfo>
 #include "mainwindow.h"
 #include "line.h"
 #include "serial.h"
+#include "ui_mainwindow.h"
 #include "Controller/Arduino/commands.h"
+#include "settings.h"
+
+void MainWindow::setupDebugTab()
+{
+	QFileSystemModel* model = new QFileSystemModel();
+
+	model->setReadOnly(true);
+
+	QStringList filter;
+	filter.append("*.conf");
+	model->setNameFilters(filter);
+
+	model->setRootPath(Settings::fullPath(""));
+	ui->treeDebugConfigFiles->setModel(model);
+
+	QModelIndex index = model->index(Settings::fullPath(""));
+	ui->treeDebugConfigFiles->expand(index);
+	ui->treeDebugConfigFiles->scrollTo(index);
+	ui->treeDebugConfigFiles->setCurrentIndex(index);
+	ui->treeDebugConfigFiles->resizeColumnToContents(0);
+
+	for (int i = 1; i < model->columnCount(); ++i)
+		ui->treeDebugConfigFiles->hideColumn(i);
+}
 
 void MainWindow::on_btnDebugControllerFreeMem_clicked()
 {
@@ -17,4 +46,18 @@ void MainWindow::on_btnDebugControllerReconect_clicked()
 		msgInfo("Controler connected");
 	else
 		msgError("Controller connection");
+}
+
+void MainWindow::on_treeDebugConfigFiles_activated(const QModelIndex &index)
+{
+	QFileSystemModel* model = (QFileSystemModel*)ui->treeDebugConfigFiles->model();
+	QFileInfo fi = model->fileInfo(index);
+	if( fi.suffix() != "conf")
+		return;
+
+	QFile f(fi.absoluteFilePath());
+	f.open(QIODevice::ReadOnly);
+	ui->editDebugConfig->setPlainText( QString::fromLatin1(f.readAll()) );
+	ui->groupDebugConfigFiles->setTitle(fi.fileName());
+
 }

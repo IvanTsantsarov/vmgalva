@@ -379,3 +379,5 @@ for( uint i = 0; i < poolsCount; i ++)
 {
         pools[i] = mLine->pool(i)->package() ? mLine->pool(i)->package()
 }
+
+#define OPEN_SETTINGS( __var_name__, __folder_path__, __file_name__ ) QSettings __var_name__(__folder_path__ + "/" + __file_name__, QSettings::IniFormat)
