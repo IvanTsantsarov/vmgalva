@@ -13,9 +13,9 @@ class Logger
 {
 public:
 	Logger();
-	bool error(const QString& txt, bool isScreenMsg = true);
-	void warning(const QString& txt, bool isScreenMsg = true);
-	void info(const QString& txt, bool isScreenMsg = true);
+	bool error(const QString& txt, bool isScreenMsg = false);
+	void warning(const QString& txt, bool isScreenMsg = false);
+	void info(const QString& txt, bool isScreenMsg = false);
 	unsigned int msec();
 	void ensureVisible(const QRectF& r);
 	void ensureVisible(CraneIndex ci);

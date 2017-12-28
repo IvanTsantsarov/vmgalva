@@ -247,7 +247,7 @@ switch(m)
 {
         case Mode::Manual:
         break;
-        case Mode::SemiAuto:
+        case Mode::Semi:
         case Mode::Auto:
         break;
 }

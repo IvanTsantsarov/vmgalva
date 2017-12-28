@@ -73,11 +73,11 @@ int Line::addPool(uint op, float distance)
 	return mPools.size()-1;
 }
 
-int Line::addPackage(CraneIndex ci, const QString& manifacture, uint initialSeconds)
+bool Line::addPackage(CraneIndex ci, const QString& manifacture, uint initialSeconds)
 {
 	Crane* c = crane(ci);
 	if( c->package())
-		return -1;
+		return false;
 
 	Manifacture* manifactureObject = new Manifacture();
 	manifactureObject->load(manifacture);
@@ -85,29 +85,29 @@ int Line::addPackage(CraneIndex ci, const QString& manifacture, uint initialSeco
 	Package* package = new Package(c->pos(), mScene, manifactureObject);
 	c->attach(package);
 
-	return -1;
+	return true;
 }
 
-int Line::addPackage(uint poolIndex, const QString& manifacture, uint initialSeconds)
+bool Line::addPackage(uint poolIndex, const QString& manifacture, uint initialSeconds)
 {
 	Manifacture* manifactureObject = new Manifacture();
 	manifactureObject->load(manifacture);
 	return addPackage(poolIndex, manifactureObject, initialSeconds );
 }
 
-int Line::addPackage(uint poolIndex, Manifacture* manifacture, uint initialSeconds )
+bool Line::addPackage(uint poolIndex, Manifacture* manifacture, uint initialSeconds )
 {
 	if( poolIndex >= (uint)mPools.size() )
-		return -1;
+		return false;
 
 	Pool* p = pool(poolIndex);
 	if(p->package())
-		return -1;
+		return false;
 
 	Package* package = new Package(p->center(), mScene, manifacture);
 	mPackages.append(package);
 	p->dropPackage(package, initialSeconds);
-	return mIndexPackage ++;
+	return true;
 }
 
 
@@ -293,7 +293,7 @@ void Line::update()
 	}
 
 	// manage start rects
-	if( !mIsReadyForAuto && (Mode::SemiAuto == mMode || Mode::Auto == mMode) )
+	if( !mIsReadyForAuto && (Mode::Semi == mMode || Mode::Auto == mMode) )
 	{
 		mIsReadyForAuto = true;
 		for(uchar i = 0; i < CRANES_COUNT; i ++)

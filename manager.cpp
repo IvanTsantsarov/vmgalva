@@ -46,11 +46,14 @@ bool Manager::addPackage(Manifacture* manifacture)
 
 	if( !canPass(manifacture) )
 	{
-		gLog.error("В момента не може да бъде добавен барабан! Ще предизвика задръстване по линията!");
+		gLog.error("В момента не може да бъде добавен барабан! Ще предизвика задръстване по линията!", true);
 		return false;
 	}
 
-	return mLine->addPackage(p->index(), manifacture) >= 0;
+	bool result = mLine->addPackage(p->index(), manifacture);
+	if( !result )
+		gLog.error("Грешка при зареждане на продукцията! Ваната не е свободна!", true);
+	return result;
 }
 
 bool Manager::setError(Manager::Error err, CraneIndex crane, int poolSrc, int poolDst)
@@ -157,10 +160,6 @@ bool Manager::nextStep(Package* p)
 	}
 
 
-
-
-
-
 	// cannot move to next pool
 	if( nextPoolPtr->isFull() )
 		return setError(Error::NextPoolFull, CraneIndex::Invalid, currentPool, nextPool); // jam
@@ -234,9 +233,9 @@ bool Manager::canPass(Manifacture* manifacture)
 		all[i] = *mLine->package(i-1)->manifacture();
 
 	// simulate by seconds
-	int duration = manifacture->duration();
-	int addSeconds = 1; // jumping interval of simulation
-	for( int sec = 0; sec < duration; sec += addSeconds)
+	uint duration = manifacture->duration();
+	uint addSeconds = 1; // jumping interval of simulation
+	for( uint sec = 0; sec < duration; sec += addSeconds)
 	{
 		for( uint i = 0; i < packCount; i ++)
 		{

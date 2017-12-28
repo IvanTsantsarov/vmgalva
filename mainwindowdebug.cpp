@@ -61,3 +61,25 @@ void MainWindow::on_treeDebugConfigFiles_activated(const QModelIndex &index)
 	ui->groupDebugConfigFiles->setTitle(fi.fileName());
 
 }
+
+void MainWindow::on_btnDebugConfigSave_clicked()
+{
+	QFileSystemModel* model = (QFileSystemModel*)ui->treeDebugConfigFiles->model();
+	QModelIndex index = ui->treeDebugConfigFiles->currentIndex();
+	if( !index.isValid() )
+	{
+		msgError( QString("Config file not selected!") );
+		return;
+	}
+
+	QFileInfo fi = model->fileInfo(index);
+
+	QFile f(fi.absoluteFilePath());
+	f.open(QIODevice::WriteOnly);
+	QByteArray ba = ui->editDebugConfig->toPlainText().toLatin1();
+	if( ba.count() == f.write(ba) )
+		msgInfo( QString("%1 saved!").arg(fi.fileName()));
+	else
+		msgError( QString("%1 saving!").arg(fi.fileName()));
+
+}

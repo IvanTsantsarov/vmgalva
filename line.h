@@ -24,7 +24,7 @@ public:
 	{
 		Off = 0,
 		Manual,
-		SemiAuto,
+		Semi,
 		Auto,
 		Game
 	};
@@ -37,8 +37,6 @@ private:
 	QSize mSize;
 	float mMinDistPool;
 	QGraphicsScene* mScene = nullptr;
-
-	int mIndexPackage = 0;
 
 	void deselectAllPools();
 	Crane *mCranes[CRANES_COUNT];
@@ -67,16 +65,16 @@ public:
 	bool setMode(const Mode m);
 	Mode mode(){ return mMode; }
 	bool isManual(){ return Mode::Manual == mMode; }
-	bool isSemiAuto(){ return Mode::SemiAuto == mMode; }
+	bool isSemiAuto(){ return Mode::Semi == mMode; }
 	bool isAuto(){ return Mode::Auto == mMode; }
 	bool isGame(){ return Mode::Game == mMode; }
 
 	bool isReadyForAuto();
 
 	int addPool(uint op, float distance = -1.0f);
-	int addPackage(uint poolIndex, const QString& manifacture = "", uint initialSeconds = 0);
-	int addPackage(uint poolIndex, Manifacture* manifacture, uint initialSeconds = 0);
-	int addPackage(CraneIndex ci, const QString& manifacture = "", uint initialSeconds = 0);
+	bool addPackage(uint poolIndex, const QString& manifacture = "", uint initialSeconds = 0);
+	bool addPackage(uint poolIndex, Manifacture* manifacture, uint initialSeconds = 0);
+	bool addPackage(CraneIndex ci, const QString& manifacture = "", uint initialSeconds = 0);
 	bool removePackage(uint poolIndex);
 	bool removePackage(CraneIndex ci);
 

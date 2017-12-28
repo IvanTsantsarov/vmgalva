@@ -3,6 +3,7 @@
 #include "pool.h"
 #include "task.h"
 #include "label.h"
+#include "logger.h"
 #include "manager.h"
 #include "mainwindow.h"
 #include "dialogpooltime.h"
@@ -90,20 +91,19 @@ void MainWindow::on_btnInsertProduction_clicked()
 	{
 		if( !mDlgManifacture->select(false))
 			return;
-		if( !mManager->addPackage(mDlgManifacture->object()))
-			msgError("Грешка при зареждане на продукция от мениджъра.");
+		mManager->addPackage(mDlgManifacture->object());
 		return;
 	}
 
-	if( mLine->addPackage(0) )
-		msgError("Грешка при зареждане на продукция! Свободна ли е ваната за зареждане?");
+	if( !mLine->addPackage(0) )
+		msgError("Грешка при зареждане на продукция! Свободна ли е ваната за зареждане?", true);
 }
 
 bool MainWindow::isReadyForAutoAndSemi(bool checkMode)
 {
 	if( checkMode )
 	{
-		if( mLine->mode() != Line::Mode::Auto && mLine->mode() != Line::Mode::SemiAuto)
+		if( mLine->mode() != Line::Mode::Auto && mLine->mode() != Line::Mode::Semi)
 			return false;
 	}
 
@@ -266,25 +266,28 @@ void MainWindow::on_btnControlSemiRemove_clicked()
 	if( !isReadyForAutoAndSemi())
 		return;
 
-	mLine->removePackage(0);
+	if( !mLine->removePackage(0))
+		gLog.error("Ваната за зареждане е празна!", true);
 }
 
 
 void MainWindow::on_btnControlAutoRemove_clicked()
 {
-	if( !isReadyForAutoAndSemi())
-		return;
-
-	mLine->removePackage(0);
+	on_btnControlSemiRemove_clicked();
 }
 
 
 void MainWindow::onShortcutF12()
 {
-	if( Line::Mode::Auto == mLine->mode() )
-		on_btnControlSemiRemove_clicked();
-	else
-		on_btnControlAutoRemove_clicked();
+	switch(mLine->mode())
+	{
+		case Line::Mode::Auto: on_btnControlAutoRemove_clicked(); break;
+		case Line::Mode::Semi: on_btnControlSemiRemove_clicked(); break;
+		case Line::Mode::Manual:
+			if( !mLine->removePackage(0))
+				gLog.error("Ваната за зареждане е празна!", true);
+			break;
+	}
 }
 
 
@@ -312,7 +315,7 @@ void MainWindow::on_radioControlModeSemiAuto_toggled(bool checked)
 	ui->groupBoxControlManual->setVisible(!checked);
 	if( checked )
 	{
-		mLine->setMode(Line::Mode::SemiAuto);
+		mLine->setMode(Line::Mode::Semi);
 		if( !mLine->isReadyForAuto() )
 			ui->groupBoxControlManual->setVisible(true);
 	}

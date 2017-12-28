@@ -306,6 +306,8 @@ private slots:
 
 	void on_treeDebugConfigFiles_activated(const QModelIndex &index);
 
+	void on_btnDebugConfigSave_clicked();
+
 private:
 	Ui::MainWindow *ui;
 
