@@ -25,14 +25,14 @@ MainWindow* gMainWindow = nullptr;
 #define UPDATE_INTERVAL_SERIAL_SETUP 2000
 #define UPDATE_INTERVAL_MANAGER 1000
 
-#define WINDOW_SIZE_X 1600
-#define WINDOW_SIZE_Y 900
+#define WINDOW_SIZE_X 1366
+#define WINDOW_SIZE_Y 768
 #define APPLICATION_TAB_HEIGHT 300
 
 
 // 1600x900
-#define SCENE_SCALE_FIT_W 0.6f
-#define SCENE_SCALE_FIT_H 1.6f
+//#define SCENE_SCALE_FIT_W 0.6f
+//#define SCENE_SCALE_FIT_H 1.6f
 
 // 1920x1080
 //#define SCENE_SCALE_FIT_W 0.8f
@@ -42,6 +42,10 @@ MainWindow* gMainWindow = nullptr;
 //#define SCENE_SCALE_FIT_W 0.48f
 //#define SCENE_SCALE_FIT_H 1.8f
 
+
+//1366x768
+#define SCENE_SCALE_FIT_W 0.48f
+#define SCENE_SCALE_FIT_H 1.25f
 
 #define MESSAGE_TIMEOUT_PER_CHAR 50
 #define MESSAGE_FADEOUT 400
