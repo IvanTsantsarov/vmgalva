@@ -76,7 +76,6 @@ bool OS::runShellCmd(QString cmd, bool isRoot, QString* out)
 	return true;
 }
 
-
 void OS::chmod(QString path, QString mode)
 {
 	runShellCmd( QString("chmod %1 %2").arg(mode).arg(path), true);

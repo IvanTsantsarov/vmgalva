@@ -16,7 +16,7 @@ bool Serial::findCorrect()
 		gOS.chmod( QString("/dev/%1").arg(info.portName()), "0777" );
 		mSerialPort.setPort(info);
 		mSerialPort.setBaudRate(BAUDRATE);
-		if( mSerialPort.open(QIODevice::ReadWrite))
+        if( mSerialPort.open(QIODevice::ReadWrite))
 		{
 			QThread::msleep(500); // WARNING!!! This delay is necessary!!!!!
 			mSerialPort.clear();
