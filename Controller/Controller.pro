@@ -1,4 +1,5 @@
-QT += core
+QT += core serialport
+
 QT -= gui
 
 CONFIG += c++11

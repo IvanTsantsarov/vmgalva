@@ -118,10 +118,13 @@ int Controller::memFree()
 	char *heapend=sbrk(0);
 	return stack_ptr - heapend + mi.fordblks;
 */
-
+#ifndef __linux__
   extern int __heap_start, *__brkval;
   int v;
   return (int) &v - (__brkval == 0 ? (int) &__heap_start : (int) __brkval);
+#else
+	return 8000000;
+#endif
 }
 
 

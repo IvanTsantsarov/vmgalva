@@ -5,6 +5,8 @@
 #define DELAY_DISPLAY_PIXEL 1
 
 #include <QVariant>
+#include <QDebug>
+#include <QIODevice>
 #include <QDir>
 #include <QLocale>
 
@@ -53,10 +55,23 @@ void TimerOne::onTime()
 
 Simulator gSim;
 
-Simulator::Simulator()
+Simulator::Simulator(bool isEnableRealSerialPorts, int baudrate)
 {
     mStartTime = QTime::currentTime();
     QLocale::setDefault(QLocale::c());
+
+	if( isEnableRealSerialPorts )
+	{
+		QList<QSerialPortInfo> ports = QSerialPortInfo::availablePorts();
+		int index = 0;
+		foreach(QSerialPortInfo info, ports )
+		{
+			mSerials[index++].begin(baudrate, &info);
+			if( index >= SIM_SERIALS_COUNT)
+				return;
+		}
+	}
+
 }
 
 ulong Simulator::millis()
@@ -78,8 +93,9 @@ void Simulator::setup()
 
 void Simulator::update()
 {
-    ::loop();
+	::loop();
 }
+
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /// String
@@ -276,6 +292,9 @@ long round(float val)
 
 uint SoftwareSerial::available()
 {
+	if( mSerialPort.isOpen() )
+		mBuffer = mSerialPort.readAll();
+
     return mBuffer.length();
 }
 
@@ -291,20 +310,47 @@ SoftwareSerial::SoftwareSerial(quint8 rx, quint8 tx)
     mPinTX = tx;
 }
 
-void SoftwareSerial::begin(uint baudRate)
+void SoftwareSerial::begin(uint baudRate, QSerialPortInfo* info)
 {
+	if( !info)
+		return;
 
+	mSerialPortInfo = *info;
+
+	if( !mSerialPortInfo.isNull() )
+		return;
+
+	mSerialPort.setPort(mSerialPortInfo);
+	mSerialPort.setBaudRate(baudRate);
+	if( mSerialPort.open(QIODevice::ReadWrite))
+		qDebug() << QString("Port %1 opened!").arg(mSerialPortInfo.portName());
+	else
+		qDebug() << QString("Port %1 error opening!").arg(mSerialPortInfo.portName());
 }
+
+
 
 char SoftwareSerial::read()
 {
-    char ch = mBuffer[0];
-    mBuffer = mBuffer.right(mBuffer.length()-1);
+	if( !mBuffer.length() )
+		return 0;
+
+	char ch = mBuffer[0];
+	if( mSerialPort.isOpen())
+		mBuffer.remove(0, 1);
+	else
+		mBuffer = mBuffer.right(mBuffer.length()-1);
     return ch;
 }
 
 void SoftwareSerial::write(const char* buf, uint len)
 {
+	if( mSerialPort.isOpen()  )
+	{
+		mSerialPort.write(buf, len);
+		return;
+	}
+
 	mBuffer.append(buf, len);
 }
 
@@ -322,6 +368,9 @@ void SoftwareSerial::print(const String& str, bool isError)
         fprintf(stdout, "%s", ps.data());
         fflush(stdout);
     }
+
+	if( mSerialPort.isOpen())
+		write(ps.data(), ps.length());
 
 }
 
@@ -492,5 +541,4 @@ int RTCDue::getYear()
 }
 
 #endif // SIMULATOR
-
 

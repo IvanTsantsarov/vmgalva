@@ -24,7 +24,7 @@ void Serial::run()
 
 	while( !findCorrect())
 	{
-		msleep(1000); // wait a second
+		msleep(500); // wait a second
 	}
 
 	while(!mIsQuit)
@@ -36,8 +36,10 @@ Serial::~Serial()
 	mIsQuit = true;
 	if( mSerialPort)
 	{
+		qDebug() << "Closing serial port...";
 		mSerialPort->close();
 		mSerialPort->deleteLater();
+		mSerialPort = nullptr;
 	}
 }
 
@@ -53,8 +55,10 @@ bool Serial::findCorrect()
 
 		if( mSerialPort->open(QIODevice::ReadWrite))
 		{
+			msleep(500);
 			qDebug() << QString("Port %1 opened!").arg(info.portName());
 			mSerialPort->clear();
+			msleep(500);
 			sendHello();
 			if( mSerialPort->waitForReadyRead(2000) )
 			{

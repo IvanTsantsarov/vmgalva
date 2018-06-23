@@ -149,6 +149,9 @@ long round(float val);
 /// Serial
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include <QSerialPort>
+#include <QSerialPortInfo>
+
 class SoftwareSerial
 {
 protected:
@@ -156,10 +159,12 @@ protected:
 
     QByteArray mBuffer;
 
+	QSerialPort mSerialPort;
+	QSerialPortInfo mSerialPortInfo;
 public:
     SoftwareSerial();
     SoftwareSerial(byte rx, byte tx);
-    void begin(uint baudRate);
+	void begin(uint baudRate, QSerialPortInfo* info = nullptr);
     uint available();
     char read();
 	void write(const char* buf, uint len);
@@ -342,7 +347,8 @@ class Simulator
 
 public:
 
-    Simulator();
+	Simulator( bool isEnableRealSerialPorts = false, int baudrate = 9600);
+
     ulong millis();
     ulong micros();
 

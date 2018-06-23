@@ -53,7 +53,6 @@ void Com::sendInt(Cmd cmd, int i, unsigned char index)
 
 void Com::sendHello()
 {
-	mBuffer[0] = (char)Cmd::Hello;
 	setInt(HELLO);
 	sendBuffer();
 }
