@@ -40,12 +40,7 @@ void MainWindow::on_btnDebugControllerFreeMem_clicked()
 
 void MainWindow::on_btnDebugControllerReconect_clicked()
 {
-	mLine->serial()->disconnect();
-	mLine->serial()->findCorrect();
-	if( !mLine->serial()->isOK())
-		msgInfo("Controler connected");
-	else
-		msgError("Controller connection");
+	mLine->serial()->close();
 }
 
 void MainWindow::on_treeDebugConfigFiles_activated(const QModelIndex &index)

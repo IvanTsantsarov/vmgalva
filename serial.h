@@ -2,23 +2,29 @@
 #define SERIALPORT_H
 
 #include <QSerialPort>
+#include <QThread>
 #include "Controller/Arduino/com.h"
 
-class Serial : public Com
+class Serial : public Com, public QThread
 {
 	bool mIsOK = false;
-	QSerialPort mSerialPort;
+	QSerialPort* mSerialPort = nullptr;
 
-public:
 	bool findCorrect();
+	bool mIsQuit = false;
+public:
+	Serial();
+	void run() Q_DECL_OVERRIDE;
+
 	bool isOK(){ return mIsOK; }
-	virtual ~Serial(){}
-	void disconnect();
+	virtual ~Serial();
+	void close();
 
 	int available();
 	char recieveChar();
 	void sendBuffer();
 	void flush();
+
 };
 
 #endif // SERIALPORT_H

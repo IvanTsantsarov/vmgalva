@@ -24,6 +24,7 @@ Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool)
 	mCranes[(uchar)CraneIndex::Back] = new Crane("Заден манип.", CRANE_BACK_COLOR, (uchar)CraneIndex::Back, QPointF(200, 0), scene);
 
 	mSerial = new Serial();
+	mSerial->start();
 }
 
 Line::~Line()
@@ -266,6 +267,8 @@ void Line::commandReady()
 		default:
 		break;
 	}
+
+	mSerial->removeCommand();
 }
 
 

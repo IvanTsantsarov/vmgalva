@@ -54,6 +54,8 @@ public:
 
 	inline Cmd cmd(){ return (Cmd) mBuffer[0]; }
 	inline unsigned char index(){ return mBuffer[1]; }
+	void removeCommand();
+	bool isCmd(){ return mBufferIndex >= CMD_SIZE; }
 };
 
 #endif // COM_H

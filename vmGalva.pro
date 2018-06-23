@@ -52,7 +52,8 @@ SOURCES += \
     manifacture.cpp \
     mainwindowdebug.cpp \
     manager.cpp \
-    settings.cpp
+    settings.cpp \
+    formsimple.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -79,14 +80,16 @@ HEADERS += \
     settings.h \
     dialogmanifacture.h \
     manifacture.h \
-    manager.h
+    manager.h \
+    formsimple.h
 
 FORMS += \
         mainwindow.ui \
     dialogpooltime.ui \
     dialogpin.ui \
     dialogrootpass.ui \
-    dialogmanifacture.ui
+    dialogmanifacture.ui \
+    formsimple.ui
 
 RESOURCES += \
     res.qrc

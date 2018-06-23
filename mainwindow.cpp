@@ -19,6 +19,8 @@
 #include "settings.h"
 #include "manager.h"
 
+#include "formsimple.h"
+
 MainWindow* gMainWindow = nullptr;
 
 #define UPDATE_INTERVAL 10
@@ -168,6 +170,12 @@ MainWindow::MainWindow(QWidget *parent) :
 	QObject::connect(shortcutF12, SIGNAL(activated()), this, SLOT(onShortcutF12()));
 
 
+	// create simple controls form
+	mFormSimple = new FormSimple(this);
+	ui->horizontalLayoutControls->addWidget(mFormSimple);
+	mFormSimple->setVisible(false);
+
+
 	// add time label to status bar
 	mTimeLabel = new QLabel();
 	statusBar()->addPermanentWidget(mTimeLabel);
@@ -184,8 +192,30 @@ MainWindow::MainWindow(QWidget *parent) :
 	btnPower->setIcon(QIcon(":/res/power.png"));
 	btnPower->setText("Изключи");
 	statusBar()->addPermanentWidget(btnPower);
-
 	QObject::connect(btnPower, SIGNAL(clicked()), this, SLOT(onPower()));
+
+
+	mCheckSimple = new QCheckBox();
+	statusBar()->addPermanentWidget(mCheckSimple);
+	mCheckSimple->
+	QObject::connect(mCheckSimple, SIGNAL(toggled(bool)), this, SLOT(onSimple(bool)));
+	mCheckSimple->setChecked(true);
+
+	QString styleStr = "\
+	QCheckBox::indicator {\
+	   width: 32px;\
+	   height: 32px;\
+	}\
+	QCheckBox::indicator:unchecked {\
+		image: url(:/res/hand.png);\
+		size:64;\
+	}\
+	QCheckBox::indicator:checked {\
+		image: url(:/res/settings.png);\
+	}";
+	mCheckSimple->setStyleSheet(styleStr);
+
+
 
 
 	QObject::connect(QApplication::instance(), SIGNAL(commitDataRequest(QSessionManager&)), this, SLOT(onShutdown(QSessionManager&)));
@@ -525,17 +555,7 @@ void MainWindow::onUpdate()
 void MainWindow::onUpdateSerialSetup()
 {
 	if( mLine->serial()->isOK() )
-		return;
-
-	if( !mLine->serial()->findCorrect())
-	{
-		setStatus("Not connected!");
-	}
-	else
-	{
 		onConnected();
-		setStatus("Connected!");
-	}
 }
 
 void MainWindow::onUpdateManager()
@@ -551,6 +571,16 @@ void MainWindow::onPower()
 
 	if( gOS.shuthdown() )
 		msgInfo("Изключване...");
+}
+
+void MainWindow::onSimple(bool is)
+{
+	mFormSimple->setMaximumSize(ui->tabWidget->size());
+	mFormSimple->setMinimumSize(ui->tabWidget->size());
+
+	ui->tabWidget->setVisible(!is);
+	ui->groupBoxScene->setVisible(!is);
+	mFormSimple->setVisible(is);
 }
 
 void MainWindow::onShutdown(QSessionManager& manager)

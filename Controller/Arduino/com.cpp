@@ -62,3 +62,10 @@ bool Com::isHello()
 {
 	return (cmd() == Cmd::Hello) && (toInt() == HELLO);
 }
+
+void Com::removeCommand()
+{
+	mBufferIndex -= CMD_SIZE;
+	if( 0 > mBufferIndex )
+		mBufferIndex = 0;
+}

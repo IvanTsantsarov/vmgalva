@@ -41,7 +41,7 @@
        </widget>
       </item>
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_15">
+       <layout class="QHBoxLayout" name="horizontalLayoutControls">
         <item>
          <widget class="QTabWidget" name="tabWidget">
           <property name="sizePolicy">
@@ -1611,6 +1611,9 @@
               <widget class="QCheckBox" name="checkControlCraneEnsureVisible">
                <property name="text">
                 <string>Следи манипулатора</string>
+               </property>
+               <property name="checkable">
+                <bool>true</bool>
                </property>
               </widget>
              </item>

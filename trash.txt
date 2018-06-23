@@ -381,3 +381,12 @@ for( uint i = 0; i < poolsCount; i ++)
 }
 
 #define OPEN_SETTINGS( __var_name__, __folder_path__, __file_name__ ) QSettings __var_name__(__folder_path__ + "/" + __file_name__, QSettings::IniFormat)
+
+
+/*
+mSerialPort.setDataBits(QSerialPort::Data8);
+mSerialPort.setParity(QSerialPort::NoParity);
+mSerialPort.setParity(QSerialPort::NoParity);
+mSerialPort.setStopBits(QSerialPort::OneStop);
+mSerialPort.setFlowControl(QSerialPort::NoFlowControl);
+*/

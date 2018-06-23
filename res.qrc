@@ -25,5 +25,11 @@
         <file>res/icon_error.svg</file>
         <file>res/power.png</file>
         <file>res/lock.svg</file>
+        <file>res/settings.png</file>
+        <file>res/hand.png</file>
+        <file>res/simple_control_mainual_on.png</file>
+        <file>res/simple_control_mainual_off.png</file>
+        <file>res/simple_control_semi_on.png</file>
+        <file>res/simple_control_semi_off.png</file>
     </qresource>
 </RCC>

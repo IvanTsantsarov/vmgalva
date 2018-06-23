@@ -1,4 +1,4 @@
-#include <malloc.h>
+// #include <malloc.h>
 
 #include "controller.h"
 #include "includes.h"
@@ -110,10 +110,18 @@ void Controller::update()
 
 int Controller::memFree()
 {
+/*  
+ *   This is mem free for arduino due
 	register char * stack_ptr asm ("sp"); // stack pointer register
 	struct mallinfo mi = mallinfo();
+ 
 	char *heapend=sbrk(0);
 	return stack_ptr - heapend + mi.fordblks;
+*/
+
+  extern int __heap_start, *__brkval;
+  int v;
+  return (int) &v - (__brkval == 0 ? (int) &__heap_start : (int) __brkval);
 }
 
 

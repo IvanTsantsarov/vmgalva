@@ -1,5 +1,6 @@
 #include "logger.h"
 #include "mainwindow.h"
+#include <QDebug>
 
 
 Logger gLog;
@@ -43,6 +44,7 @@ void Logger::ensureVisible(CraneIndex ci)
 void Logger::status(const QString& txt, int msec)
 {
 	gMainWindow->setStatus(txt, msec);
+	qDebug() << txt;
 }
 
 void Logger::taskAdd(CraneIndex ci, Task* t)

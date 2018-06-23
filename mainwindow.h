@@ -19,6 +19,7 @@ class MainWindow;
 }
 
 class QLabel;
+class QCheckBox;
 class QTableWidgetItem;
 class Crane;
 class Line;
@@ -31,6 +32,7 @@ class ControlElement;
 class Manifacture;
 class Manager;
 class DialogManifacture;
+class FormSimple;
 
 class SceneView : public QGraphicsView
 {
@@ -74,6 +76,8 @@ class MainWindow : public QMainWindow
 	Label* mMessageLabel = nullptr;
 	uint mMessageTime = 0;
 
+	FormSimple* mFormSimple = nullptr;
+
 	QPointF pointToScene(const QPoint& fromWindow);
 	QPoint pointToWindow(const QPointF& fromScene);
 
@@ -106,6 +110,7 @@ class MainWindow : public QMainWindow
 	int mScrollVaueStart;
 
 	Manager* mManager = nullptr;
+	QCheckBox* mCheckSimple = nullptr;
 
 protected:
 	bool event(QEvent *e);
@@ -160,6 +165,7 @@ private slots:
 	void onUpdateManager();
 
 	void onPower();
+	void onSimple(bool is);
 	void onShutdown(QSessionManager&manager);
 
 	// CONFIG
