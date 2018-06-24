@@ -164,7 +164,7 @@ protected:
 public:
     SoftwareSerial();
     SoftwareSerial(byte rx, byte tx);
-	void begin(uint baudRate, QSerialPortInfo* info = nullptr);
+	void begin(uint baudRate, const QString& ttyName = "");
     uint available();
     char read();
 	void write(const char* buf, uint len);
@@ -347,7 +347,7 @@ class Simulator
 
 public:
 
-	Simulator( bool isEnableRealSerialPorts = false, int baudrate = 9600);
+	Simulator();
 
     ulong millis();
     ulong micros();

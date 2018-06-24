@@ -108,6 +108,7 @@ class MainWindow : public QMainWindow
 	bool mIsScrolling = false;
 	QPoint mScrollStart;
 	int mScrollVaueStart;
+	bool mIsConnected = false;
 
 	Manager* mManager = nullptr;
 	QCheckBox* mCheckSimple = nullptr;
@@ -153,6 +154,7 @@ public:
 	void onNextTask(CraneIndex ci, Task* current = nullptr);
 
 	void onConnected();
+	void onDisconnected();
 
 
 	bool isReadyForAutoAndSemi(bool checkMode = true);

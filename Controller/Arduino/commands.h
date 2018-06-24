@@ -2,13 +2,14 @@
 #define COMMANDS_H
 
 #define CMD_SIZE 6
-#define HELLO 0x6A15ADAD
-// Commands are excact 5 bytes long!!!
+#define HELLO 0x6A15ADADl
+// Commands are excact 6 bytes long!!!
 // ALL arguments are 8 bits, except crane positions
 
 enum struct Err
 {
 	Ok = 0,
+	WrongHello, // wrong handshake
 	UnknownCommand, // unknown command
 	CraneDisconected, // argument is crane index
 	CraneJamedH, // argument is crane index
@@ -32,6 +33,7 @@ enum struct Cmd
 {
 	Hello = 1, // system is ready, argument is HELLO definition
 	Error, // returns error, argument is error value from "enum Error"
+	Version, // returns current version of the controller software
 	MemFree,	// free memory
 
 	CraneMinH, // sets crane minimum horizontal distance

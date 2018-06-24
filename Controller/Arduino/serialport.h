@@ -5,6 +5,7 @@
 #include "includes.h"
 #include "defines.h"
 
+
 class SerialPort : public Com
 {
 public:
@@ -12,7 +13,11 @@ public:
 
 	void setup()
 	{
+#ifdef __linux__
+		Serial.begin(BAUDRATE, "ttyS0");
+#else
 		Serial.begin(BAUDRATE);
+#endif
 		while(!Serial);
 	}
 

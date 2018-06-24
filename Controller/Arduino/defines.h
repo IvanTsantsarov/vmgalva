@@ -1,7 +1,10 @@
 #ifndef DEFINES_H
 #define DEFINES_H
 
-#define BAUDRATE 9600
+#define VERSION_MAJOR 0
+#define VERSION_MINOR 2
+
+#define BAUDRATE 115200
 
 
 #define SEND_INFO_TIMEOUT 10

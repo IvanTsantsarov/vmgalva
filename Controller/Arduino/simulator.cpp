@@ -55,23 +55,10 @@ void TimerOne::onTime()
 
 Simulator gSim;
 
-Simulator::Simulator(bool isEnableRealSerialPorts, int baudrate)
+Simulator::Simulator()
 {
     mStartTime = QTime::currentTime();
     QLocale::setDefault(QLocale::c());
-
-	if( isEnableRealSerialPorts )
-	{
-		QList<QSerialPortInfo> ports = QSerialPortInfo::availablePorts();
-		int index = 0;
-		foreach(QSerialPortInfo info, ports )
-		{
-			mSerials[index++].begin(baudrate, &info);
-			if( index >= SIM_SERIALS_COUNT)
-				return;
-		}
-	}
-
 }
 
 ulong Simulator::millis()
@@ -310,22 +297,33 @@ SoftwareSerial::SoftwareSerial(quint8 rx, quint8 tx)
     mPinTX = tx;
 }
 
-void SoftwareSerial::begin(uint baudRate, QSerialPortInfo* info)
+void SoftwareSerial::begin(uint baudRate, const QString& ttyName)
 {
-	if( !info)
+	if( ttyName.isEmpty() )
 		return;
 
-	mSerialPortInfo = *info;
+	QList<QSerialPortInfo> ports = QSerialPortInfo::availablePorts();
+	foreach(QSerialPortInfo info, ports )
+	{
+		if( info.portName() == ttyName)
+		{
+			mSerialPortInfo = info;
+			break;
+		}
+	}
 
-	if( !mSerialPortInfo.isNull() )
+	if( mSerialPortInfo.isNull() )
+	{
+		qDebug() << QString("SoftwareSerial: Port '%1' not found!").arg(ttyName);
 		return;
+	}
 
 	mSerialPort.setPort(mSerialPortInfo);
 	mSerialPort.setBaudRate(baudRate);
 	if( mSerialPort.open(QIODevice::ReadWrite))
-		qDebug() << QString("Port %1 opened!").arg(mSerialPortInfo.portName());
+		qDebug() << QString("SoftwareSerial: Port %1 opened!").arg(mSerialPortInfo.portName());
 	else
-		qDebug() << QString("Port %1 error opening!").arg(mSerialPortInfo.portName());
+		qDebug() << QString("SoftwareSerial: Port %1 error opening!").arg(mSerialPortInfo.portName());
 }
 
 

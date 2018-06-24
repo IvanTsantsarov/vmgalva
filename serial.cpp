@@ -60,10 +60,19 @@ bool Serial::findCorrect()
 			mSerialPort->clear();
 			msleep(500);
 			sendHello();
+
 			if( mSerialPort->waitForReadyRead(2000) )
 			{
 				update();
+				if( isError() )
+				{
+					qDebug() << QString("Port %1 error %2!").arg(info.portName()).arg((ushort)error());
+					mSerialPort->close();
+					continue;
+				}
+
 				mIsOK = isHello();
+
 				qDebug() << QString("Port %1 answer %2!").arg(info.portName()).arg((ushort)cmd());
 
 				if( mIsOK )

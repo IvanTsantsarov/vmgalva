@@ -2,3 +2,15 @@ void sendCmd()
 {
         Serial.write(gBuffer, CMD_SIZE);
 }
+
+if( isEnableRealSerialPorts )
+{
+        QList<QSerialPortInfo> ports = QSerialPortInfo::availablePorts();
+        int index = 0;
+        foreach(QSerialPortInfo info, ports )
+        {
+                mSerials[index++].begin(baudrate, info.portName());
+                if( index >= SIM_SERIALS_COUNT)
+                        return;
+        }
+}

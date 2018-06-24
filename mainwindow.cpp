@@ -244,6 +244,12 @@ void MainWindow::onConnected()
 	mLine->sendParams();
 }
 
+void MainWindow::onDisconnected()
+{
+	setEnabled(false);
+	msgError("Прекъна връзката с контролера!");
+}
+
 void MainWindow::resizeEvent(QResizeEvent* event)
 {
 	QMainWindow::resizeEvent(event);
@@ -555,7 +561,20 @@ void MainWindow::onUpdate()
 void MainWindow::onUpdateSerialSetup()
 {
 	if( mLine->serial()->isOK() )
-		onConnected();
+	{
+		if( !mIsConnected )
+		{
+			onConnected();
+			mIsConnected = true;
+		}
+	}else
+	{
+		if( mIsConnected )
+		{
+			onDisconnected();
+			mIsConnected = false;
+		}
+	}
 }
 
 void MainWindow::onUpdateManager()

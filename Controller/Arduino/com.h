@@ -3,6 +3,12 @@
 
 #include "commands.h"
 
+#ifdef __linux__
+	#define FLOAT float
+#else
+	#define FLOAT double
+#endif
+
 class Com
 {
 protected:
@@ -12,7 +18,7 @@ protected:
 	template<typename T>
 	T toValue()
 	{
-		T v;
+		T v = 0;
 		((char*)&v)[0] = mBuffer[2];
 		((char*)&v)[1] = mBuffer[3];
 		((char*)&v)[2] = mBuffer[4];
@@ -30,10 +36,10 @@ protected:
 	}
 
 public:
-	float toFloat() { return toValue<float>();	}
-	int toInt() { return toValue<int>(); }
-	void setFloat(float v){ setValue<float>(v); }
-	void setInt(int v){ setValue<int>(v); }
+	FLOAT toFloat() { return toValue<FLOAT>();	}
+	long toInt() { return toValue<long>(); }
+	void setFloat(FLOAT v){ setValue<FLOAT>(v); }
+	void setInt(long v){ setValue<long>(v); }
 
 
 	bool update();
@@ -45,15 +51,21 @@ public:
 	virtual void flush() = 0;
 
 
+
 	void sendCmd(Cmd cmd, unsigned char index = 0);
 	void sendError(Err err, unsigned char index = 0);
-	void sendFloat(Cmd cmd, float f, unsigned char index = 0);
-	void sendInt(Cmd cmd, int i, unsigned char index = 0);
+	void sendFloat(Cmd cmd, FLOAT f, unsigned char index = 0);
+	void sendInt(Cmd cmd, long i, unsigned char index = 0);
 	void sendHello();
 	bool isHello();
+	bool isError() { return (char)Cmd::Error == mBuffer[0];	}
+	void sendVersion(char major, char minor);
+	unsigned char getVersionMajor();
+	unsigned char getVersionMinor();
 
 	inline Cmd cmd(){ return (Cmd) mBuffer[0]; }
 	inline unsigned char index(){ return mBuffer[1]; }
+	inline Err error(){ return(Err) mBuffer[2];}
 	void removeCommand();
 	bool isCmd(){ return mBufferIndex >= CMD_SIZE; }
 };

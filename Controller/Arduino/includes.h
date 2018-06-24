@@ -6,6 +6,9 @@
 	#include "simulator.h"
 #else
 	#include <Arduino.h>
+	#include <SPI.h>
+	#include <Ethernet.h>
 #endif
+
 
 #endif // INCLUDES_H

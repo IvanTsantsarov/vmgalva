@@ -33,7 +33,7 @@ void Controller::commandReady()
 	// Do not accept commands until handshake
 	if( !mIsHello && !mSerial->isHello() )
 	{
-		// Serial.println("No access!");
+		mSerial->sendError(Err::WrongHello);
 		return;
 	}
 
@@ -52,6 +52,10 @@ void Controller::commandReady()
 
 			mSerial->flush();
 		}
+		break;
+
+		case Cmd::Version:
+			mSerial->sendVersion(VERSION_MAJOR, VERSION_MINOR);
 		break;
 
 		case Cmd::MemFree:
