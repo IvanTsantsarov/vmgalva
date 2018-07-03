@@ -14,7 +14,7 @@ class Crane;
 class QGraphicsScene;
 class QGraphicsRectItem;
 class QGraphicsSimpleTextItem;
-class Serial;
+class Ethernet;
 class Manifacture;
 
 class Line
@@ -41,7 +41,7 @@ private:
 	void deselectAllPools();
 	Crane *mCranes[CRANES_COUNT];
 
-	Serial* mSerial = nullptr;
+	Ethernet* mEth = nullptr;
 
 	void commandReady();
 
@@ -90,7 +90,7 @@ public:
 	Pool* pool(const uint index = 0);
 	Package* package(const uint index = 0);
 	Crane* crane(CraneIndex index);
-	Serial* serial(){ return mSerial; }
+	Ethernet* eth(){ return mEth; }
 
 	void sendParams();
 

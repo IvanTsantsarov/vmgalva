@@ -4,7 +4,7 @@
 #include <QFileInfo>
 #include "mainwindow.h"
 #include "line.h"
-#include "serial.h"
+#include "ethernet.h"
 #include "ui_mainwindow.h"
 #include "Controller/Arduino/commands.h"
 #include "settings.h"
@@ -34,13 +34,13 @@ void MainWindow::setupDebugTab()
 
 void MainWindow::on_btnDebugControllerFreeMem_clicked()
 {
-	mLine->serial()->sendCmd(Cmd::MemFree);
+	mLine->eth()->sendCmd(Cmd::MemFree);
 }
 
 
 void MainWindow::on_btnDebugControllerReconect_clicked()
 {
-	mLine->serial()->close();
+	mLine->eth()->close();
 }
 
 void MainWindow::on_treeDebugConfigFiles_activated(const QModelIndex &index)

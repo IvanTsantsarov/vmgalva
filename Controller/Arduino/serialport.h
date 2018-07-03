@@ -1,12 +1,11 @@
 #ifndef SERIALPORT_H
 #define SERIALPORT_H
 
-#include "com.h"
 #include "includes.h"
 #include "defines.h"
 
 
-class SerialPort : public Com
+class SerialPort
 {
 public:
 	SerialPort(){}
@@ -22,8 +21,13 @@ public:
 	}
 
 	int available()	{ return Serial.available(); }
-	char recieveChar()	{ return Serial.read();	}
-	void sendBuffer() { Serial.write(mBuffer, CMD_SIZE);	}
+	char read()	{ return Serial.read();	}
+	void print(const String& str) { Serial.print(str); }
+	void println(const String& str) { Serial.println(str); }
+	void info(const String& str){ Serial.print("INF:"); Serial.println(str); }
+	void error(const String& str){ Serial.print("ERR:"); Serial.println(str); }
+	void warning(const String& str){ Serial.print("WAR:"); Serial.println(str); }
+
 	void flush(){ Serial.flush(); }
 };
 

@@ -436,5 +436,48 @@ public:
 };
 
 
+////////////////////////////////////////////////////////////////////////////////
+/// Ethernet emulator Controllino Mega 2560
+////////////////////////////////////////////////////////////////////////////////
+
+class IPAddress
+{
+	uint8_t mAddr[4];
+public:
+	IPAddress(){ mAddr[0] = mAddr[1] = mAddr[2] = mAddr[3] = 0; }
+	IPAddress(uint8_t o0, uint8_t o1, uint8_t o2, uint8_t o3){ mAddr[0] = o0; mAddr[1] = o1; mAddr[2] = o2; mAddr[3] = o3;}
+};
+
+class EthernetClass
+{
+public:
+	EthernetClass(){}
+	void begin(uint8_t* mac, const IPAddress&
+			   ip){ }
+};
+
+extern EthernetClass Ethernet;
+
+class EthernetClient
+{
+public:
+	EthernetClient(){}
+	bool connect(IPAddress ip, uint16_t port){ return false; }
+	uint8_t read(){ return 0; }
+	void write(char* data, int count){ }
+	bool available(){ return false; }
+	void flush(){}
+	bool connected(){ return false;}
+	operator bool(){ return false; }
+};
+
+class EthernetServer
+{
+	EthernetClient mClient;
+public:
+	EthernetServer(uint16_t port) {}
+	EthernetClient available(){ return mClient;}
+};
+
 #endif // #ifdef SIMULATOR
 #endif // SIMULATOR_H

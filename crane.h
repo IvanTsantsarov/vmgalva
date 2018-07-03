@@ -9,7 +9,7 @@
 
 class Pool;
 class Package;
-class Serial;
+class Ethernet;
 class Package;
 class SceneMarker;
 class Svg;
@@ -68,7 +68,7 @@ private:
 	Svg *mCrane = nullptr, *mCraneHook = nullptr;
 
 	void updateVisuals();
-	bool nextNode(Serial* serial);
+	bool nextNode(Ethernet* eth);
 	bool mIsPathFinished = true;
 
 
@@ -107,9 +107,9 @@ public:
 	void showAreaStart(bool is);
 	bool checkAreaStart();
 
-	void setParams(const Crane::Params& p, Serial* serial);
+	void setParams(const Crane::Params& p, Ethernet* eth);
 	void showArea(bool isShow = true);
-	void sendParams(Serial* serial);
+	void sendParams(Ethernet* eth);
 
 	// attach package of production to crane's hook
 	bool attach(Package* p);
@@ -132,9 +132,9 @@ public:
 	void pathGotoV(float p, Pool* pool = nullptr, bool isPick = false, uint msec = 0); // add to path a vertical node, msec is delay on this node
 
 
-	bool onPathNode(bool isH, uint msec, Serial* serial);
+	bool onPathNode(bool isH, uint msec, Ethernet* eth);
 	inline bool isPath(){ return mPath.count() > 0; }
-	void pathUpdate(ulong msec, Serial* serial);
+	void pathUpdate(ulong msec, Ethernet* eth);
 
 	void setVisualStatus(const QString& text = QString());
 
@@ -145,8 +145,8 @@ public:
 
 	// Tasks
 	Task::Status taskNext();
-	void taskCancelCurrent(Serial* serial);
-	void taskCancelAll(Serial* serial);
+	void taskCancelCurrent(Ethernet* eth);
+	void taskCancelAll(Ethernet* eth);
 
 
 	void taskPick(Pool* p, uint msec){ return taskNew(Task::Type::Pick, p, msec); }

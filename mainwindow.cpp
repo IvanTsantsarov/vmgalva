@@ -14,7 +14,7 @@
 #include "svg.h"
 #include "label.h"
 #include "crane.h"
-#include "serial.h"
+#include "ethernet.h"
 #include "os.h"
 #include "settings.h"
 #include "manager.h"
@@ -560,7 +560,7 @@ void MainWindow::onUpdate()
 
 void MainWindow::onUpdateSerialSetup()
 {
-	if( mLine->serial()->isOK() )
+	if( mLine->eth()->isOK() )
 	{
 		if( !mIsConnected )
 		{

@@ -54,7 +54,7 @@ void MainWindow::setupConfigTab()
 		p.mPoolMin = s.value( QString( "crane%1/pmin").arg(i)).toFloat();
 		p.mPoolMax = s.value( QString( "crane%1/pmax").arg(i)).toFloat();
 
-		mLine->crane((CraneIndex)i)->setParams(p, mLine->serial());
+		mLine->crane((CraneIndex)i)->setParams(p, mLine->eth());
 	}
 
 	// fill pool types
@@ -162,7 +162,7 @@ void MainWindow::on_btnLineCraneSave_clicked()
 	p.mPoolMin = ui->spinLineCranePoolMin->value() - 1;
 	p.mPoolMax = ui->spinLineCranePoolMax->value() - 1;
 
-	mLine->crane(mSelectedCrane)->setParams(p, mLine->serial());
+	mLine->crane(mSelectedCrane)->setParams(p, mLine->eth());
 }
 
 

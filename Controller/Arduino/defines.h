@@ -1,11 +1,16 @@
 #ifndef DEFINES_H
 #define DEFINES_H
 
+#define NAME "Galva"
+
 #define VERSION_MAJOR 0
-#define VERSION_MINOR 2
+#define VERSION_MINOR 3
 
 #define BAUDRATE 115200
 
+#define ETH_PORT 4701
+extern unsigned char CON_MAC[6];
+extern unsigned char CON_IP[4];
 
 #define SEND_INFO_TIMEOUT 10
 #define LOOP_TIMEOUT 10

@@ -1,7 +1,7 @@
 #ifndef CRANE_H
 #define CRANE_H
 
-#include "serialport.h"
+#include "etherport.h"
 #include "defines.h"
 
 class Crane
@@ -106,7 +106,7 @@ public:
 
 	void gotoH(float h)	{ mH.move(h); }
 	void gotoV(float v)	{ mV.move(v); }
-	void stop(SerialPort* serial, unsigned char index);
+	void stop(EtherPort* ether, unsigned char index);
 
 	bool isMovingH(){ return mH.isMoving(); }
 	bool isMovingV(){ return mV.isMoving(); }
@@ -114,7 +114,7 @@ public:
 	bool isMoving(){ return mH.isMoving() && mV.isMoving(); }
 
 
-	void update(SerialPort* serial, unsigned char index);
+	void update(EtherPort* ether, unsigned char index);
 
 
 

@@ -14,7 +14,9 @@ SOURCES += main.cpp \
     Arduino/crane.cpp \
     Arduino/com.cpp \
     Arduino/simulator.cpp \
-    Arduino/controller.cpp
+    Arduino/controller.cpp \
+    Arduino/defines.cpp \
+    Arduino/etherport.cpp
 
 # The following define makes your compiler emit warnings if you use
 # any feature of Qt which as been marked deprecated (the exact warnings
@@ -36,7 +38,8 @@ HEADERS += \
     Arduino/simulator.h \
     Arduino/defines.h \
     Arduino/includes.h \
-    Arduino/controller.h
+    Arduino/controller.h \
+    Arduino/etherport.h
 
 DISTFILES += \
     Arduino/trash.txt

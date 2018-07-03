@@ -1,30 +1,29 @@
-#ifndef SERIALPORT_H
-#define SERIALPORT_H
+#ifndef SOCKET_H
+#define SOCKET_H
 
-#include <QSerialPort>
+#include <QTcpSocket>
 #include <QThread>
 #include "Controller/Arduino/com.h"
 
-class Serial : public Com, public QThread
+class Ethernet : public Com, public QThread
 {
 	bool mIsOK = false;
-	QSerialPort* mSerialPort = nullptr;
+	QTcpSocket* mSocket = nullptr;
 
-	bool findCorrect();
+	bool connectToController();
 	bool mIsQuit = false;
 public:
-	Serial();
+	Ethernet();
 	void run() Q_DECL_OVERRIDE;
 
 	bool isOK(){ return mIsOK; }
-	virtual ~Serial();
+	virtual ~Ethernet();
 	void close();
 
 	int available();
 	char recieveChar();
 	void sendBuffer();
 	void flush();
-
 };
 
-#endif // SERIALPORT_H
+#endif // EthernetPORT_H

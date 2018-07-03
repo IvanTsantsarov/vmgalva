@@ -1,6 +1,6 @@
 #include "crane.h"
 #include "svg.h"
-#include "serial.h"
+#include "ethernet.h"
 #include "scenemarker.h"
 #include "logger.h"
 #include "pool.h"
@@ -91,7 +91,7 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 	updateVisuals();
 }
 
-void Crane::setParams(const Crane::Params& p, Serial* serial)
+void Crane::setParams(const Crane::Params& p, Ethernet* eth)
 {
 	mParams = p;
 
@@ -105,8 +105,8 @@ void Crane::setParams(const Crane::Params& p, Serial* serial)
 	QRectF rt = mAreaStartText->boundingRect();
 	mAreaStartText->setPos(r.topLeft().x() + (r.width() - rt.width()) * 0.5f, r.bottom() - rt.height());
 
-	if( serial->isOK())
-		sendParams(serial);
+	if( eth->isOK())
+		sendParams(eth);
 }
 
 void Crane::showArea(bool isShow)
@@ -114,12 +114,12 @@ void Crane::showArea(bool isShow)
 	mArea->setVisible(isShow);
 }
 
-void Crane::sendParams(Serial* serial)
+void Crane::sendParams(Ethernet* eth)
 {
-	serial->sendFloat(Cmd::CraneMinH, mParams.mArea.left(), index());
-	serial->sendFloat(Cmd::CraneMaxH, mParams.mArea.right(), index());
-	serial->sendFloat(Cmd::CraneMinV, mParams.mArea.top(), index());
-	serial->sendFloat(Cmd::CraneMaxV, mParams.mArea.bottom(), index());
+	eth->sendFloat(Cmd::CraneMinH, mParams.mArea.left(), index());
+	eth->sendFloat(Cmd::CraneMaxH, mParams.mArea.right(), index());
+	eth->sendFloat(Cmd::CraneMinV, mParams.mArea.top(), index());
+	eth->sendFloat(Cmd::CraneMaxV, mParams.mArea.bottom(), index());
 }
 
 
@@ -300,7 +300,7 @@ void Crane::pathGotoV(float p, Pool* pool, bool isPick, uint msec)
 
 // called when when crane arrived on destination (horizontal or vertical) position
 // and returns true if switched to the next node
-bool Crane::onPathNode(bool isH, uint msec, Serial* serial)
+bool Crane::onPathNode(bool isH, uint msec, Ethernet* eth)
 {
 	if( !isPath() )
 		return false;
@@ -315,7 +315,7 @@ bool Crane::onPathNode(bool isH, uint msec, Serial* serial)
 	// move to next
 	if( !node.msec )
 	{
-		nextNode(serial);
+		nextNode(eth);
 		return true;
 	}
 
@@ -325,7 +325,7 @@ bool Crane::onPathNode(bool isH, uint msec, Serial* serial)
 }
 
 // msec is miliseconds since starting of the program
-void Crane::pathUpdate(ulong msec, Serial* serial)
+void Crane::pathUpdate(ulong msec, Ethernet* eth)
 {
 	if( !mPath.count() )
 		return;
@@ -340,7 +340,7 @@ void Crane::pathUpdate(ulong msec, Serial* serial)
 		// if path is finished
 		// crane is stopped, so it must started again
 		mIsPathFinished = false;
-		serial->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos, index());
+		eth->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos, index());
 		return;
 	}
 
@@ -381,7 +381,7 @@ void Crane::pathUpdate(ulong msec, Serial* serial)
 		// show progress of waiting
 		setVisualProgress( (float)(msec-node.when) / (float)node.msec );
 	else
-		nextNode(serial); // if delay expired - move to next path node
+		nextNode(eth); // if delay expired - move to next path node
 }
 
 void Crane::setVisualStatus(const QString& text)
@@ -402,7 +402,7 @@ void Crane::setVisualProgress(float pr)
 }
 
 // switch to next movement node
-bool Crane::nextNode(Serial* serial)
+bool Crane::nextNode(Ethernet* eth)
 {
 	// remove visual path line
 	delete mPathIt->line;
@@ -419,7 +419,7 @@ bool Crane::nextNode(Serial* serial)
 
 	// send to the controller new command for movement
 	const PathNode& node = *mPathIt;
-	serial->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos, index());
+	eth->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos, index());
 
 	return false;
 }
@@ -485,10 +485,10 @@ Task::Status Crane::taskNext()
 	return status;
 }
 
-void Crane::taskCancelCurrent(Serial* serial)
+void Crane::taskCancelCurrent(Ethernet* eth)
 {
 	pathClear();
-	serial->sendCmd(Cmd::CraneStop);
+	eth->sendCmd(Cmd::CraneStop);
 	if( mCurrentTask.isValid() )
 	{
 		gLog.warning(QString("Задача '%1' отказана!").arg(mCurrentTask.makeInfo()));
@@ -496,9 +496,9 @@ void Crane::taskCancelCurrent(Serial* serial)
 	}
 }
 
-void Crane::taskCancelAll(Serial* serial)
+void Crane::taskCancelAll(Ethernet* eth)
 {
-	taskCancelCurrent(serial);
+	taskCancelCurrent(eth);
 	mTasks.clear();
 	mTasksIt = mTasks.end();
 }

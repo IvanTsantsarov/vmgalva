@@ -17,21 +17,21 @@ Crane::Crane(float h, float v) :
 
 }
 
-void Crane::stop(SerialPort* serial, unsigned char index)
+void Crane::stop(EtherPort* ether, unsigned char index)
 {
 	if( mH.stop() && !mH.isManual() )
-		serial->sendCmd(Cmd::CraneArrivedH, index);
+		ether->sendCmd(Cmd::CraneArrivedH, index);
 
 	if( mV.stop() && !mV.isManual() )
-		serial->sendCmd(Cmd::CraneArrivedV, index);
+		ether->sendCmd(Cmd::CraneArrivedV, index);
 }
 
-void Crane::update(SerialPort* serial, unsigned char index)
+void Crane::update(EtherPort* ether, unsigned char index)
 {
 	if( mH.update() )
-		serial->sendCmd(Cmd::CraneArrivedH, index);
+		ether->sendCmd(Cmd::CraneArrivedH, index);
 
 	if( mV.update() )
-		serial->sendCmd(Cmd::CraneArrivedV, index);
+		ether->sendCmd(Cmd::CraneArrivedV, index);
 }
 

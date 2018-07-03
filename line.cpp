@@ -5,7 +5,7 @@
 #include "package.h"
 #include "crane.h"
 #include "logger.h"
-#include "serial.h"
+#include "ethernet.h"
 #include "pool.h"
 #include "manifacture.h"
 
@@ -23,24 +23,24 @@ Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool)
 	mCranes[(uchar)CraneIndex::Front] = new Crane("Преден манип.", CRANE_FRONT_COLOR, (uchar)CraneIndex::Front, QPointF(50, 0), scene);
 	mCranes[(uchar)CraneIndex::Back] = new Crane("Заден манип.", CRANE_BACK_COLOR, (uchar)CraneIndex::Back, QPointF(200, 0), scene);
 
-	mSerial = new Serial();
-	mSerial->start();
+	mEth = new Ethernet();
+	mEth->start();
 }
 
 Line::~Line()
 {
-	delete mSerial;
+	delete mEth;
 }
 
 void Line::simEnable(bool is)
 {
-	mSerial->sendInt(Cmd::Simulation, (int)is);
+	mEth->sendInt(Cmd::Simulation, (int)is);
 }
 
 void Line::simSetSpeed(float k)
 {
 	mSimSpeed = k;
-	mSerial->sendFloat(Cmd::SimulationSpeed, k);
+	mEth->sendFloat(Cmd::SimulationSpeed, k);
 }
 
 bool Line::setMode(const Line::Mode m)
@@ -50,7 +50,7 @@ bool Line::setMode(const Line::Mode m)
 
 	for(uchar i = 0; i < CRANES_COUNT; i ++)
 	{
-		mCranes[i]->taskCancelAll(mSerial);
+		mCranes[i]->taskCancelAll(mEth);
 		mCranes[i]->showAreaStart(false);
 	}
 
@@ -233,55 +233,55 @@ void Line::sendParams()
 {
 	// send crane parameters
 	for( uchar i = 0; i < CRANES_COUNT; i ++)
-		mCranes[i]->sendParams(mSerial);
+		mCranes[i]->sendParams(mEth);
 }
 
 void Line::commandReady()
 {
-	CraneIndex ci = (CraneIndex)mSerial->index();
+	CraneIndex ci = (CraneIndex)mEth->index();
 	Crane* c = crane(ci);
-	switch(mSerial->cmd())
+	switch(mEth->cmd())
 	{
 		case Cmd::CraneH:
-			c->setVisualX( mSerial->toFloat() );
+			c->setVisualX( mEth->toFloat() );
 			gLog.ensureVisible(ci);
 		break;
 
 		case Cmd::CraneV:
-			c->setVisualY( mSerial->toFloat() );
+			c->setVisualY( mEth->toFloat() );
 			gLog.ensureVisible(ci);
 		break;
 
 		case Cmd::CraneArrivedH:
-			c->onPathNode(true, gLog.msec(), mSerial);
+			c->onPathNode(true, gLog.msec(), mEth);
 		break;
 
 		case Cmd::CraneArrivedV:
-			c->onPathNode(false, gLog.msec(), mSerial);
+			c->onPathNode(false, gLog.msec(), mEth);
 		break;
 
 		case Cmd::MemFree:
-			gLog.info(QString("Free mem:%1").arg(mSerial->toInt()));
+			gLog.info(QString("Free mem:%1").arg(mEth->toInt()));
 		break;
 
 		default:
 		break;
 	}
 
-	mSerial->removeCommand();
+	mEth->removeCommand();
 }
 
 
 
 void Line::update()
 {
-	if( !mSerial->isOK())
+	if( !mEth->isOK())
 		return;
 
 	for( uchar i = 0; i < CRANES_COUNT; i ++ )
 	{
 		Crane* c = mCranes[i];
-		c->pathUpdate(gLog.msec(), mSerial);
+		c->pathUpdate(gLog.msec(), mEth);
 
 		if( !c->isPath() )
 			if( (c->tasksAvailable() || c->currentTask().isValid()) && Task::Status::Error == c->taskNext())
@@ -311,7 +311,7 @@ void Line::update()
 		}
 	}
 
-	while( mSerial->update() )
+	while( mEth->update() )
 		commandReady();
 
 	foreach (Pool* p, mPools)
@@ -333,14 +333,14 @@ void Line::craneMoveH(CraneIndex ci, int dir)
 {
 	Crane* c = crane(ci);
 	c->pathClear();
-	mSerial->sendInt(Cmd::CraneMoveH, dir, c->index());
+	mEth->sendInt(Cmd::CraneMoveH, dir, c->index());
 }
 
 void Line::craneMoveV(CraneIndex ci, int dir)
 {
 	Crane* c = crane(ci);
 	c->pathClear();
-	mSerial->sendInt(Cmd::CraneMoveV, dir, c->index());
+	mEth->sendInt(Cmd::CraneMoveV, dir, c->index());
 }
 
 bool Line::craneTaskCheck(Crane* c, int poolIndex)
@@ -397,12 +397,12 @@ bool Line::craneGoto(CraneIndex ci, int atPool)
 void Line::craneCancelCurrentTask(CraneIndex ci)
 {
 	Crane* c = crane(ci);
-	c->taskCancelCurrent(mSerial);
+	c->taskCancelCurrent(mEth);
 }
 
 void Line::craneCancelAllTasks(CraneIndex ci)
 {
-	crane(ci)->taskCancelAll(mSerial);
+	crane(ci)->taskCancelAll(mEth);
 }
 
 

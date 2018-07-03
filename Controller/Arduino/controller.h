@@ -3,8 +3,10 @@
 
 class Crane;
 class SerialPort;
+class EtherPort;
 
 #include "defines.h"
+#include "includes.h"
 
 class Controller
 {
@@ -12,7 +14,9 @@ class Controller
 	unsigned long mTimeSendInfo = 0;
 
 	Crane* mCrane[CRANES_COUNT];
+
 	SerialPort* mSerial = nullptr;
+	EtherPort * mEther = nullptr;
 
 	void commandReady();
 
@@ -21,6 +25,8 @@ class Controller
 
 	bool mIsSim = false;
 	float mSimSpeed = 1.0f;
+
+	bool mIsConnected = false;
 
 public:
 	Controller();

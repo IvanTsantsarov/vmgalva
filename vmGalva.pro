@@ -4,7 +4,7 @@
 #
 #-------------------------------------------------
 
-QT       += core gui svg serialport
+QT       += core gui svg network
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
@@ -34,7 +34,6 @@ SOURCES += \
     package.cpp \
     svg.cpp \
     controlelement.cpp \
-    serial.cpp \
     Controller/Arduino/com.cpp \
     mainwindowconfig.cpp \
     mainwindowcontrol.cpp \
@@ -53,7 +52,9 @@ SOURCES += \
     mainwindowdebug.cpp \
     manager.cpp \
     settings.cpp \
-    formsimple.cpp
+    formsimple.cpp \
+    ethernet.cpp \
+    Controller/Arduino/defines.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -65,7 +66,6 @@ HEADERS += \
     svg.h \
     controlelement.h \
     Controller/Arduino/com.h \
-    serial.h \
     Controller/Arduino/com.h \
     scenemarker.h \
     task.h \
@@ -81,7 +81,8 @@ HEADERS += \
     dialogmanifacture.h \
     manifacture.h \
     manager.h \
-    formsimple.h
+    formsimple.h \
+    ethernet.h
 
 FORMS += \
         mainwindow.ui \
