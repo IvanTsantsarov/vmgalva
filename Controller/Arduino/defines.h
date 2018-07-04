@@ -8,7 +8,7 @@
 
 #define BAUDRATE 115200
 
-#define ETH_PORT 4701
+#define ETH_PORT 7812
 extern unsigned char CON_MAC[6];
 extern unsigned char CON_IP[4];
 

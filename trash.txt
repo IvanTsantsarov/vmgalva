@@ -390,3 +390,45 @@ mSerialPort.setParity(QSerialPort::NoParity);
 mSerialPort.setStopBits(QSerialPort::OneStop);
 mSerialPort.setFlowControl(QSerialPort::NoFlowControl);
 */
+
+
+private slots:
+        void onSocketError(QAbstractSocket::SocketError err);
+
+
+void Ethernet::onSocketError(QAbstractSocket::SocketError err)
+{
+        qDebug() << "Socket error!:";
+
+        switch( err )
+        {
+                case QAbstractSocket::ConnectionRefusedError: qDebug() << "ConnectionRefusedError"; break;
+                case QAbstractSocket::RemoteHostClosedError: qDebug() << "RemoteHostClosedError"; break;
+                case QAbstractSocket::HostNotFoundError: qDebug() << "HostNotFoundError"; break;
+                case QAbstractSocket::SocketAccessError: qDebug() << "SocketAccessError"; break;
+                case QAbstractSocket::SocketResourceError: qDebug() << "SocketResourceError"; break;
+                case QAbstractSocket::SocketTimeoutError: qDebug() << "SocketTimeoutError"; break;
+                case QAbstractSocket::DatagramTooLargeError: qDebug() << "DatagramTooLargeError"; break;
+                case QAbstractSocket::NetworkError: qDebug() << "NetworkError";break;
+                case QAbstractSocket::AddressInUseError: qDebug() << "AddressInUseError"; break;
+                case QAbstractSocket::SocketAddressNotAvailableError: qDebug() << "SocketAddressNotAvailableError"; break;
+                case QAbstractSocket::UnsupportedSocketOperationError: qDebug() << "UnsupportedSocketOperationError"; break;
+                case QAbstractSocket::UnfinishedSocketOperationError: qDebug() << "UnfinishedSocketOperationError"; break;
+                case QAbstractSocket::ProxyAuthenticationRequiredError: qDebug() << "ProxyAuthenticationRequiredError"; break;
+                case QAbstractSocket::SslHandshakeFailedError: qDebug() << "SslHandshakeFailedError"; break;
+                case QAbstractSocket::ProxyConnectionRefusedError: qDebug() << "ProxyConnectionRefusedError"; break;
+                case QAbstractSocket::ProxyConnectionClosedError: qDebug() << "ProxyConnectionClosedError"; break;
+                case QAbstractSocket::ProxyConnectionTimeoutError: qDebug() << "ProxyConnectionTimeoutError"; break;
+                case QAbstractSocket::ProxyNotFoundError: qDebug() << "ProxyNotFoundError"; break;
+                case QAbstractSocket::ProxyProtocolError: qDebug() << "ProxyProtocolError"; break;
+                case QAbstractSocket::OperationError: qDebug() << "OperationError"; break;
+                case QAbstractSocket::SslInternalError: qDebug() << "SslInternalError"; break;
+                case QAbstractSocket::SslInvalidUserDataError: qDebug() << "SslInvalidUserDataError"; break;
+                case QAbstractSocket::TemporaryError: qDebug() << "TemporaryError"; break;
+                case QAbstractSocket::UnknownSocketError: qDebug() << "UnknownSocketError"; break;
+        }
+
+}
+
+
+qDebug() << QString("Current IP: %1").arg(mSocket->localAddress().toString());

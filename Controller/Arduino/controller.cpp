@@ -31,12 +31,12 @@ void Controller::setup()
 
 	mEther->setup();
 	mSerial->info( String("Server listening on:") + CON_IP[0] + "." + CON_IP[1] + "." + CON_IP[2] + "." + CON_IP[3] + "@" + ETH_PORT );
+
 	mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
 }
 
 void Controller::commandReady()
 {
-	Cmd cmd = mEther->cmd();
 	unsigned char index = mEther->index();
 
 	// Do not accept commands until handshake
@@ -46,7 +46,8 @@ void Controller::commandReady()
 		return;
 	}
 
-	switch(cmd)
+	mSerial->info( String("Cmd=") + (int)mEther->cmd());
+	switch(mEther->cmd())
 	{
 		case Cmd::Hello:
 		{
@@ -90,6 +91,8 @@ void Controller::commandReady()
 			mEther->sendError(Err::UnknownCommand);
 			break;
 	}
+
+
 }
 
 
@@ -105,6 +108,13 @@ void Controller::update()
 
 		if( mEther->update() )
 			commandReady();
+	}else
+	{
+		if( mIsConnected )
+		{
+			mIsConnected = false;
+			mSerial->info("Client disconnected!");
+		}
 	}
 
 	for( unsigned char i = 0; i < CRANES_COUNT; i ++)

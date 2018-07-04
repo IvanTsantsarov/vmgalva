@@ -452,8 +452,7 @@ class EthernetClass
 {
 public:
 	EthernetClass(){}
-	void begin(uint8_t* mac, const IPAddress&
-			   ip){ }
+	void begin(uint8_t* mac, const IPAddress& ip){ }
 };
 
 extern EthernetClass Ethernet;
