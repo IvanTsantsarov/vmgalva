@@ -11,6 +11,9 @@
 #define ETH_PORT 7812
 extern unsigned char CON_MAC[6];
 extern unsigned char CON_IP[4];
+extern unsigned char ETH_GW[4];
+extern unsigned char ETH_MASK[4];
+extern unsigned char ETH_DNS[4];
 
 #define SEND_INFO_TIMEOUT 10
 #define LOOP_TIMEOUT 10

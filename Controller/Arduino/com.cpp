@@ -1,19 +1,26 @@
 #include "com.h"
 #include "commands.h"
 
+#ifndef __linux__
+	#include <Arduino.h>
+#endif
 
 bool Com::update()
 {
-	if( available() )
+	while(available() )
 	{
-		while(available() )
+		mBuffer[mBufferIndex++] = recieveChar();
+#ifndef __linux__
+		Serial.println(String(mBuffer[mBufferIndex-1]));
+#endif
+		if( mBufferIndex >= CMD_SIZE )
 		{
-			mBuffer[mBufferIndex++] = recieveChar();
-			if( mBufferIndex >= CMD_SIZE )
-			{
-				mBufferIndex = 0;
-				return true;
-			}
+#ifndef __linux__
+		Serial.println("###");
+#endif
+
+			mBufferIndex = 0;
+			return true;
 		}
 	}
 

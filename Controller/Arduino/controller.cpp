@@ -51,6 +51,8 @@ void Controller::commandReady()
 	{
 		case Cmd::Hello:
 		{
+			mEther->client().flush();
+
 			mIsHello = true;
 			mEther->sendHello(); // send back hello
 			mSerial->info("Hello command!");
@@ -100,41 +102,28 @@ void Controller::update()
 {
 	if( mEther->hasClient() )
 	{
-		if( !mIsConnected )
-		{
-			mIsConnected = true;
-			mSerial->info("Client connected!");
-		}
-
 		if( mEther->update() )
 			commandReady();
-	}else
-	{
-		if( mIsConnected )
-		{
-			mIsConnected = false;
-			mSerial->info("Client disconnected!");
-		}
-	}
 
-	for( unsigned char i = 0; i < CRANES_COUNT; i ++)
-		mCrane[i]->update(mEther, i);
-
-	if( mIsHello && (millis() > mTimeSendInfo) )
-	{
 		for( unsigned char i = 0; i < CRANES_COUNT; i ++)
+			mCrane[i]->update(mEther, i);
+
+		if( mIsHello && (millis() > mTimeSendInfo) )
 		{
-			if( mCrane[i]->isMovingH() )
-				mEther->sendFloat(Cmd::CraneH, mCrane[i]->h(), i);
+			for( unsigned char i = 0; i < CRANES_COUNT; i ++)
+			{
+				if( mCrane[i]->isMovingH() )
+					mEther->sendFloat(Cmd::CraneH, mCrane[i]->h(), i);
 
-			if( mCrane[i]->isMovingV() )
-				mEther->sendFloat(Cmd::CraneV, mCrane[i]->v(), i);
+				if( mCrane[i]->isMovingV() )
+					mEther->sendFloat(Cmd::CraneV, mCrane[i]->v(), i);
 
-			if( mCrane[i]->isMovingH() || mCrane[i]->isMovingV(), i )
-				mEther->flush();
+				if( mCrane[i]->isMovingH() || mCrane[i]->isMovingV(), i )
+					mEther->flush();
+			}
+
+			mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
 		}
-
-		mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
 	}
 
 

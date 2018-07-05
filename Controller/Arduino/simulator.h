@@ -468,6 +468,7 @@ public:
 	void flush(){}
 	bool connected(){ return false;}
 	operator bool(){ return false; }
+	void stop(){}
 };
 
 class EthernetServer
@@ -476,6 +477,7 @@ class EthernetServer
 public:
 	EthernetServer(uint16_t port) {}
 	EthernetClient available(){ return mClient;}
+	void begin(){ }
 };
 
 #endif // #ifdef SIMULATOR

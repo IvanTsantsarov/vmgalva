@@ -14,3 +14,40 @@ if( isEnableRealSerialPorts )
                         return;
         }
 }
+
+
+bool hasClient()
+{
+        if( mClient )
+        {
+                if( mClient.connected() )
+                        return true;
+
+                mClient.stop();
+                return false;
+        }
+
+        if( !mServer.available())
+                return false;
+        mClient = mServer.available();
+        return true;
+}
+
+
+if( mEther->hasClient() )
+{
+        if( !mIsConnected )
+        {
+                mIsConnected = true;
+                mSerial->info("Client connected!");
+        }
+
+}else
+{
+
+        if( mIsConnected )
+        {
+                mIsConnected = false;
+                mSerial->info("Client disconnected!");
+        }
+}

@@ -48,6 +48,22 @@ void Ethernet::run()
 	});
 
 
+	connect(mSocket, QOverload<QAbstractSocket::SocketState>::of(&QAbstractSocket::stateChanged),
+		  [=](QAbstractSocket::SocketState socketState)
+	{
+		switch(socketState)
+		{
+			case QAbstractSocket::UnconnectedState: qDebug() << "QAbstractSocket::UnconnectedState"; break;
+			case QAbstractSocket::HostLookupState: qDebug() << "QAbstractSocket::HostLookupState"; break;
+			case QAbstractSocket::ConnectingState: qDebug() << "QAbstractSocket::ConnectingState"; break;
+			case QAbstractSocket::ConnectedState: qDebug() << "QAbstractSocket::ConnectedState"; break;
+			case QAbstractSocket::BoundState: qDebug() << "QAbstractSocket::BoundState"; break;
+			case QAbstractSocket::ListeningState: qDebug() << "QAbstractSocket::ListeningState"; break;
+			case QAbstractSocket::ClosingState: qDebug() << "QAbstractSocket::ClosingState"; break;
+		};
+	});
+
+
 	while( !connectToController())
 	{
 		msleep(1000); // wait a second
