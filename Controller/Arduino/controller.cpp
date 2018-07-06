@@ -29,8 +29,11 @@ void Controller::setup()
 	mSerial->info(String(NAME) + " " + VERSION_MAJOR + "." + VERSION_MINOR);
 	mSerial->info("==========================");
 
-	mEther->setup();
-	mSerial->info( String("Server listening on:") + CON_IP[0] + "." + CON_IP[1] + "." + CON_IP[2] + "." + CON_IP[3] + "@" + ETH_PORT );
+	mEther->setup(true);
+	if( mEther->isServer())
+		mSerial->info( String("Server listening on:") + CON_IP[0] + "." + CON_IP[1] + "." + CON_IP[2] + "." + CON_IP[3] + "@" + ETH_PORT );
+	else
+		mSerial->info( String("Client connecting to:")  + SRV_IP[0] + "." + SRV_IP[1] + "." + SRV_IP[2] + "." + SRV_IP[3] + "@" + ETH_PORT  );
 
 	mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
 }
@@ -46,7 +49,7 @@ void Controller::commandReady()
 		return;
 	}
 
-	mSerial->info( String("Cmd=") + (int)mEther->cmd());
+	// mSerial->info( String("Cmd=") + (int)mEther->cmd());
 	switch(mEther->cmd())
 	{
 		case Cmd::Hello:
@@ -100,7 +103,7 @@ void Controller::commandReady()
 
 void Controller::update()
 {
-	if( mEther->hasClient() )
+	if( mEther->isServer() ? mEther->hasClient() : mEther->available() )
 	{
 		if( mEther->update() )
 			commandReady();

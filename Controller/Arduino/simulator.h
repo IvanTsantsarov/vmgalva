@@ -446,6 +446,7 @@ class IPAddress
 public:
 	IPAddress(){ mAddr[0] = mAddr[1] = mAddr[2] = mAddr[3] = 0; }
 	IPAddress(uint8_t o0, uint8_t o1, uint8_t o2, uint8_t o3){ mAddr[0] = o0; mAddr[1] = o1; mAddr[2] = o2; mAddr[3] = o3;}
+	IPAddress(uint8_t* a){ mAddr[0] = a[0]; mAddr[1] = a[1]; mAddr[2] = a[2]; mAddr[3] = a[3]; }
 };
 
 class EthernetClass
@@ -453,6 +454,7 @@ class EthernetClass
 public:
 	EthernetClass(){}
 	void begin(uint8_t* mac, const IPAddress& ip){ }
+	void begin(uint8_t* mac, const IPAddress& ip, const IPAddress& dns, const IPAddress& gw, const IPAddress& mask){ }
 };
 
 extern EthernetClass Ethernet;

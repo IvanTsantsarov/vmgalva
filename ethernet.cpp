@@ -1,4 +1,3 @@
-#include <QThread>
 #include <QDebug>
 #include <QHostAddress>
 
@@ -11,7 +10,7 @@ Ethernet::Ethernet()
 {
 }
 
-void Ethernet::run()
+void Ethernet::setup()
 {
 	mSocket = new QTcpSocket();
 
@@ -62,15 +61,6 @@ void Ethernet::run()
 			case QAbstractSocket::ClosingState: qDebug() << "QAbstractSocket::ClosingState"; break;
 		};
 	});
-
-
-	while( !connectToController())
-	{
-		msleep(1000); // wait a second
-	}
-
-	while(!mIsQuit)
-		update();
 }
 
 Ethernet::~Ethernet()

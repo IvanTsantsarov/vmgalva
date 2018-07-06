@@ -24,7 +24,7 @@ Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool)
 	mCranes[(uchar)CraneIndex::Back] = new Crane("Заден манип.", CRANE_BACK_COLOR, (uchar)CraneIndex::Back, QPointF(200, 0), scene);
 
 	mEth = new Ethernet();
-	mEth->start();
+	mEth->setup();
 }
 
 Line::~Line()
@@ -276,7 +276,10 @@ void Line::commandReady()
 void Line::update()
 {
 	if( !mEth->isOK())
+	{
+		mEth->connectToController();
 		return;
+	}
 
 	for( uchar i = 0; i < CRANES_COUNT; i ++ )
 	{

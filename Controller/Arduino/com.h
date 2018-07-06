@@ -68,6 +68,7 @@ public:
 	inline Err error(){ return(Err) mBuffer[2];}
 	void removeCommand();
 	bool isCmd(){ return mBufferIndex >= CMD_SIZE; }
+	char value(unsigned char index){ return mBuffer[index]; }
 };
 
 #endif // COM_H

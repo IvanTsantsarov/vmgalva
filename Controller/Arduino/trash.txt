@@ -51,3 +51,28 @@ if( mEther->hasClient() )
                 mSerial->info("Client disconnected!");
         }
 }
+
+
+// trash begin
+if( mEther->hasClient() )
+{
+        if( mEther->client().available() )
+        {
+                String str;
+
+                if( mEther->update() )
+                {
+                        for( uint8_t i = 0; i < CMD_SIZE; i ++)
+                                str += (uint8_t)(mEther->value(i));
+
+                        if( mEther->isHello() )
+                        {
+                                mEther->sendHello();
+                                str = "Hello!";
+                        }
+
+                        mSerial->println(str);
+                }
+        }
+}
+// trash end

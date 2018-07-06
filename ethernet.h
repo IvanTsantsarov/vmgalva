@@ -2,19 +2,21 @@
 #define SOCKET_H
 
 #include <QTcpSocket>
-#include <QThread>
+#include <QObject>
 #include "Controller/Arduino/com.h"
 
-class Ethernet : public Com, public QThread
+class Ethernet : public QObject, public Com
 {
+	Q_OBJECT
+
 	bool mIsOK = false;
 	QTcpSocket* mSocket = nullptr;
 
-	bool connectToController();
 	bool mIsQuit = false;
 public:
 	Ethernet();
-	void run() Q_DECL_OVERRIDE;
+	void setup();
+	bool connectToController();
 
 	bool isOK(){ return mIsOK; }
 	virtual ~Ethernet();
