@@ -103,8 +103,9 @@ void Controller::commandReady()
 
 void Controller::update()
 {
-	if( mEther->isServer() ? mEther->hasClient() : mEther->available() )
+	if( mEther->isServer() ? mEther->hasClient() : mEther->client().available() )
 	{
+
 		if( mEther->update() )
 			commandReady();
 

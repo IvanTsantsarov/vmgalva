@@ -9,7 +9,6 @@ bool EtherPort::setup(bool isServer)
 	if( !isServer )
 		return mClient.connect(SRV_IP, ETH_PORT);
 
-
 	mServer.begin();
 	return true;
 }

@@ -17,12 +17,10 @@ public:
 
 	bool hasClient()
 	{
-		if( mServer.available() )
-		{
+		if( mServer.available() && !mClient )
 			mClient = mServer.available();
-			return true;
-		}
-		return false;
+
+		return mClient;
 	}
 	EthernetClient client(){ return mClient; }
 
