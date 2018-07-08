@@ -1,13 +1,6 @@
 #ifndef LASERV_H
 #define LASERV_H
 
-#ifdef SERIAL_PORT
-	#undef SERIAL_PORT
-#endif
-
-#define SERIAL_PORT Serial1
-
-
 #include "serialport.h"
 
 #define LASERV_BYTES_NUM 9
@@ -18,18 +11,19 @@ public:
 	enum struct Error
 	{
 		Ok = 0,
+		NoData,
 		Header,
 		Strength,
-		Checksum
+		Checksum,
 	};
 
 private:
 	uint16_t mDistance = 0; // in santimeters
 	uint16_t mStrength = 0;
-	Error mErr = Error::Ok;
+	Error mErr = Error::NoData;
 
 public:
-	LaserV() : SerialPort(LASERV_BYTES_NUM) {}
+	LaserV() : SerialPort(2, LASERV_BYTES_NUM) {}
 
 	uint16_t distance(){ return mDistance; }
 	uint16_t strength(){ return mStrength; }

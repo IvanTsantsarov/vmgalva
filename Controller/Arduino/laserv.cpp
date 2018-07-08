@@ -1,7 +1,4 @@
 #include "laserv.h"
-#include "logger.h"
-
-
 
 bool LaserV::update()
 {
@@ -48,6 +45,7 @@ const char*LaserV::errorString()
 	switch(mErr)
 	{
 		case Error::Ok: return "Ok";
+		case Error::NoData: return "No data";
 		case Error::Header: return "Invalid header";
 		case Error::Strength:return "Signal too weak";
 		case Error::Checksum:return "Wrong checksum";

@@ -18,7 +18,8 @@ SOURCES += main.cpp \
     Arduino/etherport.cpp \
     Arduino/plcpc.cpp \
     Arduino/laserv.cpp \
-    Arduino/logger.cpp
+    Arduino/logger.cpp \
+    Arduino/serialport.cpp
 
 # The following define makes your compiler emit warnings if you use
 # any feature of Qt which as been marked deprecated (the exact warnings

@@ -19,7 +19,6 @@ class Crane
 		Dim(float p = 0.0f){ mP = p; }
 		float p(){ return mP; }
 
-
 		bool isManual(){ return mIsManual; }
 
 		void move(float p)
@@ -126,6 +125,8 @@ public:
 		mH.simulate(k);
 		mV.simulate(k);
 	}
+
+	LaserV* laserV(){ return mLaserV; }
 };
 
 #endif // CRANE_H

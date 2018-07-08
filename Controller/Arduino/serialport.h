@@ -5,32 +5,20 @@
 #include "defines.h"
 #include "scom.h"
 
-
-// WHEN INHERIT THIS CLASS SERIAL_PORT SHOULD BE DEFINED AS WELL!
-// for example #define SERIAL_PORT Serial3
-
-
 class SerialPort : public SCom
 {
+	uint8_t mIndex = 0;
 public:
-	SerialPort(int bufferSize) : SCom(bufferSize){}
+	SerialPort(int index, int bufferSize) : SCom(bufferSize){ mIndex = index;}
 
-	void setup()
-	{
-#ifdef __linux__
-		SERIAL_PORT.begin(BAUDRATE, "ttyS0");
-#else
-		SERIAL_PORT.begin(BAUDRATE);
-#endif
-		while(!SERIAL_PORT);
-	}
+	void setup();
 
-	int available()	{ return SERIAL_PORT.available(); }
-	char recieveChar()	{ return SERIAL_PORT.read();	}
+	int available();
+	char recieveChar();
 	void sendBuffer() {}
-	void print(const String& str) { SERIAL_PORT.print(str); }
-	void println(const String& str) { SERIAL_PORT.println(str); }
-	void flush(){ SERIAL_PORT.flush(); }
+	void print(const String& str);
+	void println(const String& str);
+	void flush();
 	virtual bool update(){ return SCom::update(); }
 };
 

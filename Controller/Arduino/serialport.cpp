@@ -1,0 +1,107 @@
+#include "serialport.h"
+
+/*
+int SerialPort::
+{
+	switch(mIndex)
+	{
+		case 0: return  Serial.;
+		case 1: return Serial1.;
+		case 2: return Serial2.;
+		case 3: return Serial3.;
+	}
+
+	return ;
+}
+
+int SerialPort::
+{
+	switch(mIndex)
+	{
+		case 0:   Serial.; break;
+		case 1:  Serial1.; break;
+		case 2:  Serial2.; break;
+		case 3:  Serial3.; break;
+	}
+}
+
+*/
+
+void SerialPort::setup()
+{
+#ifdef __linux__
+	Serial.begin(BAUDRATE, "tty0");
+#else
+	switch(mIndex)
+	{
+		case 0:   Serial.begin(BAUDRATE); while( ! Serial); break;
+		case 1:  Serial1.begin(BAUDRATE); while( !Serial1); break;
+		case 2:  Serial2.begin(BAUDRATE); while( !Serial2); break;
+		case 3:  Serial3.begin(BAUDRATE); while( !Serial3); break;
+	}
+
+#endif
+
+}
+
+int SerialPort::available()
+{
+	switch(mIndex)
+	{
+		case 0: return  Serial.available();
+		case 1: return Serial1.available();
+		case 2: return Serial2.available();
+		case 3: return Serial3.available();
+	}
+
+	return 0;
+}
+
+
+char SerialPort::recieveChar()
+{
+	switch(mIndex)
+	{
+		case 0: return  Serial.read();
+		case 1: return Serial1.read();
+		case 2: return Serial2.read();
+		case 3: return Serial3.read();
+	}
+
+	return 0;
+}
+
+void SerialPort::print(const String& str)
+{
+	switch(mIndex)
+	{
+		case 0:   Serial.print(str); break;
+		case 1:  Serial1.print(str); break;
+		case 2:  Serial2.print(str); break;
+		case 3:  Serial3.print(str); break;
+	}
+}
+
+
+void SerialPort::println(const String& str)
+{
+	switch(mIndex)
+	{
+		case 0:   Serial.println(str); break;
+		case 1:  Serial1.println(str); break;
+		case 2:  Serial2.println(str); break;
+		case 3:  Serial3.println(str); break;
+	}
+}
+
+
+void SerialPort::flush()
+{
+	switch(mIndex)
+	{
+		case 0:   Serial.flush(); break;
+		case 1:  Serial1.flush(); break;
+		case 2:  Serial2.flush(); break;
+		case 3:  Serial3.flush(); break;
+	}
+}

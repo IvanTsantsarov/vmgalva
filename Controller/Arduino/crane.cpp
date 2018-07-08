@@ -37,8 +37,8 @@ void Crane::update(EtherPort* ether)
 
 	if( !mLaserV->update() )
 	{
-		if( !mLaserV->isOk())
-			gLog.error( String("Crane ") + mIndex + " Vertical laser:" + mLaserV->errorString() );
+		// if( !mLaserV->isOk())
+			// gLog.error( String("Crane ") + mIndex + " Vertical laser:" + mLaserV->errorString() );
 	}
 }
 

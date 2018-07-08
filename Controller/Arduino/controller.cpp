@@ -7,6 +7,7 @@
 #include "logger.h"
 #include "etherport.h"
 #include "crane.h"
+#include "laserv.h"
 
 extern "C" char *sbrk(int i); // black magic
 
@@ -103,31 +104,40 @@ void Controller::commandReady()
 
 void Controller::update()
 {
+	for( unsigned char i = 0; i < CRANES_COUNT; i ++)
+	{
+		mCrane[i]->update(mEther);
+		if( !mCrane[i]->laserV()->isOk() )
+		{
+			//gLog.error( String("Crane ") + i + " " + mCrane[i]->laserV()->errorString() );
+			//delay(200);
+		}
+	}
+
 	if( mEther->isServer() ? mEther->hasClient() : mEther->client().available() )
 	{
-
 		if( mEther->update() )
 			commandReady();
+	}
 
+	if( !mIsHello )
+		return;
+
+	if( millis() > mTimeSendInfo )
+	{
 		for( unsigned char i = 0; i < CRANES_COUNT; i ++)
-			mCrane[i]->update(mEther);
-
-		if( mIsHello && (millis() > mTimeSendInfo) )
 		{
-			for( unsigned char i = 0; i < CRANES_COUNT; i ++)
-			{
-				if( mCrane[i]->isMovingH() )
-					mEther->sendFloat(Cmd::CraneH, mCrane[i]->h(), i);
+			if( mCrane[i]->isMovingH() )
+				mEther->sendFloat(Cmd::CraneH, mCrane[i]->h(), i);
 
-				if( mCrane[i]->isMovingV() )
-					mEther->sendFloat(Cmd::CraneV, mCrane[i]->v(), i);
+			if( mCrane[i]->isMovingV() )
+				mEther->sendFloat(Cmd::CraneV, mCrane[i]->v(), i);
 
-				if( mCrane[i]->isMovingH() || mCrane[i]->isMovingV(), i )
-					mEther->flush();
-			}
-
-			mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
+			if( mCrane[i]->isMovingH() || mCrane[i]->isMovingV(), i )
+				mEther->flush();
 		}
+
+		mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
 	}
 
 
