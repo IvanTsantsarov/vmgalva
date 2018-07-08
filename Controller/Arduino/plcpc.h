@@ -8,7 +8,9 @@
 
 class PlcPc : public SCom
 {
-	void fillCmd(Cmd cmd, unsigned char index = 0);
+	void fillCmd(Cmd cmd, uint8_t index = 0);
+
+	Err mLastError = Err::Ok;
 
 public:
 	PlcPc() : SCom(CMD_SIZE){}
@@ -16,11 +18,12 @@ public:
 	inline Cmd cmd(){ return (Cmd) toByte(0); }
 	inline int index(){ return (int) toByte(1); }
 	inline Err error(){ return(Err) toByte(2);}
+	inline uint8_t errorSub(){ return toByte(3);}
 
-	void sendCmd(Cmd cmd, unsigned char index = 0);
-	void sendError(Err err, unsigned char index = 0);
-	void sendFloat(Cmd cmd, FLOAT f, unsigned char index = 0);
-	void sendInt(Cmd cmd, long i, unsigned char index = 0);
+	void sendCmd(Cmd cmd, uint8_t index = 0);
+	void sendError(Err err, uint8_t index = 0, uint8_t subError = 0);
+	void sendFloat(Cmd cmd, FLOAT f, uint8_t index = 0);
+	void sendInt(Cmd cmd, long i, uint8_t index = 0);
 	void sendHello();
 	bool isHello();
 	bool isError() { return Cmd::Error == cmd();	}

@@ -44,6 +44,7 @@ private:
 	EthernetPort* mEth = nullptr;
 
 	void commandReady();
+	void handleError();
 
 	float mSimSpeed = 1.0f;
 

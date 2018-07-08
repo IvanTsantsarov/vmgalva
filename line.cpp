@@ -242,6 +242,10 @@ void Line::commandReady()
 	Crane* c = crane(ci);
 	switch(mEth->cmd())
 	{
+		case Cmd::Error:
+			handleError();
+		break;
+
 		case Cmd::CraneH:
 			c->setVisualX( mEth->toFloat() );
 			gLog.ensureVisible(ci);
@@ -269,6 +273,11 @@ void Line::commandReady()
 	}
 
 	mEth->removeCommand();
+}
+
+void Line::handleError()
+{
+	gLog.error(QString("Error: %1, Sub err: %2").arg((uint8_t)mEth->error()).arg(mEth->errorSub()));
 }
 
 

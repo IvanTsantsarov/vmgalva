@@ -15,7 +15,9 @@ enum struct Err
 	CraneJamedH, // argument is crane index
 	CraneJamedV, // argument is crane index
 	PoolDisconected, // argument is pool index
-	PoolJamed // argument is pool index
+	PoolJamed, // argument is pool index
+	LaserH, // horisontal laser, sub error see in laserh.h
+	LaserV, // vertical laser, sub error see in laserh.h
 };
 
 

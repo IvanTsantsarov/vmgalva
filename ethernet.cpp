@@ -91,13 +91,6 @@ bool EthernetPort::connectToController()
 		if( mSocket->waitForReadyRead(500) )
 		{
 			update();
-			if( isError() )
-			{
-				qDebug() << QString("Controller %1 error %2!").arg(addr).arg((ushort)error());
-				mSocket->close();
-				return false;
-			}
-
 			mIsOK = isHello();
 
 			qDebug() << QString("Controller %1 answer %2!").arg(addr).arg((ushort)cmd());

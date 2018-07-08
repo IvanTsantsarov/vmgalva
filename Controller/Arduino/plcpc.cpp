@@ -2,35 +2,41 @@
 #include "commands.h"
 
 
-void PlcPc::fillCmd(Cmd cmd, unsigned char index)
+void PlcPc::fillCmd(Cmd cmd, uint8_t index)
 {
 	setByte(0, (char) cmd);
 	setByte(1, index);
 }
 
-void PlcPc::sendCmd(Cmd cmd, unsigned char index)
+void PlcPc::sendCmd(Cmd cmd, uint8_t index)
 {
 	fillCmd( cmd, index);
 	sendBuffer();
 }
 
-void PlcPc::sendError(Err err, unsigned char index)
+void PlcPc::sendError(Err err, uint8_t index, uint8_t subErr)
 {
+	if( err == mLastError )
+		return;
+
+	mLastError = err;
+
 	fillCmd( Cmd::Error, index);
-	setByte(2, (char)err);
+	setByte(2, (uint8_t) err);
+	setByte(3, subErr);
 	sendBuffer();
 }
 
 
 
-void PlcPc::sendFloat(Cmd cmd, FLOAT f, unsigned char index)
+void PlcPc::sendFloat(Cmd cmd, FLOAT f, uint8_t index)
 {
 	fillCmd(cmd, index);
 	setFloat(f, PLC_PC_VALUE_INDEX);
 	sendBuffer();
 }
 
-void PlcPc::sendInt(Cmd cmd, long i, unsigned char index)
+void PlcPc::sendInt(Cmd cmd, long i, uint8_t index)
 {
 	fillCmd(cmd, index);
 	setInt(i, PLC_PC_VALUE_INDEX);

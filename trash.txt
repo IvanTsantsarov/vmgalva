@@ -432,3 +432,11 @@ void Ethernet::onSocketError(QAbstractSocket::SocketError err)
 
 
 qDebug() << QString("Current IP: %1").arg(mSocket->localAddress().toString());
+
+
+if( isError() )
+{
+        qDebug() << QString("Controller %1 error %2!").arg(addr).arg((ushort)error());
+        mSocket->close();
+        return false;
+}

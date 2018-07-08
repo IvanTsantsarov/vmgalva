@@ -108,10 +108,7 @@ void Controller::update()
 	{
 		mCrane[i]->update(mEther);
 		if( !mCrane[i]->laserV()->isOk() )
-		{
-			//gLog.error( String("Crane ") + i + " " + mCrane[i]->laserV()->errorString() );
-			//delay(200);
-		}
+			mEther->sendError(Err::LaserV, i, (uint8_t) mCrane[i]->laserV()->error() );
 	}
 
 	if( mEther->isServer() ? mEther->hasClient() : mEther->client().available() )
