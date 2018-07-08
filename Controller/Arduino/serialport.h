@@ -13,7 +13,7 @@
 class SerialPort : public SCom
 {
 public:
-	SerialPort(){}
+	SerialPort(int bufferSize) : SCom(bufferSize){}
 
 	void setup()
 	{
@@ -31,6 +31,7 @@ public:
 	void print(const String& str) { SERIAL_PORT.print(str); }
 	void println(const String& str) { SERIAL_PORT.println(str); }
 	void flush(){ SERIAL_PORT.flush(); }
+	virtual bool update(){ return SCom::update(); }
 };
 
 

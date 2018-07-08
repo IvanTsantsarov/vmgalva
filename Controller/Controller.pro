@@ -17,6 +17,7 @@ SOURCES += main.cpp \
     Arduino/defines.cpp \
     Arduino/etherport.cpp \
     Arduino/plcpc.cpp \
+    Arduino/laserv.cpp \
     Arduino/logger.cpp
 
 # The following define makes your compiler emit warnings if you use
@@ -42,7 +43,8 @@ HEADERS += \
     Arduino/etherport.h \
     Arduino/plcpc.h \
     Arduino/scom.h \
-    Arduino/logger.h
+    Arduino/logger.h \
+    Arduino/laserv.h
 
 DISTFILES += \
     Arduino/trash.txt

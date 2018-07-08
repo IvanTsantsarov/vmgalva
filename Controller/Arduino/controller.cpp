@@ -12,28 +12,28 @@ extern "C" char *sbrk(int i); // black magic
 
 Controller::Controller()
 {
+	mEther = new EtherPort;
+
 	for( unsigned char i = 0; i < CRANES_COUNT; i ++)
 	{
-		mCrane[i] = new Crane(i ? SIM_CRANE2_X : SIM_CRANE1_X, 0);
+		mCrane[i] = new Crane(i, i ? SIM_CRANE2_X : SIM_CRANE1_X, 0);
 	}
 
-	mLog = new Logger;
-	mEther = new EtherPort;
 }
 
 void Controller::setup()
 {
 
-	mLog->setup();
-	mLog->info("==========================");
-	mLog->info(String(NAME) + " " + VERSION_MAJOR + "." + VERSION_MINOR);
-	mLog->info("==========================");
+	gLog.setup();
+	gLog.info("==========================");
+	gLog.info(String(NAME) + " " + VERSION_MAJOR + "." + VERSION_MINOR);
+	gLog.info("==========================");
 
 	mEther->setup(true);
 	if( mEther->isServer())
-		mLog->info( String("Server listening on:") + CON_IP[0] + "." + CON_IP[1] + "." + CON_IP[2] + "." + CON_IP[3] + "@" + ETH_PORT );
+		gLog.info( String("Server listening on:") + CON_IP[0] + "." + CON_IP[1] + "." + CON_IP[2] + "." + CON_IP[3] + "@" + ETH_PORT );
 	else
-		mLog->info( String("Client connecting to:")  + SRV_IP[0] + "." + SRV_IP[1] + "." + SRV_IP[2] + "." + SRV_IP[3] + "@" + ETH_PORT  );
+		gLog.info( String("Client connecting to:")  + SRV_IP[0] + "." + SRV_IP[1] + "." + SRV_IP[2] + "." + SRV_IP[3] + "@" + ETH_PORT  );
 
 	mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
 }
@@ -49,7 +49,7 @@ void Controller::commandReady()
 		return;
 	}
 
-	// mLog->info( String("Cmd=") + (int)mEther->cmd());
+	// gLog.info( String("Cmd=") + (int)mEther->cmd());
 	switch(mEther->cmd())
 	{
 		case Cmd::Hello:
@@ -58,7 +58,7 @@ void Controller::commandReady()
 
 			mIsHello = true;
 			mEther->sendHello(); // send back hello
-			mLog->info("Hello command!");
+			gLog.info("Hello command!");
 
 			for( unsigned char i = 0; i < CRANES_COUNT; i ++)
 			{
@@ -87,7 +87,7 @@ void Controller::commandReady()
 		case Cmd::CraneMaxH: mCrane[index]->setMaxH(mEther->toFloat()); break;
 		case Cmd::CraneMinV: mCrane[index]->setMinV(mEther->toFloat()); break;
 		case Cmd::CraneMaxV: mCrane[index]->setMaxV(mEther->toFloat()); break;
-		case Cmd::CraneStop: mCrane[index]->stop(mEther, index); break;
+		case Cmd::CraneStop: mCrane[index]->stop(mEther); break;
 
 		case Cmd::Simulation: simEnable((bool)mEther->toInt()); break;
 		case Cmd::SimulationSpeed: simSetSpeed(mEther->toFloat()); break;
@@ -110,7 +110,7 @@ void Controller::update()
 			commandReady();
 
 		for( unsigned char i = 0; i < CRANES_COUNT; i ++)
-			mCrane[i]->update(mEther, i);
+			mCrane[i]->update(mEther);
 
 		if( mIsHello && (millis() > mTimeSendInfo) )
 		{
@@ -131,14 +131,14 @@ void Controller::update()
 	}
 
 
-	if( mLog->available() )
+	if( gLog.available() )
 	{
 		String serialCmd;
-		while(mLog->available())
-			serialCmd += mLog->recieveChar();
+		while(gLog.available())
+			serialCmd += gLog.recieveChar();
 
-		mLog->info( String("Received:") + serialCmd );
-		mLog->error("Sorry, commands not available currently!");
+		gLog.info( String("Received:") + serialCmd );
+		gLog.error("Sorry, commands not available currently!");
 	}
 
 	if( mIsSim )

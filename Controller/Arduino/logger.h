@@ -12,11 +12,13 @@
 class Logger : public SerialPort
 {
 public:
-	Logger();
+	Logger() : SerialPort(0) {}
 
 	void info(const String& str){ Serial.print("INF:"); Serial.println(str); }
 	void error(const String& str){ Serial.print("ERR:"); Serial.println(str); }
 	void warning(const String& str){ Serial.print("WAR:"); Serial.println(str); }
 };
+
+extern Logger gLog;
 
 #endif // LOGGER_H

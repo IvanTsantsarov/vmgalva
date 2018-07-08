@@ -1,6 +1,3 @@
 #include "logger.h"
 
-Logger::Logger()
-{
-
-}
+Logger gLog;

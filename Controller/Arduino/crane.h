@@ -4,6 +4,8 @@
 #include "etherport.h"
 #include "defines.h"
 
+class LaserV;
+
 class Crane
 {
 	class Dim
@@ -86,17 +88,21 @@ class Crane
 		void setMax(float m){ mMax = m; }
 	};
 
+	char mIndex = -1;
 	Dim mH, mV;
+
+	LaserV* mLaserV = nullptr;
 
 public:
 
-	Crane(float h, float v);
+	Crane(char index, float h, float v);
 
 	void setMinH(float h){ mH.setMin(h); }
 	void setMaxH(float h){ mH.setMax(h); }
 	void setMinV(float v){ mV.setMin(v); }
 	void setMaxV(float v){ mV.setMax(v); }
 
+	char index(){ return mIndex; }
 	float h() { return mH.p(); }
 	float v() { return mV.p(); }
 
@@ -106,17 +112,14 @@ public:
 
 	void gotoH(float h)	{ mH.move(h); }
 	void gotoV(float v)	{ mV.move(v); }
-	void stop(EtherPort* ether, unsigned char index);
+	void stop(EtherPort* ether);
 
 	bool isMovingH(){ return mH.isMoving(); }
 	bool isMovingV(){ return mV.isMoving(); }
 
 	bool isMoving(){ return mH.isMoving() && mV.isMoving(); }
 
-
-	void update(EtherPort* ether, unsigned char index);
-
-
+	void update(EtherPort* ether);
 
 	void simulate(float k)
 	{

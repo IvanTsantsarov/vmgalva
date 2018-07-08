@@ -32,7 +32,7 @@ public:
 	uint8_t* buffer(){ return mBuffer; }
 
 
-	SCom(uint8_t bufferSize = 0) :
+	SCom(int bufferSize) :
 		mBufferSize(bufferSize)
 	{
 		if( bufferSize )
@@ -47,13 +47,14 @@ public:
 	uint8_t toByte(int index) { return mBuffer[index]; }
 	FLOAT toFloat(int index) { return toValue<FLOAT>(index);	}
 	long toInt(int index) { return toValue<long>(index); }
+	uint16_t toShort(int index){ return toValue<uint16_t>(index); }
 
 	virtual int available() = 0;
 	virtual char recieveChar() = 0;
 	virtual void sendBuffer() = 0;
 	virtual void flush() = 0;
 
-	bool update()
+	virtual bool update()
 	{
 		while(available() )
 		{

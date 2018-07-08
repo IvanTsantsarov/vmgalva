@@ -1,4 +1,6 @@
 #include "crane.h"
+#include "laserv.h"
+#include "logger.h"
 
 bool Crane::Dim::stop()
 {
@@ -10,27 +12,33 @@ bool Crane::Dim::stop()
 	return true;
 }
 
-Crane::Crane(float h, float v) :
-	mH(h), mV(v)
+Crane::Crane(char index, float h, float v) :
+	mIndex(index), mH(h), mV(v)
 {
-
+	mLaserV = new LaserV;
 }
 
-void Crane::stop(EtherPort* ether, unsigned char index)
+void Crane::stop(EtherPort* ether)
 {
 	if( mH.stop() && !mH.isManual() )
-		ether->sendCmd(Cmd::CraneArrivedH, index);
+		ether->sendCmd(Cmd::CraneArrivedH, mIndex);
 
 	if( mV.stop() && !mV.isManual() )
-		ether->sendCmd(Cmd::CraneArrivedV, index);
+		ether->sendCmd(Cmd::CraneArrivedV, mIndex);
 }
 
-void Crane::update(EtherPort* ether, unsigned char index)
+void Crane::update(EtherPort* ether)
 {
 	if( mH.update() )
-		ether->sendCmd(Cmd::CraneArrivedH, index);
+		ether->sendCmd(Cmd::CraneArrivedH, mIndex);
 
 	if( mV.update() )
-		ether->sendCmd(Cmd::CraneArrivedV, index);
+		ether->sendCmd(Cmd::CraneArrivedV, mIndex);
+
+	if( !mLaserV->update() )
+	{
+		if( !mLaserV->isOk())
+			gLog.error( String("Crane ") + mIndex + " Vertical laser:" + mLaserV->errorString() );
+	}
 }
 
