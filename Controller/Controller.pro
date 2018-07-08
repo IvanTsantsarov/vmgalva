@@ -12,11 +12,11 @@ TEMPLATE = app
 
 SOURCES += main.cpp \
     Arduino/crane.cpp \
-    Arduino/com.cpp \
     Arduino/simulator.cpp \
     Arduino/controller.cpp \
     Arduino/defines.cpp \
-    Arduino/etherport.cpp
+    Arduino/etherport.cpp \
+    Arduino/plcpc.cpp
 
 # The following define makes your compiler emit warnings if you use
 # any feature of Qt which as been marked deprecated (the exact warnings
@@ -32,14 +32,14 @@ DEFINES += QT_DEPRECATED_WARNINGS
 HEADERS += \
     Arduino/main.h \
     Arduino/commands.h \
-    Arduino/com.h \
     Arduino/crane.h \
     Arduino/serialport.h \
     Arduino/simulator.h \
     Arduino/defines.h \
     Arduino/includes.h \
     Arduino/controller.h \
-    Arduino/etherport.h
+    Arduino/etherport.h \
+    Arduino/plcpc.h
 
 DISTFILES += \
     Arduino/trash.txt

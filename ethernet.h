@@ -3,9 +3,9 @@
 
 #include <QTcpSocket>
 #include <QObject>
-#include "Controller/Arduino/com.h"
+#include "Controller/Arduino/plcpc.h"
 
-class Ethernet : public QObject, public Com
+class Ethernet : public QObject, public PlcPc
 {
 	Q_OBJECT
 

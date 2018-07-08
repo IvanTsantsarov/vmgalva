@@ -1,7 +1,7 @@
-#include "com.h"
+#include "plcpc.h"
 #include "commands.h"
 
-bool Com::update()
+bool PlcPc::update()
 {
 	while(available() )
 	{
@@ -16,14 +16,14 @@ bool Com::update()
 	return false;
 }
 
-void Com::sendCmd(Cmd cmd, unsigned char index)
+void PlcPc::sendCmd(Cmd cmd, unsigned char index)
 {
 	mBuffer[0] = (char) cmd;
 	mBuffer[1] = index;
 	sendBuffer();
 }
 
-void Com::sendError(Err err, unsigned char index)
+void PlcPc::sendError(Err err, unsigned char index)
 {
 	mBuffer[0] = (char)Cmd::Error;
 	mBuffer[1] = index;
@@ -33,7 +33,7 @@ void Com::sendError(Err err, unsigned char index)
 
 
 
-void Com::sendFloat(Cmd cmd, FLOAT f, unsigned char index)
+void PlcPc::sendFloat(Cmd cmd, FLOAT f, unsigned char index)
 {
 	mBuffer[0] = (char) cmd;
 	mBuffer[1] = index;
@@ -41,7 +41,7 @@ void Com::sendFloat(Cmd cmd, FLOAT f, unsigned char index)
 	sendBuffer();
 }
 
-void Com::sendInt(Cmd cmd, long i, unsigned char index)
+void PlcPc::sendInt(Cmd cmd, long i, unsigned char index)
 {
 	mBuffer[0] = (char) cmd;
 	mBuffer[1] = index;
@@ -49,36 +49,36 @@ void Com::sendInt(Cmd cmd, long i, unsigned char index)
 	sendBuffer();
 }
 
-void Com::sendHello()
+void PlcPc::sendHello()
 {
 	mBuffer[0] = (char)Cmd::Hello;
 	setInt(HELLO);
 	sendBuffer();
 }
 
-bool Com::isHello()
+bool PlcPc::isHello()
 {
 	return (cmd() == Cmd::Hello) && (toInt() == HELLO);
 }
 
-void Com::sendVersion(char major, char minor)
+void PlcPc::sendVersion(char major, char minor)
 {
 	mBuffer[0] = (char)Cmd::Version;
 	mBuffer[1] = major;
 	mBuffer[2] = minor;
 }
 
-unsigned char Com::getVersionMajor()
+unsigned char PlcPc::getVersionMajor()
 {
 	return (unsigned char) mBuffer[1];
 }
 
-unsigned char Com::getVersionMinor()
+unsigned char PlcPc::getVersionMinor()
 {
 	return (unsigned char) mBuffer[2];
 }
 
-void Com::removeCommand()
+void PlcPc::removeCommand()
 {
 	mBufferIndex -= CMD_SIZE;
 	if( 0 > mBufferIndex )

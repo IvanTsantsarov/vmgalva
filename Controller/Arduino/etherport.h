@@ -1,11 +1,11 @@
 #ifndef ETHERPORT_H
 #define ETHERPORT_H
 
-#include "com.h"
+#include "plcpc.h"
 #include "includes.h"
 #include "defines.h"
 
-class EtherPort : public Com
+class EtherPort : public PlcPc
 {
 	EthernetClient mClient;
 	EthernetServer mServer;

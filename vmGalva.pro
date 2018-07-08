@@ -34,7 +34,7 @@ SOURCES += \
     package.cpp \
     svg.cpp \
     controlelement.cpp \
-    Controller/Arduino/com.cpp \
+    Controller/Arduino/plcpc.cpp \
     mainwindowconfig.cpp \
     mainwindowcontrol.cpp \
     scenemarker.cpp \
@@ -65,8 +65,6 @@ HEADERS += \
     package.h \
     svg.h \
     controlelement.h \
-    Controller/Arduino/com.h \
-    Controller/Arduino/com.h \
     scenemarker.h \
     task.h \
     clock.h \
@@ -82,7 +80,8 @@ HEADERS += \
     manifacture.h \
     manager.h \
     formsimple.h \
-    ethernet.h
+    ethernet.h \
+    Controller/Arduino/plcpc.h
 
 FORMS += \
         mainwindow.ui \

@@ -1,5 +1,5 @@
-#ifndef COM_H
-#define COM_H
+#ifndef PLCPC_H
+#define PLCPC_H
 
 #include "commands.h"
 
@@ -9,7 +9,7 @@
 	#define FLOAT double
 #endif
 
-class Com
+class PlcPc
 {
 protected:
 	char mBuffer[CMD_SIZE] = {0};
@@ -71,4 +71,4 @@ public:
 	char value(unsigned char index){ return mBuffer[index]; }
 };
 
-#endif // COM_H
+#endif // PLCPC_H
