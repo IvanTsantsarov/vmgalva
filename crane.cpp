@@ -91,7 +91,7 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 	updateVisuals();
 }
 
-void Crane::setParams(const Crane::Params& p, Ethernet* eth)
+void Crane::setParams(const Crane::Params& p, EthernetPort* eth)
 {
 	mParams = p;
 
@@ -114,7 +114,7 @@ void Crane::showArea(bool isShow)
 	mArea->setVisible(isShow);
 }
 
-void Crane::sendParams(Ethernet* eth)
+void Crane::sendParams(EthernetPort* eth)
 {
 	eth->sendFloat(Cmd::CraneMinH, mParams.mArea.left(), index());
 	eth->sendFloat(Cmd::CraneMaxH, mParams.mArea.right(), index());
@@ -300,7 +300,7 @@ void Crane::pathGotoV(float p, Pool* pool, bool isPick, uint msec)
 
 // called when when crane arrived on destination (horizontal or vertical) position
 // and returns true if switched to the next node
-bool Crane::onPathNode(bool isH, uint msec, Ethernet* eth)
+bool Crane::onPathNode(bool isH, uint msec, EthernetPort* eth)
 {
 	if( !isPath() )
 		return false;
@@ -325,7 +325,7 @@ bool Crane::onPathNode(bool isH, uint msec, Ethernet* eth)
 }
 
 // msec is miliseconds since starting of the program
-void Crane::pathUpdate(ulong msec, Ethernet* eth)
+void Crane::pathUpdate(ulong msec, EthernetPort* eth)
 {
 	if( !mPath.count() )
 		return;
@@ -402,7 +402,7 @@ void Crane::setVisualProgress(float pr)
 }
 
 // switch to next movement node
-bool Crane::nextNode(Ethernet* eth)
+bool Crane::nextNode(EthernetPort* eth)
 {
 	// remove visual path line
 	delete mPathIt->line;
@@ -485,7 +485,7 @@ Task::Status Crane::taskNext()
 	return status;
 }
 
-void Crane::taskCancelCurrent(Ethernet* eth)
+void Crane::taskCancelCurrent(EthernetPort* eth)
 {
 	pathClear();
 	eth->sendCmd(Cmd::CraneStop);
@@ -496,7 +496,7 @@ void Crane::taskCancelCurrent(Ethernet* eth)
 	}
 }
 
-void Crane::taskCancelAll(Ethernet* eth)
+void Crane::taskCancelAll(EthernetPort* eth)
 {
 	taskCancelCurrent(eth);
 	mTasks.clear();

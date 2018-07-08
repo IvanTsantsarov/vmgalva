@@ -14,7 +14,7 @@ class Crane;
 class QGraphicsScene;
 class QGraphicsRectItem;
 class QGraphicsSimpleTextItem;
-class Ethernet;
+class EthernetPort;
 class Manifacture;
 
 class Line
@@ -41,7 +41,7 @@ private:
 	void deselectAllPools();
 	Crane *mCranes[CRANES_COUNT];
 
-	Ethernet* mEth = nullptr;
+	EthernetPort* mEth = nullptr;
 
 	void commandReady();
 
@@ -50,7 +50,6 @@ private:
 	bool mIsReadyForAuto = false;
 
 	bool craneTaskCheck(Crane* c, int poolIndex);
-
 
 public:
 
@@ -90,7 +89,7 @@ public:
 	Pool* pool(const uint index = 0);
 	Package* package(const uint index = 0);
 	Crane* crane(CraneIndex index);
-	Ethernet* eth(){ return mEth; }
+	EthernetPort* eth(){ return mEth; }
 
 	void sendParams();
 

@@ -39,7 +39,8 @@ HEADERS += \
     Arduino/includes.h \
     Arduino/controller.h \
     Arduino/etherport.h \
-    Arduino/plcpc.h
+    Arduino/plcpc.h \
+    Arduino/scom.h
 
 DISTFILES += \
     Arduino/trash.txt

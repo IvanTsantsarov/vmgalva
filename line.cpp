@@ -23,7 +23,7 @@ Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool)
 	mCranes[(uchar)CraneIndex::Front] = new Crane("Преден манип.", CRANE_FRONT_COLOR, (uchar)CraneIndex::Front, QPointF(50, 0), scene);
 	mCranes[(uchar)CraneIndex::Back] = new Crane("Заден манип.", CRANE_BACK_COLOR, (uchar)CraneIndex::Back, QPointF(200, 0), scene);
 
-	mEth = new Ethernet();
+	mEth = new EthernetPort();
 	mEth->setup();
 }
 

@@ -27,7 +27,7 @@ public:
 	bool connect(IPAddress ip) { return mClient.connect( ip, ETH_PORT); }
 	int available()	{ return mClient.available(); }
 	char recieveChar()	{ return mClient.read();	}
-	void sendBuffer() { mClient.write(mBuffer, CMD_SIZE);	}
+	void sendBuffer() { mClient.write((char*)buffer(), CMD_SIZE);	}
 	void flush(){ mClient.flush(); }
 	bool connected(){ return mClient.connected(); }
 

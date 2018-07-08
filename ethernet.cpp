@@ -6,11 +6,11 @@
  #include "os.h"
 
 
-Ethernet::Ethernet()
+EthernetPort::EthernetPort()
 {
 }
 
-void Ethernet::setup()
+void EthernetPort::setup()
 {
 	mSocket = new QTcpSocket();
 
@@ -63,7 +63,7 @@ void Ethernet::setup()
 	});
 }
 
-Ethernet::~Ethernet()
+EthernetPort::~EthernetPort()
 {
 	mIsQuit = true;
 	if( mSocket)
@@ -76,7 +76,7 @@ Ethernet::~Ethernet()
 	}
 }
 
-bool Ethernet::connectToController()
+bool EthernetPort::connectToController()
 {
 	QString ipStr = QString("%1.%2.%3.%4").arg((int)CON_IP[0]).arg((int)CON_IP[1]).arg((int)CON_IP[2]).arg((int)CON_IP[3]);
 	QString addr = QString("%1@%2").arg(ipStr).arg(ETH_PORT);
@@ -123,7 +123,7 @@ bool Ethernet::connectToController()
 	return false;
 }
 
-void Ethernet::close()
+void EthernetPort::close()
 {
 	if( mSocket )
 		mSocket->close();
@@ -131,13 +131,13 @@ void Ethernet::close()
 }
 
 
-int Ethernet::available()
+int EthernetPort::available()
 {
 	Q_ASSERT(mSocket);
 	return mSocket->bytesAvailable();
 }
 
-char Ethernet::recieveChar()
+char EthernetPort::recieveChar()
 {
 	Q_ASSERT(mSocket);
 
@@ -146,13 +146,13 @@ char Ethernet::recieveChar()
 	return ch;
 }
 
-void Ethernet::sendBuffer()
+void EthernetPort::sendBuffer()
 {
 	Q_ASSERT(mSocket);
-	mSocket->write(mBuffer, CMD_SIZE);
+	mSocket->write((char*)buffer(), CMD_SIZE);
 }
 
-void Ethernet::flush()
+void EthernetPort::flush()
 {
 	Q_ASSERT(mSocket);
 	mSocket->flush();

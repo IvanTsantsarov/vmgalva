@@ -1,11 +1,11 @@
-#ifndef SOCKET_H
-#define SOCKET_H
+#ifndef ETHERNETPORT_H
+#define ETHERNETPORT_H
 
 #include <QTcpSocket>
 #include <QObject>
 #include "Controller/Arduino/plcpc.h"
 
-class Ethernet : public QObject, public PlcPc
+class EthernetPort : public QObject, public PlcPc
 {
 	Q_OBJECT
 
@@ -14,12 +14,12 @@ class Ethernet : public QObject, public PlcPc
 
 	bool mIsQuit = false;
 public:
-	Ethernet();
+	EthernetPort();
 	void setup();
 	bool connectToController();
 
 	bool isOK(){ return mIsOK; }
-	virtual ~Ethernet();
+	virtual ~EthernetPort();
 	void close();
 
 	int available();
@@ -28,4 +28,4 @@ public:
 	void flush();
 };
 
-#endif // EthernetPORT_H
+#endif // ETHERNETPORT_H

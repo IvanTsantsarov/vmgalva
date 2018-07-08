@@ -1,33 +1,23 @@
 #include "plcpc.h"
 #include "commands.h"
 
-bool PlcPc::update()
-{
-	while(available() )
-	{
-		mBuffer[mBufferIndex++] = recieveChar();
-		if( mBufferIndex >= CMD_SIZE )
-		{
-			mBufferIndex = 0;
-			return true;
-		}
-	}
 
-	return false;
+void PlcPc::fillCmd(Cmd cmd, unsigned char index)
+{
+	setByte(0, (char) cmd);
+	setByte(1, index);
 }
 
 void PlcPc::sendCmd(Cmd cmd, unsigned char index)
 {
-	mBuffer[0] = (char) cmd;
-	mBuffer[1] = index;
+	fillCmd( cmd, index);
 	sendBuffer();
 }
 
 void PlcPc::sendError(Err err, unsigned char index)
 {
-	mBuffer[0] = (char)Cmd::Error;
-	mBuffer[1] = index;
-	mBuffer[2] = (char)err;
+	fillCmd( Cmd::Error, index);
+	setByte(2, (char)err);
 	sendBuffer();
 }
 
@@ -35,24 +25,22 @@ void PlcPc::sendError(Err err, unsigned char index)
 
 void PlcPc::sendFloat(Cmd cmd, FLOAT f, unsigned char index)
 {
-	mBuffer[0] = (char) cmd;
-	mBuffer[1] = index;
-	setFloat(f);
+	fillCmd(cmd, index);
+	setFloat(f, PLC_PC_VALUE_INDEX);
 	sendBuffer();
 }
 
 void PlcPc::sendInt(Cmd cmd, long i, unsigned char index)
 {
-	mBuffer[0] = (char) cmd;
-	mBuffer[1] = index;
-	setInt(i);
+	fillCmd(cmd, index);
+	setInt(i, PLC_PC_VALUE_INDEX);
 	sendBuffer();
 }
 
 void PlcPc::sendHello()
 {
-	mBuffer[0] = (char)Cmd::Hello;
-	setInt(HELLO);
+	fillCmd(Cmd::Hello);
+	setInt(HELLO, PLC_PC_VALUE_INDEX);
 	sendBuffer();
 }
 
@@ -63,24 +51,24 @@ bool PlcPc::isHello()
 
 void PlcPc::sendVersion(char major, char minor)
 {
-	mBuffer[0] = (char)Cmd::Version;
-	mBuffer[1] = major;
-	mBuffer[2] = minor;
+	fillCmd(Cmd::Version);
+	setByte(2, major);
+	setByte(3, minor);
 }
 
-unsigned char PlcPc::getVersionMajor()
+uint8_t PlcPc::getVersionMajor()
 {
-	return (unsigned char) mBuffer[1];
+	return toByte(2);
 }
 
-unsigned char PlcPc::getVersionMinor()
+uint8_t PlcPc::getVersionMinor()
 {
-	return (unsigned char) mBuffer[2];
+	return toByte(3);
 }
 
-void PlcPc::removeCommand()
+float PlcPc::getVersion()
 {
-	mBufferIndex -= CMD_SIZE;
-	if( 0 > mBufferIndex )
-		mBufferIndex = 0;
+	uint8_t vm = getVersionMinor();
+	return (float)getVersionMajor() + (vm < 10 ? (float)vm/10.0f : (float)vm/100.0f);
 }
+

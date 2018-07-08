@@ -103,3 +103,32 @@ bool Com::update()
 
         return false;
 }
+
+
+template<typename T>
+T toValue()
+{
+        T v = 0;
+        ((char*)&v)[0] = mBuffer[2];
+        ((char*)&v)[1] = mBuffer[3];
+        ((char*)&v)[2] = mBuffer[4];
+        ((char*)&v)[3] = mBuffer[5];
+        return v;
+}
+
+template<typename T>
+void setValue(T v)
+{
+        mBuffer[2] = ((char*)&v)[0];
+        mBuffer[3] = ((char*)&v)[1];
+        mBuffer[4] = ((char*)&v)[2];
+        mBuffer[5] = ((char*)&v)[3];
+}
+
+
+void PlcPc::removeCommand()
+{
+        mBufferIndex -= CMD_SIZE;
+        if( 0 > mBufferIndex )
+                mBufferIndex = 0;
+}
