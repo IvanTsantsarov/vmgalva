@@ -2,7 +2,7 @@
 #define CONTROLLER_H
 
 class Crane;
-class SerialPort;
+class Logger;
 class EtherPort;
 
 #include "defines.h"
@@ -15,7 +15,7 @@ class Controller
 
 	Crane* mCrane[CRANES_COUNT];
 
-	SerialPort* mSerial = nullptr;
+	Logger* mLog = nullptr;
 	EtherPort * mEther = nullptr;
 
 	void commandReady();

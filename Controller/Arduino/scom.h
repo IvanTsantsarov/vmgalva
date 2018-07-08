@@ -32,10 +32,11 @@ public:
 	uint8_t* buffer(){ return mBuffer; }
 
 
-	SCom(uint8_t bufferSize) :
+	SCom(uint8_t bufferSize = 0) :
 		mBufferSize(bufferSize)
 	{
-		mBuffer = new uint8_t[bufferSize];
+		if( bufferSize )
+			mBuffer = new uint8_t[bufferSize];
 	}
 
 

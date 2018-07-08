@@ -3,9 +3,14 @@
 
 #include "includes.h"
 #include "defines.h"
+#include "scom.h"
 
 
-class SerialPort
+// WHEN INHERIT THIS CLASS SERIAL_PORT SHOULD BE DEFINED AS WELL!
+// for example #define SERIAL_PORT Serial3
+
+
+class SerialPort : public SCom
 {
 public:
 	SerialPort(){}
@@ -13,22 +18,19 @@ public:
 	void setup()
 	{
 #ifdef __linux__
-		Serial.begin(BAUDRATE, "ttyS0");
+		SERIAL_PORT.begin(BAUDRATE, "ttyS0");
 #else
-		Serial.begin(BAUDRATE);
+		SERIAL_PORT.begin(BAUDRATE);
 #endif
-		while(!Serial);
+		while(!SERIAL_PORT);
 	}
 
-	int available()	{ return Serial.available(); }
-	char read()	{ return Serial.read();	}
-	void print(const String& str) { Serial.print(str); }
-	void println(const String& str) { Serial.println(str); }
-	void info(const String& str){ Serial.print("INF:"); Serial.println(str); }
-	void error(const String& str){ Serial.print("ERR:"); Serial.println(str); }
-	void warning(const String& str){ Serial.print("WAR:"); Serial.println(str); }
-
-	void flush(){ Serial.flush(); }
+	int available()	{ return SERIAL_PORT.available(); }
+	char recieveChar()	{ return SERIAL_PORT.read();	}
+	void sendBuffer() {}
+	void print(const String& str) { SERIAL_PORT.print(str); }
+	void println(const String& str) { SERIAL_PORT.println(str); }
+	void flush(){ SERIAL_PORT.flush(); }
 };
 
 

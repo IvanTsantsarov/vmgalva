@@ -16,7 +16,8 @@ SOURCES += main.cpp \
     Arduino/controller.cpp \
     Arduino/defines.cpp \
     Arduino/etherport.cpp \
-    Arduino/plcpc.cpp
+    Arduino/plcpc.cpp \
+    Arduino/logger.cpp
 
 # The following define makes your compiler emit warnings if you use
 # any feature of Qt which as been marked deprecated (the exact warnings
@@ -40,7 +41,8 @@ HEADERS += \
     Arduino/controller.h \
     Arduino/etherport.h \
     Arduino/plcpc.h \
-    Arduino/scom.h
+    Arduino/scom.h \
+    Arduino/logger.h
 
 DISTFILES += \
     Arduino/trash.txt

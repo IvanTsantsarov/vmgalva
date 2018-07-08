@@ -4,7 +4,7 @@
 #include "includes.h"
 #include "defines.h"
 #include "commands.h"
-#include "serialport.h"
+#include "logger.h"
 #include "etherport.h"
 #include "crane.h"
 
@@ -17,23 +17,23 @@ Controller::Controller()
 		mCrane[i] = new Crane(i ? SIM_CRANE2_X : SIM_CRANE1_X, 0);
 	}
 
-	mSerial = new SerialPort;
+	mLog = new Logger;
 	mEther = new EtherPort;
 }
 
 void Controller::setup()
 {
 
-	mSerial->setup();
-	mSerial->info("==========================");
-	mSerial->info(String(NAME) + " " + VERSION_MAJOR + "." + VERSION_MINOR);
-	mSerial->info("==========================");
+	mLog->setup();
+	mLog->info("==========================");
+	mLog->info(String(NAME) + " " + VERSION_MAJOR + "." + VERSION_MINOR);
+	mLog->info("==========================");
 
 	mEther->setup(true);
 	if( mEther->isServer())
-		mSerial->info( String("Server listening on:") + CON_IP[0] + "." + CON_IP[1] + "." + CON_IP[2] + "." + CON_IP[3] + "@" + ETH_PORT );
+		mLog->info( String("Server listening on:") + CON_IP[0] + "." + CON_IP[1] + "." + CON_IP[2] + "." + CON_IP[3] + "@" + ETH_PORT );
 	else
-		mSerial->info( String("Client connecting to:")  + SRV_IP[0] + "." + SRV_IP[1] + "." + SRV_IP[2] + "." + SRV_IP[3] + "@" + ETH_PORT  );
+		mLog->info( String("Client connecting to:")  + SRV_IP[0] + "." + SRV_IP[1] + "." + SRV_IP[2] + "." + SRV_IP[3] + "@" + ETH_PORT  );
 
 	mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
 }
@@ -49,7 +49,7 @@ void Controller::commandReady()
 		return;
 	}
 
-	// mSerial->info( String("Cmd=") + (int)mEther->cmd());
+	// mLog->info( String("Cmd=") + (int)mEther->cmd());
 	switch(mEther->cmd())
 	{
 		case Cmd::Hello:
@@ -58,7 +58,7 @@ void Controller::commandReady()
 
 			mIsHello = true;
 			mEther->sendHello(); // send back hello
-			mSerial->info("Hello command!");
+			mLog->info("Hello command!");
 
 			for( unsigned char i = 0; i < CRANES_COUNT; i ++)
 			{
@@ -131,14 +131,14 @@ void Controller::update()
 	}
 
 
-	if( mSerial->available() )
+	if( mLog->available() )
 	{
 		String serialCmd;
-		while(mSerial->available())
-			serialCmd += mSerial->read();
+		while(mLog->available())
+			serialCmd += mLog->recieveChar();
 
-		mSerial->info( String("Received:") + serialCmd );
-		mSerial->error("Sorry, commands not available currently!");
+		mLog->info( String("Received:") + serialCmd );
+		mLog->error("Sorry, commands not available currently!");
 	}
 
 	if( mIsSim )
