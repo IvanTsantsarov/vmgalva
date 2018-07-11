@@ -27,21 +27,22 @@ int SerialPort::
 
 */
 
+SerialPort::SerialPort(int index, int bufferSize) : SCom(bufferSize)
+{
+	mIndex = index;
+	setup();
+}
+
 void SerialPort::setup()
 {
-#ifdef __linux__
-	Serial.begin(BAUDRATE, "tty0");
-#else
 	switch(mIndex)
 	{
 		case 0:   Serial.begin(BAUDRATE); while( ! Serial); break;
 		case 1:  Serial1.begin(BAUDRATE); while( !Serial1); break;
-		case 2:  Serial2.begin(BAUDRATE); while( !Serial2); break;
+		case 2:
+			Serial2.begin(BAUDRATE); while( !Serial2); break;
 		case 3:  Serial3.begin(BAUDRATE); while( !Serial3); break;
 	}
-
-#endif
-
 }
 
 int SerialPort::available()

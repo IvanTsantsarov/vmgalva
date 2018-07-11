@@ -5,6 +5,7 @@ bool LaserV::update()
 	if( !SerialPort::update())
 		return false;
 
+
 	if( (toByte(0) != toByte(1)) && (toByte(1) != 0x59) )
 	{
 		mErr = Error::Header;

@@ -9,7 +9,7 @@ class SerialPort : public SCom
 {
 	uint8_t mIndex = 0;
 public:
-	SerialPort(int index, int bufferSize) : SCom(bufferSize){ mIndex = index;}
+	SerialPort(int index, int bufferSize);
 
 	void setup();
 
