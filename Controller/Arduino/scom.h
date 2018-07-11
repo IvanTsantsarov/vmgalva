@@ -9,6 +9,11 @@ class SCom
 	int mBufferIndex = 0;
 	int mBufferSize = 0;
 
+	uint8_t* mHeader = nullptr;
+	int mHeaderLen = 0;
+	int mHeaderIndex = 0;
+
+
 	// get value from buffer at specified index
 	template<typename T>
 	T toValue(int index)
@@ -32,11 +37,14 @@ public:
 	uint8_t* buffer(){ return mBuffer; }
 
 
-	SCom(int bufferSize) :
+	SCom(int bufferSize, uint8_t* header = nullptr, int len = 0 ) :
 		mBufferSize(bufferSize)
 	{
 		if( bufferSize )
 			mBuffer = new uint8_t[bufferSize];
+
+		mHeader = header;
+		mHeaderLen = len;
 	}
 
 
@@ -58,10 +66,24 @@ public:
 	{
 		while(available() )
 		{
-			mBuffer[mBufferIndex++] = recieveChar();
+			char ch = recieveChar();
+
+			if( mHeader && (mHeaderIndex < mHeaderLen) )
+			{
+				if( ch != mHeader[mHeaderIndex])
+				{
+					mHeaderIndex = 0;
+					continue;
+				}
+
+				mHeaderIndex ++;
+			}
+
+			mBuffer[mBufferIndex++] = ch;
 			if( mBufferIndex >= mBufferSize )
 			{
 				mBufferIndex = 0;
+				mHeaderIndex = 0;
 				return true;
 			}
 		}

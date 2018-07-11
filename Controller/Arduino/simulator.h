@@ -179,7 +179,9 @@ public:
     bool operator !();
     void flush();
 
-    void inject(const QString &str);
+
+	void inject(const QByteArray &a) { mBuffer.append(a); }
+	void inject(const QString &str) { inject(str.toLatin1()); }
 
 };
 

@@ -3,14 +3,30 @@
 
 #include "commands.h"
 #include "scom.h"
+#include "errors.h"
 
 #define PLC_PC_VALUE_INDEX 2
 
 class PlcPc : public SCom
 {
-	void fillCmd(Cmd cmd, uint8_t index = 0);
+	class ErrorLog
+	{
+		uint32_t mCount = 0;
+		uint32_t mTime = 0;
 
-	Err mLastError = Err::Ok;
+	public:
+		void inc()
+		{
+			mCount ++;
+			mTime = millis();
+		}
+
+		uint32_t count(){ return mCount;}
+		uint32_t before(){ return millis() - mTime;}
+	};
+
+	// ErrorLog mErrors[(uint8_t) Err::Last];
+	void fillCmd(Cmd cmd, uint8_t index = 0);
 
 public:
 	PlcPc() : SCom(CMD_SIZE){}

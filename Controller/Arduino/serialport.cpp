@@ -27,7 +27,8 @@ int SerialPort::
 
 */
 
-SerialPort::SerialPort(int index, int bufferSize) : SCom(bufferSize)
+SerialPort::SerialPort(int index, int bufferSize, uint8_t* header, int headerLen)
+	: SCom(bufferSize, header, headerLen)
 {
 	mIndex = index;
 	setup();

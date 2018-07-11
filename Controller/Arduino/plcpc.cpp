@@ -16,10 +16,13 @@ void PlcPc::sendCmd(Cmd cmd, uint8_t index)
 
 void PlcPc::sendError(Err err, uint8_t index, uint8_t subErr)
 {
-	if( err == mLastError )
+/*
+	if( mErrors[(uint8_t)err].count() )
+	{
+		mErrors[(uint8_t)err].inc();
 		return;
-
-	mLastError = err;
+	}
+*/
 
 	fillCmd( Cmd::Error, index);
 	setByte(2, (uint8_t) err);

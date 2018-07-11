@@ -4,7 +4,7 @@
 #define NAME "Galva"
 
 #define VERSION_MAJOR 0
-#define VERSION_MINOR 4
+#define VERSION_MINOR 5
 
 #define BAUDRATE 115200
 

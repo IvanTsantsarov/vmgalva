@@ -4,6 +4,7 @@
 #include "includes.h"
 #include "defines.h"
 #include "commands.h"
+#include "errors.h"
 #include "logger.h"
 #include "etherport.h"
 #include "crane.h"
@@ -24,7 +25,6 @@ Controller::Controller()
 
 void Controller::setup()
 {
-
 	gLog.setup();
 	gLog.info("==========================");
 	gLog.info(String(NAME) + " " + VERSION_MAJOR + "." + VERSION_MINOR);
@@ -108,14 +108,13 @@ void Controller::update()
 	{
 		mCrane[i]->update(mEther);
 		if( !mCrane[i]->laserV()->isOk() )
-		{
-			mEther->sendError(Err::LaserV, i, (uint8_t) mCrane[i]->laserV()->error() );
-			gLog.error( mCrane[i]->laserV()->errorString() );
-		}
+			mEther->sendError(mCrane[i]->laserV()->error(), i );
 		else
-			gLog.info( String("Dist=") + mCrane[i]->laserV()->distance() );
 
-		delay(50);
+			gLog.info( String("Dis=") + mCrane[i]->laserV()->distance() +  " " +
+					   String("Str=") + mCrane[i]->laserV()->strength() +  " " +
+					   String("Seq=") + mCrane[i]->laserV()->sequence()
+					   ); // trash
 	}
 
 	if( mEther->isServer() ? mEther->hasClient() : mEther->client().available() )

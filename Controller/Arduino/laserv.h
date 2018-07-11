@@ -2,34 +2,30 @@
 #define LASERV_H
 
 #include "serialport.h"
+#include "errors.h"
 
 #define LASERV_BYTES_NUM 9
+#define LASERV_HEADER_LEN 2
 
 class LaserV : public SerialPort
 {
+	static uint8_t mHeader[LASERV_HEADER_LEN];
 public:
-	enum struct Error
-	{
-		Ok = 0,
-		NoData,
-		Header,
-		Strength,
-		Checksum,
-	};
 
 private:
 	uint16_t mDistance = 0; // in santimeters
 	uint16_t mStrength = 0;
-	Error mErr = Error::NoData;
+	uint16_t mSequence = 0;
+	Err mErr = Err::LaserHData;
 
 public:
-	LaserV() : SerialPort(2, LASERV_BYTES_NUM) {}
+	LaserV();
 
 	uint16_t distance(){ return mDistance; }
 	uint16_t strength(){ return mStrength; }
-	bool isOk(){ return Error::Ok == mErr; }
-	Error error(){ return mErr; }
-	const char* errorString();
+	uint16_t sequence(){ return mSequence; }
+	bool isOk(){ return Err::Ok == mErr; }
+	Err error(){ return mErr; }
 
 	virtual bool update();
 };

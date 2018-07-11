@@ -394,11 +394,6 @@ bool SoftwareSerial::operator !()
     return false;
 }
 
-void SoftwareSerial::inject(const QString &str)
-{
-    mBuffer.append(str.toLatin1());
-}
-
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /// SerialAT

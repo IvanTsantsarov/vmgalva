@@ -6,20 +6,6 @@
 // Commands are excact 6 bytes long!!!
 // ALL arguments are 8 bits, except crane positions
 
-enum struct Err
-{
-	Ok = 0,
-	WrongHello, // wrong handshake
-	UnknownCommand, // unknown command
-	CraneDisconected, // argument is crane index
-	CraneJamedH, // argument is crane index
-	CraneJamedV, // argument is crane index
-	PoolDisconected, // argument is pool index
-	PoolJamed, // argument is pool index
-	LaserH, // horisontal laser, sub error see in laserh.h
-	LaserV, // vertical laser, sub error see in laserh.h
-};
-
 
 enum struct PoolStatus
 {
