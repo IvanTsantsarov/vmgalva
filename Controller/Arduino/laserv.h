@@ -14,8 +14,9 @@ public:
 
 private:
 	uint16_t mDistance = 0; // in santimeters
-	uint16_t mStrength = 0;
-	uint16_t mSequence = 0;
+	uint16_t mStrength = 0;	// signal strength
+	uint8_t mReliab = 0;	// data relaibility
+	uint8_t mExposure = 0; // expotior time
 	Err mErr = Err::LaserHData;
 
 public:
@@ -23,9 +24,9 @@ public:
 
 	uint16_t distance(){ return mDistance; }
 	uint16_t strength(){ return mStrength; }
-	uint16_t sequence(){ return mSequence; }
 	bool isOk(){ return Err::Ok == mErr; }
 	Err error(){ return mErr; }
+	bool isRelaible(){ return mReliab >= 7; }
 
 	virtual bool update();
 };

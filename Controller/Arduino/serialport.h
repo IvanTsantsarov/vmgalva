@@ -20,6 +20,7 @@ public:
 	void println(const String& str);
 	void flush();
 	virtual bool update(){ return SCom::update(); }
+	String stringHex();
 };
 
 

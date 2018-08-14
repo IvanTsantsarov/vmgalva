@@ -38,11 +38,10 @@ void SerialPort::setup()
 {
 	switch(mIndex)
 	{
-		case 0:   Serial.begin(BAUDRATE); while( ! Serial); break;
-		case 1:  Serial1.begin(BAUDRATE); while( !Serial1); break;
-		case 2:
-			Serial2.begin(BAUDRATE); while( !Serial2); break;
-		case 3:  Serial3.begin(BAUDRATE); while( !Serial3); break;
+		case 0: Serial.begin(BAUDRATE); while( ! Serial); break;
+		case 1: Serial1.begin(BAUDRATE); while( !Serial1); break;
+		case 2: Serial2.begin(BAUDRATE); while( !Serial2); break;
+		case 3: Serial3.begin(BAUDRATE); while( !Serial3); break;
 	}
 }
 
@@ -106,4 +105,18 @@ void SerialPort::flush()
 		case 2:  Serial2.flush(); break;
 		case 3:  Serial3.flush(); break;
 	}
+}
+
+String SerialPort::stringHex()
+{
+	String str;
+
+	for( int i = 0; i < count(); i ++ )
+	{
+		char buff[4] = {0};
+		sprintf( buff, "0x%X,", (uint8_t) buffer()[i] );
+		str += buff;
+	}
+
+	return str;
 }

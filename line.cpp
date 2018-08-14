@@ -277,7 +277,7 @@ void Line::commandReady()
 
 void Line::handleError()
 {
-	gLog.error(QString("Error: %1, Sub err: %2").arg((uint8_t)mEth->error()).arg(mEth->errorSub()));
+	gLog.error(QString("Error: (%1) %1, Sub err: %2").arg((uint8_t)mEth->error()).arg(mEth->errorStr()).arg(mEth->errorSub()));
 }
 
 

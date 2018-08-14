@@ -35,6 +35,7 @@ class SCom
 public:
 	char operator [](uint8_t index){ return mBuffer[index]; }
 	uint8_t* buffer(){ return mBuffer; }
+	int count(){ return mBufferSize; }
 
 
 	SCom(int bufferSize, uint8_t* header = nullptr, int len = 0 ) :

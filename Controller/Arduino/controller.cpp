@@ -102,6 +102,7 @@ void Controller::commandReady()
 }
 
 
+
 void Controller::update()
 {
 	for( unsigned char i = 0; i < CRANES_COUNT; i ++)
@@ -112,9 +113,9 @@ void Controller::update()
 		else
 
 			gLog.info( String("Dis=") + mCrane[i]->laserV()->distance() +  " " +
-					   String("Str=") + mCrane[i]->laserV()->strength() +  " " +
-					   String("Seq=") + mCrane[i]->laserV()->sequence()
-					   ); // trash
+					   String("Str=") + mCrane[i]->laserV()->strength() ); // trash
+
+			gLog.info(mCrane[i]->laserV()->stringHex());
 	}
 
 	if( mEther->isServer() ? mEther->hasClient() : mEther->client().available() )

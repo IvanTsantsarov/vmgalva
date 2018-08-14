@@ -1,5 +1,4 @@
 #include "laserv.h"
-#include "errors.h"
 
 
 uint8_t LaserV::mHeader[LASERV_HEADER_LEN] = {0x59, 0x59};
@@ -22,15 +21,6 @@ bool LaserV::update()
 		return false;
 	}
 
-	mStrength = toShort(4);
-	mSequence = toShort(6);
-
-	// signal too weak
-	if( mStrength < 10 )
-	{
-		mErr = Err::LaserHSignal;
-		return false;
-	}
 
 	// calculate checksum
 	uint16_t checkSum = 0;
@@ -46,8 +36,33 @@ bool LaserV::update()
 	}
 
 
-	// get distance in santimeters if there is no error
+	// get distance in santimeters
 	mDistance = toShort(2);
+
+	// get signal strength
+	mStrength = toShort(4);
+	if( mStrength < 10 )
+	{
+		// signal too weak
+		mErr = Err::LaserHSignalL;
+		return false;
+	}
+
+	if( mStrength > 1800 )
+	{
+		mErr = Err::LaserHSignalH;
+		return false;
+	}
+
+	// get signal reliability
+	mReliab = toByte(6);
+	if( mReliab < 7 )
+	{
+		mErr = Err::LaserHUnreliab;
+		return false;
+	}
+
+
 	mErr = Err::Ok;
 	return true;
 }
