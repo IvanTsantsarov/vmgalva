@@ -1,4 +1,5 @@
 #include "crane.h"
+#include "laserh.h"
 #include "laserv.h"
 #include "logger.h"
 

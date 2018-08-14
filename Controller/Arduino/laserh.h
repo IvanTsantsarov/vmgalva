@@ -4,9 +4,10 @@
 #include "serialport.h"
 #include "errors.h"
 
-#define LASERH_BYTES_NUM 9
-#define LASERH_HEADER_LEN 0
-#define LASERV_TRM '\r\n'
+#define LASERH_SERIAL_ID 1
+#define LASERH_BYTES_NUM 100
+#define LASERH_FOOTER_LEN 2
+#define LASERH_FOOTER "\r\n" // <trm>
 
 
 class LaserH : public SerialPort

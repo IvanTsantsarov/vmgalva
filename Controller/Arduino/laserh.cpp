@@ -1,7 +1,7 @@
 #include "laserh.h"
 
 LaserH::LaserH()
-	: SerialPort(1)
+	: SerialPort(LASERH_SERIAL_ID, (uint8_t*)LASERH_FOOTER, LASERH_FOOTER_LEN, LASERH_BYTES_NUM)
 {
 
 }

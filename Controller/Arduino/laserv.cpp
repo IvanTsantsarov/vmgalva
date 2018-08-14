@@ -5,7 +5,7 @@ uint8_t LaserV::mHeader[LASERV_HEADER_LEN] = {0x59, 0x59};
 
 
 LaserV::LaserV()
-	: SerialPort(2, LASERV_BYTES_NUM, mHeader, LASERV_HEADER_LEN)
+	: SerialPort(LASERV_SERIAL_ID, LASERV_BYTES_NUM, mHeader, LASERV_HEADER_LEN)
 {
 
 }

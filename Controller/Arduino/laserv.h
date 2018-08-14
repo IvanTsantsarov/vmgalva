@@ -4,6 +4,7 @@
 #include "serialport.h"
 #include "errors.h"
 
+#define LASERV_SERIAL_ID 2
 #define LASERV_BYTES_NUM 9
 #define LASERV_HEADER_LEN 2
 

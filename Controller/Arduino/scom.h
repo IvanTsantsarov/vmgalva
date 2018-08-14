@@ -13,6 +13,12 @@ class SCom
 	int mHeaderLen = 0;
 	int mHeaderIndex = 0;
 
+	uint8_t* mFooter = nullptr;
+	int mFooterLen = 0;
+	int mFooterIndex = 0;
+
+
+
 
 	// get value from buffer at specified index
 	template<typename T>
@@ -48,6 +54,16 @@ public:
 		mHeaderLen = len;
 	}
 
+	SCom(uint8_t* footer, uint8_t footerLen, int bufferSize ) :
+		mBufferSize(bufferSize)
+	{
+		if( bufferSize )
+			mBuffer = new uint8_t[bufferSize];
+
+		mFooter = footer;
+		mFooterLen = footerLen;
+	}
+
 
 	void setByte(int index, uint8_t b) { mBuffer[index] = b;	}
 	void setFloat(FLOAT v, int index){ setValue<FLOAT>(v, index); }
@@ -69,6 +85,7 @@ public:
 		{
 			char ch = recieveChar();
 
+			// if header available
 			if( mHeader && (mHeaderIndex < mHeaderLen) )
 			{
 				if( ch != mHeader[mHeaderIndex])
@@ -80,11 +97,26 @@ public:
 				mHeaderIndex ++;
 			}
 
+			// if footer available
+			if( mFooter && (mFooterIndex < mFooterLen) )
+			{
+				if( ch != mFooter[mFooterIndex])
+				{
+					mFooterIndex = 0;
+					mBufferIndex = 0;
+					return true;
+				}
+
+				mFooterIndex ++;
+			}
+
+
 			mBuffer[mBufferIndex++] = ch;
 			if( mBufferIndex >= mBufferSize )
 			{
 				mBufferIndex = 0;
 				mHeaderIndex = 0;
+				mFooterIndex = 0;
 				return true;
 			}
 		}

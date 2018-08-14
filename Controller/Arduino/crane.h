@@ -4,6 +4,7 @@
 #include "etherport.h"
 #include "defines.h"
 
+class LaserH;
 class LaserV;
 
 class Crane
@@ -91,6 +92,7 @@ class Crane
 	Dim mH, mV;
 
 	LaserV* mLaserV = nullptr;
+	LaserH* mLaserH = nullptr;
 
 public:
 

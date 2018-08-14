@@ -34,6 +34,12 @@ SerialPort::SerialPort(int index, int bufferSize, uint8_t* header, int headerLen
 	setup();
 }
 
+SerialPort::SerialPort(int index, uint8_t* footer, int footerLen, int bufferSize)
+	: SCom(footer, footerLen, bufferSize)
+{
+	mIndex = index;
+}
+
 void SerialPort::setup()
 {
 	switch(mIndex)
