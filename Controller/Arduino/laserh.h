@@ -42,7 +42,7 @@ public:
 	Err error(){ return mError; }
 	uint16_t subError(){ return mSubError; }
 
-	const char* subErrorString();
+	String subErrorString();
 };
 
 #endif // LASERH_H

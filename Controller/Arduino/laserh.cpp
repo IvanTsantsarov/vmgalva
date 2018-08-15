@@ -94,7 +94,7 @@ void LaserH::stop()
 	mIsRunning = false;
 }
 
-const char* LaserH::subErrorString()
+String LaserH::subErrorString()
 {
 	switch(mSubError)
 	{
