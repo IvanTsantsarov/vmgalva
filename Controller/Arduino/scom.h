@@ -8,6 +8,7 @@ class SCom
 	uint8_t* mBuffer = nullptr;
 	int mBufferIndex = 0;
 	int mBufferSize = 0;
+	int mBufferLen = 0;
 
 	uint8_t* mHeader = nullptr;
 	int mHeaderLen = 0;
@@ -16,8 +17,6 @@ class SCom
 	uint8_t* mFooter = nullptr;
 	int mFooterLen = 0;
 	int mFooterIndex = 0;
-
-
 
 
 	// get value from buffer at specified index
@@ -83,7 +82,7 @@ public:
 	{
 		while(available() )
 		{
-			char ch = recieveChar();
+			const char ch = recieveChar();
 
 			// if header available
 			if( mHeader && (mHeaderIndex < mHeaderLen) )
@@ -102,6 +101,7 @@ public:
 			{
 				if( ch != mFooter[mFooterIndex])
 				{
+					mBufferLen = mBufferIndex;
 					mFooterIndex = 0;
 					mBufferIndex = 0;
 					return true;
@@ -124,8 +124,12 @@ public:
 		return false;
 	}
 
+	int bufferLen(){ return mBufferLen; }
 	void restartBuffer(){ mBufferIndex = 0; }
+
+
 };
+
 
 
 #endif // SCOM_H

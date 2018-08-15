@@ -17,7 +17,7 @@ bool LaserV::update()
 
 	if( (toByte(0) != toByte(1)) && (toByte(1) != 0x59) )
 	{
-		mErr = Err::LaserHHeader;
+		mErr = Err::LaserVHeader;
 		return false;
 	}
 
@@ -31,7 +31,7 @@ bool LaserV::update()
 	checkSum = checkSum & 0x00FF;
 	if( toByte(8) != checkSum )
 	{
-		mErr = Err::LaserHChecksum;
+		mErr = Err::LaserVChecksum;
 		return false;
 	}
 
@@ -44,13 +44,13 @@ bool LaserV::update()
 	if( mStrength < 10 )
 	{
 		// signal too weak
-		mErr = Err::LaserHSignalL;
+		mErr = Err::LaserVSignalL;
 		return false;
 	}
 
 	if( mStrength > 1800 )
 	{
-		mErr = Err::LaserHSignalH;
+		mErr = Err::LaserVSignalH;
 		return false;
 	}
 
@@ -58,7 +58,7 @@ bool LaserV::update()
 	mReliab = toByte(6);
 	if( mReliab < 7 )
 	{
-		mErr = Err::LaserHUnreliab;
+		mErr = Err::LaserVUnreliab;
 		return false;
 	}
 

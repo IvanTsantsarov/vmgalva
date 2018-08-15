@@ -18,12 +18,17 @@ const char gErrStrings[(uint8_t)Err::Last][50] PROGMEM = { \
 "Crane jammed in vert move",\
 "Pool disconnected",\
 "Pool jamed",\
-"Horiz laser no data",\
-"Horiz laser wrong header",\
-"Horiz laser weak signal",\
-"Horiz laser strong signal",\
-"Horiz laser data is unrelaible",\
-"Horiz laser packet checksum wrong"\
+"Horiz laser no device id",\
+"Horiz laser protocol",\
+"Horiz laser buffer length",\
+"Horiz laser wrong device id",\
+"Horiz laser sub error",\
+"Vert laser no data",\
+"Vert laser wrong header",\
+"Vert laser weak signal",\
+"Vert laser strong signal",\
+"Vert laser data is unrelaible",\
+"Vert laser packet checksum wrong"\
 };
 
 const char gErrStringsBG[(uint8_t)Err::Last][80] PROGMEM = { \
@@ -35,12 +40,17 @@ const char gErrStringsBG[(uint8_t)Err::Last][80] PROGMEM = { \
 "Манипулатора заседна при верт. движение",\
 "Връзката с ваната е прекъсната",\
 "Ваната е заета",\
-"Хориз. лазер няма данни",\
-"Хориз. лазер грешен хедър",\
-"Хориз. лазер слаб сигнал",\
-"Хориз. лазер силен сигнал",\
-"Хориз. лазер съмнителни данни",\
-"Хориз. лазер грешна чексума"\
+"Хориз. лазер няма ID",\
+"Хориз. лазер протокол за комуникация",\
+"Хориз. лазер дължина на буфер",\
+"Хориз. лазер грешно ID",\
+"Хориз. лазер специфична грешка",\
+"Верт. лазер няма данни",\
+"Верт. лазер грешен хедър",\
+"Верт. лазер слаб сигнал",\
+"Верт. лазер силен сигнал",\
+"Верт. лазер съмнителни данни",\
+"Верт. лазер грешна чексума"\
 };
 
 

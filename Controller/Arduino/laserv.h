@@ -18,7 +18,7 @@ private:
 	uint16_t mStrength = 0;	// signal strength
 	uint8_t mReliab = 0;	// data relaibility
 	uint8_t mExposure = 0; // expotior time
-	Err mErr = Err::LaserHData;
+	Err mErr = Err::LaserVData;
 
 public:
 	LaserV();

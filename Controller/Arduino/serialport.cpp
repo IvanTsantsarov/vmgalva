@@ -27,27 +27,28 @@ int SerialPort::
 
 */
 
-SerialPort::SerialPort(int index, int bufferSize, uint8_t* header, int headerLen)
+SerialPort::SerialPort(int index, int bufferSize, uint8_t* header, int headerLen, int baudrate)
 	: SCom(bufferSize, header, headerLen)
 {
 	mIndex = index;
-	setup();
+	setup(baudrate);
 }
 
-SerialPort::SerialPort(int index, uint8_t* footer, int footerLen, int bufferSize)
+SerialPort::SerialPort(int index, uint8_t* footer, int footerLen, int bufferSize, int baudrate)
 	: SCom(footer, footerLen, bufferSize)
 {
 	mIndex = index;
+	setup(baudrate);
 }
 
-void SerialPort::setup()
+void SerialPort::setup(int baudrate)
 {
 	switch(mIndex)
 	{
-		case 0: Serial.begin(BAUDRATE); while( ! Serial); break;
-		case 1: Serial1.begin(BAUDRATE); while( !Serial1); break;
-		case 2: Serial2.begin(BAUDRATE); while( !Serial2); break;
-		case 3: Serial3.begin(BAUDRATE); while( !Serial3); break;
+		case 0:  Serial.begin(baudrate); while( !Serial ); break;
+		case 1: Serial1.begin(baudrate); while( !Serial1); break;
+		case 2: Serial2.begin(baudrate); while( !Serial2); break;
+		case 3: Serial3.begin(baudrate); while( !Serial3); break;
 	}
 }
 

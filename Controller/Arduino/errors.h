@@ -11,12 +11,21 @@ enum struct Err
 	CraneJamedV, // argument is crane index
 	PoolDisconected, // argument is pool index
 	PoolJamed, // argument is pool index
-	LaserHData, // horisontal laser, missing data
-	LaserHHeader, // wrong header
-	LaserHSignalL, // signal strength is too low
-	LaserHSignalH, // signal strength is too high
-	LaserHUnreliab, // data measured is unrelaible
-	LaserHChecksum, // horizontal laser checksum wrong
+
+
+	LaserHInit, // no device id
+	LaserHProtocol, // error in dimetix laser protocol
+	LaserHLen, // error in data package length
+	LaserHID, // wrong device id
+	LaserHError, // error in dimetix laser (see subcode)
+
+
+	LaserVData, // horisontal laser, missing data
+	LaserVHeader, // wrong header
+	LaserVSignalL, // signal strength is too low
+	LaserVSignalH, // signal strength is too high
+	LaserVUnreliab, // data measured is unrelaible
+	LaserVChecksum, // horizontal laser checksum wrong
 
 	Last // save count of errors
 };
