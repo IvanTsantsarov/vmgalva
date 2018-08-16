@@ -9,6 +9,7 @@
 #include "etherport.h"
 #include "crane.h"
 #include "laserv.h"
+#include "laserh.h"
 
 extern "C" char *sbrk(int i); // black magic
 
@@ -20,7 +21,6 @@ Controller::Controller()
 	{
 		mCrane[i] = new Crane(i, i ? SIM_CRANE2_X : SIM_CRANE1_X, 0);
 	}
-
 }
 
 void Controller::setup()
@@ -37,6 +37,9 @@ void Controller::setup()
 		gLog.info( String("Client connecting to:")  + SRV_IP[0] + "." + SRV_IP[1] + "." + SRV_IP[2] + "." + SRV_IP[3] + "@" + ETH_PORT  );
 
 	mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
+
+	for( int i = 0; i < CRANES_COUNT; i ++)
+		mCrane[i]->setup();
 }
 
 void Controller::commandReady()
@@ -108,14 +111,29 @@ void Controller::update()
 	for( unsigned char i = 0; i < CRANES_COUNT; i ++)
 	{
 		mCrane[i]->update(mEther);
+
+		if( !mCrane[i]->laserH()->isOk() )
+			mEther->sendError(mCrane[i]->laserH()->error(), i );
+		else
+		{
+			// trash start
+//			gLog.info( String("Dis=") + mCrane[i]->laserV()->distance() +  " " +
+//					   String("Str=") + mCrane[i]->laserV()->strength() );
+//			gLog.info(mCrane[i]->laserV()->stringHex());
+			// trash end
+		}
+
+
 		if( !mCrane[i]->laserV()->isOk() )
 			mEther->sendError(mCrane[i]->laserV()->error(), i );
 		else
-
-			gLog.info( String("Dis=") + mCrane[i]->laserV()->distance() +  " " +
-					   String("Str=") + mCrane[i]->laserV()->strength() ); // trash
-
+		{
+			// trash start
+//			gLog.info( String("Dis=") + mCrane[i]->laserV()->distance() +  " " +
+//					   String("Str=") + mCrane[i]->laserV()->strength() );
 			gLog.info(mCrane[i]->laserV()->stringHex());
+			// trash end
+		}
 	}
 
 	if( mEther->isServer() ? mEther->hasClient() : mEther->client().available() )

@@ -17,6 +17,12 @@ Crane::Crane(char index, float h, float v) :
 	mIndex(index), mH(h), mV(v)
 {
 	mLaserV = new LaserV;
+	mLaserH = new LaserH(1);
+}
+
+void Crane::setup()
+{
+	mLaserH->setup();
 }
 
 void Crane::stop(EtherPort* ether)
@@ -36,10 +42,17 @@ void Crane::update(EtherPort* ether)
 	if( mV.update() )
 		ether->sendCmd(Cmd::CraneArrivedV, mIndex);
 
+	if( !mLaserH->update() )
+	{
+		if( !mLaserH->isOk())
+			gLog.error( String("Crane ") + mIndex + " Horiz laser:" + errString(mLaserH->error()) + ":" + mLaserH->errorStringSub() );
+	}
+
+
 	if( !mLaserV->update() )
 	{
-		// if( !mLaserV->isOk())
-			// gLog.error( String("Crane ") + mIndex + " Vertical laser:" + mLaserV->errorString() );
+//		if( !mLaserV->isOk())
+//			gLog.error( String("Crane ") + mIndex + " Vertical laser:" + mLaserV->errorString() );
 	}
 }
 

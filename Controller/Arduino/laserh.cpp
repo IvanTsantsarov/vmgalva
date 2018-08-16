@@ -6,6 +6,10 @@ LaserH::LaserH(uint8_t deviceID) :
 {
 	mDeviceID = deviceID;
 	// init laser
+}
+
+void LaserH::setup()
+{
 	print( String("dg") + LASERH_FOOTER );
 }
 
@@ -32,14 +36,16 @@ bool LaserH::update()
 		 return false;
 	}
 
-	if( mDeviceID != toByte(1))
+
+	if( fromASCII(1) != mDeviceID )
 	{
 		mError = Err::LaserHID;
 		return false;
 	}
 
+	// distance command
 	const char cmd = (char) toByte(2);
-	if( 'g' == cmd)
+	if( 'h' == cmd || 'g' == cmd)
 	{
 		if( '+' != (char)toByte(3) )
 		{
@@ -94,7 +100,7 @@ void LaserH::stop()
 	mIsRunning = false;
 }
 
-String LaserH::subErrorString()
+String LaserH::errorStringSub()
 {
 	switch(mSubError)
 	{
@@ -129,10 +135,7 @@ String LaserH::subErrorString()
 
 	return "";
 }
-uint16_t LaserH::distance()
-{
-	return mDistance;
-}
+
 
 void LaserH::sendCmd(const String& str, const String& param)
 {
@@ -148,9 +151,13 @@ uint32_t LaserH::parseNumber(int byteIndex, int len)
 		return 0;
 	}
 
-	char number[LASERH_MAX_NUMBER_LEN + 1] = {0};
-	for( int i = 0; i < len; i ++)
-		number[i] = toByte(i + byteIndex);
+	uint32_t mul = 1;
+	uint32_t result = 0;
+	for( int i = len; i; i --)
+	{
+		result += mul * (uint32_t)fromASCII(byteIndex + i - 1);
+		mul *= 10ul;
+	}
 
-	return (uint32_t) atoi(number);
+	return result;
 }

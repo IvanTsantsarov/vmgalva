@@ -69,6 +69,7 @@ public:
 	void setInt(long v, int index){ setValue<long>(v, index); }
 
 	uint8_t toByte(int index) { return mBuffer[index]; }
+	uint8_t fromASCII(int index) { return mBuffer[index] - (uint8_t)'0'; }
 	FLOAT toFloat(int index) { return toValue<FLOAT>(index);	}
 	long toInt(int index) { return toValue<long>(index); }
 	uint16_t toShort(int index){ return toValue<uint16_t>(index); }
@@ -99,25 +100,31 @@ public:
 			// if footer available
 			if( mFooter && (mFooterIndex < mFooterLen) )
 			{
-				if( ch != mFooter[mFooterIndex])
+				if( ch == mFooter[mFooterIndex])
 				{
-					mBufferLen = mBufferIndex;
+					mFooterIndex ++;
+					if( mFooterIndex >= mFooterLen)
+					{
+						mBufferLen = mBufferIndex;
+						mFooterIndex = 0;
+						mBufferIndex = 0;
+						return true;
+					}
+				}else
 					mFooterIndex = 0;
-					mBufferIndex = 0;
-					return true;
-				}
-
-				mFooterIndex ++;
 			}
 
 
-			mBuffer[mBufferIndex++] = ch;
-			if( mBufferIndex >= mBufferSize )
+			if( mHeader || (mFooter && !mFooterIndex) )
 			{
-				mBufferIndex = 0;
-				mHeaderIndex = 0;
-				mFooterIndex = 0;
-				return true;
+				mBuffer[mBufferIndex++] = ch;
+				if( mBufferIndex >= mBufferSize )
+				{
+					mBufferIndex = 0;
+					mHeaderIndex = 0;
+					mFooterIndex = 0;
+					return true;
+				}
 			}
 		}
 

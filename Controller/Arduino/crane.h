@@ -98,6 +98,8 @@ public:
 
 	Crane(char index, float h, float v);
 
+	void setup();
+
 	void setMinH(float h){ mH.setMin(h); }
 	void setMaxH(float h){ mH.setMax(h); }
 	void setMinV(float v){ mV.setMin(v); }
@@ -129,6 +131,7 @@ public:
 	}
 
 	LaserV* laserV(){ return mLaserV; }
+	LaserH* laserH(){ return mLaserH; }
 };
 
 #endif // CRANE_H

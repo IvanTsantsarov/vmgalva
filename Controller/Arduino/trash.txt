@@ -171,3 +171,35 @@ const uint8_t data[] = {
 0x59,0x59,0xC8,0x0,0x84,0x2,0x7,0x0,0x7,0x59,0x59,0xC8,0x0,0x84,0x2,0x7,0x0,0x7 };
 
 Serial2.inject(QByteArray((const char*)data, sizeof(data)));
+
+
+uint32_t LaserH::parseNumber(int byteIndex, int len)
+{
+        if( (byteIndex + len) > bufferLen())
+        {
+                mError = Err::LaserHLen;
+                return 0;
+        }
+
+
+        // old version
+//	char number[LASERH_MAX_NUMBER_LEN + 1] = {0};
+//	for( int i = 0; i < len; i ++)
+//		number[i] = toByte(i + byteIndex);
+        // return (uint32_t) atoi(number);
+        // old version end
+
+        // new version
+        uint32_t mul = 1;
+        uint32_t result = 0;
+        for( int i = len-1; i; i --)
+        {
+                result += mul * ((uint32_t)toByte(byteIndex + i) - (uint32_t)'0');
+                mul *= 10ul;
+        }
+
+        return result;
+}
+
+// trash
+// Serial1.inject( QString("g1@E203\r\ng1dg+083+07\r\ng1sv+00450526\r\ng1sn+70760727\r\ng1g+00008164\r\ng1h+00008163\r\ng1h+00008163\r\ng1h+00008165\r\ng1h+00008160\r\ng1h+00008162\r\ng1h+00008161\r\ng1h+00008163\r\ng1?\r\n") );
