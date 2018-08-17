@@ -20,7 +20,12 @@ void LaserH::setup()
     p.mParity = SerialParams::Parity::Even;
     p.mStopBits = SerialParams::StopBits::One;
     p.mFC = SerialParams::FlowControl::SW;
+
+#ifdef __linux__
+    p.mName = "ttyUSB0";
+#else
     p.mName = "COM7";
+#endif
 
     SerialPort::setup( LASERH_BAUDRATE, &p );
 
