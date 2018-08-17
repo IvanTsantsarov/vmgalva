@@ -1,17 +1,21 @@
 #include <QCoreApplication>
 #include "Arduino/simulator.h"
 
+
 int main(int argc, char *argv[])
 {
 	QCoreApplication a(argc, argv);
 
-	gSim.setup();
+    gSim = new Simulator;
+    gSim->setup();
 
-	while(1)
+    while(!a.closingDown())
 	{
 		a.processEvents();
-		gSim.update();
+        gSim->update();
 	}
+
+    delete gSim;
 
 	printf("Bye!");
 

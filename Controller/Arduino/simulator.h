@@ -373,15 +373,14 @@ public:
     }
 };
 
-extern Simulator gSim;
+extern Simulator* gSim;
 
-#define Serial gSim.mSerials[0]
-#define Serial1 gSim.mSerials[1]
-#define Serial2 gSim.mSerials[2]
-#define Serial3 gSim.mSerials[3]
-#define Serial4 gSim.mSerials[4]
-
-#define SerialUSB gSim.mSerials[10]
+#define Serial gSim->mSerials[0]
+#define Serial1 gSim->mSerials[1]
+#define Serial2 gSim->mSerials[2]
+#define Serial3 gSim->mSerials[3]
+#define Serial4 gSim->mSerials[4]
+#define SerialUSB gSim->mSerials[10]
 
 bool digitalRead(byte pin );
 void digitalWrite(byte pin, bool val );

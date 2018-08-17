@@ -54,7 +54,7 @@ void TimerOne::onTime()
 /// Simulator
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-Simulator gSim;
+Simulator* gSim = nullptr;
 
 Simulator::Simulator()
 {
@@ -165,8 +165,8 @@ void delay(uint milisec)
 
 void checkPinReadWrite(byte pin, bool isRead)
 {
-    ASSERT(gSim.mPins[pin].mType >= 0, QString("Pin %1 not configured for INPUT/OUTPUT and read/write operation occured!").arg(pin) );
-    if( gSim.mPins[pin].isInput() )
+    ASSERT(gSim->mPins[pin].mType >= 0, QString("Pin %1 not configured for INPUT/OUTPUT and read/write operation occured!").arg(pin) );
+    if( gSim->mPins[pin].isInput() )
     {
         ASSERT(isRead, QString("Pin %1 is INPUT and attempt to READ from it!").arg(pin));
     }
@@ -183,14 +183,14 @@ bool digitalRead(byte pin)
 {
     SIM_CHECK_PIN_RANGE(pin);
     checkPinReadWrite(pin, true);
-    return gSim.mPins[pin].mValue > 0.5f;
+    return gSim->mPins[pin].mValue > 0.5f;
 }
 
 int analogRead(byte pin)
 {
     SIM_CHECK_PIN_RANGE(pin);
     checkPinReadWrite(pin, true);
-    return gSim.mPins[pin].mValue * 1024;
+    return gSim->mPins[pin].mValue * 1024;
 }
 
 void digitalWrite(byte pin, bool val)
@@ -198,7 +198,7 @@ void digitalWrite(byte pin, bool val)
     SIM_CHECK_PIN_RANGE(pin);
     checkPinReadWrite(pin, false);
 
-    SimPin& p = gSim.mPins[pin];
+    SimPin& p = gSim->mPins[pin];
     if( val != p.mValue && p.mOnIntrerrupt )
     {
         p.mValue = val ? 1.0f : 0;
@@ -212,7 +212,7 @@ void analogWrite(byte pin, int val)
     SIM_CHECK_PIN_RANGE(pin);
     checkPinReadWrite(pin, false);
 
-    SimPin& p = gSim.mPins[pin];
+    SimPin& p = gSim->mPins[pin];
     if( val != p.mValue && p.mOnIntrerrupt )
     {
         p.mValue = (FLOAT)val / 1024.0f;
@@ -225,13 +225,13 @@ void analogWrite(byte pin, int val)
 void pinMode(byte pin, quint8 type)
 {
     SIM_CHECK_PIN_RANGE(pin);
-    gSim.mPins[pin].mType = type;
+    gSim->mPins[pin].mType = type;
 }
 
 void pinValue(byte pin, byte value)
 {
     SIM_CHECK_PIN_RANGE(pin);
-    gSim.mPins[pin].mValue = value;
+    gSim->mPins[pin].mValue = value;
 }
 
 bool isAlphaNumeric(char ch)
@@ -255,18 +255,18 @@ void attachInterrupt(byte interrupt, InterruptCallback func, INTERRUPT_TYPE type
 
     SIM_CHECK_PIN_RANGE(pin);
 
-    gSim.mPins[pin].mOnIntrerrupt = func;
-    gSim.mPins[pin].mInterruptType = type;
+    gSim->mPins[pin].mOnIntrerrupt = func;
+    gSim->mPins[pin].mInterruptType = type;
 }
 
 ulong micros()
 {
-    return gSim.micros();
+    return gSim->micros();
 }
 
 ulong millis()
 {
-    return gSim.millis();
+    return gSim->millis();
 }
 
 long round(float val)
