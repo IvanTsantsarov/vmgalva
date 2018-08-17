@@ -133,6 +133,7 @@ public:
 
 	int bufferLen(){ return mBufferLen; }
 	void restartBuffer(){ mBufferIndex = 0; }
+    bool isReady(){ return mBufferLen && (0 == mBufferIndex); }
 
 
 };

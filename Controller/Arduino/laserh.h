@@ -28,6 +28,7 @@ class LaserH : public SerialPort
 
 public:
 	LaserH(uint8_t deviceID);
+    ~LaserH();
 
 	float distance(){ return (float)mDistance * 0.0001f; }
 

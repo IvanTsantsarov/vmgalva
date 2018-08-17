@@ -45,7 +45,10 @@ void Crane::update(EtherPort* ether)
 	if( !mLaserH->update() )
 	{
 		if( !mLaserH->isOk())
-			gLog.error( String("Crane ") + mIndex + " Horiz laser:" + errString(mLaserH->error()) + ":" + mLaserH->errorStringSub() );
+        {
+            String err = String("Crane ") + String(mIndex) + " Horiz laser:" + String(errString(mLaserH->error())) + ":" + String(mLaserH->errorStringSub());
+            gLog.error( err );
+        }
 	}
 
 

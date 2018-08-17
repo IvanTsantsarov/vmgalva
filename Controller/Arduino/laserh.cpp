@@ -2,19 +2,36 @@
 #include "laserh.h"
 
 LaserH::LaserH(uint8_t deviceID) :
-	SerialPort(LASERH_SERIAL_ID, (uint8_t*)LASERH_FOOTER, LASERH_FOOTER_LEN, LASERH_BYTES_NUM, LASERH_BAUDRATE)
+    SerialPort(LASERH_SERIAL_ID, (uint8_t*)LASERH_FOOTER, LASERH_FOOTER_LEN, LASERH_BYTES_NUM)
 {
 	mDeviceID = deviceID;
-	// init laser
+    // init laser
+}
+
+LaserH::~LaserH()
+{
+    stop();
 }
 
 void LaserH::setup()
 {
-	print( String("dg") + LASERH_FOOTER );
+    SerialParams p;
+    p.mDataBits = SerialParams::DataBits::Data7;
+    p.mParity = SerialParams::Parity::Even;
+    p.mStopBits = SerialParams::StopBits::One;
+    p.mFC = SerialParams::FlowControl::SW;
+    p.mName = "COM7";
+
+    SerialPort::setup( LASERH_BAUDRATE, &p );
+
+    start();
 }
 
 bool LaserH::update()
 {
+    mError = Err::Ok;
+    mSubError = 0;
+
 	if( !mDeviceID )
 	{
 		mError = Err::LaserHInit;
@@ -53,8 +70,6 @@ bool LaserH::update()
 			return false;
 		}
 
-		mError = Err::Ok;
-		mSubError = 0;
 		mDistance = parseNumber(4, 8);
 		mIsRunning = true;
 		return true;

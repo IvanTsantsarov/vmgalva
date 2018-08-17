@@ -15,6 +15,7 @@
 
 
 #include "simulator.h"
+#include "serialport.h"
 #include "main.h"
 
 
@@ -279,8 +280,8 @@ long round(float val)
 
 uint SoftwareSerial::available()
 {
-	if( mSerialPort.isOpen() )
-		mBuffer = mSerialPort.readAll();
+    if( mSerialPort.isOpen() )
+        return mSerialPort.bytesAvailable();
 
     return mBuffer.length();
 }
@@ -297,15 +298,15 @@ SoftwareSerial::SoftwareSerial(quint8 rx, quint8 tx)
     mPinTX = tx;
 }
 
-void SoftwareSerial::begin(uint baudRate, const QString& ttyName)
+void SoftwareSerial::begin(uint baudRate, SerialParams* params)
 {
-	if( ttyName.isEmpty() )
+    if( !params || !params->mName.length() )
 		return;
 
 	QList<QSerialPortInfo> ports = QSerialPortInfo::availablePorts();
 	foreach(QSerialPortInfo info, ports )
 	{
-		if( info.portName() == ttyName)
+        if( info.portName() == params->mName.toQString() )
 		{
 			mSerialPortInfo = info;
 			break;
@@ -314,42 +315,52 @@ void SoftwareSerial::begin(uint baudRate, const QString& ttyName)
 
 	if( mSerialPortInfo.isNull() )
 	{
-		qDebug() << QString("SoftwareSerial: Port '%1' not found!").arg(ttyName);
+        qDebug() << QString("SoftwareSerial: Port '%1' not found!").arg(params->mName.toQString());
 		return;
 	}
 
-	mSerialPort.setPort(mSerialPortInfo);
+    mSerialPort.setPort(mSerialPortInfo);
+    mSerialPort.setDataBits( (QSerialPort::DataBits) params->mDataBits );
+    mSerialPort.setFlowControl( (QSerialPort::FlowControl) params->mFC );
+    mSerialPort.setStopBits( (QSerialPort::StopBits) params->mStopBits );
+    mSerialPort.setParity((QSerialPort::Parity) params->mParity);
 	mSerialPort.setBaudRate(baudRate);
+
 	if( mSerialPort.open(QIODevice::ReadWrite))
 		qDebug() << QString("SoftwareSerial: Port %1 opened!").arg(mSerialPortInfo.portName());
 	else
 		qDebug() << QString("SoftwareSerial: Port %1 error opening!").arg(mSerialPortInfo.portName());
+
 }
 
 
 
 char SoftwareSerial::read()
 {
-	if( !mBuffer.length() )
-		return 0;
+    if( mSerialPort.isOpen())
+    {
+        char ch = 0;
+        mSerialPort.read(&ch, 1);
+        return ch;
+    }
 
-	char ch = mBuffer[0];
-	if( mSerialPort.isOpen())
-		mBuffer.remove(0, 1);
-	else
-		mBuffer = mBuffer.right(mBuffer.length()-1);
+    if( !mBuffer.length() )
+        return 0;
+
+    char ch = mBuffer[0];
+    mBuffer.remove(0, 1);
     return ch;
 }
 
 void SoftwareSerial::write(const char* buf, uint len)
 {
-	if( mSerialPort.isOpen()  )
-	{
-		mSerialPort.write(buf, len);
-		return;
-	}
+    if( mSerialPort.isOpen()  )
+    {
+        mSerialPort.write(buf, len);
+        return;
+    }
 
-	mBuffer.append(buf, len);
+    mBuffer.append(buf, len);
 }
 
 
@@ -375,7 +386,7 @@ void SoftwareSerial::print(const String& str, bool isError)
 
 void SoftwareSerial::flush()
 {
-    flush();
+    mSerialPort.flush();
 }
 
 void SoftwareSerial::println(const String& str, bool isError)

@@ -27,28 +27,26 @@ int SerialPort::
 
 */
 
-SerialPort::SerialPort(int index, int bufferSize, uint8_t* header, int headerLen, int baudrate)
+SerialPort::SerialPort(int index, int bufferSize, uint8_t* header, int headerLen)
 	: SCom(bufferSize, header, headerLen)
 {
 	mIndex = index;
-	setup(baudrate);
 }
 
-SerialPort::SerialPort(int index, uint8_t* footer, int footerLen, int bufferSize, int baudrate)
+SerialPort::SerialPort(int index, uint8_t* footer, int footerLen, int bufferSize)
 	: SCom(footer, footerLen, bufferSize)
 {
 	mIndex = index;
-	setup(baudrate);
 }
 
-void SerialPort::setup(int baudrate)
+void SerialPort::setup(int baudrate, SerialParams *params)
 {
 	switch(mIndex)
 	{
-		case 0:  Serial.begin(baudrate); while( !Serial ); break;
-		case 1: Serial1.begin(baudrate); while( !Serial1); break;
-		case 2: Serial2.begin(baudrate); while( !Serial2); break;
-		case 3: Serial3.begin(baudrate); while( !Serial3); break;
+        case 0:  Serial.begin(baudrate, params); while( !Serial ); break;
+        case 1: Serial1.begin(baudrate, params); while( !Serial1); break;
+        case 2: Serial2.begin(baudrate, params); while( !Serial2); break;
+        case 3: Serial3.begin(baudrate, params); while( !Serial3); break;
 	}
 }
 
@@ -125,5 +123,14 @@ String SerialPort::stringHex()
 		str += buff;
 	}
 
-	return str;
+    return str;
+}
+
+String SerialPort::string()
+{
+    String str;
+    for( int i = 0; i < count(); i ++ )
+        str += (char)toByte(i);
+
+    return str;
 }

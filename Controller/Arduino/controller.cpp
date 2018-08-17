@@ -114,25 +114,15 @@ void Controller::update()
 
 		if( !mCrane[i]->laserH()->isOk() )
 			mEther->sendError(mCrane[i]->laserH()->error(), i );
-		else
-		{
-			// trash start
-//			gLog.info( String("Dis=") + mCrane[i]->laserV()->distance() +  " " +
-//					   String("Str=") + mCrane[i]->laserV()->strength() );
-//			gLog.info(mCrane[i]->laserV()->stringHex());
-			// trash end
-		}
+        else
+        {
+        }
 
 
 		if( !mCrane[i]->laserV()->isOk() )
 			mEther->sendError(mCrane[i]->laserV()->error(), i );
 		else
 		{
-			// trash start
-//			gLog.info( String("Dis=") + mCrane[i]->laserV()->distance() +  " " +
-//					   String("Str=") + mCrane[i]->laserV()->strength() );
-			gLog.info(mCrane[i]->laserV()->stringHex());
-			// trash end
 		}
 	}
 
@@ -187,7 +177,7 @@ int Controller::memFree()
 	char *heapend=sbrk(0);
 	return stack_ptr - heapend + mi.fordblks;
 */
-#ifndef __linux__
+#ifndef __PC__
   extern int __heap_start, *__brkval;
   int v;
   return (int) &v - (__brkval == 0 ? (int) &__heap_start : (int) __brkval);

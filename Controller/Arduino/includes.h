@@ -1,7 +1,7 @@
 #ifndef INCLUDES_H
 #define INCLUDES_H
 
-#ifdef __linux__
+#ifdef __PC__
 	#include <cstdint>
 	#include "simulator.h"
 	#define FLOAT float

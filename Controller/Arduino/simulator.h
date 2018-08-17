@@ -153,6 +153,8 @@ long round(float val);
 #include <QSerialPort>
 #include <QSerialPortInfo>
 
+struct SerialParams;
+
 class SoftwareSerial
 {
 protected:
@@ -160,12 +162,12 @@ protected:
 
     QByteArray mBuffer;
 
-	QSerialPort mSerialPort;
+    QSerialPort mSerialPort;
 	QSerialPortInfo mSerialPortInfo;
 public:
     SoftwareSerial();
     SoftwareSerial(byte rx, byte tx);
-	void begin(uint baudRate, const QString& ttyName = "");
+    void begin(uint baudRate, SerialParams* params = nullptr);
     uint available();
     char read();
 	void write(const char* buf, uint len);

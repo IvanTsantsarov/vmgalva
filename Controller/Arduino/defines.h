@@ -31,6 +31,6 @@ enum CraneIndex
     Back = 1,
 };
 
-#define CRANES_COUNT 2
+#define CRANES_COUNT 1 // or 2
 
 #endif // DEFINES_H
