@@ -18,85 +18,40 @@ class Crane
 
 	public:
 		Dim(float p = 0.0f){ mP = p; }
-		float p(){ return mP; }
+        float get(){ return mP; }
+        void set(float pos){ mP = pos;}
 
 		bool isManual(){ return mIsManual; }
 
-		void move(float p)
-		{
-			mDP = p;
-			mDir =  p > mP ? 1 : -1;
-			mIsManual = false;
-		}
+        void move(float p);
 
-		void move(int dir)
-		{
-			mDir = 0;
-			if( dir )
-				mDir = dir > 0 ? 1 : -1;
-			mIsManual = true;
-		}
+        void move(int dir);
 
 		bool stop();
 
 		inline bool isMoving(){ return (0 != mDir); }
 
 		// returns true if destination is reached
-		bool update()
-		{
-			if( mIsManual )
-				return false;
+        bool update();
 
-			if( mDir > 0)
-			{
-				if( mP >= mDP )
-				{
-					stop();
-					return true;
-				}
-			}
-			else
-			if( mDir < 0)
-			{
-				if( mP <= mDP )
-				{
-					stop();
-					return true;
-				}
-			}
-
-			return false;
-		}
-
-		void simulate(float k)
-		{
-			if( !mDir )
-				return;
-
-			if( mDir > 0)
-			{
-				if( mP < mMax )
-					mP += mV * k;
-			}else
-			{
-				if( mP > mMin )
-					mP -= mV * k;
-			}
-		}
+        void simulate(float k);
 
 		void setMin(float m){ mMin = m; }
 		void setMax(float m){ mMax = m; }
-	};
+    };
 
-	char mIndex = -1;
+    uint8_t mIndex;
 	Dim mH, mV;
 
 	LaserV* mLaserV = nullptr;
 	LaserH* mLaserH = nullptr;
 
+    EtherPort* mEther = nullptr;
+
+
 public:
 
-	Crane(char index, float h, float v);
+    Crane(EtherPort* ether, uint8_t index, float h, float v);
 
 	void setup();
 
@@ -105,9 +60,9 @@ public:
 	void setMinV(float v){ mV.setMin(v); }
 	void setMaxV(float v){ mV.setMax(v); }
 
-	char index(){ return mIndex; }
-	float h() { return mH.p(); }
-	float v() { return mV.p(); }
+    uint8_t index(){ return mIndex; }
+    float h() { return mH.get(); }
+    float v() { return mV.get(); }
 
 	// manual movement [-1, 0, 1]. Zero is stop
 	void moveH(int dir){ mH.move(dir); }
@@ -122,15 +77,9 @@ public:
 
 	bool isMoving(){ return mH.isMoving() && mV.isMoving(); }
 
-	void update(EtherPort* ether);
+    void update(bool isSimulation, float simSpeed = 0.0f);
 
-	void simulate(float k)
-	{
-		mH.simulate(k);
-		mV.simulate(k);
-	}
-
-	LaserV* laserV(){ return mLaserV; }
+    LaserV* laserV(){ return mLaserV; }
 	LaserH* laserH(){ return mLaserH; }
 };
 

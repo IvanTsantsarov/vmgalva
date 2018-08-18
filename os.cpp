@@ -41,7 +41,7 @@ bool OS::runShellCmd(QString cmd, bool isRoot, QString* out)
 		if(!process1.waitForStarted())
 			return false;
 
-		while ((retval = process1.waitForFinished()));
+        while ((retval = process1.waitForFinished()))
 			buffer.append(process1.readAll());
 
 		if( out)
@@ -64,7 +64,7 @@ bool OS::runShellCmd(QString cmd, bool isRoot, QString* out)
 
 	// To be fair: you only need to wait here for a bit with shutdown,
 	// but I will still leave the rest here for a generic solution
-	while ((retval = process2.waitForFinished()));
+    while ((retval = process2.waitForFinished()))
 		buffer.append(process2.readAll());
 
 	if( !retval )

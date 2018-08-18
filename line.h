@@ -94,7 +94,7 @@ public:
 
 	void sendParams();
 
-	void update();
+    void update(bool isConnectLocal = false);
 
 	QPointF cranePos(CraneIndex ci);
 

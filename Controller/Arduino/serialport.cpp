@@ -27,27 +27,38 @@ int SerialPort::
 
 */
 
-SerialPort::SerialPort(int index, int bufferSize, uint8_t* header, int headerLen)
+SerialPort::SerialPort(uint8_t index, int bufferSize, uint8_t* header, int headerLen)
 	: SCom(bufferSize, header, headerLen)
 {
 	mIndex = index;
 }
 
-SerialPort::SerialPort(int index, uint8_t* footer, int footerLen, int bufferSize)
+SerialPort::SerialPort(uint8_t index, uint8_t* footer, uint8_t footerLen, int bufferSize)
 	: SCom(footer, footerLen, bufferSize)
 {
 	mIndex = index;
 }
 
-void SerialPort::setup(int baudrate, SerialParams *params)
+void SerialPort::setup(uint baudrate, SerialParams *params)
 {
+#ifdef __PC__
 	switch(mIndex)
 	{
-        case 0:  Serial.begin(baudrate, params); while( !Serial ); break;
-        case 1: Serial1.begin(baudrate, params); while( !Serial1); break;
-        case 2: Serial2.begin(baudrate, params); while( !Serial2); break;
-        case 3: Serial3.begin(baudrate, params); while( !Serial3); break;
+        case 0:  Serial.begin(baudrate, params); while( !Serial ){}; break;
+        case 1: Serial1.begin(baudrate, params); while( !Serial1){}; break;
+        case 2: Serial2.begin(baudrate, params); while( !Serial2){}; break;
+        case 3: Serial3.begin(baudrate, params); while( !Serial3){}; break;
 	}
+#else
+    switch(mIndex)
+    {
+        case 0:  Serial.begin(baudrate); while( !Serial ){}; break;
+        case 1: Serial1.begin(baudrate); while( !Serial1){}; break;
+        case 2: Serial2.begin(baudrate); while( !Serial2){}; break;
+        case 3: Serial3.begin(baudrate); while( !Serial3){}; break;
+    }
+#endif
+
 }
 
 int SerialPort::available()
@@ -118,8 +129,8 @@ String SerialPort::stringHex()
 
 	for( int i = 0; i < count(); i ++ )
 	{
-		char buff[4] = {0};
-		sprintf( buff, "0x%X,", (uint8_t) buffer()[i] );
+        char buff[10] = {0};
+        sprintf( buff, "0x%X,", static_cast<uint8_t>(buffer()[i]) );
 		str += buff;
 	}
 
@@ -130,7 +141,7 @@ String SerialPort::string()
 {
     String str;
     for( int i = 0; i < count(); i ++ )
-        str += (char)toByte(i);
+        str += static_cast<char>(toByte(i));
 
     return str;
 }

@@ -76,10 +76,13 @@ EthernetPort::~EthernetPort()
 	}
 }
 
-bool EthernetPort::connectToController()
+bool EthernetPort::connectToController(bool isConnectLocal)
 {
-	QString ipStr = QString("%1.%2.%3.%4").arg((int)CON_IP[0]).arg((int)CON_IP[1]).arg((int)CON_IP[2]).arg((int)CON_IP[3]);
-	QString addr = QString("%1@%2").arg(ipStr).arg(ETH_PORT);
+    QString ipStr = isConnectLocal ?
+            QString("%1.%2.%3.%4").arg((int)CONL_IP[0]).arg((int)CONL_IP[1]).arg((int)CONL_IP[2]).arg((int)CONL_IP[3]) :
+            QString("%1.%2.%3.%4").arg((int)CON_IP[0]).arg((int)CON_IP[1]).arg((int)CON_IP[2]).arg((int)CON_IP[3]);
+
+    QString addr = QString("%1@%2").arg(ipStr).arg(ETH_PORT);
 	mSocket->connectToHost(QHostAddress(ipStr), ETH_PORT);
 
 	qDebug() << QString("Conecting to controller %1...").arg(addr);

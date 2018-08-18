@@ -16,6 +16,7 @@ void setup()
 void loop()
 {
 	gController.update();
+if( LOOP_TIMEOUT )
 	delay(LOOP_TIMEOUT);
 }
 

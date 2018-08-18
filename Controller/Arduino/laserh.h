@@ -15,7 +15,7 @@
 
 class LaserH : public SerialPort
 {
-	uint32_t mDistance = 0; // 1/10 mm
+    uint16_t mDistance = 0; // mm
 
 	Err mError = Err::Ok;
 	uint16_t mSubError = 0;
@@ -30,7 +30,7 @@ public:
 	LaserH(uint8_t deviceID);
     ~LaserH();
 
-	float distance(){ return (float)mDistance * 0.0001f; }
+    uint16_t distance(){ mDistance / 10; }
 
 	void setup();
 	virtual bool update();

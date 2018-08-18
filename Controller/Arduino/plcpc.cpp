@@ -14,19 +14,11 @@ void PlcPc::sendCmd(Cmd cmd, uint8_t index)
 	sendBuffer();
 }
 
-void PlcPc::sendError(Err err, uint8_t index, uint8_t subErr)
+void PlcPc::sendError(Err err, uint8_t index, uint16_t subErr)
 {
-/*
-	if( mErrors[(uint8_t)err].count() )
-	{
-		mErrors[(uint8_t)err].inc();
-		return;
-	}
-*/
-
 	fillCmd( Cmd::Error, index);
 	setByte(2, (uint8_t) err);
-	setByte(3, subErr);
+    setShort(3, subErr);
 	sendBuffer();
 }
 

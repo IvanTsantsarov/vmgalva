@@ -282,11 +282,11 @@ void Line::handleError()
 
 
 
-void Line::update()
+void Line::update(bool isConnectLocal)
 {
 	if( !mEth->isOK())
 	{
-		mEth->connectToController();
+        mEth->connectToController(isConnectLocal);
 		return;
 	}
 

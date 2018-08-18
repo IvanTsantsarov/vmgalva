@@ -17,17 +17,17 @@ Controller::Controller()
 {
 	mEther = new EtherPort;
 
-	for( unsigned char i = 0; i < CRANES_COUNT; i ++)
+    for(  char i = 0; i < CRANES_COUNT; i ++)
 	{
-		mCrane[i] = new Crane(i, i ? SIM_CRANE2_X : SIM_CRANE1_X, 0);
+        mCrane[i] = new Crane(mEther, i, i ? SIM_CRANE2_X : SIM_CRANE1_X, 0);
 	}
 }
 
 void Controller::setup()
 {
-	gLog.setup();
+    gLog.setup();
 	gLog.info("==========================");
-	gLog.info(String(NAME) + " " + VERSION_MAJOR + "." + VERSION_MINOR);
+    gLog.info(String(NAME) + " " + String(VERSION_MAJOR) + "." + String(VERSION_MINOR));
 	gLog.info("==========================");
 
 	mEther->setup(true);
@@ -110,20 +110,7 @@ void Controller::update()
 {
 	for( unsigned char i = 0; i < CRANES_COUNT; i ++)
 	{
-		mCrane[i]->update(mEther);
-
-		if( !mCrane[i]->laserH()->isOk() )
-			mEther->sendError(mCrane[i]->laserH()->error(), i );
-        else
-        {
-        }
-
-
-		if( !mCrane[i]->laserV()->isOk() )
-			mEther->sendError(mCrane[i]->laserV()->error(), i );
-		else
-		{
-		}
+        mCrane[i]->update(mIsSim, mSimSpeed);
 	}
 
 	if( mEther->isServer() ? mEther->hasClient() : mEther->client().available() )
@@ -162,9 +149,6 @@ void Controller::update()
 		gLog.info( String("Received:") + serialCmd );
 		gLog.error("Sorry, commands not available currently!");
 	}
-
-	if( mIsSim )
-		simProcess();
 }
 
 int Controller::memFree()
@@ -196,9 +180,3 @@ void Controller::simStart()
 		mEther->sendInt(Cmd::Pool, (int)PoolStatus::Start, i);
 }
 
-
-void Controller::simProcess()
-{
-	for( unsigned char i = 0; i < CRANES_COUNT; i ++)
-		mCrane[i]->simulate(mSimSpeed);
-}

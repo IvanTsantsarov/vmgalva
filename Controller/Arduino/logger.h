@@ -3,7 +3,7 @@
 
 #include "serialport.h"
 
-#define LOGGER_DELAY 50
+#define LOGGER_DELAY 10
 
 #define LOGGER 1
 

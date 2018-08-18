@@ -278,7 +278,7 @@ long round(float val)
 /// Serial port emulation
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-uint SoftwareSerial::available()
+int SoftwareSerial::available()
 {
     if( mSerialPort.isOpen() )
         return mSerialPort.bytesAvailable();
@@ -288,8 +288,8 @@ uint SoftwareSerial::available()
 
 SoftwareSerial::SoftwareSerial()
 {
-    mPinRX =-1;
-    mPinTX =-1;
+    mPinRX = 255;
+    mPinTX = 255;
 }
 
 SoftwareSerial::SoftwareSerial(quint8 rx, quint8 tx)

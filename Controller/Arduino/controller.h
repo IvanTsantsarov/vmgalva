@@ -19,7 +19,6 @@ class Controller
 	void commandReady();
 
 	void simStart();
-	void simProcess();
 
 	bool mIsSim = false;
 	float mSimSpeed = 1.0f;

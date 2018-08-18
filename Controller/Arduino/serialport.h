@@ -55,12 +55,12 @@ class SerialPort : public SCom
 
 public:
 
-    SerialPort(int index, int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0);
-    SerialPort(int index, uint8_t* footer, int footerLen, int bufferSize);
+    SerialPort(uint8_t index, int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0);
+    SerialPort(uint8_t index, uint8_t* footer, uint8_t footerLen, int bufferSize);
 
-    virtual void setup(int baudrate = BAUDRATE, SerialParams *params = nullptr);
+    virtual void setup(uint baudrate = BAUDRATE, SerialParams *params = nullptr);
 
-	int available();
+    int available();
 	char recieveChar();
 	void sendBuffer() {}
 	void print(const String& str);

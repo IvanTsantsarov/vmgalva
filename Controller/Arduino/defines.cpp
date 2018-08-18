@@ -1,9 +1,13 @@
 #include "defines.h"
 
+// CON = CONTROLER on arduino PLC
+// CONL = CONTROLER on local pc with emulator, where server is started
+// SRV = SERVER station
+// ETH = Common for both
 unsigned char CON_MAC[6] = { 0xDE, 0xAD, 0xBE, 0xEF, 0xFE, 0xED };
 unsigned char CON_IP[4] = { 192, 168, 0, 100 };
+unsigned char CONL_IP[4] = { 127, 0, 0, 1 };
 unsigned char SRV_IP[4] = { 192, 168, 0, 254 };
-
 unsigned char ETH_GW[4] = { 192, 168, 0, 1 };
 unsigned char ETH_MASK[4] = { 255, 255, 255, 0 };
 unsigned char ETH_DNS[4] = { 192, 168, 0, 1 };

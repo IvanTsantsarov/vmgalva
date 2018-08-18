@@ -21,15 +21,17 @@ void LaserH::setup()
     p.mStopBits = SerialParams::StopBits::One;
     p.mFC = SerialParams::FlowControl::SW;
 
-#ifdef __linux__
-    p.mName = "ttyUSB0";
-#else
-    p.mName = "COM7";
+#ifdef __PC__
+    #ifdef __linux__
+        p.mName = "ttyUSB0";
+    #else
+        p.mName = "COM7";
+    #endif
 #endif
 
-    SerialPort::setup( LASERH_BAUDRATE, &p );
+   SerialPort::setup( LASERH_BAUDRATE, &p );
 
-    start();
+   start();
 }
 
 bool LaserH::update()
@@ -75,7 +77,8 @@ bool LaserH::update()
 			return false;
 		}
 
-		mDistance = parseNumber(4, 8);
+
+        mDistance = static_cast<uint16_t>(parseNumber(4, 8) / 10); // because laser returns in 1/10 mm
 		mIsRunning = true;
 		return true;
 	}

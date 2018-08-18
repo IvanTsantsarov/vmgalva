@@ -46,8 +46,8 @@ MainWindow* gMainWindow = nullptr;
 
 
 //1366x768
-#define SCENE_SCALE_FIT_W 0.48f
-#define SCENE_SCALE_FIT_H 1.25f
+#define SCENE_SCALE_FIT_W 0.48
+#define SCENE_SCALE_FIT_H 1.25
 
 #define MESSAGE_TIMEOUT_PER_CHAR 50
 #define MESSAGE_FADEOUT 400
@@ -63,7 +63,7 @@ MainWindow::MainWindow(QWidget *parent) :
 	int id = QFontDatabase::addApplicationFont(":/res/font.ttf");
 	QString family = QFontDatabase::applicationFontFamilies(id).at(0);
 	QFont font(family);
-	font.setLetterSpacing(QFont::PercentageSpacing, 108.0f);
+    font.setLetterSpacing(QFont::PercentageSpacing, 108.0);
 	font.setStretch(80);
 
 	// ui->viewScene->setFont(font);
@@ -77,15 +77,15 @@ MainWindow::MainWindow(QWidget *parent) :
 
 	// set font
 
-	setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
+
 	// showFullScreen();
 	setGeometry(0, 0, WINDOW_SIZE_X, WINDOW_SIZE_Y);
 	setMinimumSize( QSize(WINDOW_SIZE_X, WINDOW_SIZE_Y) );
 	setMaximumSize( QSize(WINDOW_SIZE_X, WINDOW_SIZE_Y) );
 
 	QSettings s(SETTINGS_LINE_PATH);
-	float w = s.value("line/length").toInt();
-	float h = s.value("line/height").toInt();
+    double w = s.value("line/length").toInt();
+    double h = s.value("line/height").toInt();
 
 	gOS.init();
 
@@ -117,7 +117,7 @@ MainWindow::MainWindow(QWidget *parent) :
 	for( int i = 0; i < count; i ++ )
 	{
 		QString path = QString("pool%1/").arg(i);
-		mLine->addPool( s.value(path + "operation").toInt(), s.value(path + "dist").toFloat() );
+        mLine->addPool( s.value(path + "operation").toUInt(), s.value(path + "dist").toFloat() );
 	}
 
 	// create line manager
@@ -181,6 +181,7 @@ MainWindow::MainWindow(QWidget *parent) :
 	statusBar()->addPermanentWidget(mTimeLabel);
 
 
+
 	// init message label
 	font.setPixelSize(30);
 	mMessageLabel = new Label(&mScene, font);
@@ -188,6 +189,7 @@ MainWindow::MainWindow(QWidget *parent) :
 	mMessageLabel->setMaxWidth(400);
 	mLabels.append(mMessageLabel);
 
+    // add power button to status bar
 	QPushButton* btnPower = new QPushButton();
 	btnPower->setIcon(QIcon(":/res/power.png"));
 	btnPower->setText("Изключи");
@@ -195,11 +197,21 @@ MainWindow::MainWindow(QWidget *parent) :
 	QObject::connect(btnPower, SIGNAL(clicked()), this, SLOT(onPower()));
 
 
+    // add check to status bar
 	mCheckSimple = new QCheckBox();
 	statusBar()->addPermanentWidget(mCheckSimple);
-	mCheckSimple->
 	QObject::connect(mCheckSimple, SIGNAL(toggled(bool)), this, SLOT(onSimple(bool)));
 	mCheckSimple->setChecked(true);
+
+#ifdef QT_DEBUG
+    // available only in debug
+    // connect to local controller (emulated) on this pc
+    mCheckConnectLocal = new QCheckBox();
+    mCheckConnectLocal->setText("Local");
+    mCheckConnectLocal->setToolTip("Connect to this PC, running emulation of controller.\nValid only in debug mode");
+    statusBar()->addPermanentWidget(mCheckConnectLocal);
+    mCheckConnectLocal->setChecked(false);
+#endif
 
 	QString styleStr = "\
 	QCheckBox::indicator {\
@@ -216,24 +228,24 @@ MainWindow::MainWindow(QWidget *parent) :
 	mCheckSimple->setStyleSheet(styleStr);
 
 
-
-
 	QObject::connect(QApplication::instance(), SIGNAL(commitDataRequest(QSessionManager&)), this, SLOT(onShutdown(QSessionManager&)));
 
 
-	// dissable window until is connected
-	setEnabled(false);
+    // dissable control panel connected
+    ui->tabWidget->setEnabled(false);
 	onUpdateSerialSetup();
 
 	ui->tabWidget->setMaximumHeight(APPLICATION_TAB_HEIGHT);
 	ui->tabWidget->setMinimumHeight(APPLICATION_TAB_HEIGHT);
 
-	setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
+#ifndef QT_DEBUG
+    setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
+#endif
 }
 
 void MainWindow::onConnected()
 {
-	setEnabled(true);
+    ui->tabWidget->setEnabled(true);
 	ui->checkBoxControlSim->setChecked(true);
 
 	selectControlElement(mLine->pool(0));
@@ -330,7 +342,7 @@ bool MainWindow::msgQuestion(const QString& msg)
 
 uint MainWindow::msec()
 {
-	return (uint) mTime.elapsed() * mLine->simSpeed();
+    return static_cast<uint>( qRound( mTime.elapsed() * mLine->simSpeed()) );
 }
 
 void MainWindow::output(const QString& str, QColor c)
@@ -383,7 +395,7 @@ void MainWindow::onPoolSelection()
 	{
 		// config mode
 		Pool *p = mLine->pool(mSelectedPool);
-		ui->spinLinePoolDist->setValue( p->distance() );
+        ui->spinLinePoolDist->setValue( qRound(p->distance()) );
 		ui->comboLinePoolOp->setCurrentIndex( (int)p->operation() );
 		ui->groupBoxLinePool->setTitle( QString("Вана %1").arg(p->index() + 1) );
 		ui->spinManifPoolIndex->setValue(p->index() + 1);
@@ -534,8 +546,14 @@ bool MainWindow::event(QEvent* e)
 
 void MainWindow::onUpdate()
 {
-	if( mLine )
-		mLine->update();
+
+    // connect to local PLC, running on emulation
+    if( mLine )
+#ifdef QT_DEBUG
+        mLine->update(mCheckConnectLocal->isChecked());
+#else
+        msgInfo("Connecting PLC...");
+#endif
 
 	foreach (Svg* se, mElementScenes)
 		se->update();

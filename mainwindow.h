@@ -113,6 +113,10 @@ class MainWindow : public QMainWindow
 	Manager* mManager = nullptr;
 	QCheckBox* mCheckSimple = nullptr;
 
+#ifdef QT_DEBUG
+    QCheckBox* mCheckConnectLocal = nullptr;
+#endif
+
 protected:
 	bool event(QEvent *e);
 

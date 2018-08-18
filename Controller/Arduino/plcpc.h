@@ -38,7 +38,7 @@ public:
 	inline uint8_t errorSub(){ return toByte(3);}
 
 	void sendCmd(Cmd cmd, uint8_t index = 0);
-	void sendError(Err err, uint8_t index = 0, uint8_t subError = 0);
+    void sendError(Err err, uint8_t index = 0, uint16_t subError = 0);
 	void sendFloat(Cmd cmd, FLOAT f, uint8_t index = 0);
 	void sendInt(Cmd cmd, long i, uint8_t index = 0);
 	void sendHello();

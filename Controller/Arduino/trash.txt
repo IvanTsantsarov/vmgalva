@@ -203,3 +203,11 @@ uint32_t LaserH::parseNumber(int byteIndex, int len)
 
 // trash
 // Serial1.inject( QString("g1@E203\r\ng1dg+083+07\r\ng1sv+00450526\r\ng1sn+70760727\r\ng1g+00008164\r\ng1h+00008163\r\ng1h+00008163\r\ng1h+00008165\r\ng1h+00008160\r\ng1h+00008162\r\ng1h+00008161\r\ng1h+00008163\r\ng1?\r\n") );
+
+/*
+        if( mErrors[(uint8_t)err].count() )
+        {
+                mErrors[(uint8_t)err].inc();
+                return;
+        }
+*/

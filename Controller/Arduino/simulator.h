@@ -168,7 +168,7 @@ public:
     SoftwareSerial();
     SoftwareSerial(byte rx, byte tx);
     void begin(uint baudRate, SerialParams* params = nullptr);
-    uint available();
+    int available();
     char read();
 	void write(const char* buf, uint len);
 

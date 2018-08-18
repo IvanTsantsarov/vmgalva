@@ -41,6 +41,7 @@ public:
 	char operator [](uint8_t index){ return mBuffer[index]; }
 	uint8_t* buffer(){ return mBuffer; }
 	int count(){ return mBufferSize; }
+    virtual ~SCom(){ delete [] mBuffer; }
 
 
 	SCom(int bufferSize, uint8_t* header = nullptr, int len = 0 ) :
@@ -65,6 +66,7 @@ public:
 
 
 	void setByte(int index, uint8_t b) { mBuffer[index] = b;	}
+    void setShort(uint16_t v, int index){ setValue<uint16_t>(v, index); }
 	void setFloat(FLOAT v, int index){ setValue<FLOAT>(v, index); }
 	void setInt(long v, int index){ setValue<long>(v, index); }
 
