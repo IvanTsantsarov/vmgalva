@@ -2,7 +2,8 @@
 #define COMMANDS_H
 
 #define CMD_SIZE 6
-#define HELLO 0x6A15ADADl
+// #define HELLO 0x6A15ADADl
+#define HELLO 0x501D4DA1l
 // Commands are excact 6 bytes long!!!
 // ALL arguments are 8 bits, except crane positions
 

@@ -109,7 +109,7 @@ void Controller::update()
         mCrane[i]->update(mIsSim, mSimSpeed);
 	}
 
-	if( mEther->isServer() ? mEther->hasClient() : mEther->client().available() )
+    if( mEther->isServer() ? mEther->hasClient() : mEther->client().available() )
 	{
 		if( mEther->update() )
 			commandReady();

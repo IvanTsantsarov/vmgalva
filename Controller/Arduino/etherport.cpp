@@ -37,7 +37,11 @@ bool EtherPort::setup(bool isServer)
 bool EtherPort::hasClient()
 {
     if( mServer.available() )
+    {
+        if( !mClient)
+            gLog.info("Client connected!");
         mClient = mServer.available();
+    }
 
     return mClient;
 }
