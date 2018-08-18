@@ -1,9 +1,15 @@
 #include "etherport.h"
 #include "logger.h"
 
+EtherPort::EtherPort() :
+    mServer(ETH_PORT)
+{
+
+}
+
 bool EtherPort::setup(bool isServer)
 {
-	mIsServer = isServer;
+    mIsServer = isServer;
 
     uint8_t* ip =
 #ifdef   __PC__
@@ -12,14 +18,32 @@ bool EtherPort::setup(bool isServer)
     CON_IP
 #endif
 ;
-    gLog.info( String(isServer ? "Server listening on:" : "Client connecting to:") + ip[0] + "." + ip[1] + "." + ip[2] + "." + ip[3] + "@" + ETH_PORT );
     Ethernet.begin( CON_MAC, ip, ETH_DNS, ETH_GW, ETH_MASK );
 
+    bool result = true;
     if( isServer )
         mServer.begin();
     else
-        return mClient.connect(SRV_IP, ETH_PORT);
+        result = mClient.connect(SRV_IP, ETH_PORT);
 
-	return true;
+    // show log
+    IPAddress ipA = Ethernet.localIP();
+    String ipStr = String(ipA[0]) + "." + String(ipA[1]) + "." + String(ipA[2]) + "." + String(ipA[3]);
+    gLog.info( String(isServer ? "Server listening on:" : "Client connecting to:") + ipStr + "@" + ETH_PORT );
+
+    return result;
+}
+
+bool EtherPort::hasClient()
+{
+    if( mServer.available() )
+        mClient = mServer.available();
+
+    return mClient;
+}
+
+void EtherPort::sendBuffer()
+{
+    mClient.write((char*)buffer(), CMD_SIZE);
 }
 

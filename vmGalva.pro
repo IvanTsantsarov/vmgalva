@@ -57,7 +57,8 @@ SOURCES += \
     formsimple.cpp \
     ethernet.cpp \
     Controller/Arduino/defines.cpp \
-    Controller/Arduino/errors.cpp
+    Controller/Arduino/errors.cpp \
+    Controller/Arduino/scom.cpp
 
 HEADERS += \
         mainwindow.h \

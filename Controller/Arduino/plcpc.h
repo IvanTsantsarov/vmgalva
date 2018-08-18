@@ -30,6 +30,7 @@ class PlcPc : public SCom
 
 public:
 	PlcPc() : SCom(CMD_SIZE){}
+    virtual ~PlcPc();
 
 	inline Cmd cmd(){ return (Cmd) toByte(0); }
 	inline int index(){ return (int) toByte(1); }

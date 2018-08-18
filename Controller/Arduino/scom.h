@@ -41,28 +41,12 @@ public:
 	char operator [](uint8_t index){ return mBuffer[index]; }
 	uint8_t* buffer(){ return mBuffer; }
 	int count(){ return mBufferSize; }
-    virtual ~SCom(){ delete [] mBuffer; }
+    virtual ~SCom();
 
 
-	SCom(int bufferSize, uint8_t* header = nullptr, int len = 0 ) :
-		mBufferSize(bufferSize)
-	{
-		if( bufferSize )
-			mBuffer = new uint8_t[bufferSize];
+    SCom(int bufferSize, uint8_t* header = nullptr, int len = 0 );
 
-		mHeader = header;
-		mHeaderLen = len;
-	}
-
-	SCom(uint8_t* footer, uint8_t footerLen, int bufferSize ) :
-		mBufferSize(bufferSize)
-	{
-		if( bufferSize )
-			mBuffer = new uint8_t[bufferSize];
-
-		mFooter = footer;
-		mFooterLen = footerLen;
-	}
+    SCom(uint8_t* footer, uint8_t footerLen, int bufferSize );
 
 
 	void setByte(int index, uint8_t b) { mBuffer[index] = b;	}
@@ -81,57 +65,7 @@ public:
 	virtual void sendBuffer() = 0;
 	virtual void flush() = 0;
 
-	virtual bool update()
-	{
-		while(available() )
-		{
-			const char ch = recieveChar();
-
-			// if header available
-			if( mHeader && (mHeaderIndex < mHeaderLen) )
-			{
-				if( ch != mHeader[mHeaderIndex])
-				{
-					mHeaderIndex = 0;
-					continue;
-				}
-
-				mHeaderIndex ++;
-			}
-
-			// if footer available
-			if( mFooter && (mFooterIndex < mFooterLen) )
-			{
-				if( ch == mFooter[mFooterIndex])
-				{
-					mFooterIndex ++;
-					if( mFooterIndex >= mFooterLen)
-					{
-						mBufferLen = mBufferIndex;
-						mFooterIndex = 0;
-						mBufferIndex = 0;
-						return true;
-					}
-				}else
-					mFooterIndex = 0;
-			}
-
-
-			if( mHeader || (mFooter && !mFooterIndex) )
-			{
-				mBuffer[mBufferIndex++] = ch;
-				if( mBufferIndex >= mBufferSize )
-				{
-					mBufferIndex = 0;
-					mHeaderIndex = 0;
-					mFooterIndex = 0;
-					return true;
-				}
-			}
-		}
-
-		return false;
-	}
+    virtual bool update();
 
 	int bufferLen(){ return mBufferLen; }
 	void restartBuffer(){ mBufferIndex = 0; }

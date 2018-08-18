@@ -166,6 +166,7 @@ protected:
 	QSerialPortInfo mSerialPortInfo;
 public:
     SoftwareSerial();
+    virtual ~SoftwareSerial(){}
     SoftwareSerial(byte rx, byte tx);
     void begin(uint baudRate, SerialParams* params = nullptr);
     int available();
@@ -186,16 +187,6 @@ public:
 	void inject(const QByteArray &a) { mBuffer.append(a); }
 	void inject(const QString &str) { inject(str.toLatin1()); }
 
-};
-
-class SerialAT : public SoftwareSerial
-{
-    QString mCmd;
-    void reply(const String& str);
-    bool isCmd(const char* cmd);
-public:
-    void print (const String& str, bool isError = false);
-    void println(const String &str, bool isError = false);
 };
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -392,53 +383,6 @@ void pinMode(byte pin, byte type);
 
 void pinValue(byte pin, byte value); // only for simulator
 
-class WireI2C
-{
-    char mAvailable = -1;
-public:
-    void begin(){}
-    void beginTransmission(int id) {}
-    char endTransmission(){ return 1; }
-    void requestFrom( int id, int second){}
-    int available(){ return mAvailable;}
-    void write(char ch){}
-    char read(){return 0;}
-    void send(char data){}
-    char receive(){return 0;}
-    void setAvailable(char num){ mAvailable = num; } // only for simulator
-};
-extern WireI2C Wire;
-
-////////////////////////////////////////////////////////////////////////////////
-// RTC emulator arduino due
-////////////////////////////////////////////////////////////////////////////////
-#define XTAL 1
-
-class RTCDue
-{
-public:
-     RTCDue(int v){}
-     void begin(int src){}
-     void setHours(int h){}
-     void setMinutes(int m){}
-     void setSeconds(int s){}
-     void setDay(int d){}
-     void setMonth(int mon){}
-     void setYear(int y){}
-
-
-     int getHours();
-     int getMinutes();
-     int getSeconds();
-     int getDay();
-     int getMonth();
-     int getYear();
-/*
-     tm get();
-     void set(const tm& t){}
-*/
-};
-
 
 ////////////////////////////////////////////////////////////////////////////////
 /// Ethernet emulator Controllino Mega 2560
@@ -451,14 +395,19 @@ public:
 	IPAddress(){ mAddr[0] = mAddr[1] = mAddr[2] = mAddr[3] = 0; }
 	IPAddress(uint8_t o0, uint8_t o1, uint8_t o2, uint8_t o3){ mAddr[0] = o0; mAddr[1] = o1; mAddr[2] = o2; mAddr[3] = o3;}
 	IPAddress(uint8_t* a){ mAddr[0] = a[0]; mAddr[1] = a[1]; mAddr[2] = a[2]; mAddr[3] = a[3]; }
+    String toString();
+    operator String(){ return toString(); }
+    uint8_t operator []( int index){ return mAddr[index]; }
 };
 
 class EthernetClass
 {
+    IPAddress mIP;
 public:
 	EthernetClass(){}
 	void begin(uint8_t* mac, const IPAddress& ip){ }
-	void begin(uint8_t* mac, const IPAddress& ip, const IPAddress& dns, const IPAddress& gw, const IPAddress& mask){ }
+    void begin(uint8_t* mac, const IPAddress& ip, const IPAddress& dns, const IPAddress& gw, const IPAddress& mask);
+    IPAddress localIP(){ return mIP; }
 };
 
 extern EthernetClass Ethernet;

@@ -128,7 +128,7 @@ void Controller::update()
 			if( mCrane[i]->isMovingV() )
 				mEther->sendFloat(Cmd::CraneV, mCrane[i]->v(), i);
 
-			if( mCrane[i]->isMovingH() || mCrane[i]->isMovingV(), i )
+            if( mCrane[i]->isMovingH() || mCrane[i]->isMovingV() )
 				mEther->flush();
 		}
 

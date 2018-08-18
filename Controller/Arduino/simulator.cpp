@@ -406,149 +406,25 @@ bool SoftwareSerial::operator !()
 }
 
 
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/// SerialAT
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-void SerialAT::reply(const String &str)
-{
-    mCmd = str.toQString();
-
-    if( isCmd("AT+CIFSR"))
-    {
-
-        mBuffer.append("+CIFSR:STAIP,\"127.0.0.1\"\n\
-                       +CIFSR:STAMAC,\"00:00:00:00:00:00\"\n\
-                       OK");
-    }else
-    if( isCmd("AT"))
-    {
-        mBuffer.append("OK");
-    }else
-    if( isCmd("AT"))
-    {
-        mBuffer.append("OK");
-    }else
-    if( isCmd("AT"))
-    {
-        mBuffer.append("OK");
-    }else
-    if( isCmd("AT"))
-    {
-        mBuffer.append("OK");
-    }else
-    if( isCmd("AT"))
-    {
-        mBuffer.append("OK");
-    }else
-    if( isCmd("AT"))
-    {
-        mBuffer.append("OK");
-    }else
-    {
-        mBuffer.append("OK");
-    };
-
-}
-
-bool SerialAT::isCmd(const char *cmd)
-{
-    return 0 == mCmd.indexOf(cmd);
-}
-
-void SerialAT::print(const String &str, bool isError)
-{
-    SoftwareSerial::print(str, isError);
-
-    if( !isError)
-        reply(str);
-}
-
-void SerialAT::println(const String &str, bool isError)
-{
-    SoftwareSerial::println(str, isError);
-    if( !isError)
-        reply(str);
-}
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/// Matrix keypad
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/// LiquidCrystal
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/// Others
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-void HCMotor::Steps(int id, int count)
-{
-    mStepperSteps += count;
-//    if(mStepperSteps > gMachine.mStepperRevolution)
-//    {
-//        mStepperSteps -= gMachine.mStepperRevolution;
-//    }
-}
-
-WireI2C Wire;
-
-float DHT::readHumidity()
-{
-    return mH;
-}
-
-float DHT::readTemperature()
-{
-    return mT;
-}
-
-
-
-////////////////////////////////////////////////////////////////////////////////
-/// RTC emulator arduino due
-////////////////////////////////////////////////////////////////////////////////
-
-
-#include <QDateTime>
-
-int RTCDue::getHours()
-{
-    return QTime::currentTime().hour();
-}
-
-int RTCDue::getMinutes()
-{
-    return QTime::currentTime().minute();
-}
-
-int RTCDue::getSeconds()
-{
-    return QTime::currentTime().second();
-}
-
-int RTCDue::getDay()
-{
-    return QDate::currentDate().day();
-}
-
-int RTCDue::getMonth()
-{
-    return QDate::currentDate().month();
-}
-
-int RTCDue::getYear()
-{
-    return QDate::currentDate().year();
-}
-
 ////////////////////////////////////////////////////////////////////////////////
 /// Ethernet emulator Controllino Mega 2560
 ////////////////////////////////////////////////////////////////////////////////
 
 EthernetClass Ethernet;
 
+String IPAddress::toString()
+{
+    return String(mAddr[0], DEC) + '.' + String(mAddr[1], DEC) + '.' + String(mAddr[2], DEC)  + '.' +  String(mAddr[3], DEC);
+}
+
+void EthernetClass::begin(uint8_t *mac, const IPAddress &ip, const IPAddress &dns, const IPAddress &gw, const IPAddress &mask)
+{
+    mIP = ip;
+}
+
+
 #endif // SIMULATOR
+
+
+
 

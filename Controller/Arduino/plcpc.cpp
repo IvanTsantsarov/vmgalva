@@ -5,7 +5,12 @@
 void PlcPc::fillCmd(Cmd cmd, uint8_t index)
 {
 	setByte(0, (char) cmd);
-	setByte(1, index);
+    setByte(1, index);
+}
+
+PlcPc::~PlcPc()
+{
+
 }
 
 void PlcPc::sendCmd(Cmd cmd, uint8_t index)
