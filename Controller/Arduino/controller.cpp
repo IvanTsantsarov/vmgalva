@@ -31,10 +31,6 @@ void Controller::setup()
 	gLog.info("==========================");
 
 	mEther->setup(true);
-	if( mEther->isServer())
-		gLog.info( String("Server listening on:") + CON_IP[0] + "." + CON_IP[1] + "." + CON_IP[2] + "." + CON_IP[3] + "@" + ETH_PORT );
-	else
-		gLog.info( String("Client connecting to:")  + SRV_IP[0] + "." + SRV_IP[1] + "." + SRV_IP[2] + "." + SRV_IP[3] + "@" + ETH_PORT  );
 
 	mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
 

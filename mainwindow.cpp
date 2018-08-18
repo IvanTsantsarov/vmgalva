@@ -176,11 +176,6 @@ MainWindow::MainWindow(QWidget *parent) :
 	mFormSimple->setVisible(false);
 
 
-	// add time label to status bar
-	mTimeLabel = new QLabel();
-	statusBar()->addPermanentWidget(mTimeLabel);
-
-
 
 	// init message label
 	font.setPixelSize(30);
@@ -189,20 +184,8 @@ MainWindow::MainWindow(QWidget *parent) :
 	mMessageLabel->setMaxWidth(400);
 	mLabels.append(mMessageLabel);
 
-    // add power button to status bar
-	QPushButton* btnPower = new QPushButton();
-	btnPower->setIcon(QIcon(":/res/power.png"));
-	btnPower->setText("Изключи");
-	statusBar()->addPermanentWidget(btnPower);
-	QObject::connect(btnPower, SIGNAL(clicked()), this, SLOT(onPower()));
 
-
-    // add check to status bar
-	mCheckSimple = new QCheckBox();
-	statusBar()->addPermanentWidget(mCheckSimple);
-	QObject::connect(mCheckSimple, SIGNAL(toggled(bool)), this, SLOT(onSimple(bool)));
-	mCheckSimple->setChecked(true);
-
+    /////////////////////// Add items to status bar
 #ifdef QT_DEBUG
     // available only in debug
     // connect to local controller (emulated) on this pc
@@ -212,6 +195,26 @@ MainWindow::MainWindow(QWidget *parent) :
     statusBar()->addPermanentWidget(mCheckConnectLocal);
     mCheckConnectLocal->setChecked(false);
 #endif
+
+
+    // add check to status bar
+	mCheckSimple = new QCheckBox();
+	statusBar()->addPermanentWidget(mCheckSimple);
+	QObject::connect(mCheckSimple, SIGNAL(toggled(bool)), this, SLOT(onSimple(bool)));
+	mCheckSimple->setChecked(true);
+
+    // add time label to status bar
+    mTimeLabel = new QLabel();
+    statusBar()->addPermanentWidget(mTimeLabel);
+
+    // add power button to status bar
+    QPushButton* btnPower = new QPushButton();
+    btnPower->setIcon(QIcon(":/res/power.png"));
+    btnPower->setText("Изключи");
+    statusBar()->addPermanentWidget(btnPower);
+    QObject::connect(btnPower, SIGNAL(clicked()), this, SLOT(onPower()));
+
+
 
 	QString styleStr = "\
 	QCheckBox::indicator {\
@@ -546,14 +549,15 @@ bool MainWindow::event(QEvent* e)
 
 void MainWindow::onUpdate()
 {
-
-    // connect to local PLC, running on emulation
     if( mLine )
+    {
 #ifdef QT_DEBUG
+        // connect to local PLC, running on emulation
         mLine->update(mCheckConnectLocal->isChecked());
 #else
-        msgInfo("Connecting PLC...");
+        mLine->update();
 #endif
+    }
 
 	foreach (Svg* se, mElementScenes)
 		se->update();

@@ -58,7 +58,7 @@ public:
     SerialPort(uint8_t index, int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0);
     SerialPort(uint8_t index, uint8_t* footer, uint8_t footerLen, int bufferSize);
 
-    void begin(uint baudrate = BAUDRATE, SerialParams *params = nullptr);
+    void begin(uint32_t baudrate = BAUDRATE, SerialParams *params = nullptr);
 
     int available();
 	char recieveChar();

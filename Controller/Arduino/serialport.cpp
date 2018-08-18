@@ -39,7 +39,7 @@ SerialPort::SerialPort(uint8_t index, uint8_t* footer, uint8_t footerLen, int bu
 	mIndex = index;
 }
 
-void SerialPort::begin(uint baudrate, SerialParams *params)
+void SerialPort::begin(uint32_t baudrate, SerialParams *params)
 {
 #ifdef __PC__
 	switch(mIndex)

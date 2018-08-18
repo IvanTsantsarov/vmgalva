@@ -20,8 +20,14 @@ Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool)
 	mSize = QSize(width, height);
 	mMinDistPool = minDistPool;
 
-	mCranes[(uchar)CraneIndex::Front] = new Crane("Преден манип.", CRANE_FRONT_COLOR, (uchar)CraneIndex::Front, QPointF(50, 0), scene);
-	mCranes[(uchar)CraneIndex::Back] = new Crane("Заден манип.", CRANE_BACK_COLOR, (uchar)CraneIndex::Back, QPointF(200, 0), scene);
+    for( uint8_t i = 0; i < CRANES_COUNT; i ++)
+    {
+        bool isOdd = i % 2;
+        mCranes[i] = new Crane("Преден манип.", isOdd ? CRANE_FRONT_COLOR : CRANE_BACK_COLOR, i, QPointF(50, 0), scene);
+    }
+
+//    mCranes[(uchar)CraneIndex::Front] = new Crane("Преден манип.", CRANE_FRONT_COLOR, (uchar)CraneIndex::Front, QPointF(50, 0), scene);
+//    mCranes[(uchar)CraneIndex::Back] = new Crane("Заден манип.", CRANE_BACK_COLOR, (uchar)CraneIndex::Back, QPointF(200, 0), scene);
 
 	mEth = new EthernetPort();
 	mEth->setup();
