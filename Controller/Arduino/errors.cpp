@@ -18,17 +18,15 @@ const char gErrStrings[(uint8_t)Err::Last][50] PROGMEM = { \
 "Crane jammed in vert move",\
 "Pool disconnected",\
 "Pool jamed",\
-"Horiz laser no device id",\
-"Horiz laser protocol",\
-"Horiz laser buffer length",\
-"Horiz laser wrong device id",\
-"Horiz laser sub error",\
-"Vert laser no data",\
-"Vert laser wrong header",\
-"Vert laser weak signal",\
-"Vert laser strong signal",\
-"Vert laser data is unrelaible",\
-"Vert laser packet checksum wrong"\
+"Laser init",\
+"Laser protocol",\
+"Laser checksum",\
+"Laser data package length",\
+"Laser device id",\
+"Laser weak signal",\
+"Laser strong signal",\
+"Laser is unrelaible",\
+"Laser specific"\
 };
 
 const char gErrStringsBG[(uint8_t)Err::Last][80] PROGMEM = { \
@@ -40,17 +38,15 @@ const char gErrStringsBG[(uint8_t)Err::Last][80] PROGMEM = { \
 "Манипулатора заседна при верт. движение",\
 "Връзката с ваната е прекъсната",\
 "Ваната е заета",\
-"Хориз. лазер няма ID",\
-"Хориз. лазер протокол за комуникация",\
-"Хориз. лазер дължина на буфер",\
-"Хориз. лазер грешно ID",\
-"Хориз. лазер специфична грешка",\
-"Верт. лазер няма данни",\
-"Верт. лазер грешен хедър",\
-"Верт. лазер слаб сигнал",\
-"Верт. лазер силен сигнал",\
-"Верт. лазер съмнителни данни",\
-"Верт. лазер грешна чексума"\
+"Инициализация на лазер",\
+"Протокола на лазер",\
+"Чексумата на лазер",\
+"Дължината на пакета на лазер",\
+"ID на лазер",\
+"Слаб сигнал от лазер",\
+"Силен сигнал от лазер",\
+"Некоректен лазер",\
+"Специфична за модела лазер"\
 };
 
 

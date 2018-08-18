@@ -1,0 +1,39 @@
+#ifndef LASER_H
+#define LASER_H
+
+#include "serialport.h"
+#include "errors.h"
+
+
+class Laser : public SerialPort
+{
+protected:
+    uint8_t mDeviceID = 0;
+
+    uint16_t mDistance = 0; // mm
+
+    Err mError = Err::Ok;
+	uint16_t mSubError = 0;
+
+	bool mIsRunning = false;
+
+public:
+    Laser(uint8_t deviceID, uint8_t index, int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0);
+    Laser(uint8_t deviceID, uint8_t index, uint8_t* footer, uint8_t footerLen, int bufferSize);
+    virtual ~Laser();
+
+    uint16_t distance(){ return mDistance; }
+
+    virtual bool setup() = 0;
+    virtual bool update() = 0;
+    virtual void measure() = 0; // measure one time
+    virtual void start() = 0; // start meaasuring
+    virtual void stop() {} // stop measuring
+	bool isRuning(){ return mIsRunning; } // is measuring started
+
+	Err error(){ return mError; }
+	bool isOk(){ return Err::Ok == mError; }
+	uint16_t subError(){ return mSubError; }
+};
+
+#endif // LASER_H

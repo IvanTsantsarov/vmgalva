@@ -1,19 +1,18 @@
 #include "includes.h"
-#include "laserh.h"
+#include "laserDimetix.h"
 
-LaserH::LaserH(uint8_t deviceID) :
-    SerialPort(LASERH_SERIAL_ID, (uint8_t*)LASERH_FOOTER, LASERH_FOOTER_LEN, LASERH_BYTES_NUM)
+LaserDimetix::LaserDimetix(uint8_t deviceID) :
+    Laser(deviceID, LaserDimetix_SERIAL_ID, (uint8_t*)LaserDimetix_FOOTER, LaserDimetix_FOOTER_LEN, LaserDimetix_BYTES_NUM)
 {
-	mDeviceID = deviceID;
     // init laser
 }
 
-LaserH::~LaserH()
+LaserDimetix::~LaserDimetix()
 {
     stop();
 }
 
-void LaserH::setup()
+bool LaserDimetix::setup()
 {
     SerialParams p;
     p.mDataBits = SerialParams::DataBits::Data7;
@@ -29,19 +28,21 @@ void LaserH::setup()
     #endif
 #endif
 
-   SerialPort::setup( LASERH_BAUDRATE, &p );
+   SerialPort::begin( LaserDimetix_BAUDRATE, &p );
 
    start();
+
+   return true;
 }
 
-bool LaserH::update()
+bool LaserDimetix::update()
 {
     mError = Err::Ok;
     mSubError = 0;
 
 	if( !mDeviceID )
 	{
-		mError = Err::LaserHInit;
+        mError = Err::LaserInit;
 		return false;
 	}
 
@@ -50,20 +51,20 @@ bool LaserH::update()
 
 	if( bufferLen() < 3 )
 	{
-		mError = Err::LaserHLen;
+        mError = Err::LaserLen;
 		return false;
 	}
 
 	if( 'g' != (char)toByte(0) )
 	{
-		 mError = Err::LaserHProtocol;
+         mError = Err::LaserProtocol;
 		 return false;
 	}
 
 
 	if( fromASCII(1) != mDeviceID )
 	{
-		mError = Err::LaserHID;
+        mError = Err::LaserID;
 		return false;
 	}
 
@@ -73,7 +74,7 @@ bool LaserH::update()
 	{
 		if( '+' != (char)toByte(3) )
 		{
-			mError = Err::LaserHProtocol;
+            mError = Err::LaserProtocol;
 			return false;
 		}
 
@@ -89,17 +90,17 @@ bool LaserH::update()
 		// error
 		if( bufferLen() < 6 )
 		{
-			mError = Err::LaserHLen;
+            mError = Err::LaserLen;
 			return false;
 		}
 
 		if( toByte(3) != 'E' )
 		{
-			mError = Err::LaserHProtocol;
+            mError = Err::LaserProtocol;
 			return false;
 		}
 
-		mError = Err::LaserHError;
+        mError = Err::LaserError;
 		mSubError = parseNumber(4, 3);
 		return false;
 	}
@@ -107,23 +108,23 @@ bool LaserH::update()
 	return true;
 }
 
-void LaserH::measure()
+void LaserDimetix::measure()
 {
 	sendCmd("g");
 }
 
-void LaserH::start()
+void LaserDimetix::start()
 {
 	sendCmd("h");
 }
 
-void LaserH::stop()
+void LaserDimetix::stop()
 {
 	sendCmd("c");
 	mIsRunning = false;
 }
 
-String LaserH::errorStringSub()
+String LaserDimetix::errorStringSub()
 {
 	switch(mSubError)
 	{
@@ -160,17 +161,17 @@ String LaserH::errorStringSub()
 }
 
 
-void LaserH::sendCmd(const String& str, const String& param)
+void LaserDimetix::sendCmd(const String& str, const String& param)
 {
-	String cmd = String("s") + mDeviceID + (param.length() ? String("+") + param : "") + str + LASERH_FOOTER;
+    String cmd = String("s") + mDeviceID + (param.length() ? String("+") + param : "") + str + LaserDimetix_FOOTER;
 	print(cmd);
 }
 
-uint32_t LaserH::parseNumber(int byteIndex, int len)
+uint32_t LaserDimetix::parseNumber(int byteIndex, int len)
 {
 	if( (byteIndex + len) > bufferLen())
 	{
-		mError = Err::LaserHLen;
+        mError = Err::LaserLen;
 		return 0;
 	}
 

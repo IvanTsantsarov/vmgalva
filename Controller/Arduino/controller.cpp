@@ -8,8 +8,8 @@
 #include "logger.h"
 #include "etherport.h"
 #include "crane.h"
-#include "laserv.h"
-#include "laserh.h"
+#include "laserLidar.h"
+#include "laserDimetix.h"
 
 extern "C" char *sbrk(int i); // black magic
 
@@ -25,7 +25,7 @@ Controller::Controller()
 
 void Controller::setup()
 {
-    gLog.setup();
+    gLog.begin();
 	gLog.info("==========================");
     gLog.info(String(NAME) + " " + String(VERSION_MAJOR) + "." + String(VERSION_MINOR));
 	gLog.info("==========================");

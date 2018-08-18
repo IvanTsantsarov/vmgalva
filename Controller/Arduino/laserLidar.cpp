@@ -1,37 +1,37 @@
-#include "laserv.h"
+#include "laserLidar.h"
 
 
-uint8_t LaserV::mHeader[LASERV_HEADER_LEN] = {0x59, 0x59};
+uint8_t LaserLidar::mHeader[LaserLidar_HEADER_LEN] = {0x59, 0x59};
 
 
-LaserV::LaserV()
-	: SerialPort(LASERV_SERIAL_ID, LASERV_BYTES_NUM, mHeader, LASERV_HEADER_LEN)
+LaserLidar::LaserLidar()
+    : Laser(0, LaserLidar_SERIAL_ID, LaserLidar_BYTES_NUM, mHeader, LaserLidar_HEADER_LEN)
 {
 
 }
 
-bool LaserV::update()
+bool LaserLidar::update()
 {
 	if( !SerialPort::update())
 		return false;
 
 	if( (toByte(0) != toByte(1)) && (toByte(1) != 0x59) )
 	{
-		mErr = Err::LaserVHeader;
+        mError = Err::LaserProtocol;
 		return false;
 	}
 
 
 	// calculate checksum
 	uint16_t checkSum = 0;
-	for( int i = 0; i < (LASERV_BYTES_NUM-1); i ++ )
+    for( int i = 0; i < (LaserLidar_BYTES_NUM-1); i ++ )
 		checkSum += (uint16_t)toByte(i);
 
 	// get lower byte
 	checkSum = checkSum & 0x00FF;
 	if( toByte(8) != checkSum )
 	{
-		mErr = Err::LaserVChecksum;
+        mError = Err::LaserChecksum;
 		return false;
 	}
 
@@ -44,13 +44,13 @@ bool LaserV::update()
 	if( mStrength < 10 )
 	{
 		// signal too weak
-		mErr = Err::LaserVSignalL;
+        mError = Err::LaserSignalL;
 		return false;
 	}
 
 	if( mStrength > 1800 )
 	{
-		mErr = Err::LaserVSignalH;
+        mError = Err::LaserSignalH;
 		return false;
 	}
 
@@ -58,12 +58,12 @@ bool LaserV::update()
 	mReliab = toByte(6);
 	if( mReliab < 7 )
 	{
-		mErr = Err::LaserVUnreliab;
+        mError = Err::LaserUnreliab;
 		return false;
 	}
 
 
-	mErr = Err::Ok;
+    mError = Err::Ok;
 	return true;
 }
 

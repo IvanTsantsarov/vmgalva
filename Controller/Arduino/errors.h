@@ -12,20 +12,15 @@ enum struct Err
 	PoolDisconected, // argument is pool index
 	PoolJamed, // argument is pool index
 
-
-	LaserHInit, // no device id
-	LaserHProtocol, // error in dimetix laser protocol
-	LaserHLen, // error in data package length
-	LaserHID, // wrong device id
-	LaserHError, // error in dimetix laser (see subcode)
-
-
-	LaserVData, // horisontal laser, missing data
-	LaserVHeader, // wrong header
-	LaserVSignalL, // signal strength is too low
-	LaserVSignalH, // signal strength is too high
-	LaserVUnreliab, // data measured is unrelaible
-	LaserVChecksum, // horizontal laser checksum wrong
+    LaserInit, // laser error initialisation
+    LaserProtocol, // error in laser protocol
+    LaserChecksum, // laser checksum of the package wrong
+    LaserLen, // error in data package length
+    LaserID, // wrong device id
+    LaserSignalL, // laser signal too low
+    LaserSignalH, // laser signal too hight
+    LaserUnreliab, // laser signal unrelaible
+    LaserError, // error in specific laser (see subcode)
 
 	Last // save count of errors
 };

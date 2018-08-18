@@ -4,8 +4,7 @@
 #include "etherport.h"
 #include "defines.h"
 
-class LaserH;
-class LaserV;
+class Laser;
 
 class Crane
 {
@@ -43,8 +42,8 @@ class Crane
     uint8_t mIndex;
 	Dim mH, mV;
 
-	LaserV* mLaserV = nullptr;
-	LaserH* mLaserH = nullptr;
+    Laser* mLaserV = nullptr;
+    Laser* mLaserH = nullptr;
 
     EtherPort* mEther = nullptr;
 
@@ -79,8 +78,8 @@ public:
 
     void update(bool isSimulation, float simSpeed = 0.0f);
 
-    LaserV* laserV(){ return mLaserV; }
-	LaserH* laserH(){ return mLaserH; }
+    Laser* laserV(){ return mLaserV; }
+    Laser* laserH(){ return mLaserH; }
 };
 
 #endif // CRANE_H

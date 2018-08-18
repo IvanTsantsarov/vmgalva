@@ -1,6 +1,6 @@
 #include "crane.h"
-#include "laserh.h"
-#include "laserv.h"
+#include "laserDimetix.h"
+#include "laserLidar.h"
 #include "logger.h"
 //////////////////////////////////////////////////////////////////////////////////////////
 /// Crane::Dim
@@ -85,8 +85,8 @@ void Crane::Dim::simulate(float speed)
 Crane::Crane(EtherPort* ether, uint8_t index, float h, float v) :
     mIndex(index), mH(h), mV(v)
 {
-    mLaserV = new LaserV;
-    mLaserH = new LaserH(1);
+    mLaserV = new LaserLidar;
+    mLaserH = new LaserDimetix(1);
     mEther = ether;
 }
 
@@ -112,8 +112,7 @@ void Crane::update(bool isSimulation, float simSpeed)
 		if( !mLaserH->isOk())
         {
             mEther->sendError(mLaserH->error(), mIndex, mLaserH->subError() );
-            String err = String("Crane ") + String(mIndex) + " Horiz laser:" + String(errString(mLaserH->error())) + ":" + String(mLaserH->errorStringSub());
-            gLog.error( err );
+            gLog.error( String("LaserH: ") + String(static_cast<uint16_t>(mLaserH->error())) );
         }
 	}
 

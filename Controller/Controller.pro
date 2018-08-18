@@ -17,11 +17,12 @@ SOURCES += main.cpp \
     Arduino/defines.cpp \
     Arduino/etherport.cpp \
     Arduino/plcpc.cpp \
-    Arduino/laserv.cpp \
     Arduino/logger.cpp \
     Arduino/serialport.cpp \
     Arduino/errors.cpp \
-    Arduino/laserh.cpp
+    Arduino/laserDimetix.cpp \
+    Arduino/laserLidar.cpp \
+    Arduino/laser.cpp
 
 # The following define makes your compiler emit warnings if you use
 # any feature of Qt which as been marked deprecated (the exact warnings
@@ -49,9 +50,10 @@ HEADERS += \
     Arduino/plcpc.h \
     Arduino/scom.h \
     Arduino/logger.h \
-    Arduino/laserv.h \
     Arduino/errors.h \
-    Arduino/laserh.h
+    Arduino/laserDimetix.h \
+    Arduino/laserLidar.h \
+    Arduino/laser.h
 
 DISTFILES += \
     Arduino/trash.txt
