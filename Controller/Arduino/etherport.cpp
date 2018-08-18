@@ -15,10 +15,11 @@ bool EtherPort::setup(bool isServer)
     gLog.info( String(isServer ? "Server listening on:" : "Client connecting to:") + ip[0] + "." + ip[1] + "." + ip[2] + "." + ip[3] + "@" + ETH_PORT );
     Ethernet.begin( CON_MAC, ip, ETH_DNS, ETH_GW, ETH_MASK );
 
-    if( !isServer )
-		return mClient.connect(SRV_IP, ETH_PORT);
+    if( isServer )
+        mServer.begin();
+    else
+        return mClient.connect(SRV_IP, ETH_PORT);
 
-	mServer.begin();
 	return true;
 }
 
