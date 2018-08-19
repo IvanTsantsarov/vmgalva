@@ -117,6 +117,8 @@ class MainWindow : public QMainWindow
     QCheckBox* mCheckConnectLocal = nullptr;
 #endif
 
+    QLabel* mLabelStatus = nullptr;
+
 protected:
 	bool event(QEvent *e);
 

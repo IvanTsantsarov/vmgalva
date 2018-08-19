@@ -186,6 +186,10 @@ MainWindow::MainWindow(QWidget *parent) :
 
 
     /////////////////////// Add items to status bar
+
+    mLabelStatus = new QLabel;
+    statusBar()->addPermanentWidget(mLabelStatus);
+
 #ifdef QT_DEBUG
     // available only in debug
     // connect to local controller (emulated) on this pc
@@ -234,8 +238,6 @@ MainWindow::MainWindow(QWidget *parent) :
 	QObject::connect(QApplication::instance(), SIGNAL(commitDataRequest(QSessionManager&)), this, SLOT(onShutdown(QSessionManager&)));
 
 
-    // dissable control panel connected
-    ui->tabWidget->setEnabled(false);
 	onUpdateSerialSetup();
 
 	ui->tabWidget->setMaximumHeight(APPLICATION_TAB_HEIGHT);
@@ -582,20 +584,30 @@ void MainWindow::onUpdate()
 
 void MainWindow::onUpdateSerialSetup()
 {
-	if( mLine->eth()->isOK() )
+    bool isConnected = mLine->eth()->isOK();
+    // dissable control panel connected
+    ui->tabWidget->setEnabled(isConnected);
+    ui->viewScene->setEnabled(isConnected);
+
+    if( isConnected )
 	{
 		if( !mIsConnected )
 		{
 			onConnected();
 			mIsConnected = true;
-		}
+            mLabelStatus->setText("Свързан с контролера!");
+        }else
+            mLabelStatus->setText("");
 	}else
 	{
 		if( mIsConnected )
 		{
 			onDisconnected();
 			mIsConnected = false;
-		}
+            mLabelStatus->setText("Прекъсната връзка!");
+        }else
+            mLabelStatus->setText("Свързване с контролера...");
+
 	}
 }
 
