@@ -1,4 +1,4 @@
-QT += core serialport
+QT += core serialport network
 
 QT -= gui
 

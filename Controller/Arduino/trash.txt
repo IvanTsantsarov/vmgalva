@@ -251,3 +251,16 @@ String LaserH::errorStringSub()
 
         return "";
 }
+
+
+uint8_t b[] = { 1, 0, 161, 77, 29, 80, 0x0d, 0x0a };
+int i = 0;
+
+// while(available() )
+while(mHeader || ( mFooter && available()))
+{
+    char ch;
+    if( mHeader )
+        char ch = b[i++];// recieveChar();
+    else
+        ch = recieveChar();

@@ -62,7 +62,11 @@ bool SCom::update()
         }
 
 
-        if( mHeader || (mFooter && !mFooterIndex) )
+        // 3 types of protocols supported:
+        // 1. With header
+        // 2. with footer
+        // 3. With max lengts (no header or footer)
+        if( mHeader || (mFooter && !mFooterIndex) || (!mHeader && !mFooter) )
         {
             mBuffer[mBufferIndex++] = ch;
             if( mBufferIndex >= mBufferSize )

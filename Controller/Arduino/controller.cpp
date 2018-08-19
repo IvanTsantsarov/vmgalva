@@ -104,16 +104,18 @@ void Controller::commandReady()
 
 void Controller::update()
 {
-	for( unsigned char i = 0; i < CRANES_COUNT; i ++)
-	{
-        mCrane[i]->update(mIsSim, mSimSpeed);
-	}
-
+    // update ethernet first
     if( mEther->isServer() ? mEther->hasClient() : mEther->client().available() )
 	{
 		if( mEther->update() )
 			commandReady();
 	}
+
+    // update cranes
+    for( unsigned char i = 0; i < CRANES_COUNT; i ++)
+    {
+        mCrane[i]->update(mIsSim, mSimSpeed);
+    }
 
 	if( !mIsHello )
 		return;

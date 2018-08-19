@@ -400,8 +400,11 @@ public:
     uint8_t operator []( int index){ return mAddr[index]; }
 };
 
+
 class EthernetClass
 {
+    friend class EthernetServer;
+
     IPAddress mIP;
 public:
 	EthernetClass(){}
@@ -412,27 +415,41 @@ public:
 
 extern EthernetClass Ethernet;
 
+class QTcpSocket;
 class EthernetClient
 {
+    QTcpSocket* mSocket = nullptr;
+    void clear();
 public:
 	EthernetClient(){}
-	bool connect(IPAddress ip, uint16_t port){ return false; }
-	uint8_t read(){ return 0; }
+    EthernetClient(QTcpSocket* socket){mSocket = socket;}
+    ~EthernetClient();
+
+    bool connect(IPAddress ip, uint16_t port);
+    uint8_t read();
 	void write(char* data, int count){ }
-	bool available(){ return false; }
+    bool available();
 	void flush(){}
 	bool connected(){ return false;}
-	operator bool(){ return false; }
+    operator bool();
 	void stop(){}
 };
 
-class EthernetServer
+class QTcpServer;
+class EthernetServer : public QObject
 {
+    Q_OBJECT
+
+    QTcpServer* mServer = nullptr;
 	EthernetClient mClient;
+    uint16_t mPort;
 public:
-	EthernetServer(uint16_t port) {}
-	EthernetClient available(){ return mClient;}
-	void begin(){ }
+    EthernetServer(uint16_t port) {mPort = port;}
+    ~EthernetServer();
+    EthernetClient available();
+    void begin();
+protected slots:
+    void onConnection();
 };
 
 #endif // #ifdef SIMULATOR

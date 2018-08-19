@@ -405,10 +405,11 @@ bool SoftwareSerial::operator !()
     return false;
 }
 
-
 ////////////////////////////////////////////////////////////////////////////////
 /// Ethernet emulator Controllino Mega 2560
 ////////////////////////////////////////////////////////////////////////////////
+#include <QTcpServer>
+#include <QTcpSocket>
 
 EthernetClass Ethernet;
 
@@ -420,10 +421,102 @@ String IPAddress::toString()
 void EthernetClass::begin(uint8_t *mac, const IPAddress &ip, const IPAddress &dns, const IPAddress &gw, const IPAddress &mask)
 {
     mIP = ip;
+
 }
 
+void EthernetClient::clear()
+{
+//    if( mSocket)
+//    {
+//        mSocket->disconnectFromHost();
+//        mSocket->deleteLater();
+//        mSocket = nullptr;
+//    }
+}
 
+EthernetClient::~EthernetClient()
+{
+    clear();
+}
+
+bool EthernetClient::connect(IPAddress ip, uint16_t port)
+{
+    clear();
+
+    QHostAddress addr(ip.toString().toQString());
+    mSocket->connectToHost(addr, port);
+
+    qDebug() << "EthernetClient connecting to" << addr.toString() << "@" << port << "...";
+
+    bool result = mSocket->waitForConnected(5000);
+
+    if( result )
+        qDebug() << "EthernetClient connected!";
+    else
+        qDebug() << "EthernetClient connection timeout!";
+
+    return result;
+}
+
+uint8_t EthernetClient::read()
+{
+    uint8_t b = 0;
+    mSocket->read((char*)&b, 1);
+    return b;
+}
+
+bool EthernetClient::available()
+{
+    if( !mSocket || !mSocket->isOpen())
+        return false;
+
+    return mSocket->bytesAvailable() > 0;
+}
+
+EthernetClient::operator bool()
+{
+    return mSocket && mSocket->isOpen();
+}
+
+EthernetClient EthernetServer::available()
+{
+    return mClient;
+}
+
+void EthernetServer::begin()
+{
+    mServer = new QTcpServer;
+    QHostAddress addr(Ethernet.mIP.toString().toQString());
+
+    connect(mServer, SIGNAL(newConnection()), this, SLOT(onConnection()));
+
+    if( !mServer->listen(addr, mPort))
+        qDebug() << "Server.begin error listen!";
+    else
+        qDebug() << "Server.listening on " << addr.toString() << "@" << mPort << "...";
+}
+
+void EthernetServer::onConnection()
+{
+    qDebug() << "Server client connected!";
+    mClient = EthernetClient(mServer->nextPendingConnection());
+}
+
+EthernetServer::~EthernetServer()
+{
+    if( mServer)
+        mServer->deleteLater();
+    mServer = nullptr;
+}
 #endif // SIMULATOR
+
+
+
+
+
+
+
+
 
 
 

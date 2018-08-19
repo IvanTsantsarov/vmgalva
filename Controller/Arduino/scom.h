@@ -43,11 +43,10 @@ public:
 	int count(){ return mBufferSize; }
     virtual ~SCom();
 
-
+    // two types of contructors per different types of protocols:
+    // with a header or with a footer
     SCom(int bufferSize, uint8_t* header = nullptr, int len = 0 );
-
     SCom(uint8_t* footer, uint8_t footerLen, int bufferSize );
-
 
 	void setByte(int index, uint8_t b) { mBuffer[index] = b;	}
     void setShort(uint16_t v, int index){ setValue<uint16_t>(v, index); }
