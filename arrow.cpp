@@ -10,8 +10,8 @@ Arrow::Arrow(QGraphicsScene* scene, bool isHorizontal, const QPen& pen, int alli
 
 {
 	mIsH = isHorizontal;
-	mLine = scene->addLine(0, 0, 0, 0, pen);
-	mText = new Label(scene, scene->font());
+    mLine = scene->addLine(0, 0, 0, 0, pen);
+    mText = new Label(scene, scene->font());
 	mText->setPenBack(pen);
 	mText->setBrushText(pen.color());
 	mText->setPenText(Qt::NoPen);

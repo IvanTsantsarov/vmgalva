@@ -5,24 +5,24 @@
    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
    xmlns:svg="http://www.w3.org/2000/svg"
    xmlns="http://www.w3.org/2000/svg"
-   id="svg3757"
+   width="500"
+   height="500"
+   viewBox="0 0 500 500"
    version="1.1"
-   viewBox="0 0 50 50"
-   height="50"
-   width="50">
+   id="svg3757">
   <defs
      id="defs3751">
     <marker
-       style="overflow:visible"
-       id="DotL"
-       refX="0"
+       orient="auto"
        refY="0"
-       orient="auto">
+       refX="0"
+       id="DotL"
+       style="overflow:visible">
       <path
-         transform="matrix(0.8,0,0,0.8,5.92,0.8)"
-         style="fill:#000000;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:1.00000003pt;stroke-opacity:1"
+         id="path937"
          d="m -2.5,-1 c 0,2.76 -2.24,5 -5,5 -2.76,0 -5,-2.24 -5,-5 0,-2.76 2.24,-5 5,-5 2.76,0 5,2.24 5,5 z"
-         id="path937" />
+         style="fill:#000000;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:1.00000003pt;stroke-opacity:1"
+         transform="matrix(0.8,0,0,0.8,5.92,0.8)" />
     </marker>
   </defs>
   <metadata
@@ -38,7 +38,7 @@
     </rdf:RDF>
   </metadata>
   <path
-     style="opacity:1;fill:#e6e6e6;stroke:#000000;stroke-width:0.44679868;stroke-opacity:0.36627909"
+     d="M 366.83791,448.65152 137.0337,448.60052 22.169904,249.56199 137.11042,50.568002 l 229.8042,0.0472 114.86377,199.038378 z"
      id="path4796"
-     d="M 36.341879,44.937677 13.361458,44.932577 1.875078,25.028724 13.36913,5.1293251 36.34955,5.1340451 47.835927,25.037883 Z" />
+     style="opacity:1;fill:#e6e6e6;stroke:#000000;stroke-width:4.46798706;stroke-opacity:0.36627909" />
 </svg>

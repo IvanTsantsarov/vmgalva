@@ -38,6 +38,7 @@ public:
 		uchar mPoolMin = 0, mPoolMax = 0;
 	};
 
+
 private:
 	Params mParams;
 
@@ -98,6 +99,8 @@ private:
 	QColor mColor;
 
 	Task mCurrentTask;
+
+    QString formatDistance(float dist);
 public:
 
 	Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene);

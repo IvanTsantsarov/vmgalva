@@ -10,16 +10,16 @@
 #include "Controller/Arduino/defines.h"
 
 
-#define VISUAL_PEN_PATH QPen(QColor(200, 50, 50, 50), 5, Qt::DotLine, Qt::RoundCap )
+#define VISUAL_PEN_PATH QPen(QColor(200, 50, 50, 50), 50, Qt::DotLine, Qt::RoundCap )
 
 
-#define VISUAL_PROGRESS_RADIUS 10
-#define VISUAL_PROGRESS_PEN QPen( QColor(50, 50, 200, 100), 1)
+#define VISUAL_PROGRESS_RADIUS 100
+#define VISUAL_PROGRESS_PEN QPen( QColor(50, 50, 200, 100), 10)
 #define VISUAL_PROGRESS_BRUSH QColor(50, 50, 200, 50)
 
-#define VISUAL_ARROW_PEN QColor(150, 100, 150, 100)
+#define VISUAL_ARROW_PEN QPen( QColor(150, 100, 150, 100), 15)
 
-#define VISUAL_PEN_STATUS QPen( QColor(100, 100, 100, 100), 1)
+#define VISUAL_PEN_STATUS QPen( QColor(100, 100, 100, 100), 10)
 #define VISUAL_BRUSH_STATUS QColor(191, 142, 36, 200)
 #define VISUAL_BRUSH_STATUS_BACK QColor(255, 255, 255, 200)
 
@@ -209,21 +209,23 @@ void Crane::updateVisuals()
 	mVisualProgress->setPos( QPointF(mCraneHook->pos().x() + mCraneHook->rect().width() * 0.5f, mCraneHook->pos().y() + len() - VISUAL_PROGRESS_RADIUS*6) );
 
 	if( mVisualArrowH )
-	{
-		QString posStr = QString("%1").arg((int)pos().x());
-		if( (uchar)CraneIndex::Front == index() )
-			mVisualArrowH->update( QPoint(0, 10), pos().x() - rect().width() * 0.5f, posStr );
+    {
+
+        QString posStr = formatDistance( pos().x() );
+
+        if( (uchar)CraneIndex::Front == index() )
+            mVisualArrowH->update( QPoint(0, 100), pos().x() - rect().width() * 0.6f, posStr );
 		else
-			mVisualArrowH->update( QPoint(pos().x() + rect().width()*0.5f, 10), mParams.mArea.right() - pos().x() - rect().width() * 0.5f, posStr);
+            mVisualArrowH->update( QPoint(pos().x() + rect().width()*0.6f, 100), mParams.mArea.right() - pos().x() - rect().width() * 0.5f, posStr);
 	}
 
 	if( mVisualArrowV )
 	{
-		mVisualArrowV->update( QPointF(pos().x(), 20), pos().y() + rect().height() - 65, QString("%1").arg((int)pos().y()) );
+        mVisualArrowV->update( QPointF(pos().x(), 200), pos().y() + rect().height() - 680, formatDistance(pos().y()) );
 	}
 
 	mNameText->setRotation(90);
-	mNameText->setPos(mCrane->pos() + QPointF(10, 20));
+    mNameText->setPos(mCrane->pos() + QPointF(100, 200));
 }
 
 
@@ -441,7 +443,24 @@ void Crane::taskNew(Task::Type t, Pool* p, uint msec1, uint msec2)
 
 	// start
 	if( 1 == mTasks.count() )
-		mTasksIt = mTasks.begin();
+        mTasksIt = mTasks.begin();
+}
+
+QString Crane::formatDistance(float dist)
+{
+    float p;
+    QString add;
+    if( dist < 1000.0f )
+    {
+        p = dist * 0.1f ;
+        add = "см";
+    }else
+    {
+        p = dist * 0.001f;
+        add = "м";
+    }
+
+    return QString("%1 %2").arg(p, 0, 'g', 2, '0').arg(add);
 }
 
 Task::Status Crane::taskNext()

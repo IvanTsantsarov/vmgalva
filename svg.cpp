@@ -14,6 +14,7 @@ Svg::Svg(QString fileName, QGraphicsScene* scene, float z)
     QScopedPointer<QGraphicsSvgItem> svgItem(new QGraphicsSvgItem(fileName));
     Q_ASSERT(svgItem->renderer()->isValid());
     mSvgItem = svgItem.take();
+    // mSvgItem->setScale(10.0);
     scene->addItem(mSvgItem);
     gMainWindow->registerElementScene(this);
 

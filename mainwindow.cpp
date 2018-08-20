@@ -62,20 +62,23 @@ MainWindow::MainWindow(QWidget *parent) :
 	QMainWindow(parent),
 	ui(new Ui::MainWindow)
 {
+
 	int id = QFontDatabase::addApplicationFont(":/res/font.ttf");
 	QString family = QFontDatabase::applicationFontFamilies(id).at(0);
 	QFont font(family);
     font.setLetterSpacing(QFont::PercentageSpacing, 108.0);
-	font.setStretch(80);
+    font.setStretch(80);
 
 	// ui->viewScene->setFont(font);
 
-	QApplication::setFont(font);
-	font.setPixelSize(12);
 
-	ui->setupUi(this);
+	QApplication::setFont(font);
+    ui->setupUi(this);
 	gMainWindow = this;
-	ui->viewScene->setFont(font);
+
+    font.setPixelSize(120);
+    ui->viewScene->setFont(font);
+    mScene.setFont(font);
 
 	// set font
 
@@ -103,7 +106,8 @@ MainWindow::MainWindow(QWidget *parent) :
 
 	// setup scene
 	ui->viewScene->setScene(&mScene);
-	ui->viewScene->scale(SCENE_SCALE_FIT_H, SCENE_SCALE_FIT_H);
+
+    ui->viewScene->scale(SCENE_SCALE_FIT_H, SCENE_SCALE_FIT_H);
 	ui->viewScene->setAlignment(Qt::AlignLeft | Qt::AlignTop);
 	mScene.setSceneRect(0, 0, w, h);
 	mBackground = mScene.addRect(0, 0, w, h);
@@ -187,7 +191,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
 
 	// init message label
-	font.setPixelSize(30);
+    font.setPixelSize(300);
 	mMessageLabel = new Label(&mScene, font);
 	mMessageLabel->enableShadow(true);
 	mMessageLabel->setMaxWidth(400);
@@ -711,9 +715,9 @@ void MainWindow::on_radioZoomH_toggled(bool checked)
 	if( !checked)
 		return;
 
-	ui->sliderZoom->setEnabled(false);
+    ui->sliderZoom->setEnabled(false);
 	ui->viewScene->resetTransform();
-	ui->viewScene->scale(SCENE_SCALE_FIT_H, SCENE_SCALE_FIT_H);
+    ui->viewScene->scale(SCENE_SCALE_FIT_H, SCENE_SCALE_FIT_H);
 }
 
 void MainWindow::on_readioZoomW_toggled(bool checked)
@@ -723,7 +727,7 @@ void MainWindow::on_readioZoomW_toggled(bool checked)
 
 	ui->sliderZoom->setEnabled(false);
 	ui->viewScene->resetTransform();
-	ui->viewScene->scale(SCENE_SCALE_FIT_W, SCENE_SCALE_FIT_W);
+    ui->viewScene->scale(SCENE_SCALE_FIT_W, SCENE_SCALE_FIT_W);
 }
 
 void MainWindow::on_radioZoomBoth_toggled(bool checked)
@@ -733,7 +737,7 @@ void MainWindow::on_radioZoomBoth_toggled(bool checked)
 
 	ui->sliderZoom->setEnabled(false);
 	ui->viewScene->resetTransform();
-	ui->viewScene->scale(SCENE_SCALE_FIT_W, SCENE_SCALE_FIT_H);
+    ui->viewScene->scale(SCENE_SCALE_FIT_W, SCENE_SCALE_FIT_H);
 }
 
 void MainWindow::on_radioZoomFree_toggled(bool checked)
@@ -744,14 +748,14 @@ void MainWindow::on_radioZoomFree_toggled(bool checked)
 	ui->sliderZoom->setEnabled(true);
 	ui->viewScene->resetTransform();
 	float s = SCENE_SCALE_FIT_W + (float)ui->sliderZoom->value() / ui->sliderZoom->maximum() * (SCENE_SCALE_FIT_H - SCENE_SCALE_FIT_W);
-	ui->viewScene->scale(s, s);
+    ui->viewScene->scale(s, s);
 }
 
 void MainWindow::on_sliderZoom_sliderMoved(int position)
 {
 	ui->viewScene->resetTransform();
 	float s = SCENE_SCALE_FIT_W + (float)position / ui->sliderZoom->maximum() * (SCENE_SCALE_FIT_H - SCENE_SCALE_FIT_W);
-	ui->viewScene->scale(s, s);
+    ui->viewScene->scale(s, s);
 }
 
 void MainWindow::on_checkBoxControlSim_toggled(bool checked)
