@@ -465,6 +465,17 @@ uint8_t EthernetClient::read()
     return b;
 }
 
+void EthernetClient::write(char *data, int count)
+{
+    if( !mSocket || !mSocket->isOpen())
+    {
+        qDebug() << "Error EthernetClient: Not connected and trying to send data!";
+        return;
+    }
+
+    mSocket->write(data, count);
+}
+
 bool EthernetClient::available()
 {
     if( !mSocket || !mSocket->isOpen())

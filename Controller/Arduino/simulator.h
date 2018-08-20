@@ -427,7 +427,7 @@ public:
 
     bool connect(IPAddress ip, uint16_t port);
     uint8_t read();
-	void write(char* data, int count){ }
+    void write(char* data, int count);
     bool available();
 	void flush(){}
 	bool connected(){ return false;}

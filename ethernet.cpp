@@ -91,7 +91,7 @@ bool EthernetPort::connectToController(bool isConnectLocal)
         qDebug() << QString("Conected to controller %1!").arg(addr);
 		sendHello();
 
-        if( mSocket->waitForReadyRead(1000) )
+        if( mSocket->waitForReadyRead(500) )
 		{
 			update();
 			mIsOK = isHello();
