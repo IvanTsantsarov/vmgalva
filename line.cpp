@@ -253,12 +253,12 @@ void Line::commandReady()
 		break;
 
 		case Cmd::CraneH:
-			c->setVisualX( mEth->toFloat() );
+            c->setVisualX( mEth->toFloat() );
 			gLog.ensureVisible(ci);
 		break;
 
 		case Cmd::CraneV:
-			c->setVisualY( mEth->toFloat() );
+            c->setVisualY( mEth->toFloat() );
 			gLog.ensureVisible(ci);
 		break;
 

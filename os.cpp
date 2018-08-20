@@ -15,7 +15,7 @@ OS::OS()
 
 void OS::init()
 {
-	QSettings s(SETTINGS_LINE_PATH);
+    LineSettings(s);
 	// super user password for executing linux commands
 	QString pass = s.value("su/pass").toString();
 	if( pass.isEmpty() )

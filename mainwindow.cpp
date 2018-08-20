@@ -3,6 +3,7 @@
 #include <QShortcut>
 #include <QGraphicsSimpleTextItem>
 #include <QFontDatabase>
+#include <QDir>
 
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
@@ -46,8 +47,8 @@ MainWindow* gMainWindow = nullptr;
 
 
 //1366x768
-#define SCENE_SCALE_FIT_W 0.48
-#define SCENE_SCALE_FIT_H 1.25
+#define SCENE_SCALE_FIT_W 0.048
+#define SCENE_SCALE_FIT_H 0.125
 
 #define MESSAGE_TIMEOUT_PER_CHAR 50
 #define MESSAGE_FADEOUT 400
@@ -55,6 +56,7 @@ MainWindow* gMainWindow = nullptr;
 #define COLOR_INFO QColor(37, 174, 136)
 #define COLOR_ERROR QColor(215, 90, 74)
 #define COLOR_WARNING QColor(239, 206, 74)
+
 
 MainWindow::MainWindow(QWidget *parent) :
 	QMainWindow(parent),
@@ -83,12 +85,19 @@ MainWindow::MainWindow(QWidget *parent) :
 	setMinimumSize( QSize(WINDOW_SIZE_X, WINDOW_SIZE_Y) );
 	setMaximumSize( QSize(WINDOW_SIZE_X, WINDOW_SIZE_Y) );
 
-	QSettings s(SETTINGS_LINE_PATH);
+    gOS.init();
+
+    // show error message
+    if( !QFile::exists(SETTINGS_LINE_PATH))
+    {
+        QString msg = QString("Конфигурационният файл не съществува! (%1/%2)").arg(QDir::currentPath()).arg(SETTINGS_LINE_PATH);
+        QMessageBox::critical(this, "Грешка!", msg);
+    }
+
+
+    LineSettings(s);
     double w = s.value("line/length").toInt();
     double h = s.value("line/height").toInt();
-
-	gOS.init();
-
 	mPinConfig = s.value("pin/config").toString();
 	mPinControl = s.value("pin/control").toString();
 
@@ -246,6 +255,7 @@ MainWindow::MainWindow(QWidget *parent) :
 #ifndef QT_DEBUG
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 #endif
+
 }
 
 void MainWindow::onConnected()
@@ -753,7 +763,7 @@ void MainWindow::on_checkBoxControlSim_toggled(bool checked)
 
 void MainWindow::on_sliderControlSimSpeed_valueChanged(int value)
 {
-	float k = (float)value / ((float)ui->sliderControlSimSpeed->maximum() * 0.2f);
+    float k = 0.1f * (float)value / ((float)ui->sliderControlSimSpeed->maximum());
 	mLine->simSetSpeed(k);
 	setStatus( QString("Simulation speed:%1").arg(k, 1, 'g', 2) );
 }

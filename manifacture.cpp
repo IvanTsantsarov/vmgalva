@@ -26,7 +26,7 @@ bool Manifacture::save()
 	if( 1 > mSteps.count() )
 		return false;
 
-	QSettings s(SETTINGS_MANIF_PATH, mName);
+    ManifSettings(s, mName);
 	s.setValue("count", mSteps.count());
 
 	for( uint i = 0; i < (uint)mSteps.count(); i ++ )
@@ -72,7 +72,7 @@ bool Manifacture::load(const QString& name)
 {
 	mName = name;
 
-	QSettings s(SETTINGS_MANIF_PATH, name);
+    ManifSettings(s, name);
 	uint count = s.value("count").toInt();
 	if( !count)
 		return false;

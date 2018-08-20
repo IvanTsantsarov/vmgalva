@@ -78,8 +78,7 @@ bool LaserDimetix::update()
 			return false;
 		}
 
-
-        mDistance = static_cast<uint16_t>(parseNumber(4, 8) / 10); // because laser returns in 1/10 mm
+        mDistance = static_cast<float>(parseNumber(4, 8) * 0.1); // because laser returns in 1/10 mm
 		mIsRunning = true;
 		return true;
 	}

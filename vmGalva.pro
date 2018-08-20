@@ -8,7 +8,7 @@ QT       += core gui svg network serialport
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
-TARGET = vmGalva
+TARGET = vmgalva
 TEMPLATE = app
 CONFIG += warn_on
 

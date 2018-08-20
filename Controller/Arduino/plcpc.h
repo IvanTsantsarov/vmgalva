@@ -35,7 +35,7 @@ public:
 	inline Cmd cmd(){ return (Cmd) toByte(0); }
 	inline int index(){ return (int) toByte(1); }
 	inline Err error(){ return(Err) toByte(2);}
-	inline const char* errorStr(bool isBg = true){ return errorStr(isBg);}
+    inline const char* errorStr(bool isBg = true){ return "TODO: Call error string function here";}
 	inline uint8_t errorSub(){ return toByte(3);}
 
 	void sendCmd(Cmd cmd, uint8_t index = 0);

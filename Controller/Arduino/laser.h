@@ -10,7 +10,7 @@ class Laser : public SerialPort
 protected:
     uint8_t mDeviceID = 0;
 
-    uint16_t mDistance = 0; // mm
+    FLOAT mDistance = 0; // mm
 
     Err mError = Err::Ok;
 	uint16_t mSubError = 0;
@@ -22,7 +22,7 @@ public:
     Laser(uint8_t deviceID, uint8_t index, uint8_t* footer, uint8_t footerLen, int bufferSize);
     virtual ~Laser();
 
-    uint16_t distance(){ return mDistance; }
+    FLOAT distance(){ return mDistance; }
 
     virtual bool setup() = 0;
     virtual bool update() = 0;

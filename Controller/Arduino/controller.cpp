@@ -124,13 +124,15 @@ void Controller::update()
 	{
 		for( unsigned char i = 0; i < CRANES_COUNT; i ++)
 		{
-			if( mCrane[i]->isMovingH() )
-				mEther->sendFloat(Cmd::CraneH, mCrane[i]->h(), i);
+            // send always position of the crane
 
-			if( mCrane[i]->isMovingV() )
-				mEther->sendFloat(Cmd::CraneV, mCrane[i]->v(), i);
+            //if( mCrane[i]->isMovingH() )
+                mEther->sendFloat(Cmd::CraneH, mCrane[i]->h(), i); // send mm
 
-            if( mCrane[i]->isMovingH() || mCrane[i]->isMovingV() )
+            //if( mCrane[i]->isMovingV() )
+                mEther->sendFloat(Cmd::CraneV, mCrane[i]->v(), i); // send mm
+
+            //if( mCrane[i]->isMovingH() || mCrane[i]->isMovingV() )
 				mEther->flush();
 		}
 
@@ -149,9 +151,14 @@ void Controller::update()
 	}
 }
 
+void Controller::simEnable(bool is)
+{
+    mIsSim = is;
+}
+
 int Controller::memFree()
 {
-/*  
+    /*
  *   This is mem free for arduino due
 	register char * stack_ptr asm ("sp"); // stack pointer register
 	struct mallinfo mi = mallinfo();

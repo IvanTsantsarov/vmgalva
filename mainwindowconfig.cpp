@@ -23,7 +23,7 @@ void MainWindow::setupConfigTab()
 	ui->groupBoxSecurity->setVisible(false);
 
 	// load settings
-	QSettings s(SETTINGS_LINE_PATH);
+    LineSettings(s);
 
 	// loading line params
 	ui->spinLineLength->setValue( s.value("line/length").toInt() );
@@ -168,7 +168,7 @@ void MainWindow::on_btnLineCraneSave_clicked()
 
 void MainWindow::on_btnLineSave_clicked()
 {
-	QSettings s(SETTINGS_LINE_PATH);
+    LineSettings(s);
 
 	// save line params
 	s.setValue("line/length", ui->spinLineLength->value());
@@ -191,10 +191,10 @@ void MainWindow::on_btnLineSave_clicked()
 		s.setValue( QString("crane%1/vmaxs").arg(index), p.mAreaStart.bottom());
 		s.setValue( QString("crane%1/vmins").arg(index), p.mAreaStart.top());
 
-		s.setValue( QString("crane%1/happr").arg(index), p.mApprH);
-		s.setValue( QString("crane%1/vload").arg(index), p.mLoadV);
-		s.setValue( QString("crane%1/vempty").arg(index), p.mEmptyV);
-		s.setValue( QString("crane%1/vdrop").arg(index), p.mDropV);
+        s.setValue( QString("crane%1/happr").arg(index), (int)p.mApprH);
+        s.setValue( QString("crane%1/vload").arg(index), (int)p.mLoadV);
+        s.setValue( QString("crane%1/vempty").arg(index),(int)p.mEmptyV);
+        s.setValue( QString("crane%1/vdrop").arg(index), (int)p.mDropV);
 
 		s.setValue( QString("crane%1/pmin").arg(index), p.mPoolMin);
 		s.setValue( QString("crane%1/pmax").arg(index), p.mPoolMax);
@@ -206,7 +206,7 @@ void MainWindow::on_btnLineSave_clicked()
 	for( uint i = 0; i < mLine->poolsCount(); i ++ )
 	{
 		QString path = QString("pool%1/").arg(i);
-		s.setValue( path + "dist", mLine->pool(i)->distance());
+        s.setValue( path + "dist", (int)mLine->pool(i)->distance());
 		s.setValue( path + "operation", (int)mLine->pool(i)->operation());
 	}
 
@@ -499,7 +499,7 @@ void MainWindow::on_btnPinUnlockSave_clicked()
 	}
 
 	QString pin = ui->editPinUnlockNew->text();
-	QSettings s(SETTINGS_LINE_PATH);
+    LineSettings(s);
 	s.setValue("pin/control", pin);
 	mPinControl = pin;
 	msgInfo("Контролният пин е сменен успешно!");
@@ -514,7 +514,7 @@ void MainWindow::on_btnPinConfigSave_clicked()
 	}
 
 	QString pin = ui->editPinConfigNew->text();
-	QSettings s(SETTINGS_LINE_PATH);
+    LineSettings(s);
 	s.setValue("pin/config", pin);
 	mPinConfig = pin;
 	msgInfo("Конфигураторският пин е сменен успешно!");
