@@ -58,7 +58,8 @@ SOURCES += \
     ethernet.cpp \
     Controller/Arduino/defines.cpp \
     Controller/Arduino/errors.cpp \
-    Controller/Arduino/scom.cpp
+    Controller/Arduino/scom.cpp \
+    Controller/Arduino/device.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -85,7 +86,8 @@ HEADERS += \
     manager.h \
     formsimple.h \
     ethernet.h \
-    Controller/Arduino/plcpc.h
+    Controller/Arduino/plcpc.h \
+    Controller/Arduino/device.h
 
 FORMS += \
         mainwindow.ui \

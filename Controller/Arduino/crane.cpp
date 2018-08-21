@@ -111,7 +111,7 @@ void Crane::update(bool isSimulation, float simSpeed)
 	{
 		if( !mLaserH->isOk())
         {
-            mEther->sendError(mLaserH->error(), mIndex, mLaserH->subError() );
+            mEther->sendError(mLaserH->error(), mIndex, mLaserH->subError(), mLaserH->type() );
             gLog.error( String("LaserH: ") + String(static_cast<uint16_t>(mLaserH->error())) );
         }
 	}

@@ -49,9 +49,9 @@ public:
     SCom(uint8_t* footer, uint8_t footerLen, int bufferSize );
 
 	void setByte(int index, uint8_t b) { mBuffer[index] = b;	}
-    void setShort(uint16_t v, int index){ setValue<uint16_t>(v, index); }
-	void setFloat(FLOAT v, int index){ setValue<FLOAT>(v, index); }
-	void setInt(long v, int index){ setValue<long>(v, index); }
+    void setShort(int index, uint16_t v){ setValue<uint16_t>(v, index); }
+    void setFloat(int index, FLOAT v){ setValue<FLOAT>(v, index); }
+    void setInt(int index, long v){ setValue<long>(v, index); }
 
 	uint8_t toByte(int index) { return mBuffer[index]; }
 	uint8_t fromASCII(int index) { return mBuffer[index] - (uint8_t)'0'; }

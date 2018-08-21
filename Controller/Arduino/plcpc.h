@@ -3,9 +3,13 @@
 
 #include "commands.h"
 #include "scom.h"
+#include "device.h"
 #include "errors.h"
 
+
 #define PLC_PC_VALUE_INDEX 2
+
+#define PLC_PC_DEVICE_INDEX 5
 
 class PlcPc : public SCom
 {
@@ -35,11 +39,10 @@ public:
 	inline Cmd cmd(){ return (Cmd) toByte(0); }
 	inline int index(){ return (int) toByte(1); }
 	inline Err error(){ return(Err) toByte(2);}
-    inline const char* errorStr(bool isBg = true){ return "TODO: Call error string function here";}
 	inline uint8_t errorSub(){ return toByte(3);}
 
 	void sendCmd(Cmd cmd, uint8_t index = 0);
-    void sendError(Err err, uint8_t index = 0, uint16_t subError = 0);
+    void sendError(Err err, uint8_t index = 0, uint16_t subError = 0, Device::Type dev = Device::Type::None);
 	void sendFloat(Cmd cmd, FLOAT f, uint8_t index = 0);
 	void sendInt(Cmd cmd, long i, uint8_t index = 0);
 	void sendHello();
@@ -49,6 +52,8 @@ public:
 	uint8_t getVersionMajor();
 	uint8_t getVersionMinor();
 	float getVersion();
+
+    Device::Type device(){ return (Device::Type) SCom::toShort(PLC_PC_DEVICE_INDEX); }
 
 
 	// overwrite SCom members

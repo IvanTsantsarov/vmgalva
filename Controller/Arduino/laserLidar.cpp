@@ -5,7 +5,7 @@ uint8_t LaserLidar::mHeader[LaserLidar_HEADER_LEN] = {0x59, 0x59};
 
 
 LaserLidar::LaserLidar()
-    : Laser(0, LaserLidar_SERIAL_ID, LaserLidar_BYTES_NUM, mHeader, LaserLidar_HEADER_LEN)
+    : Laser(Device::Type::LidarTF, 0, LaserLidar_SERIAL_ID, LaserLidar_BYTES_NUM, mHeader, LaserLidar_HEADER_LEN)
 {
 
 }

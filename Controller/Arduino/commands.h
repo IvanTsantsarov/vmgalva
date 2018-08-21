@@ -1,11 +1,26 @@
 #ifndef COMMANDS_H
 #define COMMANDS_H
 
-#define CMD_SIZE 6
+#define CMD_SIZE 8
 // #define HELLO 0x6A15ADADl
 #define HELLO 0x501D4DA1l
-// Commands are excact 6 bytes long!!!
+// Commands are excact 8 bytes long!!!
 // ALL arguments are 8 bits, except crane positions
+
+// Command structure on HELLO
+// 4 bytes: HELLO define
+
+// Command normal
+// 1 byte: enum struct Cmd
+// 1 byte: crane/pool id
+// 4 bytes: position/status
+
+// Command structure on error:
+// 1 byte: enum struct Cmd
+// 1 byte: crane ID
+// 1 byte: error ID
+// 2 bytes: sub error ID
+// 2 bytes: device type
 
 
 enum struct PoolStatus

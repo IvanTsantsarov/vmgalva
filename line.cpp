@@ -8,6 +8,7 @@
 #include "ethernet.h"
 #include "pool.h"
 #include "manifacture.h"
+#include "Controller/Arduino/device.h"
 
 #define PRODUCTION_RPM 6
 
@@ -283,7 +284,13 @@ void Line::commandReady()
 
 void Line::handleError()
 {
-	gLog.error(QString("Error: (%1) %1, Sub err: %2").arg((uint8_t)mEth->error()).arg(mEth->errorStr()).arg(mEth->errorSub()));
+    Device::Type dev = mEth->device();
+    gLog.error(QString("Грешка: (%1) %2, У-во: %3, Подгрешка: (%4) %5")
+               .arg((uint8_t)mEth->error())
+               .arg(errString(mEth->error()))
+               .arg(Device::name(dev))
+               .arg(mEth->errorSub())
+               .arg(Device::subErr(dev, mEth->errorSub())) );
 }
 
 

@@ -19,34 +19,33 @@ void PlcPc::sendCmd(Cmd cmd, uint8_t index)
 	sendBuffer();
 }
 
-void PlcPc::sendError(Err err, uint8_t index, uint16_t subErr)
+void PlcPc::sendError(Err err, uint8_t index, uint16_t subErr, Device::Type dev)
 {
 	fillCmd( Cmd::Error, index);
-	setByte(2, (uint8_t) err);
+    setByte(2, (uint8_t) err);
     setShort(3, subErr);
+    setShort(PLC_PC_DEVICE_INDEX, (short)dev);
 	sendBuffer();
 }
-
-
 
 void PlcPc::sendFloat(Cmd cmd, FLOAT f, uint8_t index)
 {
 	fillCmd(cmd, index);
-	setFloat(f, PLC_PC_VALUE_INDEX);
+    setFloat(PLC_PC_VALUE_INDEX, f);
 	sendBuffer();
 }
 
 void PlcPc::sendInt(Cmd cmd, long i, uint8_t index)
 {
 	fillCmd(cmd, index);
-	setInt(i, PLC_PC_VALUE_INDEX);
+    setInt(PLC_PC_VALUE_INDEX, i);
 	sendBuffer();
 }
 
 void PlcPc::sendHello()
 {
 	fillCmd(Cmd::Hello);
-	setInt(HELLO, PLC_PC_VALUE_INDEX);
+    setInt(PLC_PC_VALUE_INDEX, HELLO);
 	sendBuffer();
 }
 
