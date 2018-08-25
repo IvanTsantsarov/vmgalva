@@ -24,7 +24,9 @@ SOURCES += main.cpp \
     Arduino/laserLidar.cpp \
     Arduino/laser.cpp \
     Arduino/scom.cpp \
-    Arduino/device.cpp
+    Arduino/device.cpp \
+    Arduino/analog420.cpp \
+    Arduino/sensorproximity.cpp
 
 # The following define makes your compiler emit warnings if you use
 # any feature of Qt which as been marked deprecated (the exact warnings
@@ -56,7 +58,9 @@ HEADERS += \
     Arduino/laserDimetix.h \
     Arduino/laserLidar.h \
     Arduino/laser.h \
-    Arduino/device.h
+    Arduino/device.h \
+    Arduino/analog420.h \
+    Arduino/sensorproximity.h
 
 DISTFILES += \
     Arduino/trash.txt
