@@ -10,6 +10,7 @@ public:
         None = 0,
         LidarTF,
         DimetixDLS,
+        LaseELD_P,
         Unknown
     };
 private:

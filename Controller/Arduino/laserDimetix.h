@@ -14,9 +14,7 @@
 
 class LaserDimetix : public Laser
 {
-
 	void sendCmd(const String& str, const String& param = String());
-	uint32_t parseNumber(int byteIndex, int len);
 
 public:
     LaserDimetix(uint8_t deviceID);

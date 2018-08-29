@@ -166,21 +166,3 @@ void LaserDimetix::sendCmd(const String& str, const String& param)
 	print(cmd);
 }
 
-uint32_t LaserDimetix::parseNumber(int byteIndex, int len)
-{
-	if( (byteIndex + len) > bufferLen())
-	{
-        mError = Err::LaserLen;
-		return 0;
-	}
-
-	uint32_t mul = 1;
-	uint32_t result = 0;
-	for( int i = len; i; i --)
-	{
-		result += mul * (uint32_t)fromASCII(byteIndex + i - 1);
-		mul *= 10ul;
-	}
-
-	return result;
-}

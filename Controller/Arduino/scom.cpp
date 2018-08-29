@@ -81,3 +81,21 @@ bool SCom::update()
 
     return false;
 }
+
+
+uint32_t SCom::parseNumber(int byteIndex, int len)
+{
+#ifdef __PC__
+    assert( (byteIndex + len) < bufferLen() );
+#endif
+
+    uint32_t mul = 1;
+    uint32_t result = 0;
+    for( int i = len; i; i --)
+    {
+        result += mul * (uint32_t)fromASCII(byteIndex + i - 1);
+        mul *= 10ul;
+    }
+
+    return result;
+}

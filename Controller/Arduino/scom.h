@@ -71,6 +71,7 @@ public:
     bool isReady(){ return mBufferLen && (0 == mBufferIndex); }
 
 
+    uint32_t parseNumber(int byteIndex, int len);
 };
 
 
