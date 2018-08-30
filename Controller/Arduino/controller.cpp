@@ -8,8 +8,6 @@
 #include "logger.h"
 #include "etherport.h"
 #include "crane.h"
-#include "laserLidar.h"
-#include "laserDimetix.h"
 
 extern "C" char *sbrk(int i); // black magic
 

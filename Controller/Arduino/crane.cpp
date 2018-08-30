@@ -1,6 +1,8 @@
 #include "crane.h"
 #include "laserDimetix.h"
 #include "laserLidar.h"
+#include "laserLase.h"
+#include "laserSim.h"
 #include "logger.h"
 //////////////////////////////////////////////////////////////////////////////////////////
 /// Crane::Dim
@@ -85,8 +87,8 @@ void Crane::Dim::simulate(float speed)
 Crane::Crane(EtherPort* ether, uint8_t index, float h, float v) :
     mIndex(index), mH(h), mV(v)
 {
-    mLaserV = new LaserLidar;
-    mLaserH = new LaserDimetix(1);
+    mLaserH = new LaserLase(0); //new LaserDimetix(0);
+    mLaserV = new LaserSim(1);//new ;
     mEther = ether;
 }
 

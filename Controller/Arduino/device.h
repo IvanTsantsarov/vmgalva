@@ -8,6 +8,8 @@ public:
     enum struct Type
     {
         None = 0,
+        LaserSim,
+        Proximity,
         LidarTF,
         DimetixDLS,
         LaseELD_P,

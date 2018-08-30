@@ -2,8 +2,9 @@
 #define ANALOG420_H
 
 #include "includes.h"
+#include "device.h"
 
-class Analog420
+class Analog420 : public Device
 {
     uint8_t mPin;
     int mMin;
