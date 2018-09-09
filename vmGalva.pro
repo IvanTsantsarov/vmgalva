@@ -59,7 +59,8 @@ SOURCES += \
     Controller/Arduino/defines.cpp \
     Controller/Arduino/errors.cpp \
     Controller/Arduino/scom.cpp \
-    Controller/Arduino/device.cpp
+    Controller/Arduino/device.cpp \
+    diranim.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -87,7 +88,8 @@ HEADERS += \
     formsimple.h \
     ethernet.h \
     Controller/Arduino/plcpc.h \
-    Controller/Arduino/device.h
+    Controller/Arduino/device.h \
+    diranim.h
 
 FORMS += \
         mainwindow.ui \

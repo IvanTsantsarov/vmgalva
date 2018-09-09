@@ -37,15 +37,21 @@ enum struct Cmd
 {
 	Hello = 1, // system is ready, argument is HELLO definition
 	Error, // returns error, argument is error value from "enum Error"
-	Version, // returns current version of the controller software
-	MemFree,	// free memory
 
+    /// Requesting
+    Version, // returns current version of the controller software
+    MemFree,	// returns free memory
+
+    /// Configurations
 	CraneMinH, // sets crane minimum horizontal distance
 	CraneMaxH, // sets crane maximum horizontal distance
 
 	CraneMinV, // sets crane minimum vertical distance
 	CraneMaxV, // sets crane maximum horizontal distance
 
+    CraneProxPin, // crane vertical proximity sensor pin for middle position
+
+    /// Actions
 	CraneGotoH, // goto horizontal position, argument is position
 	CraneGotoV, // goto vertival position, argument is position
 	CraneArrivedH, // crane arrived at the destination horizontal position
@@ -59,8 +65,10 @@ enum struct Cmd
 	CraneH, // returns crane horizontal position
 	CraneV, // returns crane vertical position
 
-	Pool, // PoolStatus is argument
+    /// Pools
+    Pool, // returns PoolStatus enum
 
+    /// Simulation
 	Simulation, // starts/stops simulation, argument is boolean (int 1/0)
 	SimulationSpeed // set simulation speed, argument is float (speed koef)
 };

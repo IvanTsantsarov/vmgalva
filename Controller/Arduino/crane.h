@@ -5,6 +5,7 @@
 #include "defines.h"
 
 class Laser;
+class SensorProximity;
 
 class Crane
 {
@@ -22,9 +23,9 @@ class Crane
 
 		bool isManual(){ return mIsManual; }
 
-        void move(float p);
+        bool move(float p);
 
-        void move(int dir);
+        bool move(int dir);
 
 		bool stop();
 
@@ -37,6 +38,7 @@ class Crane
 
 		void setMin(float m){ mMin = m; }
 		void setMax(float m){ mMax = m; }
+        int dir(){ return mDir; }
     };
 
     uint8_t mIndex;
@@ -46,7 +48,8 @@ class Crane
     Laser* mLaserH = nullptr;
 
     EtherPort* mEther = nullptr;
-
+    SensorProximity* mProx = nullptr;
+    bool mStopOnProximity = false;
 
 public:
 
@@ -58,18 +61,19 @@ public:
 	void setMaxH(float h){ mH.setMax(h); }
 	void setMinV(float v){ mV.setMin(v); }
 	void setMaxV(float v){ mV.setMax(v); }
+    void setProximityPin(uint8_t pin);
 
     uint8_t index(){ return mIndex; }
     float h() { return mH.get(); }
     float v() { return mV.get(); }
 
 	// manual movement [-1, 0, 1]. Zero is stop
-	void moveH(int dir){ mH.move(dir); }
-	void moveV(int dir){ mV.move(dir); }
+    void moveH(int dir);
+    void moveV(int dir);
 
-	void gotoH(float h)	{ mH.move(h); }
-	void gotoV(float v)	{ mV.move(v); }
-	void stop(EtherPort* ether);
+    void gotoH(float h);
+    void gotoV(float v, bool onProximity = false);
+    void stop();
 
 	bool isMovingH(){ return mH.isMoving(); }
 	bool isMovingV(){ return mV.isMoving(); }

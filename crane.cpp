@@ -7,6 +7,7 @@
 #include "package.h"
 #include "arrow.h"
 #include "label.h"
+#include "diranim.h"
 #include "Controller/Arduino/defines.h"
 
 
@@ -64,6 +65,9 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 
 	mVisualArrowH = new Arrow(scene, true, VISUAL_ARROW_PEN, (uchar)CraneIndex::Front == index? 1 : -1);
 	mVisualArrowV = new Arrow(scene, false, VISUAL_ARROW_PEN, 0);
+
+    mDirAnimH = new DirAnim(scene, true, 5, 250, 250);
+    mDirAnimV = new DirAnim(scene, false, 5, 250, 250);
 
 	// crate area
 	mArea = mScene->addRect(mParams.mArea);
@@ -223,6 +227,24 @@ void Crane::updateVisuals()
 	{
         mVisualArrowV->update( QPointF(pos().x(), 200), pos().y() + rect().height() - 680, formatDistance(pos().y()) );
 	}
+
+    if( mDirAnimH )
+    {
+        float h = rect().height() - mDirAnimH->height() * 0.5f;
+        if( mDirAnimH->dir() > 0 )
+            mDirAnimH->setPos(pos().x() + rect().width() * 0.6f, h);
+        else
+            mDirAnimH->setPos(pos().x() - rect().width() * 0.6f - mDirAnimH->width(), h);
+
+        mDirAnimH->update();
+    }
+
+    if( mDirAnimV )
+    {
+        mDirAnimV->setPos(pos().x(), mCraneHook->pos().y() + mCraneHook->rect().height());
+        mDirAnimV->update();
+    }
+
 
 	mNameText->setRotation(90);
     mNameText->setPos(mCrane->pos() + QPointF(100, 200));
@@ -550,5 +572,11 @@ bool Crane::isOutOfArea(Pool* p)
 
 bool Crane::isBusy()
 {
-	return mPath.count() > 0;
+    return mPath.count() > 0;
+}
+
+void Crane::showDirAnim(bool isHoriz, int dir)
+{
+    DirAnim* anim = isHoriz ? mDirAnimH : mDirAnimV;
+    anim->setDir(dir);
 }

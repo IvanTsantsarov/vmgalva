@@ -210,7 +210,7 @@ MainWindow::MainWindow(QWidget *parent) :
     mCheckConnectLocal->setText("Local");
     mCheckConnectLocal->setToolTip("Connect to this PC, running emulation of controller.\nValid only in debug mode");
     statusBar()->addPermanentWidget(mCheckConnectLocal);
-    mCheckConnectLocal->setChecked(false);
+    mCheckConnectLocal->setChecked(true);
 #endif
 
 
@@ -260,6 +260,7 @@ MainWindow::MainWindow(QWidget *parent) :
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 #endif
 
+    mIsLoaded = true;
 }
 
 void MainWindow::onConnected()
@@ -767,8 +768,9 @@ void MainWindow::on_checkBoxControlSim_toggled(bool checked)
 
 void MainWindow::on_sliderControlSimSpeed_valueChanged(int value)
 {
-    float k = 0.1f * (float)value / ((float)ui->sliderControlSimSpeed->maximum());
-	mLine->simSetSpeed(k);
+    float max = ((float)ui->sliderControlSimSpeed->maximum());
+    float k = 1.0f + 4.0f * (float)value / max;
+    mLine->simSetSpeed(value);
 	setStatus( QString("Simulation speed:%1").arg(k, 1, 'g', 2) );
 }
 

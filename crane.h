@@ -17,6 +17,7 @@ class QGraphicsScene;
 class Arrow;
 class Label;
 class EthernetPort;
+class DirAnim;
 
 class Crane : public ControlElement
 {
@@ -63,6 +64,9 @@ private:
 
 	Arrow* mVisualArrowH = nullptr;
 	Arrow* mVisualArrowV = nullptr;
+
+    DirAnim* mDirAnimH = nullptr;
+    DirAnim* mDirAnimV = nullptr;
 
 	// crane's tool position
 	QPointF mPosition;
@@ -165,6 +169,8 @@ public:
 	bool isReachable(Pool* p);
 	bool isOutOfArea(Pool* p);
 	bool isBusy();
+
+    void showDirAnim(bool isHoriz, int dir);
 };
 
 #endif // Crane_H

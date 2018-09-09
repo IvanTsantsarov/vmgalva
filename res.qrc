@@ -31,5 +31,7 @@
         <file>res/simple_control_mainual_off.png</file>
         <file>res/simple_control_semi_on.png</file>
         <file>res/simple_control_semi_off.png</file>
+        <file>res/arrow_up.svg</file>
+        <file>res/arrow_left.svg</file>
     </qresource>
 </RCC>

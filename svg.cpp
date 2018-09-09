@@ -71,12 +71,48 @@ void Svg::stopRotation(bool isInit)
         rotate(0);
 }
 
+void Svg::startBlink(int interval, int pause)
+{
+    QGraphicsOpacityEffect* effect = new QGraphicsOpacityEffect;
+    mSvgItem->setGraphicsEffect(effect);
+
+    mBlinkInterval = interval;
+    mBlinkPause = pause;
+    mBlinkTime = gMainWindow->msec();
+}
+
+void Svg::stopBlink()
+{
+    mBlinkTime = 0;
+    mSvgItem->setOpacity(0);
+}
+
+
+
 void Svg::update()
 {
     if( mRotationTime > 0)
     {
 		float angle = (gMainWindow->msec() - mRotationTime) * mRotationSpeed;
         rotate(angle);
+    }
+
+    if( mBlinkTime > 0 )
+    {
+        int delta = (int)gMainWindow->msec() - mBlinkTime;
+        int intervals = delta / (mBlinkInterval + mBlinkPause);
+        int tm = delta - intervals * (mBlinkInterval + mBlinkPause);
+        if( tm > mBlinkInterval )
+            return;
+
+        int halfInterval = mBlinkInterval / 2;
+        float opacity;
+        if( tm < halfInterval )
+            opacity = (float)tm / (float)halfInterval;
+        else
+            opacity = 1.0f - (float)(tm - halfInterval) / (float)halfInterval;
+
+        mSvgItem->setOpacity(opacity);
     }
 }
 

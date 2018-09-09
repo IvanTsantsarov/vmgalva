@@ -15,6 +15,11 @@ class Svg
 	int mRotationTime = 0;
 	float mRotationSpeed = 0.0f;
 
+    int mBlinkTime = 0;
+    int mBlinkInterval = 0;
+    int mBlinkPause = 0;
+
+
 public:
 	Svg(QString fileName, QGraphicsScene* scene, float z = 0);
 	~Svg();
@@ -27,7 +32,10 @@ public:
 
 	void startRotation(int rpm);
 	void stopRotation(bool isInit = true);
-	void update();
+    void startBlink(int interval = 400, int pause = 400);
+    void stopBlink();
+
+    void update();
 	QRectF rect();
 	QPointF pos();
 	bool isInside(QPointF pt);

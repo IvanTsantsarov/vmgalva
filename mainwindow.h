@@ -109,6 +109,7 @@ class MainWindow : public QMainWindow
 	QPoint mScrollStart;
 	int mScrollVaueStart;
 	bool mIsConnected = false;
+    bool mIsLoaded = false;
 
 	Manager* mManager = nullptr;
 	QCheckBox* mCheckSimple = nullptr;
@@ -165,6 +166,8 @@ public:
 
 	bool isReadyForAutoAndSemi(bool checkMode = true);
 	void updateLabels();
+
+    bool isLoaded(){ return mIsLoaded; }
 
 
 private slots:

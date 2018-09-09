@@ -4,20 +4,24 @@
 #include "laserLase.h"
 #include "laserSim.h"
 #include "logger.h"
+#include "sensorproximity.h"
 //////////////////////////////////////////////////////////////////////////////////////////
 /// Crane::Dim
 //////////////////////////////////////////////////////////////////////////////////////////
 
-void Crane::Dim::move(float p)
+bool Crane::Dim::move(float p)
 {
     /// TODO: here send start command to PWM
 
     mDP = p;
     mDir =  p > mP ? 1 : -1;
     mIsManual = false;
+
+    /// after sending cmd to PWM
+    return true;
 }
 
-void Crane::Dim::move(int dir)
+bool Crane::Dim::move(int dir)
 {
     /// TODO: here send start command to PWM
 
@@ -25,6 +29,8 @@ void Crane::Dim::move(int dir)
     if( dir )
         mDir = dir > 0 ? 1 : -1;
     mIsManual = true;
+
+    return true;
 }
 
 bool Crane::Dim::stop()
@@ -66,6 +72,8 @@ bool Crane::Dim::update()
 
 void Crane::Dim::simulate(float speed)
 {
+    speed *= 0.01f;
+
     if( !mDir )
         return;
 
@@ -97,13 +105,63 @@ void Crane::setup()
     mLaserH->setup();
 }
 
-void Crane::stop(EtherPort* ether)
+void Crane::setProximityPin(uint8_t pin)
 {
-	if( mH.stop() && !mH.isManual() )
-		ether->sendCmd(Cmd::CraneArrivedH, mIndex);
+    // proximity sensor can be created only once
+    if( mProx )
+    {
+        gLog.error("Proximity sensor created already!");
+        return;
+    }
+
+    mProx = new SensorProximity(pin);
+}
+
+void Crane::moveH(int dir)
+{
+    if( mH.move(dir) )
+        mEther->sendInt(Cmd::CraneMoveH, mH.dir(), mIndex);
+    else
+        mEther->sendError(Err::CraneJamedH, mIndex);
+}
+
+void Crane::moveV(int dir)
+{
+    if( mV.move(dir) )
+        mEther->sendInt(Cmd::CraneMoveV, mV.dir(), mIndex);
+    else
+        mEther->sendError(Err::CraneJamedH, mIndex);
+}
+
+void Crane::gotoH(float h)
+{
+    if( mH.move(h) )
+        mEther->sendInt(Cmd::CraneMoveH, mH.dir(), mIndex);
+    else
+        mEther->sendError(Err::CraneJamedH, mIndex);
+}
+
+void Crane::gotoV(float v, bool onProximity)
+{
+    if( onProximity && nullptr == mProx)
+    {
+        gLog.error("Proximity pin not configured!");
+    }else
+        mStopOnProximity = onProximity;
+
+    if( mV.move(v) )
+        mEther->sendInt(Cmd::CraneMoveV, mV.dir(), mIndex);
+    else
+        mEther->sendError(Err::CraneJamedH, mIndex);
+}
+
+void Crane::stop()
+{
+    if( mH.stop() && !mH.isManual() )
+        mEther->sendCmd(Cmd::CraneArrivedH, mIndex);
 
 	if( mV.stop() && !mV.isManual() )
-		ether->sendCmd(Cmd::CraneArrivedV, mIndex);
+        mEther->sendCmd(Cmd::CraneArrivedV, mIndex);
 }
 
 void Crane::update(bool isSimulation, float simSpeed)
@@ -124,6 +182,14 @@ void Crane::update(bool isSimulation, float simSpeed)
 //		if( !mLaserV->isOk())
 //			gLog.error( String("Crane ") + mIndex + " Vertical laser:" + mLaserV->errorString() );
 	}
+
+    // if crane aproaches proximity sensor and mStopOnProximity is enabled
+    // stop the crane
+    if( mStopOnProximity && (nullptr != mProx) && mProx->objectPresent() )
+    {
+        mStopOnProximity = false;
+        stop();
+    }
 
     if( isSimulation )
     {
