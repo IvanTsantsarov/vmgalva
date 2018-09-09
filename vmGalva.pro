@@ -105,4 +105,11 @@ RESOURCES += \
 DISTFILES += \
     questions.txt \
     trash.txt \
-    todo.txt
+    todo.txt \
+    res/gear.svg \
+    res/simple_control_auto_off.svg \
+    res/simple_control_auto_on.svg \
+    res/simple_control_manual_off.svg \
+    res/simple_control_manual_on.svg \
+    res/simple_control_semi_off.svg \
+    res/simple_control_semi_on.svg

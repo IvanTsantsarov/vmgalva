@@ -51,7 +51,7 @@
            </sizepolicy>
           </property>
           <property name="currentIndex">
-           <number>0</number>
+           <number>1</number>
           </property>
           <widget class="QWidget" name="tabControl">
            <attribute name="title">
@@ -791,6 +791,9 @@
                            <verstretch>0</verstretch>
                           </sizepolicy>
                          </property>
+                         <property name="toolTip">
+                          <string>Дължина на тялото на манип.</string>
+                         </property>
                          <property name="maximum">
                           <number>100000</number>
                          </property>
@@ -817,6 +820,9 @@
                            <verstretch>0</verstretch>
                           </sizepolicy>
                          </property>
+                         <property name="toolTip">
+                          <string>Височина на тялото на манип.</string>
+                         </property>
                          <property name="maximum">
                           <number>100000</number>
                          </property>
@@ -842,6 +848,9 @@
                            <horstretch>0</horstretch>
                            <verstretch>0</verstretch>
                           </sizepolicy>
+                         </property>
+                         <property name="toolTip">
+                          <string>Минимална дистанция от тялото на манип. до другият такъв</string>
                          </property>
                          <property name="maximum">
                           <number>100000</number>
@@ -886,6 +895,9 @@
                            <verstretch>0</verstretch>
                           </sizepolicy>
                          </property>
+                         <property name="toolTip">
+                          <string>Широчина на тялото на манип.</string>
+                         </property>
                          <property name="maximum">
                           <number>10000</number>
                          </property>
@@ -904,6 +916,9 @@
                        <layout class="QGridLayout" name="gridLayout_5">
                         <item row="1" column="6">
                          <widget class="QSpinBox" name="spinLineCraneVertEmpty">
+                          <property name="toolTip">
+                           <string>Височина без товар</string>
+                          </property>
                           <property name="maximum">
                            <number>100000</number>
                           </property>
@@ -917,6 +932,9 @@
                           <property name="enabled">
                            <bool>true</bool>
                           </property>
+                          <property name="toolTip">
+                           <string>Зона на опериране на крана хориз. макс.</string>
+                          </property>
                           <property name="maximum">
                            <number>100000</number>
                           </property>
@@ -924,6 +942,9 @@
                         </item>
                         <item row="3" column="4">
                          <widget class="QSpinBox" name="spinLineCraneVertLoad">
+                          <property name="toolTip">
+                           <string>Височина на носене на товара</string>
+                          </property>
                           <property name="maximum">
                            <number>100000</number>
                           </property>
@@ -934,6 +955,9 @@
                         </item>
                         <item row="3" column="2">
                          <widget class="QSpinBox" name="spinLineCraneVertMax">
+                          <property name="toolTip">
+                           <string>Зона на опериране на крана верт. макс.</string>
+                          </property>
                           <property name="maximum">
                            <number>100000</number>
                           </property>
@@ -964,6 +988,9 @@
                         </item>
                         <item row="3" column="1">
                          <widget class="QSpinBox" name="spinLineCraneVertMin">
+                          <property name="toolTip">
+                           <string>Зона на опериране на крана верт. мин</string>
+                          </property>
                           <property name="maximum">
                            <number>100000</number>
                           </property>
@@ -984,6 +1011,9 @@
                         </item>
                         <item row="1" column="4">
                          <widget class="QSpinBox" name="spinLineCraneHorizApproach">
+                          <property name="toolTip">
+                           <string>Височина на захождане под  товара</string>
+                          </property>
                           <property name="maximum">
                            <number>100000</number>
                           </property>
@@ -994,6 +1024,9 @@
                         </item>
                         <item row="1" column="1">
                          <widget class="QSpinBox" name="spinLineCraneHorizMin">
+                          <property name="toolTip">
+                           <string>Зона на опериране на крана хориз. мин.</string>
+                          </property>
                           <property name="maximum">
                            <number>100000</number>
                           </property>
@@ -1034,6 +1067,9 @@
                         </item>
                         <item row="3" column="6">
                          <widget class="QSpinBox" name="spinLineCraneVertDrop">
+                          <property name="toolTip">
+                           <string>Височина на оставяне на товара</string>
+                          </property>
                           <property name="maximum">
                            <number>100000</number>
                           </property>
@@ -1042,70 +1078,14 @@
                           </property>
                          </widget>
                         </item>
-                        <item row="3" column="12">
+                        <item row="5" column="11">
                          <widget class="QPushButton" name="btnLineCraneSave">
                           <property name="text">
                            <string>Запази</string>
                           </property>
                          </widget>
                         </item>
-                        <item row="3" column="8">
-                         <widget class="QSpinBox" name="spinLineCranePoolMax">
-                          <property name="minimum">
-                           <number>2</number>
-                          </property>
-                          <property name="maximum">
-                           <number>255</number>
-                          </property>
-                          <property name="value">
-                           <number>2</number>
-                          </property>
-                         </widget>
-                        </item>
-                        <item row="3" column="7">
-                         <widget class="QLabel" name="label_22">
-                          <property name="text">
-                           <string>Вана макс</string>
-                          </property>
-                          <property name="alignment">
-                           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                          </property>
-                         </widget>
-                        </item>
-                        <item row="1" column="8">
-                         <widget class="QSpinBox" name="spinLineCranePoolMin">
-                          <property name="minimum">
-                           <number>1</number>
-                          </property>
-                          <property name="maximum">
-                           <number>255</number>
-                          </property>
-                          <property name="value">
-                           <number>1</number>
-                          </property>
-                         </widget>
-                        </item>
-                        <item row="1" column="7">
-                         <widget class="QLabel" name="label_21">
-                          <property name="text">
-                           <string>Вана мин</string>
-                          </property>
-                          <property name="alignment">
-                           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                          </property>
-                         </widget>
-                        </item>
-                        <item row="1" column="9">
-                         <widget class="QLabel" name="label_23">
-                          <property name="text">
-                           <string>Зона хориз.</string>
-                          </property>
-                          <property name="alignment">
-                           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                          </property>
-                         </widget>
-                        </item>
-                        <item row="1" column="10">
+                        <item row="4" column="1">
                          <widget class="QSpinBox" name="spinLineCraneStartHorizMin">
                           <property name="maximum">
                            <number>100000</number>
@@ -1115,27 +1095,17 @@
                           </property>
                          </widget>
                         </item>
-                        <item row="1" column="11">
-                         <widget class="QSpinBox" name="spinLineCraneStartHorizMax">
-                          <property name="maximum">
-                           <number>100000</number>
-                          </property>
-                          <property name="value">
-                           <number>0</number>
-                          </property>
-                         </widget>
-                        </item>
-                        <item row="3" column="9">
-                         <widget class="QLabel" name="label_24">
+                        <item row="4" column="0">
+                         <widget class="QLabel" name="label_23">
                           <property name="text">
-                           <string>Зона верт..</string>
+                           <string>Зона хориз.</string>
                           </property>
                           <property name="alignment">
                            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
                           </property>
                          </widget>
                         </item>
-                        <item row="3" column="10">
+                        <item row="5" column="1">
                          <widget class="QSpinBox" name="spinLineCraneStartVertMin">
                           <property name="maximum">
                            <number>100000</number>
@@ -1145,7 +1115,69 @@
                           </property>
                          </widget>
                         </item>
-                        <item row="3" column="11">
+                        <item row="5" column="0">
+                         <widget class="QLabel" name="label_24">
+                          <property name="text">
+                           <string>Зона верт..</string>
+                          </property>
+                          <property name="alignment">
+                           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                          </property>
+                         </widget>
+                        </item>
+                        <item row="4" column="6">
+                         <widget class="QSpinBox" name="spinLineCranePoolMin">
+                          <property name="toolTip">
+                           <string>Минимален индекс на позволена вана</string>
+                          </property>
+                          <property name="minimum">
+                           <number>1</number>
+                          </property>
+                          <property name="maximum">
+                           <number>255</number>
+                          </property>
+                          <property name="value">
+                           <number>1</number>
+                          </property>
+                         </widget>
+                        </item>
+                        <item row="5" column="6">
+                         <widget class="QSpinBox" name="spinLineCranePoolMax">
+                          <property name="toolTip">
+                           <string>Максимален индеь на позволена вана</string>
+                          </property>
+                          <property name="minimum">
+                           <number>2</number>
+                          </property>
+                          <property name="maximum">
+                           <number>255</number>
+                          </property>
+                          <property name="value">
+                           <number>2</number>
+                          </property>
+                         </widget>
+                        </item>
+                        <item row="4" column="5">
+                         <widget class="QLabel" name="label_21">
+                          <property name="text">
+                           <string>Вана мин</string>
+                          </property>
+                          <property name="alignment">
+                           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                          </property>
+                         </widget>
+                        </item>
+                        <item row="5" column="5">
+                         <widget class="QLabel" name="label_22">
+                          <property name="text">
+                           <string>Вана макс</string>
+                          </property>
+                          <property name="alignment">
+                           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                          </property>
+                         </widget>
+                        </item>
+                        <item row="5" column="2">
                          <widget class="QSpinBox" name="spinLineCraneStartVertMax">
                           <property name="maximum">
                            <number>100000</number>
@@ -1155,14 +1187,17 @@
                           </property>
                          </widget>
                         </item>
+                        <item row="4" column="2">
+                         <widget class="QSpinBox" name="spinLineCraneStartHorizMax">
+                          <property name="maximum">
+                           <number>100000</number>
+                          </property>
+                          <property name="value">
+                           <number>0</number>
+                          </property>
+                         </widget>
+                        </item>
                        </layout>
-                      </widget>
-                     </item>
-                     <item>
-                      <widget class="QPushButton" name="btnLineSave">
-                       <property name="text">
-                        <string>Запази конфигурация</string>
-                       </property>
                       </widget>
                      </item>
                     </layout>
@@ -1261,6 +1296,13 @@
                          </widget>
                         </item>
                        </layout>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="btnLineSave">
+                        <property name="text">
+                         <string>Запази конфигурация</string>
+                        </property>
+                       </widget>
                       </item>
                      </layout>
                     </widget>

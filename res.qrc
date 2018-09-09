@@ -27,11 +27,14 @@
         <file>res/lock.svg</file>
         <file>res/settings.png</file>
         <file>res/hand.png</file>
-        <file>res/simple_control_mainual_on.png</file>
-        <file>res/simple_control_mainual_off.png</file>
-        <file>res/simple_control_semi_on.png</file>
-        <file>res/simple_control_semi_off.png</file>
         <file>res/arrow_up.svg</file>
         <file>res/arrow_left.svg</file>
+        <file>res/test.svg</file>
+        <file>res/simple_control_auto_off.svg</file>
+        <file>res/simple_control_auto_on.svg</file>
+        <file>res/simple_control_manual_off.svg</file>
+        <file>res/simple_control_manual_on.svg</file>
+        <file>res/simple_control_semi_off.svg</file>
+        <file>res/simple_control_semi_on.svg</file>
     </qresource>
 </RCC>

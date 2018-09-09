@@ -8,9 +8,9 @@ FormSimple::FormSimple(QWidget *parent) :
 {
 	ui->setupUi(this);
 
-	setRadioIcons(ui->radioSControlManual, "simple_control_mainual_on.png", "simple_control_mainual_off.png");
-	setRadioIcons(ui->radioSControlSemi, "simple_control_semi_on.png", "simple_control_semi_off.png");
-	setRadioIcons(ui->radioSControlAuto, "simple_control_auto_on.png", "simple_control_auto_off.png");
+    setRadioIcons(ui->radioSControlManual, "simple_control_manual_on.svg", "simple_control_manual_off.svg");
+    setRadioIcons(ui->radioSControlSemi, "simple_control_semi_on.svg", "simple_control_semi_off.svg");
+    setRadioIcons(ui->radioSControlAuto, "simple_control_auto_on.svg", "simple_control_auto_off.svg");
 }
 
 void FormSimple::setRadioIcons(QRadioButton* radio, const QString& imageOn, const QString& imageOff)
