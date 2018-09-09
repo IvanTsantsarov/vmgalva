@@ -21,6 +21,7 @@
 #include "manager.h"
 
 #include "formsimple.h"
+#include "guitools.h"
 
 MainWindow* gMainWindow = nullptr;
 
@@ -231,22 +232,7 @@ MainWindow::MainWindow(QWidget *parent) :
     statusBar()->addPermanentWidget(btnPower);
     QObject::connect(btnPower, SIGNAL(clicked()), this, SLOT(onPower()));
 
-
-
-	QString styleStr = "\
-	QCheckBox::indicator {\
-	   width: 32px;\
-	   height: 32px;\
-	}\
-	QCheckBox::indicator:unchecked {\
-		image: url(:/res/hand.png);\
-		size:64;\
-	}\
-	QCheckBox::indicator:checked {\
-		image: url(:/res/settings.png);\
-	}";
-	mCheckSimple->setStyleSheet(styleStr);
-
+    GuiTools::setCheckIcons(mCheckSimple, "settings.png", "hand.png", 32, 32);
 
 	QObject::connect(QApplication::instance(), SIGNAL(commitDataRequest(QSessionManager&)), this, SLOT(onShutdown(QSessionManager&)));
 

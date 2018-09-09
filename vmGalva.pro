@@ -60,7 +60,9 @@ SOURCES += \
     Controller/Arduino/errors.cpp \
     Controller/Arduino/scom.cpp \
     Controller/Arduino/device.cpp \
-    diranim.cpp
+    diranim.cpp \
+    formsimplemanual.cpp \
+    guitools.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -89,7 +91,9 @@ HEADERS += \
     ethernet.h \
     Controller/Arduino/plcpc.h \
     Controller/Arduino/device.h \
-    diranim.h
+    diranim.h \
+    formsimplemanual.h \
+    guitools.h
 
 FORMS += \
         mainwindow.ui \
@@ -97,7 +101,8 @@ FORMS += \
     dialogpin.ui \
     dialogrootpass.ui \
     dialogmanifacture.ui \
-    formsimple.ui
+    formsimple.ui \
+    formsimplemanual.ui
 
 RESOURCES += \
     res.qrc
@@ -105,11 +110,4 @@ RESOURCES += \
 DISTFILES += \
     questions.txt \
     trash.txt \
-    todo.txt \
-    res/gear.svg \
-    res/simple_control_auto_off.svg \
-    res/simple_control_auto_on.svg \
-    res/simple_control_manual_off.svg \
-    res/simple_control_manual_on.svg \
-    res/simple_control_semi_off.svg \
-    res/simple_control_semi_on.svg
+    todo.txt

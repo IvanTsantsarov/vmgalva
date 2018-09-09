@@ -440,3 +440,22 @@ if( isError() )
         mSocket->close();
         return false;
 }
+
+
+\
+   res/gear.svg \
+   res/simple_control_auto_off.svg \
+   res/simple_control_auto_on.svg \
+   res/simple_control_manual_off.svg \
+   res/simple_control_manual_on.svg \
+   res/simple_control_semi_off.svg \
+   res/simple_control_semi_on.svg \
+   res/simpe_arrow_down_off.svg \
+   res/simpe_arrow_down_on.svg \
+   res/simpe_arrow_left_off.svg \
+   res/simpe_arrow_left_on.svg \
+   res/simpe_arrow_right_off.svg \
+   res/simpe_arrow_right_on.svg \
+   res/simpe_arrow_up_off.svg \
+   res/simpe_arrow_up_on.svg \
+   res/simpe_arrow_down_on.svg
