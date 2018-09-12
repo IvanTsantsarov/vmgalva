@@ -59,6 +59,9 @@ void GuiTools::setPushIcons(QPushButton *btn,
                    height: %2px;\
                    qproperty-iconSize: %1px %2px;\
                    qproperty-icon: url(:/res/%3) on, url(:/res/%4) off;\
+                }\
+                 QPushButton:pressed{\
+                 qproperty-icon: url(:/res/%3) on;\
                };").arg(sx).arg(sy).arg(imagePressed).arg(imageReleased);
 
     btn->setStyleSheet(styleStr);

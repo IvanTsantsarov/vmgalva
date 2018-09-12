@@ -44,5 +44,20 @@
         <file>res/simpe_arrow_right_on.svg</file>
         <file>res/simpe_arrow_up_off.svg</file>
         <file>res/simpe_arrow_up_on.svg</file>
+        <file>res/stop.png</file>
+        <file>res/start.png</file>
+        <file>res/emergency.png</file>
+        <file>res/btn_unload.svg.png</file>
+        <file>res/btn_return.svg.png</file>
+        <file>res/btn_return.svg</file>
+        <file>res/btn_pick.svg.png</file>
+        <file>res/btn_move.svg.png</file>
+        <file>res/btn_dip.svg.png</file>
+        <file>res/btn_dip.svg</file>
+        <file>res/btn_move.svg</file>
+        <file>res/btn_pick.svg</file>
+        <file>res/btn_unload.svg</file>
+        <file>res/btn_sink.svg.png</file>
+        <file>res/btn_sink.svg</file>
     </qresource>
 </RCC>

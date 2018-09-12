@@ -61,7 +61,6 @@ SOURCES += \
     Controller/Arduino/scom.cpp \
     Controller/Arduino/device.cpp \
     diranim.cpp \
-    formsimplemanual.cpp \
     guitools.cpp
 
 HEADERS += \
@@ -92,7 +91,6 @@ HEADERS += \
     Controller/Arduino/plcpc.h \
     Controller/Arduino/device.h \
     diranim.h \
-    formsimplemanual.h \
     guitools.h
 
 FORMS += \
@@ -101,8 +99,7 @@ FORMS += \
     dialogpin.ui \
     dialogrootpass.ui \
     dialogmanifacture.ui \
-    formsimple.ui \
-    formsimplemanual.ui
+    formsimple.ui
 
 RESOURCES += \
     res.qrc

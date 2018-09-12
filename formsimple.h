@@ -20,6 +20,9 @@ public:
 	explicit FormSimple(QWidget *parent = 0);
 	~FormSimple();
 
+private slots:
+    void on_btnStop_clicked();
+
 private:
 	Ui::FormSimple *ui;
 };

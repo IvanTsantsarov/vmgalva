@@ -1,8 +1,6 @@
 #include "guitools.h"
 #include "formsimple.h"
 
-#include "formsimplemanual.h"
-
 #include "ui_formsimple.h"
 
 
@@ -16,12 +14,17 @@ FormSimple::FormSimple(QWidget *parent) :
     GuiTools::setRadioIcons(ui->radioSControlSemi, "simple_control_semi_on.svg", "simple_control_semi_off.svg");
     GuiTools::setRadioIcons(ui->radioSControlAuto, "simple_control_auto_on.svg", "simple_control_auto_off.svg");
 
+    QString style = "QWidget{ background: url(:/res/emergency.png) no-repeat center center fixed; background-color:#A0A0A0; }";
+    ui->widgetStop->setStyleSheet(style);
 
-    FormSimpleManual* f = new FormSimpleManual(this);
-    QHBoxLayout* layout = new QHBoxLayout(this);
-    ui->horizontalLayout->addLayout(layout);
 
-    layout->addWidget(f);
+    GuiTools::setPushIcons(ui->btnStop, "start.png", "stop.png", 144, 142);
+    //ui->check
+
+    //ui->tabAuto->hide();
+    //ui->tabManual->hide();
+    ui->tabWidget->removeTab(0);
+    ui->tabWidget->removeTab(1);
 }
 
 
@@ -34,4 +37,15 @@ void FormSimple::setButtonIcons(QPushButton* btn, const QString& imageUp, const 
 FormSimple::~FormSimple()
 {
 	delete ui;
+}
+
+bool bbb = true;
+void FormSimple::on_btnStop_clicked()
+{
+    if( bbb )
+        GuiTools::setPushIcons(ui->btnStop, "start.png","", 144, 142);
+    else
+        GuiTools::setPushIcons(ui->btnStop, "stop.png", "", 144, 142);
+
+    bbb = !bbb;
 }

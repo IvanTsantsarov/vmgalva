@@ -1,8 +1,9 @@
 #ifndef GUITOOLS_H
 #define GUITOOLS_H
 
+#include <QString>
+
 class QAbstractButton;
-class QString;
 class QRadioButton;
 class QCheckBox;
 class QPushButton;
@@ -17,10 +18,11 @@ public:
     static void setRadioIcons(QRadioButton* radio, const QString& imageOn, const QString& imageOff,
                               int sx = 64, int sy = 64);
     static void setCheckIcons(QCheckBox* check, const QString& imageOn, const QString& imageOff,
-                              int sx, int sy);
+                              int sx = 64, int sy = 64);
 
-    static void setPushIcons(QPushButton* btn, const QString& imagePressed, const QString& imageReleased,
-                              int sx, int sy);
+    // currently is unable to change button's pressed/released image
+    static void setPushIcons(QPushButton* btn, const QString& imagePressed, const QString& imageReleased = QString(""),
+                              int sx = 64, int sy = 64);
 
 };
 
