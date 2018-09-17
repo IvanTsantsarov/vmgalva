@@ -67,4 +67,5 @@ HEADERS += \
     Arduino/laserSim.h
 
 DISTFILES += \
-    Arduino/trash.txt
+    Arduino/trash.txt \
+    Arduino/j1000h1.txt
