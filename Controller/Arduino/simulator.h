@@ -452,5 +452,10 @@ protected slots:
     void onConnection();
 };
 
+
+inline void Controllino_SwitchRS485DE(int state) { }
+inline void Controllino_SwitchRS485RE(int state){ }
+inline void Controllino_RS485Init(){ }
+
 #endif // #ifdef SIMULATOR
 #endif // SIMULATOR_H

@@ -27,6 +27,12 @@ int SerialPort::
 
 */
 
+void SerialPort::setReadMode485(bool isRead)
+{
+    Controllino_SwitchRS485DE( isRead ? LOW : HIGH );
+    Controllino_SwitchRS485RE( isRead ? LOW : HIGH );
+}
+
 SerialPort::SerialPort(uint8_t index, int bufferSize, uint8_t* header, int headerLen)
 	: SCom(bufferSize, header, headerLen)
 {
@@ -61,6 +67,12 @@ void SerialPort::begin(uint32_t baudrate, SerialParams *params)
 
 }
 
+void SerialPort::enable485()
+{
+    Controllino_RS485Init();
+    mIs485 = true;
+}
+
 int SerialPort::available()
 {
 	switch(mIndex)
@@ -77,6 +89,9 @@ int SerialPort::available()
 
 char SerialPort::recieveChar()
 {
+    if( mIs485 && !mIsLastRead)
+        setReadMode485(true);
+
 	switch(mIndex)
 	{
 		case 0: return  Serial.read();
@@ -85,30 +100,46 @@ char SerialPort::recieveChar()
 		case 3: return Serial3.read();
 	}
 
+    mIsLastRead = true;
+
 	return 0;
 }
 
 void SerialPort::print(const String& str)
 {
+    setReadMode485(false);
+
 	switch(mIndex)
 	{
-		case 0:   Serial.print(str); break;
-		case 1:  Serial1.print(str); break;
-		case 2:  Serial2.print(str); break;
-		case 3:  Serial3.print(str); break;
+        case 0:   Serial.print(str); if( mIs485 ) { Serial.flush(); } break;
+        case 1:  Serial1.print(str); if( mIs485 ) { Serial.flush(); } break;
+        case 2:  Serial2.print(str); if( mIs485 ) { Serial.flush(); } break;
+        case 3:  Serial3.print(str); if( mIs485 ) { Serial.flush(); } break;
 	}
+
+    mIsLastRead = false;
+
+    if( mIs485 )
+        setReadMode485(true);
 }
 
 
 void SerialPort::println(const String& str)
 {
+    setReadMode485(false);
+
 	switch(mIndex)
 	{
-		case 0:   Serial.println(str); break;
-		case 1:  Serial1.println(str); break;
-		case 2:  Serial2.println(str); break;
-		case 3:  Serial3.println(str); break;
+        case 0:   Serial.println(str); if( mIs485 ) { Serial.flush(); } break;
+        case 1:  Serial1.println(str); if( mIs485 ) { Serial.flush(); } break;
+        case 2:  Serial2.println(str); if( mIs485 ) { Serial.flush(); } break;
+        case 3:  Serial3.println(str); if( mIs485 ) { Serial.flush(); } break;
 	}
+
+    mIsLastRead = false;
+
+    if( mIs485 )
+        setReadMode485(true);
 }
 
 
