@@ -28,7 +28,8 @@ SOURCES += main.cpp \
     Arduino/analog420.cpp \
     Arduino/sensorproximity.cpp \
     Arduino/laserLase.cpp \
-    Arduino/laserSim.cpp
+    Arduino/laserSim.cpp \
+    Arduino/relay.cpp
 
 # The following define makes your compiler emit warnings if you use
 # any feature of Qt which as been marked deprecated (the exact warnings
@@ -64,7 +65,8 @@ HEADERS += \
     Arduino/analog420.h \
     Arduino/sensorproximity.h \
     Arduino/laserLase.h \
-    Arduino/laserSim.h
+    Arduino/laserSim.h \
+    Arduino/relay.h
 
 DISTFILES += \
     Arduino/trash.txt \

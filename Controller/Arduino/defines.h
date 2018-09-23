@@ -34,4 +34,12 @@ enum CraneIndex
 
 #define CRANES_COUNT 1 // or 2
 
+
+#define CRANE1_PIN_LEFT     0
+#define CRANE1_PIN_RIGHT    1
+#define CRANE1_PIN_HFAST    2
+#define CRANE1_PIN_UP       3
+#define CRANE1_PIN_DOWN     4
+#define CRANE1_PIN_VFAST    5
+
 #endif // DEFINES_H

@@ -15,10 +15,20 @@ Controller::Controller()
 {
 	mEther = new EtherPort;
 
-    for(  char i = 0; i < CRANES_COUNT; i ++)
-	{
-        mCrane[i] = new Crane(mEther, i, i ? SIM_CRANE2_X : SIM_CRANE1_X, 0);
-	}
+    mCrane[0] = new Crane(mEther, 0, SIM_CRANE1_X, 0);
+
+/*
+ *  // Uncomment if there is a second crane
+    if( CRANES_COUNT > 1)
+    {
+
+        mCrane[1] = new Crane(mEther, 0,
+                              CRANE2_PIN_LEFT, CRANE2_PIN_RIGHT, CRANE2_PIN_HFAST,
+                              CRANE2_PIN_UP, CRANE2_PIN_DOWN, CRANE2_PIN_VFAST,
+                              SIM_CRANE2_X, 0);
+  }
+  */
+
 }
 
 void Controller::setup()
@@ -32,8 +42,8 @@ void Controller::setup()
 
 	mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
 
-	for( int i = 0; i < CRANES_COUNT; i ++)
-		mCrane[i]->setup();
+    mCrane[0]->setup( CRANE1_PIN_LEFT, CRANE1_PIN_RIGHT, CRANE1_PIN_HFAST,
+                      CRANE1_PIN_UP, CRANE1_PIN_DOWN, CRANE1_PIN_VFAST );
 }
 
 void Controller::commandReady()

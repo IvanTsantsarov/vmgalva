@@ -4,32 +4,50 @@
 #include "laserLase.h"
 #include "laserSim.h"
 #include "logger.h"
+#include "relay.h"
 #include "sensorproximity.h"
 //////////////////////////////////////////////////////////////////////////////////////////
 /// Crane::Dim
 //////////////////////////////////////////////////////////////////////////////////////////
 
+void Crane::Dim::decideRelays()
+{
+    /// here send start/stop commands to PWM trought relays
+    switch(mDir)
+    {
+        case -1: mRelayDirMin->on(); mRelayDirPlus->off(); break;
+        case  0: mRelayDirMin->off(); mRelayDirPlus->off(); break;
+        case +1: mRelayDirMin->off(); mRelayDirPlus->on(); break;
+    }
+}
+
+void Crane::Dim::setup(uint8_t pinDirMin, uint8_t pinDirPlus, uint8_t pinDirFast)
+{
+    mRelayDirMin = new Relay(pinDirMin);
+    mRelayDirPlus = new Relay(pinDirPlus);
+    mRelayDirFast = new Relay(pinDirFast);
+}
+
+
+
 bool Crane::Dim::move(float p)
 {
-    /// TODO: here send start command to PWM
-
     mDP = p;
     mDir =  p > mP ? 1 : -1;
     mIsManual = false;
 
-    /// after sending cmd to PWM
+    decideRelays();
     return true;
 }
 
 bool Crane::Dim::move(int dir)
 {
-    /// TODO: here send start command to PWM
-
     mDir = 0;
     if( dir )
         mDir = dir > 0 ? 1 : -1;
     mIsManual = true;
 
+    decideRelays();
     return true;
 }
 
@@ -38,9 +56,9 @@ bool Crane::Dim::stop()
     if( !isMoving() )
         return false;
 
-    /// TODO: here send stop command to PWM
     mDP = mP;
     mDir = 0;
+    decideRelays();
     return true;
 }
 
@@ -70,6 +88,11 @@ bool Crane::Dim::update()
     return false;
 }
 
+void Crane::Dim::goFast(bool is)
+{
+    mRelayDirFast->on(is);
+}
+
 void Crane::Dim::simulate(float speed)
 {
     speed *= 0.01f;
@@ -93,16 +116,20 @@ void Crane::Dim::simulate(float speed)
 //////////////////////////////////////////////////////////////////////////////////////////
 
 Crane::Crane(EtherPort* ether, uint8_t index, float h, float v) :
-    mIndex(index), mH(h), mV(v)
+    mIndex(index),
+    mH(h),
+    mV(v)
 {
     mLaserH = new LaserLase(0); //new LaserDimetix(0);
     mLaserV = new LaserSim(1);//new ;
     mEther = ether;
 }
 
-void Crane::setup()
+void Crane::setup(uint8_t pinLeft, uint8_t pinRight, uint8_t pinHFast, uint8_t pinUp, uint8_t pinDown, uint8_t pinVFast)
 {
     mLaserH->setup();
+    mH.setup(pinLeft, pinRight, pinHFast);
+    mV.setup(pinUp, pinDown, pinVFast);
 }
 
 void Crane::setProximityPin(uint8_t pin)

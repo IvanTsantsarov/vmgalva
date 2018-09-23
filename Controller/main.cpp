@@ -4,7 +4,7 @@
 
 int main(int argc, char *argv[])
 {
-	QCoreApplication a(argc, argv);
+    QCoreApplication a(argc, argv);
 
     gSim = new Simulator;
     gSim->setup();

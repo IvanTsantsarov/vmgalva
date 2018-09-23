@@ -6,6 +6,7 @@
 
 class Laser;
 class SensorProximity;
+class Relay;
 
 class Crane
 {
@@ -16,8 +17,17 @@ class Crane
 		bool mIsManual = false;
 		float mV = SIM_CRANE_V;
 
+        Relay* mRelayDirMin = nullptr;
+        Relay* mRelayDirPlus = nullptr;
+        Relay* mRelayDirFast = nullptr;
+
+        void decideRelays();
+
 	public:
-		Dim(float p = 0.0f){ mP = p; }
+        Dim( float p = 0.0f ) : mP(p) {}
+
+        void setup(uint8_t pinDirMin, uint8_t pinDirPlus, uint8_t pinDirFast);
+
         float get(){ return mP; }
         void set(float pos){ mP = pos;}
 
@@ -33,6 +43,7 @@ class Crane
 
 		// returns true if destination is reached
         bool update();
+        void goFast(bool is = true);
 
         void simulate(float k);
 
@@ -53,9 +64,10 @@ class Crane
 
 public:
 
-    Crane(EtherPort* ether, uint8_t index, float h, float v);
+    Crane(EtherPort* ether, uint8_t index, float h, float v );
 
-	void setup();
+    void setup(uint8_t pinLeft, uint8_t pinRight, uint8_t pinHFast,
+               uint8_t pinUp, uint8_t pinDown, uint8_t pinVFast);
 
 	void setMinH(float h){ mH.setMin(h); }
 	void setMaxH(float h){ mH.setMax(h); }

@@ -1,0 +1,19 @@
+#ifndef RELAY_H
+#define RELAY_H
+
+#include "includes.h"
+
+#define RELAYS_COUNT 9
+
+class Relay
+{
+    int16_t mIndex = -1;
+public:
+    Relay(int16_t index);
+    void on(bool is = true);
+    void off(bool is = true);
+    inline int16_t pin(){ return mIndex + CONTROLLINO_R0; }
+    static void allOff();
+};
+
+#endif // RELAY_H
