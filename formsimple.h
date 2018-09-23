@@ -10,18 +10,45 @@ class FormSimple;
 class QRadioButton;
 class QPushButton;
 
+
+class Line;
+
 class FormSimple : public QWidget
 {
 	Q_OBJECT
 
-	void setRadioIcons(QRadioButton* radio, const QString& imageOn, const QString& imageOff);
-	void setButtonIcons(QPushButton* btn, const QString& imageUp, const QString& imageDown = QString() );
+    Line* mLine = nullptr;
+
+    void on_btnSimpleManual_pressed(int dirh, int dirv);
+    void on_btnSimpleManual_released(int dirh, int dirv);
+
+    void onModeChanged();
+
+    QWidget* mTabs[3];
+    bool mModeCanceled = false;
+
 public:
-	explicit FormSimple(QWidget *parent = 0);
+    explicit FormSimple(Line* line, QWidget *parent = nullptr);
 	~FormSimple();
 
 private slots:
     void on_btnStop_clicked();
+
+    // Manual controll
+    void on_btnSimpleManualUp_pressed()     { on_btnSimpleManual_pressed ( 0, -1); }
+    void on_btnSimpleManualUp_released()    { on_btnSimpleManual_released( 0, -1); }
+    void on_btnSimpleManualDown_pressed()   { on_btnSimpleManual_pressed ( 0,  1); }
+    void on_btnSimpleManualDown_released()  { on_btnSimpleManual_released( 0,  1); }
+    void on_btnSimpleManualLeft_pressed()   { on_btnSimpleManual_pressed (-1,  0); }
+    void on_btnSimpleManualLeft_released()  { on_btnSimpleManual_released(-1,  0); }
+    void on_btnSimpleManualRight_pressed()  { on_btnSimpleManual_pressed ( 1,  0); }
+    void on_btnSimpleManualRight_released() { on_btnSimpleManual_released( 1,  0); }
+
+    void on_radioSControlManual_toggled(bool checked);
+
+    void on_radioSControlSemi_toggled(bool checked);
+
+    void on_radioSControlAuto_toggled(bool checked);
 
 private:
 	Ui::FormSimple *ui;

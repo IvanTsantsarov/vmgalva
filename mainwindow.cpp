@@ -185,7 +185,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
 
 	// create simple controls form
-	mFormSimple = new FormSimple(this);
+    mFormSimple = new FormSimple(mLine, this);
 	ui->horizontalLayoutControls->addWidget(mFormSimple);
 	mFormSimple->setVisible(false);
 
@@ -772,7 +772,7 @@ void MainWindow::updateLabels()
 
 void MainWindow::closeEvent(QCloseEvent * event)
 {
-	mIsClosing = true;
+    mIsClosing = true;
 #ifndef QT_DEBUG
 	msgWarning("Не може да спирате софтуера!");
 	event->ignore();

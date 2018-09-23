@@ -5,36 +5,36 @@
    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
    xmlns:svg="http://www.w3.org/2000/svg"
    xmlns="http://www.w3.org/2000/svg"
-   id="svg3757"
-   version="1.1"
-   viewBox="0 0 100 100"
+   width="100"
    height="100"
-   width="100">
+   viewBox="0 0 100 100"
+   version="1.1"
+   id="svg3757">
   <defs
      id="defs3751">
     <marker
-       style="overflow:visible"
-       id="DotL"
-       refX="0"
+       orient="auto"
        refY="0"
-       orient="auto">
+       refX="0"
+       id="DotL"
+       style="overflow:visible">
       <path
-         transform="matrix(0.8,0,0,0.8,5.92,0.8)"
-         style="fill:#000000;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:1.00000003pt;stroke-opacity:1"
+         id="path937"
          d="m -2.5,-1 c 0,2.76 -2.24,5 -5,5 -2.76,0 -5,-2.24 -5,-5 0,-2.76 2.24,-5 5,-5 2.76,0 5,2.24 5,5 z"
-         id="path937" />
+         style="fill:#000000;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:1.00000003pt;stroke-opacity:1"
+         transform="matrix(0.8,0,0,0.8,5.92,0.8)" />
     </marker>
     <marker
-       style="overflow:visible"
-       id="DotL-5"
-       refX="0"
+       orient="auto"
        refY="0"
-       orient="auto">
+       refX="0"
+       id="DotL-5"
+       style="overflow:visible">
       <path
-         transform="matrix(0.8,0,0,0.8,5.92,0.8)"
-         style="fill:#000000;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:1.00000003pt;stroke-opacity:1"
+         id="path937-6"
          d="m -2.5,-1 c 0,2.76 -2.24,5 -5,5 -2.76,0 -5,-2.24 -5,-5 0,-2.76 2.24,-5 5,-5 2.76,0 5,2.24 5,5 z"
-         id="path937-6" />
+         style="fill:#000000;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:1.00000003pt;stroke-opacity:1"
+         transform="matrix(0.8,0,0,0.8,5.92,0.8)" />
     </marker>
   </defs>
   <metadata
@@ -50,32 +50,32 @@
     </rdf:RDF>
   </metadata>
   <g
-     id="g53"
-     transform="matrix(0.0711555,0,0,0.0711555,17.26924,23.534917)">
+     transform="matrix(0.0711555,0,0,0.0711555,17.26924,23.534917)"
+     id="g53">
     <path
-       d="m 574.38896,250.01239 -229.80421,-0.051 -114.8638,-199.038527 114.94052,-198.993993 229.8042,0.0472 114.86377,199.038383 z"
+       style="opacity:1;fill:#e6e6e6;stroke:#000000;stroke-width:4.46798706;stroke-opacity:0.36627909"
        id="path4796"
-       style="opacity:1;fill:#e6e6e6;stroke:#000000;stroke-width:4.46798706;stroke-opacity:0.36627909" />
+       d="m 574.38896,250.01239 -229.80421,-0.051 -114.8638,-199.038527 114.94052,-198.993993 229.8042,0.0472 114.86377,199.038383 z" />
     <path
-       id="path874"
+       style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-feature-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;vector-effect:none;fill:#999999;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:21.16666603;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate"
        d="m 369.15536,-269.77098 a 10.58594,10.58594 0 1 0 0,21.17188 h 61.95313 a 28.896646,28.896646 0 0 0 -1.38672,9.14062 V 61.186054 a 28.896646,28.896646 0 1 0 57.79297,0 V -239.45848 a 28.896646,28.896646 0 0 0 -1.36719,-9.14062 h 52.59765 a 10.58594,10.58594 0 1 0 0,-21.17188 z"
-       style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-feature-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;vector-effect:none;fill:#999999;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:21.16666603;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate" />
+       id="path874" />
   </g>
   <g
-     id="g58"
+     style="fill:#d5f6ff"
      transform="matrix(0.59941107,0,0,0.59941107,19.596575,35.082709)"
-     style="fill:#d5f6ff">
+     id="g58">
     <path
-       id="rect3767"
+       style="opacity:0.5;fill:#d5f6ff;stroke:none;stroke-width:0.47761145"
        d="m 92.921291,31.408045 v 56.035037 c 0,2.999091 -1.605706,5.413807 -3.601385,5.413807 H 11.518515 c -1.9956702,0 -3.6013838,-2.414716 -3.6013838,-5.413807 V 31.408045 Z"
-       style="opacity:0.5;fill:#d5f6ff;stroke:none;stroke-width:0.47761145" />
+       id="rect3767" />
     <path
-       style="fill:none;stroke:#000000;stroke-width:0.41892958"
+       id="path4592"
        d="m 7.6745707,27.110325 v 61.433147 c 0,2.641025 1.7945824,4.767228 4.0237093,4.767228 h 77.320582 c 2.229134,0 4.023716,-2.126203 4.023716,-4.767228 V 27.110325"
-       id="path4592" />
+       style="fill:none;stroke:#000000;stroke-width:0.41892958" />
   </g>
   <path
-     style="fill:#ffaaaa;stroke:#ff8080;stroke-width:0.07700782px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+     id="path58"
      d="m 49.886983,87.374526 15.532069,-9.11301 v -4.30713 l -15.532069,8.87534 -15.339992,-8.87534 v 4.30713 z m 0,-7.98638 15.532069,-9.113 v -4.30714 l -15.532069,8.87564 -15.339992,-8.87564 v 4.30714 z m 0,-8.41885 15.532069,-9.11301 v -4.30744 l -15.532069,8.87565 -15.339992,-8.87565 v 4.30744 z"
-     id="path58" />
+     style="fill:#ffaaaa;stroke:#ff8080;stroke-width:0.07700782px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
 </svg>

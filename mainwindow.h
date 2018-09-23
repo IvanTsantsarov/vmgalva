@@ -169,6 +169,10 @@ public:
 
     bool isLoaded(){ return mIsLoaded; }
 
+    CraneIndex selectedCrane(){ return mSelectedCrane; }
+    uint selectedPool(){ return mSelectedPool; }
+    Line* line(){ return mLine; }
+
 
 private slots:
 	void onUpdate();
