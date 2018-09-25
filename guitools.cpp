@@ -65,5 +65,12 @@ void GuiTools::setPushIcons(QPushButton *btn,
                  border:0px;\
                };").arg(sx).arg(sy).arg(imagePressed).arg(imageReleased);
 
-    btn->setStyleSheet(styleStr);
+            btn->setStyleSheet(styleStr);
+}
+
+void GuiTools::setWidgetImage(QWidget *widget, const QString &image)
+{
+    QColor backColor = widget->palette().color(QPalette::Window);
+    QString style = QString( "QWidget{ background: url(:/res/%1) no-repeat center center fixed; background-color:%2; }").arg(image).arg(backColor.name());
+    widget->setStyleSheet(style);
 }

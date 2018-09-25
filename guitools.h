@@ -7,6 +7,7 @@ class QAbstractButton;
 class QRadioButton;
 class QCheckBox;
 class QPushButton;
+class QWidget;
 
 class GuiTools
 {
@@ -24,6 +25,7 @@ public:
     static void setPushIcons(QPushButton* btn, const QString& imagePressed, const QString& imageReleased = QString(""),
                               int sx = 64, int sy = 64);
 
+    static void setWidgetImage(QWidget* widget, const QString& image);
 };
 
 #endif // GUITOOLS_H

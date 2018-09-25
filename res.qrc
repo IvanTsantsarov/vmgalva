@@ -59,5 +59,6 @@
         <file>res/btn_unload.svg</file>
         <file>res/btn_sink.svg.png</file>
         <file>res/btn_sink.svg</file>
+        <file>res/emergency_start.png</file>
     </qresource>
 </RCC>

@@ -187,9 +187,6 @@ MainWindow::MainWindow(QWidget *parent) :
 	// create simple controls form
     mFormSimple = new FormSimple(mLine, this);
 	ui->horizontalLayoutControls->addWidget(mFormSimple);
-    // mFormSimple->setVisible(false);
-
-
 
 	// init message label
     font.setPixelSize(300);
@@ -201,8 +198,10 @@ MainWindow::MainWindow(QWidget *parent) :
 
     /////////////////////// Add items to status bar
 
-    mLabelStatus = new QLabel;
-    statusBar()->addPermanentWidget(mLabelStatus);
+    QWidget* logoWidget = new QWidget(this);
+    GuiTools::setWidgetImage(logoWidget, "logo_small.png");
+    statusBar()->addPermanentWidget(logoWidget);
+    logoWidget->setMinimumSize(80,20);
 
 #ifdef QT_DEBUG
     // available only in debug
@@ -227,12 +226,13 @@ MainWindow::MainWindow(QWidget *parent) :
 
     // add power button to status bar
     QPushButton* btnPower = new QPushButton();
-    btnPower->setIcon(QIcon(":/res/power.png"));
-    btnPower->setText("Изключи");
+    btnPower->setFlat(true);
+    GuiTools::setPushIcons(btnPower, "power.png", "", 20, 20);
+    //btnPower->setText("Изключи");
     statusBar()->addPermanentWidget(btnPower);
     QObject::connect(btnPower, SIGNAL(clicked()), this, SLOT(onPower()));
 
-    GuiTools::setCheckIcons(mCheckSimple, "settings.png", "hand.png", 32, 32);
+    GuiTools::setCheckIcons(mCheckSimple, "settings.png", "hand.png", 20, 20);
 
 	QObject::connect(QApplication::instance(), SIGNAL(commitDataRequest(QSessionManager&)), this, SLOT(onShutdown(QSessionManager&)));
 
@@ -597,18 +597,18 @@ void MainWindow::onUpdateSerialSetup()
 		{
 			onConnected();
 			mIsConnected = true;
-            mLabelStatus->setText("Свързан с контролера!");
+            setStatus("Свързан с контролера!");
         }else
-            mLabelStatus->setText("");
+            setStatus("");
 	}else
 	{
 		if( mIsConnected )
 		{
 			onDisconnected();
 			mIsConnected = false;
-            mLabelStatus->setText("Прекъсната връзка!");
+            setStatus("Прекъсната връзка!");
         }else
-            mLabelStatus->setText("Свързване с контролера...");
+            setStatus("Свързване с контролера...");
 
 	}
 }

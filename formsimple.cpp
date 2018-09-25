@@ -17,10 +17,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setRadioIcons(ui->radioSControlSemi, "simple_control_semi_on.svg", "simple_control_semi_off.svg");
     GuiTools::setRadioIcons(ui->radioSControlAuto, "simple_control_auto_on.svg", "simple_control_auto_off.svg");
 
-    QColor backColor = gMainWindow->palette().color(QPalette::Window);
-    QString style = QString( "QWidget{ background: url(:/res/emergency.png) no-repeat center center fixed; background-color:%1; }").arg(backColor.name());
-    ui->widgetStop->setStyleSheet(style);
-
+    GuiTools::setWidgetImage(ui->widgetStop, "emergency.png");
 
     GuiTools::setPushIcons(ui->btnStop, "start.png", "stop.png", 144, 142);
 
@@ -42,9 +39,15 @@ bool bbb = true;
 void FormSimple::on_btnStop_clicked()
 {
     if( bbb )
+    {
         GuiTools::setPushIcons(ui->btnStop, "start.png","", 144, 142);
+        GuiTools::setWidgetImage(ui->widgetStop, "emergency_start.png");
+    }
     else
+    {
         GuiTools::setPushIcons(ui->btnStop, "stop.png", "", 144, 142);
+        GuiTools::setWidgetImage(ui->widgetStop, "emergency.png");
+    }
 
     bbb = !bbb;
 }
@@ -69,6 +72,8 @@ void FormSimple::on_btnSimpleManual_released(int dirh, int dirv)
 
 void FormSimple::onModeChanged()
 {
+    ui->tabWidget->removeTab(0);
+
     if( ui->radioSControlManual->isChecked() )
     {
         ui->tabWidget->addTab(ui->tabManual, "Ръчно");
@@ -99,9 +104,9 @@ void FormSimple::on_radioSControlSemi_toggled(bool checked)
 {
     if( checked  )
     {
-        if( !gMainWindow->isReadyForAutoAndSemi() )
+        if( !mLine->isReadyForAuto() )
         {
-            ui->radioSControlManual->setChecked(true);
+            // ui->radioSControlManual->setChecked(true);
         }
         onModeChanged();
     }
@@ -111,9 +116,9 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
 {
     if( checked )
     {
-        if( !gMainWindow->isReadyForAutoAndSemi() )
+        if( !mLine->isReadyForAuto() )
         {
-            ui->radioSControlManual->setChecked(true);
+            // ui->radioSControlManual->setChecked(true);
         }
         onModeChanged();
     }

@@ -112,18 +112,28 @@
             <widget class="QPushButton" name="btnSimpleManualRight">
              <property name="minimumSize">
               <size>
-               <width>64</width>
-               <height>64</height>
+               <width>80</width>
+               <height>80</height>
               </size>
              </property>
              <property name="maximumSize">
               <size>
-               <width>64</width>
-               <height>64</height>
+               <width>80</width>
+               <height>80</height>
               </size>
              </property>
              <property name="text">
               <string/>
+             </property>
+             <property name="icon">
+              <iconset resource="res.qrc">
+               <normaloff>:/res/simpe_arrow_right_on.svg</normaloff>:/res/simpe_arrow_right_on.svg</iconset>
+             </property>
+             <property name="iconSize">
+              <size>
+               <width>64</width>
+               <height>64</height>
+              </size>
              </property>
             </widget>
            </item>
@@ -131,18 +141,28 @@
             <widget class="QPushButton" name="btnSimpleManualLeft">
              <property name="minimumSize">
               <size>
-               <width>64</width>
-               <height>64</height>
+               <width>80</width>
+               <height>80</height>
               </size>
              </property>
              <property name="maximumSize">
               <size>
-               <width>64</width>
-               <height>64</height>
+               <width>80</width>
+               <height>80</height>
               </size>
              </property>
              <property name="text">
               <string/>
+             </property>
+             <property name="icon">
+              <iconset resource="res.qrc">
+               <normaloff>:/res/simpe_arrow_left_on.svg</normaloff>:/res/simpe_arrow_left_on.svg</iconset>
+             </property>
+             <property name="iconSize">
+              <size>
+               <width>64</width>
+               <height>64</height>
+              </size>
              </property>
             </widget>
            </item>
@@ -150,18 +170,28 @@
             <widget class="QPushButton" name="btnSimpleManualDown">
              <property name="minimumSize">
               <size>
-               <width>64</width>
-               <height>64</height>
+               <width>80</width>
+               <height>80</height>
               </size>
              </property>
              <property name="maximumSize">
               <size>
-               <width>64</width>
-               <height>64</height>
+               <width>80</width>
+               <height>80</height>
               </size>
              </property>
              <property name="text">
               <string/>
+             </property>
+             <property name="icon">
+              <iconset resource="res.qrc">
+               <normaloff>:/res/simpe_arrow_down_on.svg</normaloff>:/res/simpe_arrow_down_on.svg</iconset>
+             </property>
+             <property name="iconSize">
+              <size>
+               <width>64</width>
+               <height>64</height>
+              </size>
              </property>
             </widget>
            </item>
@@ -169,14 +199,14 @@
             <widget class="QPushButton" name="btnSimpleManualUp">
              <property name="minimumSize">
               <size>
-               <width>64</width>
-               <height>64</height>
+               <width>80</width>
+               <height>80</height>
               </size>
              </property>
              <property name="maximumSize">
               <size>
-               <width>64</width>
-               <height>64</height>
+               <width>80</width>
+               <height>80</height>
               </size>
              </property>
              <property name="baseSize">
