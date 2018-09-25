@@ -305,12 +305,12 @@ void Line::handleError()
 
 
 
-void Line::update(bool isConnectLocal)
+bool Line::update(bool isConnectLocal)
 {
 	if( !mEth->isOK())
 	{
         mEth->connectToController(isConnectLocal);
-		return;
+        return false;
 	}
 
 	for( uchar i = 0; i < CRANES_COUNT; i ++ )
@@ -351,6 +351,8 @@ void Line::update(bool isConnectLocal)
 
 	foreach (Pool* p, mPools)
 		p->update();
+
+    return true;
 }
 
 QPointF Line::cranePos(CraneIndex ci)

@@ -86,8 +86,8 @@ MainWindow::MainWindow(QWidget *parent) :
 
 	// showFullScreen();
 	setGeometry(0, 0, WINDOW_SIZE_X, WINDOW_SIZE_Y);
-	setMinimumSize( QSize(WINDOW_SIZE_X, WINDOW_SIZE_Y) );
-	setMaximumSize( QSize(WINDOW_SIZE_X, WINDOW_SIZE_Y) );
+    setMinimumSize( QSize(WINDOW_SIZE_X, WINDOW_SIZE_Y) );
+    setMaximumSize( QSize(WINDOW_SIZE_X, WINDOW_SIZE_Y) );
 
     gOS.init();
 
@@ -187,7 +187,7 @@ MainWindow::MainWindow(QWidget *parent) :
 	// create simple controls form
     mFormSimple = new FormSimple(mLine, this);
 	ui->horizontalLayoutControls->addWidget(mFormSimple);
-	mFormSimple->setVisible(false);
+    // mFormSimple->setVisible(false);
 
 
 
@@ -217,9 +217,9 @@ MainWindow::MainWindow(QWidget *parent) :
 
     // add check to status bar
 	mCheckSimple = new QCheckBox();
-	statusBar()->addPermanentWidget(mCheckSimple);
+    statusBar()->addPermanentWidget(mCheckSimple);
+    mCheckSimple->setChecked(true);
 	QObject::connect(mCheckSimple, SIGNAL(toggled(bool)), this, SLOT(onSimple(bool)));
-	mCheckSimple->setChecked(true);
 
     // add time label to status bar
     mTimeLabel = new QLabel();
@@ -271,6 +271,7 @@ void MainWindow::onDisconnected()
 void MainWindow::resizeEvent(QResizeEvent* event)
 {
 	QMainWindow::resizeEvent(event);
+    onSimple(mIsSimpleControlMode);
 }
 
 
@@ -629,8 +630,9 @@ void MainWindow::onPower()
 
 void MainWindow::onSimple(bool is)
 {
-	mFormSimple->setMaximumSize(ui->tabWidget->size());
-	mFormSimple->setMinimumSize(ui->tabWidget->size());
+    mIsSimpleControlMode = is;
+
+    mFormSimple->setMaximumHeight(ui->tabWidget->height());
 
 	ui->tabWidget->setVisible(!is);
 	ui->groupBoxScene->setVisible(!is);
@@ -824,5 +826,6 @@ void MainWindow::on_tabWidget_currentChanged(int tab)
 		}
 	}
 }
+
 
 

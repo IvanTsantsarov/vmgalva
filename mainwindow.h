@@ -173,6 +173,8 @@ public:
     uint selectedPool(){ return mSelectedPool; }
     Line* line(){ return mLine; }
 
+    bool mIsSimpleControlMode = true;
+
 
 private slots:
 	void onUpdate();
@@ -180,7 +182,7 @@ private slots:
 	void onUpdateManager();
 
 	void onPower();
-	void onSimple(bool is);
+    void onSimple(bool is = true);
 	void onShutdown(QSessionManager&manager);
 
 	// CONFIG
@@ -333,7 +335,6 @@ private:
 	Ui::MainWindow *ui;
 
 	void closeEvent(QCloseEvent * event);
-
 
 };
 
