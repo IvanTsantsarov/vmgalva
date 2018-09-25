@@ -132,18 +132,6 @@ void Crane::setup(uint8_t pinLeft, uint8_t pinRight, uint8_t pinHFast, uint8_t p
     mV.setup(pinUp, pinDown, pinVFast);
 }
 
-void Crane::setProximityPin(uint8_t pin)
-{
-    // proximity sensor can be created only once
-    if( mProx )
-    {
-        gLog.error("Proximity sensor created already!");
-        return;
-    }
-
-    mProx = new SensorProximity(pin);
-}
-
 void Crane::moveH(int dir)
 {
     if( mH.move(dir) )

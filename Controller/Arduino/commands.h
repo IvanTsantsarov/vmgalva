@@ -49,7 +49,20 @@ enum struct Cmd
 	CraneMinV, // sets crane minimum vertical distance
 	CraneMaxV, // sets crane maximum horizontal distance
 
-    CraneProxPin, // crane vertical proximity sensor pin for middle position
+    // Argument of terminal switches config command is a digital input index
+    CraneTSwitchUp, // crane vertical term switch (proximity sensor) pin for upper position
+    CraneTSwitchMid, // crane vertical term switch (proximity sensor) pin for middle position
+    CraneTSwitchDown, // crane vertical term switch (proximity sensor) pin for down position
+
+    // Argument is of Relay config command is relay index
+    // horizontal relays
+    CraneHRelayPlus,     // inverter crane relay positiv direction
+    CraneHRelayMinus,    // inverter crane relay negative direction
+    // vertical relays
+    CraneVRelayPlus,     //
+    CraneVRelayMinus,    //
+
+    CraneRelaySlow,     // inverter crane relay for slow speed - used simelteniously with upper two relays
 
     /// Actions
 	CraneGotoH, // goto horizontal position, argument is position

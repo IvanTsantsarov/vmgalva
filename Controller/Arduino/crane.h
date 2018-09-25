@@ -8,8 +8,11 @@ class Laser;
 class SensorProximity;
 class Relay;
 
+#define CRANE_RELAYS_COUNT 6
+
 class Crane
 {
+
 	class Dim
 	{
 		float mP = 0.0f, mDP = 0.0f, mMax = 0.0f, mMin = 0.0f;
@@ -59,8 +62,19 @@ class Crane
     Laser* mLaserH = nullptr;
 
     EtherPort* mEther = nullptr;
-    SensorProximity* mProx = nullptr;
     bool mStopOnProximity = false;
+
+    enum struct RelayIndex
+    {
+        HPlus = 0,
+        HMinus,
+        VPlus,
+        VMinus,
+        Slow,
+    };
+
+
+    Relay* mRelays[CRANE_RELAYS_COUNT];
 
 public:
 
@@ -73,7 +87,17 @@ public:
 	void setMaxH(float h){ mH.setMax(h); }
 	void setMinV(float v){ mV.setMin(v); }
 	void setMaxV(float v){ mV.setMax(v); }
-    void setProximityPin(uint8_t pin);
+
+    void setTSwitchVMin(int inputNum, float v);
+    void setTSwitchVMid(int inputNum, float v);
+    void setTSwitchVMax(int inputNum, float v);
+
+    void setHRelayPlus(int outputNum);
+    void setHRelayMinus(int outputNum);
+    void setVRelayPlus(int outputNum);
+    void setVRelayMinus(int outputNum);
+    void setRelaySlow(int outputNum);
+
 
     uint8_t index(){ return mIndex; }
     float h() { return mH.get(); }
