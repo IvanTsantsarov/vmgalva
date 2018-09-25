@@ -95,7 +95,7 @@ void Controller::commandReady()
 		case Cmd::CraneMaxH: mCrane[index]->setMaxH(mEther->toFloat()); break;
 		case Cmd::CraneMinV: mCrane[index]->setMinV(mEther->toFloat()); break;
 		case Cmd::CraneMaxV: mCrane[index]->setMaxV(mEther->toFloat()); break;
-        case Cmd::CraneProxPin: mCrane[index]->setProximityPin((uint8_t)mEther->toInt()); break;
+        // case Cmd::CraneProxPin: mCrane[index]->setProximityPin((uint8_t)mEther->toInt()); break;
 
         case Cmd::CraneStop: mCrane[index]->stop(); break;
 

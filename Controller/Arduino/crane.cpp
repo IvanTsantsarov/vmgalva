@@ -158,12 +158,6 @@ void Crane::gotoH(float h)
 
 void Crane::gotoV(float v, bool onProximity)
 {
-    if( onProximity && nullptr == mProx)
-    {
-        gLog.error("Proximity pin not configured!");
-    }else
-        mStopOnProximity = onProximity;
-
     if( mV.move(v) )
         mEther->sendInt(Cmd::CraneMoveV, mV.dir(), mIndex);
     else
@@ -200,10 +194,9 @@ void Crane::update(bool isSimulation, float simSpeed)
 
     // if crane aproaches proximity sensor and mStopOnProximity is enabled
     // stop the crane
-    if( mStopOnProximity && (nullptr != mProx) && mProx->objectPresent() )
+    if( mStopOnProximity )
     {
-        mStopOnProximity = false;
-        stop();
+
     }
 
     if( isSimulation )
