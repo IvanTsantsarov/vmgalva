@@ -11,6 +11,7 @@ public:
     TSwitch(uint8_t inputNum);
     bool update(); // returns true if inverted
     bool isOn(){ return mIsOn; }
+    bool isOff(){ return !mIsOn; }
 };
 
 #endif // TSWITCH_H

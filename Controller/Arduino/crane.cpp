@@ -5,6 +5,7 @@
 #include "laserSim.h"
 #include "logger.h"
 #include "relay.h"
+#include "tswitch.h"
 #include "sensorproximity.h"
 //////////////////////////////////////////////////////////////////////////////////////////
 /// Crane::Dim
@@ -21,11 +22,18 @@ void Crane::Dim::decideRelays()
     }
 }
 
-void Crane::Dim::setup(uint8_t pinDirMin, uint8_t pinDirPlus, uint8_t pinDirFast)
+void Crane::Dim::setup(uint8_t pinDirMin, uint8_t pinDirPlus, uint8_t pinDirSlow)
 {
     mRelayDirMin = new Relay(pinDirMin);
     mRelayDirPlus = new Relay(pinDirPlus);
-    mRelayDirFast = new Relay(pinDirFast);
+    mRelayDirSlow = new Relay(pinDirSlow);
+}
+
+void Crane::Dim::setupTSw(uint8_t pinTSwMin, uint8_t pinTSwMid, uint8_t pinTSwMax)
+{
+    mTSwitches[static_cast<int>(TSwPos::Min)] = new TSwitch(pinTSwMin);
+    mTSwitches[static_cast<int>(TSwPos::Mid)] = new TSwitch(pinTSwMid);
+    mTSwitches[static_cast<int>(TSwPos::Max)] = new TSwitch(pinTSwMax);
 }
 
 
@@ -51,6 +59,27 @@ bool Crane::Dim::move(int dir)
     return true;
 }
 
+bool Crane::Dim::move(Crane::TSwPos tsw)
+{
+    if( mTSw < tsw )
+        mDir = -1;
+    else
+    if( mTSw > tsw )
+        mDir = 1;
+    else
+        mDir = 0;
+
+    mTSw = tsw;
+
+    decideRelays();
+    return true;
+}
+
+void Crane::Dim::slowdown()
+{
+    mRelayDirSlow->on();
+}
+
 bool Crane::Dim::stop()
 {
     if( !isMoving() )
@@ -59,6 +88,7 @@ bool Crane::Dim::stop()
     mDP = mP;
     mDir = 0;
     decideRelays();
+    mRelayDirSlow->off();
     return true;
 }
 
@@ -66,6 +96,14 @@ bool Crane::Dim::update()
 {
     if( mIsManual )
         return false;
+
+    // if its working on T-Switches and the switch if off
+    // then it's arrived
+    if( mTSw != TSwPos::None && mTSwitches[static_cast<int>(mTSw)]->isOff())
+    {
+        stop();
+        return true;
+    }
 
     if( mDir > 0)
     {
@@ -76,21 +114,16 @@ bool Crane::Dim::update()
         }
     }
     else
-        if( mDir < 0)
+    if( mDir < 0)
+    {
+        if( mP <= mDP )
         {
-            if( mP <= mDP )
-            {
-                stop();
-                return true;
-            }
+            stop();
+            return true;
         }
+    }
 
     return false;
-}
-
-void Crane::Dim::goFast(bool is)
-{
-    mRelayDirFast->on(is);
 }
 
 void Crane::Dim::simulate(float speed)
@@ -120,17 +153,22 @@ Crane::Crane(EtherPort* ether, uint8_t index, float h, float v) :
     mH(h),
     mV(v)
 {
-    mLaserH = new LaserLase(0); //new LaserDimetix(0);
-    mLaserV = new LaserSim(1);//new ;
+    mLaserH = new LaserDimetix(0);
+    // mLaserV = new LaserSim(1);// now vertical laser currently
     mEther = ether;
 }
 
-void Crane::setup(uint8_t pinLeft, uint8_t pinRight, uint8_t pinHFast, uint8_t pinUp, uint8_t pinDown, uint8_t pinVFast)
+void Crane::setup(uint8_t pinLeft, uint8_t pinRight, uint8_t pinUp, uint8_t pinDown, uint8_t pinSlow)
 {
     mLaserH->setup();
-    mH.setup(pinLeft, pinRight, pinHFast);
-    mV.setup(pinUp, pinDown, pinVFast);
+    mH.setup(pinLeft, pinRight, pinSlow);
+    mV.setup(pinUp, pinDown, pinSlow);
 }
+
+void Crane::setupTSw(uint8_t inputUp, uint8_t inputMid, uint8_t inputDown)
+{
+}
+
 
 void Crane::moveH(int dir)
 {
@@ -171,7 +209,8 @@ void Crane::stop()
 
 void Crane::update(bool isSimulation, float simSpeed)
 {
-    if( mLaserH )
+    // handle horizontal laser if there is no simulation
+    if( !isSimulation  && mLaserH )
 	{
         // notify controller for laser error
         if( !mLaserH->update() && !mLaserH->isOk() )
@@ -214,13 +253,6 @@ void Crane::update(bool isSimulation, float simSpeed)
 	}
 
 
-    if( mLaserV && !mLaserV->update() )
-	{
-//		if( !mLaserV->isOk())
-//			gLog.error( String("Crane ") + mIndex + " Vertical laser:" + mLaserV->errorString() );
-	}
-
-
     if( isSimulation )
     {
         mH.simulate(simSpeed);
@@ -228,8 +260,11 @@ void Crane::update(bool isSimulation, float simSpeed)
     }
     else
     {
-        mH.set(mLaserH->distance());
-        mV.set(mLaserV->distance());
+        if( mLaserH )
+            mH.set(mLaserH->distance());
+        if( mLaserV )
+            mV.set(mLaserV->distance());
+
     }
 
     bool isUpdateH = mH.update();
@@ -248,5 +283,3 @@ void Crane::update(bool isSimulation, float simSpeed)
             mEther->sendCmd(Cmd::CraneArrivedV, mIndex);
     }
 }
-
-

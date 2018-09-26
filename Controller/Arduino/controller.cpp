@@ -42,8 +42,9 @@ void Controller::setup()
 
 	mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
 
-    mCrane[0]->setup( CRANE1_PIN_LEFT, CRANE1_PIN_RIGHT, CRANE1_PIN_HFAST,
-                      CRANE1_PIN_UP, CRANE1_PIN_DOWN, CRANE1_PIN_VFAST );
+    mCrane[0]->setup( CRANE1_PIN_LEFT, CRANE1_PIN_RIGHT,
+                      CRANE1_PIN_UP, CRANE1_PIN_DOWN,
+                      CRANE1_PIN_SLOW );
 }
 
 void Controller::commandReady()
@@ -78,6 +79,10 @@ void Controller::commandReady()
 		}
 		break;
 
+        case Cmd::CraneRelays:
+            mCrane[index]->setup( mEther->toByte(2), mEther->toByte(3), mEther->toByte(4), mEther->toByte(5), mEther->toByte(6) );
+        break;
+
 		case Cmd::Version:
 			mEther->sendVersion(VERSION_MAJOR, VERSION_MINOR);
 		break;
@@ -106,8 +111,6 @@ void Controller::commandReady()
 			mEther->sendError(Err::UnknownCommand);
 			break;
 	}
-
-
 }
 
 

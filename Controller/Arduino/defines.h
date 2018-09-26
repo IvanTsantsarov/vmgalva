@@ -4,7 +4,7 @@
 #define NAME "Galva"
 
 #define VERSION_MAJOR 0
-#define VERSION_MINOR 5
+#define VERSION_MINOR 6
 
 #define BAUDRATE 115200
 
@@ -40,6 +40,6 @@ enum CraneIndex
 #define CRANE1_PIN_HFAST    2
 #define CRANE1_PIN_UP       3
 #define CRANE1_PIN_DOWN     4
-#define CRANE1_PIN_VFAST    5
+#define CRANE1_PIN_SLOW     5
 
 #endif // DEFINES_H
