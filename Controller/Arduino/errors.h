@@ -9,6 +9,7 @@ enum struct Err
 	CraneDisconected, // argument is crane index
 	CraneJamedH, // argument is crane index
 	CraneJamedV, // argument is crane index
+    CraneOpTimeout, // crane operation timeout
 	PoolDisconected, // argument is pool index
 	PoolJamed, // argument is pool index
 
@@ -21,6 +22,7 @@ enum struct Err
     LaserSignalH, // laser signal too hight
     LaserUnreliab, // laser signal unrelaible
     LaserError, // error in specific laser (see subcode)
+    LaserNoSignal, // no signal from laser
 
 	Last // save count of errors
 };

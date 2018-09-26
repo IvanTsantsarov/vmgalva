@@ -16,6 +16,7 @@ const char gErrStrings[(uint8_t)Err::Last][50] PROGMEM = { \
 "Crane disconnected",\
 "Crane jammed in horiz move",\
 "Crane jammed in vert move",\
+"Crane operation timeout",\
 "Pool disconnected",\
 "Pool jamed",\
 "Laser init",\
@@ -26,7 +27,8 @@ const char gErrStrings[(uint8_t)Err::Last][50] PROGMEM = { \
 "Laser weak signal",\
 "Laser strong signal",\
 "Laser is unrelaible",\
-"Laser specific"\
+"Laser specific",\
+"Laser no signal"\
 };
 
 const char gErrStringsBG[(uint8_t)Err::Last][80] PROGMEM = { \
@@ -36,6 +38,7 @@ const char gErrStringsBG[(uint8_t)Err::Last][80] PROGMEM = { \
 "Манипулатора не е свързан",\
 "Манипулатора заседна при хориз. движение",\
 "Манипулатора заседна при верт. движение",\
+"Манипулатора не може да извърши операцията",\
 "Връзката с ваната е прекъсната",\
 "Ваната е заета",\
 "Инициализация на лазер",\
@@ -46,7 +49,8 @@ const char gErrStringsBG[(uint8_t)Err::Last][80] PROGMEM = { \
 "Слаб сигнал от лазер",\
 "Силен сигнал от лазер",\
 "Некоректен лазер",\
-"Специфична за модела лазер"\
+"Специфична за модела лазер",\
+"Няма сигнал от лазера"\
 };
 
 

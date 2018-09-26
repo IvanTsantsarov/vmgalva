@@ -27,7 +27,6 @@ public:
 
 	void start(); // start meaasuring
 	void stop(); // stop measuring
-	bool isRuning(){ return mIsRunning; } // is measuring started
 
 	Err error(){ return mError; }
 	bool isOk(){ return Err::Ok == mError; }

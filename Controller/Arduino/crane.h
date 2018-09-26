@@ -8,7 +8,9 @@ class Laser;
 class SensorProximity;
 class Relay;
 
-#define CRANE_RELAYS_COUNT 6
+#define CRANE_RELAYS_COUNT 5
+#define CRANE_OPERATION_HORIZ_TIMEOUT 2000
+#define CRANE_OPERATION_VERT_TIMEOUT 20000
 
 class Crane
 {
@@ -62,7 +64,6 @@ class Crane
     Laser* mLaserH = nullptr;
 
     EtherPort* mEther = nullptr;
-    bool mStopOnProximity = false;
 
     enum struct RelayIndex
     {
@@ -75,6 +76,21 @@ class Crane
 
 
     Relay* mRelays[CRANE_RELAYS_COUNT];
+
+    enum struct Operation
+    {
+        None = 0,
+        GotoH,
+        GotoV,
+        MoveH,
+        MoveV
+    };
+
+    Operation mOper = Operation::None;
+    bool mOperStarted = false;
+    ulong mOperTimeout = 0;
+    int mOperDir = 0;
+    float mOperDst = 0.0f;
 
 public:
 
@@ -108,7 +124,7 @@ public:
     void moveV(int dir);
 
     void gotoH(float h);
-    void gotoV(float v, bool onProximity = false);
+    void gotoV(float v);
     void stop();
 
 	bool isMovingH(){ return mH.isMoving(); }

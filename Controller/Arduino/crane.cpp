@@ -15,9 +15,9 @@ void Crane::Dim::decideRelays()
     /// here send start/stop commands to PWM trought relays
     switch(mDir)
     {
-        case -1: mRelayDirMin->on(); mRelayDirPlus->off(); break;
-        case  0: mRelayDirMin->off(); mRelayDirPlus->off(); break;
-        case +1: mRelayDirMin->off(); mRelayDirPlus->on(); break;
+        case -1: mRelayDirPlus->off(); mRelayDirMin->on(); break;
+        case  0: mRelayDirMin->off();  mRelayDirPlus->off(); break;
+        case +1: mRelayDirMin->off();  mRelayDirPlus->on(); break;
     }
 }
 
@@ -134,34 +134,30 @@ void Crane::setup(uint8_t pinLeft, uint8_t pinRight, uint8_t pinHFast, uint8_t p
 
 void Crane::moveH(int dir)
 {
-    if( mH.move(dir) )
-        mEther->sendInt(Cmd::CraneMoveH, mH.dir(), mIndex);
-    else
-        mEther->sendError(Err::CraneJamedH, mIndex);
+    mOper = Operation::MoveH;
+    mOperDir = dir;
+    mOperTimeout = millis() + CRANE_OPERATION_HORIZ_TIMEOUT;
 }
 
 void Crane::moveV(int dir)
 {
-    if( mV.move(dir) )
-        mEther->sendInt(Cmd::CraneMoveV, mV.dir(), mIndex);
-    else
-        mEther->sendError(Err::CraneJamedH, mIndex);
+    mOper = Operation::MoveV;
+    mOperDir = dir;
+    mOperTimeout = millis() + CRANE_OPERATION_VERT_TIMEOUT;
 }
 
 void Crane::gotoH(float h)
 {
-    if( mH.move(h) )
-        mEther->sendInt(Cmd::CraneMoveH, mH.dir(), mIndex);
-    else
-        mEther->sendError(Err::CraneJamedH, mIndex);
+    mOper = Operation::GotoH;
+    mOperDst = h;
+    mOperTimeout = millis() + CRANE_OPERATION_HORIZ_TIMEOUT;
 }
 
-void Crane::gotoV(float v, bool onProximity)
+void Crane::gotoV(float v)
 {
-    if( mV.move(v) )
-        mEther->sendInt(Cmd::CraneMoveV, mV.dir(), mIndex);
-    else
-        mEther->sendError(Err::CraneJamedH, mIndex);
+    mOper = Operation::GotoV;
+    mOperDst = v;
+    mOperTimeout = millis() + CRANE_OPERATION_VERT_TIMEOUT;
 }
 
 void Crane::stop()
@@ -170,34 +166,60 @@ void Crane::stop()
         mEther->sendCmd(Cmd::CraneArrivedH, mIndex);
 
 	if( mV.stop() && !mV.isManual() )
-        mEther->sendCmd(Cmd::CraneArrivedV, mIndex);
+          mEther->sendCmd(Cmd::CraneArrivedV, mIndex);
 }
 
 void Crane::update(bool isSimulation, float simSpeed)
 {
-
-	if( !mLaserH->update() )
+    if( mLaserH )
 	{
-		if( !mLaserH->isOk())
+        // notify controller for laser error
+        if( !mLaserH->update() && !mLaserH->isOk() )
         {
             mEther->sendError(mLaserH->error(), mIndex, mLaserH->subError(), mLaserH->type() );
             gLog.error( String("LaserH: ") + String(static_cast<uint16_t>(mLaserH->error())) );
+        }else
+        if( Operation::GotoH == mOper || Operation::MoveH == mOper )
+        {
+            // if there is an hozontal movement operation administered
+            // check for laser signal
+            if( !mLaserH->isRuning() )
+            {
+                // if there is no signal from the laser
+                // trow an error end return from procedure
+                if( millis() > mOperTimeout )
+                {
+                    mEther->sendError(Err::LaserNoSignal, mIndex, (int)Err::CraneOpTimeout, mLaserH->type() );
+                    gLog.error( String("LaserH: ") + String(errString(Err::LaserNoSignal)) );
+                    return;
+                }
+
+                // send to laser a start signal
+                // again and again
+                mLaserH->start();
+            }else
+            if( !mOperStarted )
+            {
+                // if the laser is running, but the operation is not started
+                // start it
+                if( Operation::GotoH == mOper )
+                    gotoH(mOperDst);
+                else
+                if( Operation::MoveH == mOper )
+                    moveH(mOperDir);
+
+                mOperStarted = true;
+            }
         }
 	}
 
 
-	if( !mLaserV->update() )
+    if( mLaserV && !mLaserV->update() )
 	{
 //		if( !mLaserV->isOk())
 //			gLog.error( String("Crane ") + mIndex + " Vertical laser:" + mLaserV->errorString() );
 	}
 
-    // if crane aproaches proximity sensor and mStopOnProximity is enabled
-    // stop the crane
-    if( mStopOnProximity )
-    {
-
-    }
 
     if( isSimulation )
     {
@@ -210,13 +232,21 @@ void Crane::update(bool isSimulation, float simSpeed)
         mV.set(mLaserV->distance());
     }
 
+    bool isUpdateH = mH.update();
+    bool isUpdateV = mV.update();
 
-    if( mH.update() )
-        mEther->sendCmd(Cmd::CraneArrivedH, mIndex);
 
-    if( mV.update() )
-        mEther->sendCmd(Cmd::CraneArrivedV, mIndex);
+    if( isUpdateH ||  isUpdateV )
+    {
+        mOper = Operation::None;
+        mOperStarted = false;
 
+        if( isUpdateH )
+            mEther->sendCmd(Cmd::CraneArrivedH, mIndex);
+
+        if( isUpdateV )
+            mEther->sendCmd(Cmd::CraneArrivedV, mIndex);
+    }
 }
 
 

@@ -264,3 +264,36 @@ while(mHeader || ( mFooter && available()))
         char ch = b[i++];// recieveChar();
     else
         ch = recieveChar();
+
+
+void Crane::moveH(int dir)
+{
+    if( mH.move(dir) )
+        mEther->sendInt(Cmd::CraneMoveH, mH.dir(), mIndex);
+    else
+        mEther->sendError(Err::CraneJamedH, mIndex);
+}
+
+void Crane::moveV(int dir)
+{
+    if( mV.move(dir) )
+        mEther->sendInt(Cmd::CraneMoveV, mV.dir(), mIndex);
+    else
+        mEther->sendError(Err::CraneJamedH, mIndex);
+}
+
+void Crane::gotoH(float h)
+{
+    if( mH.move(h) )
+        mEther->sendInt(Cmd::CraneMoveH, mH.dir(), mIndex);
+    else
+        mEther->sendError(Err::CraneJamedH, mIndex);
+}
+
+void Crane::gotoV(float v)
+{
+    if( mV.move(v) )
+        mEther->sendInt(Cmd::CraneMoveV, mV.dir(), mIndex);
+    else
+        mEther->sendError(Err::CraneJamedH, mIndex);
+}
