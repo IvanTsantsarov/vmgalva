@@ -15,36 +15,44 @@ LaserDimetix::~LaserDimetix()
 
 bool LaserDimetix::setup()
 {
-    SerialParams p;
-    p.mDataBits = SerialParams::DataBits::Data7;
-    p.mParity = SerialParams::Parity::Even;
-    p.mStopBits = SerialParams::StopBits::One;
-    p.mFC = SerialParams::FlowControl::SW;
-
 #ifdef __PC__
-    #ifdef __linux__
-        p.mName = "ttyUSB0";
-    #else
-        p.mName = "COM7";
-    #endif
+    SerialParams* p = new SerialParams;
+    p->mDataBits = SerialParams::DataBits::Data7;
+    p->mParity = SerialParams::Parity::Even;
+    p->mStopBits = SerialParams::StopBits::One;
+    p->mFC = SerialParams::FlowControl::SW;
+
+#ifdef __linux__
+    p->mName = "ttyUSB0";
+#else
+    p.mName = "COM7";
+#endif
+#else
+    unsigned int p = SERIAL_7E1;
 #endif
 
-   SerialPort::begin( LaserDimetix_BAUDRATE, &p );
-   enable485();
+    SerialPort::begin( LaserDimetix_BAUDRATE, p ); // trash comment
+    enable485();
 
-   // send device get command
-   String str = String("dg") + LaserDimetix_FOOTER;
-   print(str);
+    /*
+    // send device get command
+    String str = String("dg") + LaserDimetix_FOOTER;
+    print(str);
 
-   waitForRead(2000, 100);
-   if( !update())
-   {
-       gLog.error( F("Laser Dimetrix not responded") );
-       return false;
-   }
+    gLog.println( F("Waiting for Laser Dimetrix...") );
+    waitForRead(2000, 100);
+    // SerialPort::update();
+    // gLog.println(string());
+    if( !update())
+    {
+        gLog.error( F("Laser Dimetrix not responded") );
+        return false;
+    }
 
-   gLog.info(F("Dimtrix laser found"));
-   return true;
+    gLog.info(F("Dimtrix laser found"));
+    */
+
+    return true;
 }
 
 bool LaserDimetix::update()

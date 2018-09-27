@@ -45,9 +45,14 @@ SerialPort::SerialPort(uint8_t index, uint8_t* footer, uint8_t footerLen, int bu
 	mIndex = index;
 }
 
-void SerialPort::begin(uint32_t baudrate, SerialParams *params)
-{
+
+
 #ifdef __PC__
+void SerialPort::begin(uint32_t baudrate, SerialParams *params)
+#else
+void SerialPort::begin(uint32_t baudrate, unsigned int params)
+#endif
+{
 	switch(mIndex)
 	{
         case 0:  Serial.begin(baudrate, params); while( !Serial ){}; break;
@@ -55,22 +60,13 @@ void SerialPort::begin(uint32_t baudrate, SerialParams *params)
         case 2: Serial2.begin(baudrate, params); while( !Serial2){}; break;
         case 3: Serial3.begin(baudrate, params); while( !Serial3){}; break;
 	}
-#else
-    switch(mIndex)
-    {
-        case 0:  Serial.begin(baudrate); while( !Serial ){}; break;
-        case 1: Serial1.begin(baudrate); while( !Serial1){}; break;
-        case 2: Serial2.begin(baudrate); while( !Serial2){}; break;
-        case 3: Serial3.begin(baudrate); while( !Serial3){}; break;
-    }
-#endif
-
 }
 
 void SerialPort::enable485()
 {
     Controllino_RS485Init();
     mIs485 = true;
+    setReadMode485(true);
 }
 
 int SerialPort::available()
@@ -89,9 +85,6 @@ int SerialPort::available()
 
 char SerialPort::recieveChar()
 {
-    if( mIs485 && !mIsLastRead)
-        setReadMode485(true);
-
 	switch(mIndex)
 	{
 		case 0: return  Serial.read();
@@ -100,14 +93,14 @@ char SerialPort::recieveChar()
 		case 3: return Serial3.read();
 	}
 
-    mIsLastRead = true;
 
 	return 0;
 }
 
 void SerialPort::print(const String& str)
 {
-    setReadMode485(false);
+    if( mIs485 )
+        setReadMode485(false);
 
 	switch(mIndex)
 	{
@@ -117,8 +110,6 @@ void SerialPort::print(const String& str)
         case 3:  Serial3.print(str); if( mIs485 ) { Serial.flush(); } break;
 	}
 
-    mIsLastRead = false;
-
     if( mIs485 )
         setReadMode485(true);
 }
@@ -126,7 +117,8 @@ void SerialPort::print(const String& str)
 
 void SerialPort::println(const String& str)
 {
-    setReadMode485(false);
+    if( mIs485 )
+        setReadMode485(false);
 
 	switch(mIndex)
 	{
@@ -135,8 +127,6 @@ void SerialPort::println(const String& str)
         case 2:  Serial2.println(str); if( mIs485 ) { Serial.flush(); } break;
         case 3:  Serial3.println(str); if( mIs485 ) { Serial.flush(); } break;
 	}
-
-    mIsLastRead = false;
 
     if( mIs485 )
         setReadMode485(true);

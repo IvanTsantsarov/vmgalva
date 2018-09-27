@@ -70,6 +70,8 @@ public:
 	void restartBuffer(){ mBufferIndex = 0; }
     bool isReady(){ return mBufferLen && (0 == mBufferIndex); }
 
+    void clear();
+
 
     uint32_t parseNumber(int byteIndex, int len);
 };

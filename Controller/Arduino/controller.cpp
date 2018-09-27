@@ -192,15 +192,15 @@ void Controller::simStart()
 
 void Controller::processUSB()
 {
-    if( !gLog.available() )
-        return;
+    if( !gLog.available() ) // trash comment
+        return;             // trash comment
 
     String serialStr;
     while(gLog.available())
         serialStr += gLog.recieveChar();
 
     serialStr.trim();
-    gLog.print( String(">") + serialStr );
+    gLog.println( String(">") + serialStr );
 
     String cmd;
     int len = serialStr.length();
@@ -222,7 +222,7 @@ void Controller::processUSB()
     if( cmd.equals(F("help")) )
     {
         gLog.println(F("=== COMMANDS ==="));
-        gLog.println(F("laser: Send command to laser"));
+        gLog.println(F("laser <start/stop>: Start/Stop laser"));
         gLog.println(F("mem: Get free memory"));
         gLog.println(F("======"));
     }else
@@ -230,8 +230,19 @@ void Controller::processUSB()
     {
         if( mCrane[0]->laserH() )
         {
-            gLog.println(String(F("Sending to laser:")) + String(arg));
-            mCrane[0]->laserH()->println(arg);
+            if( arg.equals("start"))
+            {
+                gLog.println(F("Starting laser..."));
+                mCrane[0]->laserH()->start();
+            }
+            else
+            if( arg.equals("stop"))
+            {
+                gLog.println(F("Stoping laser..."));
+                mCrane[0]->laserH()->stop();
+            }else
+                gLog.error(String(F("Invalid argument:")) + arg);
+
         }else
             gLog.error(F("Crane not available"));
 

@@ -6,6 +6,9 @@ SCom::SCom(int bufferSize, uint8_t *header, int len) :
     if( bufferSize )
         mBuffer = new uint8_t[bufferSize];
 
+    for( int i = 0; i < bufferSize; i ++)
+        mBuffer[i] = 0;
+
     mHeader = header;
     mHeaderLen = len;
 }
@@ -98,4 +101,13 @@ uint32_t SCom::parseNumber(int byteIndex, int len)
     }
 
     return result;
+}
+
+
+void SCom::clear()
+{
+    for( int i = 0; i < mBufferSize; i ++)
+        mBuffer[i] = 0;
+
+    mBufferLen = mBufferIndex = mHeaderLen = mHeaderIndex = mFooterLen = mFooterIndex = 0;
 }

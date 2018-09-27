@@ -53,7 +53,6 @@ class SerialPort : public SCom
 {
 	uint8_t mIndex = 0;
     bool mIs485 = false;
-    bool mIsLastRead = false;
 
     void setReadMode485(bool isRead);
 
@@ -62,7 +61,11 @@ public:
     SerialPort(uint8_t index, int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0);
     SerialPort(uint8_t index, uint8_t* footer, uint8_t footerLen, int bufferSize);
 
+#ifdef __PC__
     void begin(uint32_t baudrate = BAUDRATE, SerialParams *params = nullptr);
+#else
+    void begin(uint32_t baudrate = BAUDRATE, unsigned int params = SERIAL_8N1 );
+#endif
     void enable485();
 
     int available();

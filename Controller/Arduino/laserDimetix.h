@@ -3,7 +3,7 @@
 
 #include "laser.h"
 
-#define LaserDimetix_SERIAL_ID 1
+#define LaserDimetix_SERIAL_ID 3
 #define LaserDimetix_BYTES_NUM 100
 #define LaserDimetix_FOOTER_LEN 2
 #define LaserDimetix_FOOTER "\r\n" // <trm>

@@ -297,3 +297,44 @@ void Crane::gotoV(float v)
     else
         mEther->sendError(Err::CraneJamedH, mIndex);
 }
+
+
+gLog.println(String(F("Sending to laser:")) + String(arg));
+mCrane[0]->laserH()->print(arg + "\r\n");
+mCrane[0]->laserH()->waitForRead(2000);
+mCrane[0]->laserH()->clear();
+mCrane[0]->laserH()->SerialPort::update();
+String str = mCrane[0]->laserH()->string();
+
+if( str.length() )
+    gLog.println(String(F("Laser")) + str);
+else
+    gLog.println(F("Laser not responded"));
+
+
+// trash begin
+/*
+Serial3.begin(19200, SERIAL_7E1);
+Controllino_RS485Init();
+while(!Serial3);
+
+for( int i = 0; i < 5; i ++ )
+{
+    Controllino_SwitchRS485DE( HIGH );
+    Controllino_SwitchRS485RE( HIGH );
+
+    Serial3.print("dg\r\n");
+
+    Controllino_SwitchRS485DE( LOW );
+    Controllino_SwitchRS485RE( LOW );
+
+    waitForRead(5000, 100);
+    String tmp;
+    while( Serial3.available())
+        tmp += Serial3.read();
+    gLog.info(tmp);
+
+    delay(1000);
+}
+*/
+// trash end
