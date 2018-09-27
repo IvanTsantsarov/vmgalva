@@ -1,7 +1,7 @@
 #ifndef SIMULATOR_H
 #define SIMULATOR_H
 
-#ifndef ARDUINO
+#ifdef __PC__
 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
@@ -21,7 +21,7 @@ typedef unsigned char byte;
 #include <QTimer>
 
 // version of the Arduino software platform
-#define ARDUINO 167
+// #define ARDUINO 167 - this should not exist for Controllino
 #define PROGMEM
 #define F
 

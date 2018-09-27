@@ -1,4 +1,4 @@
-#ifndef ARDUINO
+#ifdef __PC__
 
 #define SIM_NO_DELAYS 1
 #define DISPLAY_ROUND_RECT_RADIUS 2

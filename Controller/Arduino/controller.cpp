@@ -8,6 +8,7 @@
 #include "logger.h"
 #include "etherport.h"
 #include "crane.h"
+#include "laser.h"
 
 extern "C" char *sbrk(int i); // black magic
 
@@ -110,10 +111,8 @@ void Controller::commandReady()
 		default:
 			mEther->sendError(Err::UnknownCommand);
 			break;
-	}
+    }
 }
-
-
 
 void Controller::update()
 {
@@ -129,6 +128,8 @@ void Controller::update()
     {
         mCrane[i]->update(mIsSim, mSimSpeed);
     }
+
+    processUSB();
 
 	if( !mIsHello )
 		return;
@@ -152,16 +153,6 @@ void Controller::update()
 		mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
 	}
 
-
-	if( gLog.available() )
-	{
-		String serialCmd;
-		while(gLog.available())
-			serialCmd += gLog.recieveChar();
-
-		gLog.info( String("Received:") + serialCmd );
-		gLog.error("Sorry, commands not available currently!");
-	}
 }
 
 void Controller::simEnable(bool is)
@@ -198,3 +189,56 @@ void Controller::simStart()
 		mEther->sendInt(Cmd::Pool, (int)PoolStatus::Start, i);
 }
 
+
+void Controller::processUSB()
+{
+    if( !gLog.available() )
+        return;
+
+    String serialStr;
+    while(gLog.available())
+        serialStr += gLog.recieveChar();
+
+    serialStr.trim();
+    gLog.print( String(">") + serialStr );
+
+    String cmd;
+    int len = serialStr.length();
+    int i;
+    for( i = 0; i < len; i ++ )
+    {
+        char ch = serialStr[i];
+        if( !isalnum(ch))
+            break;
+        // make it lowercase
+        if( ch >= 'A' && ch <= 'Z' )
+            ch += 'a' - 'A';
+        cmd += ch;
+    }
+
+    String arg = serialStr.substring(i, len);
+    arg.trim();
+
+    if( cmd.equals(F("help")) )
+    {
+        gLog.println(F("=== COMMANDS ==="));
+        gLog.println(F("laser: Send command to laser"));
+        gLog.println(F("mem: Get free memory"));
+        gLog.println(F("======"));
+    }else
+    if( cmd.equals(F("laser")) )
+    {
+        if( mCrane[0]->laserH() )
+        {
+            gLog.println(String(F("Sending to laser:")) + String(arg));
+            mCrane[0]->laserH()->println(arg);
+        }else
+            gLog.error(F("Crane not available"));
+
+    }else
+    if( cmd.equals(F("mem")) )
+    {
+        gLog.println(String(F("Free mem:")) + String(memFree(), DEC));
+    }else
+        gLog.println(String(F("Unknown command:")) + cmd);
+}

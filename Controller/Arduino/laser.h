@@ -28,7 +28,7 @@ public:
     virtual void measure() = 0; // measure one time
     virtual void start() = 0; // start meaasuring
     virtual void stop() {} // stop measuring
-	bool isRuning(){ return mIsRunning; } // is measuring started
+    bool isRuning(){ return mIsRunning; } // is measuring started
 
 	Err error(){ return mError; }
 	bool isOk(){ return Err::Ok == mError; }

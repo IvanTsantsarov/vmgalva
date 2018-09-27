@@ -30,16 +30,21 @@ bool LaserDimetix::setup()
 #endif
 
    SerialPort::begin( LaserDimetix_BAUDRATE, &p );
+   enable485();
 
    // send device get command
    String str = String("dg") + LaserDimetix_FOOTER;
    print(str);
-   delay(100);
+
+   waitForRead(2000, 100);
    if( !update())
    {
-       gLog.error("Laser Dimetrix not responded");
+       gLog.error( F("Laser Dimetrix not responded") );
        return false;
    }
+
+   gLog.info(F("Dimtrix laser found"));
+   return true;
 }
 
 bool LaserDimetix::update()
@@ -66,14 +71,10 @@ bool LaserDimetix::update()
     // test for Device Get (dg) command received from laser
     if( bufferLen() > 4)
     {
-        char dg[2] = {0};
-        dg[0] = toByte(2);
-        dg[1] = toByte(3);
-
         // get device id from the laser
-        if( 'd' == dg[0] && 'g' == dg[1] )
+        if( 'd' == toByte(2) && 'g' == toByte(3) )
         {
-            changeId( static_cast<int8_t>(toByte(1)) );
+            changeId( static_cast<int8_t>(toByte(1)) - '0' );
             String str = String( F("Laser Dimetrix ID = ")) + String(id(), DEC);
             gLog.info(str);
             return true;

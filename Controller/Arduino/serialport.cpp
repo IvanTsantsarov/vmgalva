@@ -176,3 +176,27 @@ String SerialPort::string()
 
     return str;
 }
+
+bool SerialPort::waitForRead(unsigned long msec, unsigned long msecStep)
+{
+    bool result = false;
+    unsigned long duration = 0;
+    do{
+        switch(mIndex)
+        {
+            case 0:  result = Serial.available(); break;
+            case 1:  result = Serial1.available(); break;
+            case 2:  result = Serial2.available(); break;
+            case 3:  result = Serial3.available(); break;
+        }
+
+        if( result )
+            return true;
+
+        delay(msecStep);
+
+        duration += msecStep;
+    }while(duration < msec);
+
+    return false;
+}

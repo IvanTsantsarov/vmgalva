@@ -17,6 +17,7 @@ class Controller
 	EtherPort * mEther = nullptr;
 
 	void commandReady();
+    void processUSB();
 
 	void simStart();
 

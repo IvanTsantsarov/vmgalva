@@ -74,6 +74,8 @@ public:
 	virtual bool update(){ return SCom::update(); }
 	String stringHex();
     String string();
+
+    bool waitForRead(unsigned long msec, unsigned long msecStep = 10);
 };
 
 
