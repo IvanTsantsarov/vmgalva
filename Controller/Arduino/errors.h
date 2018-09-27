@@ -13,6 +13,7 @@ enum struct Err
 	PoolDisconected, // argument is pool index
 	PoolJamed, // argument is pool index
 
+    LaserNotFound, // laser not founded
     LaserInit, // laser error initialisation
     LaserProtocol, // error in laser protocol
     LaserChecksum, // laser checksum of the package wrong

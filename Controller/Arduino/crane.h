@@ -97,7 +97,7 @@ private:
 
     Operation mOper = Operation::None;
     bool mOperStarted = false;
-    ulong mOperTimeout = 0;
+    unsigned long mOperTimeout = 0;
     int mOperDir = 0;
     float mOperDst = 0.0f;
 

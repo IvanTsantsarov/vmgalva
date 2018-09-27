@@ -14,7 +14,7 @@ public:
 
 #ifdef LOGGER
 	void info(const String& str){ Serial.print("INF:"); Serial.println(str); delay(LOGGER_DELAY); }
-	void error(const String& str){ Serial.print("ERR:"); Serial.println(str);  delay(LOGGER_DELAY); }
+    void error(const String& str){ Serial.print("ERR:"); Serial.println(str);  delay(LOGGER_DELAY); }
 	void warning(const String& str){ Serial.print("WAR:"); Serial.println(str);  delay(LOGGER_DELAY); }
 #else
 	void info(const String& str){}

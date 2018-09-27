@@ -17,11 +17,13 @@ public:
     };
 private:
     Type mType = Type::None;
-
+    int mId = -1;
 
 public:
-    Device(Type type){ mType = type; }
+    Device(Type type, int id = -1){ mType = type; mId = id; }
     Type type(){ return mType; }
+    int id(){ return mId; }
+    void changeId(int id) { mId = id; }
 #ifdef __PC__
     const char* subErrorString(unsigned short suberror);
     static const char* subErr(Device::Type type, unsigned short suberror);

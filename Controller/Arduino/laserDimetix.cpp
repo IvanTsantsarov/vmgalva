@@ -1,4 +1,5 @@
 #include "includes.h"
+#include "logger.h"
 #include "laserDimetix.h"
 
 LaserDimetix::LaserDimetix(uint8_t deviceID) :
@@ -30,21 +31,21 @@ bool LaserDimetix::setup()
 
    SerialPort::begin( LaserDimetix_BAUDRATE, &p );
 
-   start();
-
-   return true;
+   // send device get command
+   String str = String("dg") + LaserDimetix_FOOTER;
+   print(str);
+   delay(100);
+   if( !update())
+   {
+       gLog.error("Laser Dimetrix not responded");
+       return false;
+   }
 }
 
 bool LaserDimetix::update()
 {
     mError = Err::Ok;
     mSubError = 0;
-
-	if( !mDeviceID )
-	{
-        mError = Err::LaserInit;
-		return false;
-	}
 
 	if( !SerialPort::update())
 		return false;
@@ -62,11 +63,36 @@ bool LaserDimetix::update()
 	}
 
 
-	if( fromASCII(1) != mDeviceID )
-	{
+    // test for Device Get (dg) command received from laser
+    if( bufferLen() > 4)
+    {
+        char dg[2] = {0};
+        dg[0] = toByte(2);
+        dg[1] = toByte(3);
+
+        // get device id from the laser
+        if( 'd' == dg[0] && 'g' == dg[1] )
+        {
+            changeId( static_cast<int8_t>(toByte(1)) );
+            String str = String( F("Laser Dimetrix ID = ")) + String(id(), DEC);
+            gLog.info(str);
+            return true;
+        }
+    }
+
+    if( fromASCII(1) != id() )
+    {
         mError = Err::LaserID;
-		return false;
-	}
+        return false;
+    }
+
+
+    if( id() < 0 )
+    {
+        mError = Err::LaserInit;
+        return false;
+    }
+
 
 	// distance command
 	const char cmd = (char) toByte(2);
@@ -162,7 +188,7 @@ String LaserDimetix::errorStringSub()
 
 void LaserDimetix::sendCmd(const String& str, const String& param)
 {
-    String cmd = String("s") + mDeviceID + (param.length() ? String("+") + param : "") + str + LaserDimetix_FOOTER;
+    String cmd = String("s") + id() + (param.length() ? String("+") + param : "") + str + LaserDimetix_FOOTER;
 	print(cmd);
 }
 

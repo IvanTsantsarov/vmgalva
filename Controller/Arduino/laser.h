@@ -9,8 +9,6 @@
 class Laser : public Device, public SerialPort
 {
 protected:
-    uint8_t mDeviceID = 0;
-
     FLOAT mDistance = 0; // mm
 
     Err mError = Err::Ok;
@@ -19,8 +17,8 @@ protected:
 	bool mIsRunning = false;
 
 public:
-    Laser(Device::Type type, uint8_t deviceID, uint8_t index, int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0);
-    Laser(Device::Type type, uint8_t deviceID, uint8_t index, uint8_t* footer, uint8_t footerLen, int bufferSize);
+    Laser(Device::Type type, int deviceID, uint8_t index, int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0);
+    Laser(Device::Type type, int deviceID, uint8_t index, uint8_t* footer, uint8_t footerLen, int bufferSize);
     virtual ~Laser();
 
     FLOAT distance(){ return mDistance; }

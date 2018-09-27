@@ -160,7 +160,10 @@ Crane::Crane(EtherPort* ether, uint8_t index, float h, float v) :
 
 void Crane::setup(uint8_t pinLeft, uint8_t pinRight, uint8_t pinUp, uint8_t pinDown, uint8_t pinSlow)
 {
-    mLaserH->setup();
+    if( !mLaserH->setup() )
+    {
+        mEther->sendError(Err::LaserNoSignal, mLaserH->id(), 0, mLaserH->type() );
+    }
     mH.setup(pinLeft, pinRight, pinSlow);
     mV.setup(pinUp, pinDown, pinSlow);
 }

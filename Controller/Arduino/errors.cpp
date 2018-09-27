@@ -1,7 +1,7 @@
 #include "errors.h"
 
 
-#ifdef __linux__
+#ifdef __PC__
 	#define PROGMEM
 	#include <cstdint>
 #else
@@ -19,6 +19,7 @@ const char gErrStrings[(uint8_t)Err::Last][50] PROGMEM = { \
 "Crane operation timeout",\
 "Pool disconnected",\
 "Pool jamed",\
+"Laser not found",\
 "Laser init",\
 "Laser protocol",\
 "Laser checksum",\
@@ -41,6 +42,7 @@ const char gErrStringsBG[(uint8_t)Err::Last][80] PROGMEM = { \
 "Манипулатора не може да извърши операцията",\
 "Връзката с ваната е прекъсната",\
 "Ваната е заета",\
+"Лазера не е открит",\
 "Инициализация на лазер",\
 "Протокола на лазер",\
 "Чексумата на лазер",\
