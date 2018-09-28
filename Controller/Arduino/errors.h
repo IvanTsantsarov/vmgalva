@@ -23,6 +23,7 @@ enum struct Err
     LaserUnreliab, // laser signal unrelaible
     LaserError, // error in specific laser (see subcode)
     LaserNoSignal, // no signal from laser
+    LaserTimeout, // trying to read from laser , but timeout expired
 
 	Last // save count of errors
 };

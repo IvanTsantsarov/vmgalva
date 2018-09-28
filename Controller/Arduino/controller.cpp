@@ -244,9 +244,12 @@ void Controller::processUSB()
             {
                 gLog.println(F("Laser measuring..."));
                 if( !mCrane[0]->laserH()->measure() )
-                    gLog.error(F("Laser measurment failed!"));
+                {
+                    gLog.error( String(F("Laser measurment failed!")) + String(errString(mCrane[0]->laserH()->error())) );
+                    gLog.error( String((int)mCrane[0]->laserH()->error(), DEC) );
+                }
                 else
-                    gLog.error( String(F("Laser dist:")) + String(mCrane[0]->laserH()->distance()) + String(F(" mm")) );
+                    gLog.println( String(F("Laser dist:")) + String(mCrane[0]->laserH()->distance()) + String(F(" mm")) );
             }else
                 gLog.error(String(F("Invalid argument:")) + arg);
 

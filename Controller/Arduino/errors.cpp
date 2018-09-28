@@ -29,7 +29,8 @@ const char gErrStrings[(uint8_t)Err::Last][50] PROGMEM = { \
 "Laser strong signal",\
 "Laser is unrelaible",\
 "Laser specific",\
-"Laser no signal"\
+"Laser no signal",\
+"Laser timeout"\
 };
 
 const char gErrStringsBG[(uint8_t)Err::Last][80] PROGMEM = { \
@@ -52,7 +53,8 @@ const char gErrStringsBG[(uint8_t)Err::Last][80] PROGMEM = { \
 "Силен сигнал от лазер",\
 "Некоректен лазер",\
 "Специфична за модела лазер",\
-"Няма сигнал от лазера"\
+"Няма сигнал от лазера",\
+"Изтече времето за комуникация с лазера"\
 };
 
 

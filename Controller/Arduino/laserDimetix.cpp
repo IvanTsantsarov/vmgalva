@@ -42,6 +42,7 @@ bool LaserDimetix::update()
     mError = Err::Ok;
     mSubError = 0;
 
+
     // if no ID
     if( (id() < 0) && (millis() > mIdTimeout) )
     {
@@ -51,6 +52,8 @@ bool LaserDimetix::update()
 
 	if( !SerialPort::update())
 		return false;
+
+    gLog.info(string());// trash
 
 	if( bufferLen() < 3 )
 	{
@@ -96,7 +99,7 @@ bool LaserDimetix::update()
 	const char cmd = (char) toByte(2);
 	if( 'h' == cmd || 'g' == cmd)
 	{
-        if( (bufferLen() < 13) || ('+' != (char)toByte(3))  )
+        if( (bufferLen() < 12) || ('+' != (char)toByte(3))  )
 		{
             mError = Err::LaserProtocol;
 			return false;
@@ -140,8 +143,11 @@ bool LaserDimetix::measure()
         if( !isOk() )
             return false;
 
-        if( !waitForRead(2000))
+        if( !waitForRead(5000))
+        {
+            mError = Err::LaserTimeout;
             return false;
+        }
     }
 
     return true;
