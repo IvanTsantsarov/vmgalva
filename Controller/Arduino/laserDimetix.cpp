@@ -53,8 +53,6 @@ bool LaserDimetix::update()
 	if( !SerialPort::update())
 		return false;
 
-    gLog.info(string());// trash
-
 	if( bufferLen() < 3 )
 	{
         mError = Err::LaserLen;
