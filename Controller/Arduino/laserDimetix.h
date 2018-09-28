@@ -11,10 +11,12 @@
 #define LaserDimetix_MAX_NUMBER_LEN 8
 
 
+#define LaserDimetix_ID_Timeout 1000
 
 class LaserDimetix : public Laser
 {
 	void sendCmd(const String& str, const String& param = String());
+    unsigned long mIdTimeout = 0;
 
 public:
     LaserDimetix(uint8_t deviceID);
@@ -23,7 +25,7 @@ public:
     bool setup();
     bool update();
 
-	void measure(); // measure one time
+    bool measure(); // measure one time
 
 	void start(); // start meaasuring
 	void stop(); // stop measuring

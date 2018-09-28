@@ -18,7 +18,7 @@ public:
 
     bool setup();
     bool update();
-    void measure(){} // measure one time
+    bool measure(){ return false; } // measure one time
     void start(); // start meaasuring
     void stop(); // stop measuring
 

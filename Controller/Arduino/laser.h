@@ -25,7 +25,7 @@ public:
 
     virtual bool setup() = 0;
     virtual bool update() = 0;
-    virtual void measure() = 0; // measure one time
+    virtual bool measure() = 0; // measure one time
     virtual void start() = 0; // start meaasuring
     virtual void stop() {} // stop measuring
     bool isRuning(){ return mIsRunning; } // is measuring started

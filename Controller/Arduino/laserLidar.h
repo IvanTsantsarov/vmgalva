@@ -20,7 +20,7 @@ public:
 
     virtual bool setup(){return true;}
     bool update();
-    virtual void measure(){} // measure one time
+    virtual bool measure(){ return false; } // measure one time
     virtual void start(){} // start meaasuring
     virtual void stop(){} // stop measuring
 

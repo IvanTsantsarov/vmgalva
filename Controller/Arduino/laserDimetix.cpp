@@ -34,24 +34,6 @@ bool LaserDimetix::setup()
     SerialPort::begin( LaserDimetix_BAUDRATE, p ); // trash comment
     enable485();
 
-    /*
-    // send device get command
-    String str = String("dg") + LaserDimetix_FOOTER;
-    print(str);
-
-    gLog.println( F("Waiting for Laser Dimetrix...") );
-    waitForRead(2000, 100);
-    // SerialPort::update();
-    // gLog.println(string());
-    if( !update())
-    {
-        gLog.error( F("Laser Dimetrix not responded") );
-        return false;
-    }
-
-    gLog.info(F("Dimtrix laser found"));
-    */
-
     return true;
 }
 
@@ -59,6 +41,13 @@ bool LaserDimetix::update()
 {
     mError = Err::Ok;
     mSubError = 0;
+
+    // if no ID
+    if( (id() < 0) && (millis() > mIdTimeout) )
+    {
+        print( String("dg") + LaserDimetix_FOOTER );
+        mIdTimeout = LaserDimetix_ID_Timeout + millis();
+    }
 
 	if( !SerialPort::update())
 		return false;
@@ -142,9 +131,13 @@ bool LaserDimetix::update()
 	return true;
 }
 
-void LaserDimetix::measure()
+bool LaserDimetix::measure()
 {
 	sendCmd("g");
+    if( !waitForRead(3000))
+        return false;
+
+    return update();
 }
 
 void LaserDimetix::start()

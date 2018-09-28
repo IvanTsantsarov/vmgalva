@@ -34,6 +34,7 @@ bool SCom::update()
     while(available() )
     {
         const char ch = recieveChar();
+        Serial.println(String("=>") + ch);// trash
 
         // if header available
         if( mHeader && (mHeaderIndex < mHeaderLen) )

@@ -18,7 +18,7 @@ public:
 
     bool setup(){ return true; }
     bool update(){ return true; }
-    void measure(){ }
+    bool measure(){ return false; }
     void start(){ }
     void stop(){ }
 };

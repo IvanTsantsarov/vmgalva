@@ -222,7 +222,7 @@ void Controller::processUSB()
     if( cmd.equals(F("help")) )
     {
         gLog.println(F("=== COMMANDS ==="));
-        gLog.println(F("laser <start/stop>: Start/Stop laser"));
+        gLog.println(F("laser <on/off/get>: Start/Stop laser and get distance in mm"));
         gLog.println(F("mem: Get free memory"));
         gLog.println(F("======"));
     }else
@@ -230,16 +230,23 @@ void Controller::processUSB()
     {
         if( mCrane[0]->laserH() )
         {
-            if( arg.equals("start"))
+            if( arg.equals("on"))
             {
                 gLog.println(F("Starting laser..."));
                 mCrane[0]->laserH()->start();
-            }
-            else
-            if( arg.equals("stop"))
+            }else
+            if( arg.equals("off"))
             {
                 gLog.println(F("Stoping laser..."));
                 mCrane[0]->laserH()->stop();
+            }else
+            if( arg.equals("get"))
+            {
+                gLog.println(F("Laser measuring..."));
+                if( !mCrane[0]->laserH()->measure() )
+                    gLog.error(F("Laser measurment failed!"));
+                else
+                    gLog.error( String(F("Laser dist:")) + String(mCrane[0]->laserH()->distance()) + String(F(" mm")) );
             }else
                 gLog.error(String(F("Invalid argument:")) + arg);
 
