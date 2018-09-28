@@ -40,7 +40,8 @@ enum struct Cmd
 
     /// Requesting
     Version, // returns current version of the controller software
-    MemFree,	// returns free memory
+    MemFree, // returns free memory
+    LaserGet, // measure horizontal distance to laser
 
     /// Configurations
 	CraneMinH, // sets crane minimum horizontal distance

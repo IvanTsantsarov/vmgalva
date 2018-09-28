@@ -92,6 +92,11 @@ void Controller::commandReady()
 			mEther->sendInt( Cmd::MemFree, memFree() );
 		break;
 
+        case Cmd::LaserGet:
+            if( mCrane[index]->laserH()->measure() )
+                mEther->sendFloat(Cmd::LaserGet, mCrane[index]->laserH()->distance(), index );
+        break;
+
 		case Cmd::CraneGotoH: mCrane[index]->gotoH(mEther->toFloat()); break;
 		case Cmd::CraneGotoV: mCrane[index]->gotoV(mEther->toFloat()); break;
 		case Cmd::CraneMoveH: mCrane[index]->moveH(mEther->toInt()); break;

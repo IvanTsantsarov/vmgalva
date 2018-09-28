@@ -205,6 +205,7 @@ void Crane::stop()
     if( mH.stop() && !mH.isManual() )
     {
         mEther->sendCmd(Cmd::CraneArrivedH, mIndex);
+        mLaserH->stop();
     }
 
 	if( mV.stop() && !mV.isManual() )
