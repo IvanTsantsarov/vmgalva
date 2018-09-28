@@ -153,7 +153,7 @@ Crane::Crane(EtherPort* ether, uint8_t index, float h, float v) :
     mH(h),
     mV(v)
 {
-    mLaserH = new LaserDimetix(0);
+    mLaserH = new LaserDimetix();
     // mLaserV = new LaserSim(1);// now vertical laser currently
     mEther = ether;
 }
@@ -203,10 +203,14 @@ void Crane::gotoV(float v)
 void Crane::stop()
 {
     if( mH.stop() && !mH.isManual() )
+    {
         mEther->sendCmd(Cmd::CraneArrivedH, mIndex);
+    }
 
 	if( mV.stop() && !mV.isManual() )
+    {
           mEther->sendCmd(Cmd::CraneArrivedV, mIndex);
+    }
 }
 
 void Crane::update(bool isSimulation, float simSpeed)
@@ -218,7 +222,7 @@ void Crane::update(bool isSimulation, float simSpeed)
         if( !mLaserH->update() && !mLaserH->isOk() )
         {
             mEther->sendError(mLaserH->error(), mIndex, mLaserH->subError(), mLaserH->type() );
-            gLog.error( String("LaserH: ") + String(static_cast<uint16_t>(mLaserH->error())) );
+            gLog.error( String("LaserH: ") + errString(mLaserH->error()) );
         }else
         if( Operation::GotoH == mOper || Operation::MoveH == mOper )
         {

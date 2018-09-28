@@ -186,6 +186,7 @@ public:
 
 	void inject(const QByteArray &a) { mBuffer.append(a); }
 	void inject(const QString &str) { inject(str.toLatin1()); }
+    void inject(const char* str) { inject(QString(str)); }
 
 };
 

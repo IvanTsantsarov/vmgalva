@@ -192,8 +192,8 @@ void Controller::simStart()
 
 void Controller::processUSB()
 {
-    if( !gLog.available() ) // trash comment
-        return;             // trash comment
+    if( !gLog.available() )
+        return;
 
     String serialStr;
     while(gLog.available())

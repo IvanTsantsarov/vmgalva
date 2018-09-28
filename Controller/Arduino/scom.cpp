@@ -3,10 +3,11 @@
 SCom::SCom(int bufferSize, uint8_t *header, int len) :
     mBufferSize(bufferSize)
 {
+    // one byte more for string end
     if( bufferSize )
-        mBuffer = new uint8_t[bufferSize];
+        mBuffer = new uint8_t[bufferSize + 1];
 
-    for( int i = 0; i < bufferSize; i ++)
+    for( int i = 0; i < bufferSize+1; i ++)
         mBuffer[i] = 0;
 
     mHeader = header;
@@ -34,7 +35,6 @@ bool SCom::update()
     while(available() )
     {
         const char ch = recieveChar();
-        Serial.println(String("=>") + ch);// trash
 
         // if header available
         if( mHeader && (mHeaderIndex < mHeaderLen) )
@@ -56,6 +56,7 @@ bool SCom::update()
                 mFooterIndex ++;
                 if( mFooterIndex >= mFooterLen)
                 {
+                    mBuffer[mBufferIndex] = 0; // string ending protection
                     mBufferLen = mBufferIndex;
                     mFooterIndex = 0;
                     mBufferIndex = 0;
@@ -75,11 +76,19 @@ bool SCom::update()
             mBuffer[mBufferIndex++] = ch;
             if( mBufferIndex >= mBufferSize )
             {
+                mBuffer[mBufferIndex] = 0; // string ending protection
                 mBufferIndex = 0;
                 mHeaderIndex = 0;
                 mFooterIndex = 0;
                 return true;
             }
+        }
+
+        // overflow protection
+        if( mBufferIndex >= mBufferSize )
+        {
+            mBuffer[mBufferSize] = 0;// string ending protection
+            break;
         }
     }
 
@@ -98,7 +107,7 @@ uint32_t SCom::parseNumber(int byteIndex, int len)
     for( int i = len; i; i --)
     {
         result += mul * (uint32_t)fromASCII(byteIndex + i - 1);
-        mul *= 10ul;
+        mul *= (uint32_t) 10ul;
     }
 
     return result;

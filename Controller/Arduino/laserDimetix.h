@@ -19,7 +19,7 @@ class LaserDimetix : public Laser
     unsigned long mIdTimeout = 0;
 
 public:
-    LaserDimetix(uint8_t deviceID);
+    LaserDimetix();
     ~LaserDimetix();
 
     bool setup();

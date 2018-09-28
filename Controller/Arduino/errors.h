@@ -12,7 +12,6 @@ enum struct Err
     CraneOpTimeout, // crane operation timeout
 	PoolDisconected, // argument is pool index
 	PoolJamed, // argument is pool index
-
     LaserNotFound, // laser not founded
     LaserInit, // laser error initialisation
     LaserProtocol, // error in laser protocol

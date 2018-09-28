@@ -2,8 +2,8 @@
 #include "logger.h"
 #include "laserDimetix.h"
 
-LaserDimetix::LaserDimetix(uint8_t deviceID) :
-    Laser(Device::Type::DimetixDLS, deviceID, LaserDimetix_SERIAL_ID, (uint8_t*)LaserDimetix_FOOTER, LaserDimetix_FOOTER_LEN, LaserDimetix_BYTES_NUM)
+LaserDimetix::LaserDimetix() :
+    Laser(Device::Type::DimetixDLS, -1, LaserDimetix_SERIAL_ID, (uint8_t*)LaserDimetix_FOOTER, LaserDimetix_FOOTER_LEN, LaserDimetix_BYTES_NUM)
 {
     // init laser
 }
@@ -31,7 +31,7 @@ bool LaserDimetix::setup()
     unsigned int p = SERIAL_7E1;
 #endif
 
-    SerialPort::begin( LaserDimetix_BAUDRATE, p ); // trash comment
+    SerialPort::begin( LaserDimetix_BAUDRATE, p );
     enable485();
 
     return true;
@@ -66,7 +66,7 @@ bool LaserDimetix::update()
 
 
     // test for Device Get (dg) command received from laser
-    if( bufferLen() > 4)
+    if( id() < 0 && bufferLen() >= 4 )
     {
         // get device id from the laser
         if( 'd' == toByte(2) && 'g' == toByte(3) )
@@ -96,13 +96,13 @@ bool LaserDimetix::update()
 	const char cmd = (char) toByte(2);
 	if( 'h' == cmd || 'g' == cmd)
 	{
-		if( '+' != (char)toByte(3) )
+        if( (bufferLen() < 13) || ('+' != (char)toByte(3))  )
 		{
             mError = Err::LaserProtocol;
 			return false;
 		}
 
-        mDistance = static_cast<float>(parseNumber(4, 8) * 0.1); // because laser returns in 1/10 mm
+        mDistance = (float)parseNumber(4, 8) * 0.1f; // because laser returns in 1/10 mm
 		mIsRunning = true;
 		return true;
 	}
@@ -134,10 +134,17 @@ bool LaserDimetix::update()
 bool LaserDimetix::measure()
 {
 	sendCmd("g");
-    if( !waitForRead(3000))
-        return false;
 
-    return update();
+    while( !update() )
+    {
+        if( !isOk() )
+            return false;
+
+        if( !waitForRead(2000))
+            return false;
+    }
+
+    return true;
 }
 
 void LaserDimetix::start()
@@ -190,7 +197,13 @@ String LaserDimetix::errorStringSub()
 
 void LaserDimetix::sendCmd(const String& str, const String& param)
 {
-    String cmd = String("s") + id() + (param.length() ? String("+") + param : "") + str + LaserDimetix_FOOTER;
-	print(cmd);
+    String cmd = String("s") + String(id(), DEC);
+
+    if( param.length() )
+        cmd += String("+") + param;
+
+    cmd += str + LaserDimetix_FOOTER;
+
+    print(cmd);
 }
 

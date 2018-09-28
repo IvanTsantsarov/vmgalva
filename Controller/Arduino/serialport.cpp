@@ -105,9 +105,9 @@ void SerialPort::print(const String& str)
 	switch(mIndex)
 	{
         case 0:   Serial.print(str); if( mIs485 ) { Serial.flush(); } break;
-        case 1:  Serial1.print(str); if( mIs485 ) { Serial.flush(); } break;
-        case 2:  Serial2.print(str); if( mIs485 ) { Serial.flush(); } break;
-        case 3:  Serial3.print(str); if( mIs485 ) { Serial.flush(); } break;
+        case 1:  Serial1.print(str); if( mIs485 ) { Serial1.flush(); } break;
+        case 2:  Serial2.print(str); if( mIs485 ) { Serial2.flush(); } break;
+        case 3:  Serial3.print(str); if( mIs485 ) { Serial3.flush(); } break;
 	}
 
     if( mIs485 )
@@ -123,9 +123,9 @@ void SerialPort::println(const String& str)
 	switch(mIndex)
 	{
         case 0:   Serial.println(str); if( mIs485 ) { Serial.flush(); } break;
-        case 1:  Serial1.println(str); if( mIs485 ) { Serial.flush(); } break;
-        case 2:  Serial2.println(str); if( mIs485 ) { Serial.flush(); } break;
-        case 3:  Serial3.println(str); if( mIs485 ) { Serial.flush(); } break;
+        case 1:  Serial1.println(str); if( mIs485 ) { Serial1.flush(); } break;
+        case 2:  Serial2.println(str); if( mIs485 ) { Serial2.flush(); } break;
+        case 3:  Serial3.println(str); if( mIs485 ) { Serial3.flush(); } break;
 	}
 
     if( mIs485 )
@@ -162,7 +162,12 @@ String SerialPort::string()
 {
     String str;
     for( int i = 0; i < count(); i ++ )
-        str += static_cast<char>(toByte(i));
+    {
+        char ch = static_cast<char>(toByte(i));
+        if( !ch)
+            break;
+        str += ch;
+    }
 
     return str;
 }
