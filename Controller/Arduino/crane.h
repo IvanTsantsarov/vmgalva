@@ -142,6 +142,8 @@ public:
 
     Laser* laserV(){ return mLaserV; }
     Laser* laserH(){ return mLaserH; }
+
+    float measureH();
 };
 
 #endif // CRANE_H

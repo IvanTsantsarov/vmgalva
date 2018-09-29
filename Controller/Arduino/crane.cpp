@@ -290,3 +290,11 @@ void Crane::update(bool isSimulation, float simSpeed)
             mEther->sendCmd(Cmd::CraneArrivedV, mIndex);
     }
 }
+
+float Crane::measureH()
+{
+    if( laserH() && laserH()->measure())
+        return laserH()->distance();
+
+    return 0.0f;
+}

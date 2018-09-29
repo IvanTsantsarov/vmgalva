@@ -8,7 +8,6 @@
 #include "logger.h"
 #include "etherport.h"
 #include "crane.h"
-#include "laser.h"
 
 extern "C" char *sbrk(int i); // black magic
 
@@ -93,8 +92,7 @@ void Controller::commandReady()
 		break;
 
         case Cmd::LaserGet:
-            if( mCrane[index]->laserH()->measure() )
-                mEther->sendFloat(Cmd::LaserGet, mCrane[index]->laserH()->distance(), index );
+            mEther->sendFloat(Cmd::LaserGet, mCrane[index]->measureH(), index );
         break;
 
 		case Cmd::CraneGotoH: mCrane[index]->gotoH(mEther->toFloat()); break;
@@ -195,76 +193,3 @@ void Controller::simStart()
 }
 
 
-void Controller::processUSB()
-{
-    if( !gLog.available() )
-        return;
-
-    String serialStr;
-    while(gLog.available())
-        serialStr += gLog.recieveChar();
-
-    serialStr.trim();
-    gLog.println( String(">") + serialStr );
-
-    String cmd;
-    int len = serialStr.length();
-    int i;
-    for( i = 0; i < len; i ++ )
-    {
-        char ch = serialStr[i];
-        if( !isalnum(ch))
-            break;
-        // make it lowercase
-        if( ch >= 'A' && ch <= 'Z' )
-            ch += 'a' - 'A';
-        cmd += ch;
-    }
-
-    String arg = serialStr.substring(i, len);
-    arg.trim();
-
-    if( cmd.equals(F("help")) )
-    {
-        gLog.println(F("=== COMMANDS ==="));
-        gLog.println(F("laser <on/off/get>: Start/Stop laser and get distance in mm"));
-        gLog.println(F("mem: Get free memory"));
-        gLog.println(F("======"));
-    }else
-    if( cmd.equals(F("laser")) )
-    {
-        if( mCrane[0]->laserH() )
-        {
-            if( arg.equals("on"))
-            {
-                gLog.println(F("Starting laser..."));
-                mCrane[0]->laserH()->start();
-            }else
-            if( arg.equals("off"))
-            {
-                gLog.println(F("Stoping laser..."));
-                mCrane[0]->laserH()->stop();
-            }else
-            if( arg.equals("get"))
-            {
-                gLog.println(F("Laser measuring..."));
-                if( !mCrane[0]->laserH()->measure() )
-                {
-                    gLog.error( String(F("Laser measurment failed!")) + String(errString(mCrane[0]->laserH()->error(), false)) );
-                    gLog.error( String((int)mCrane[0]->laserH()->error(), DEC) );
-                }
-                else
-                    gLog.println( String(F("Laser dist:")) + String(mCrane[0]->laserH()->distance()) + String(F(" mm")) );
-            }else
-                gLog.error(String(F("Invalid argument:")) + arg);
-
-        }else
-            gLog.error(F("Crane not available"));
-
-    }else
-    if( cmd.equals(F("mem")) )
-    {
-        gLog.println(String(F("Free mem:")) + String(memFree(), DEC));
-    }else
-        gLog.println(String(F("Unknown command:")) + cmd);
-}

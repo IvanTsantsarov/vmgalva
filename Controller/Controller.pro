@@ -30,7 +30,8 @@ SOURCES += main.cpp \
     Arduino/laserLase.cpp \
     Arduino/laserSim.cpp \
     Arduino/relay.cpp \
-    Arduino/tswitch.cpp
+    Arduino/tswitch.cpp \
+    Arduino/controllerdebug.cpp
 
 # The following define makes your compiler emit warnings if you use
 # any feature of Qt which as been marked deprecated (the exact warnings
