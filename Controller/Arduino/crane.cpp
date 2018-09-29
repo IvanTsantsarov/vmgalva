@@ -13,7 +13,7 @@
 /// Crane::Dim
 //////////////////////////////////////////////////////////////////////////////////////////
 
-void Crane::Dim::decideRelays()
+void Crane::Dim::updateDriver()
 {
     /// here send start/stop commands to PWM trought relays
     switch(mDir)
@@ -69,8 +69,6 @@ bool Crane::Dim::move(float p)
     mDir =  p > mP ? 1 : -1;
     mIsManual = false;
 
-    decideRelays();
-
     // try to find closest t-switch
     if( mSwitches && nullptr == mLaser)
     {
@@ -88,17 +86,16 @@ bool Crane::Dim::move(float p)
         }
     }
 
+    updateDriver();
+
     return true;
 }
 
 bool Crane::Dim::move(int dir)
 {
-    mDir = 0;
-    if( dir )
-        mDir = dir > 0 ? 1 : -1;
+    mDir = dir;
     mIsManual = true;
-
-    decideRelays();
+    updateDriver();
     return true;
 }
 
@@ -119,7 +116,7 @@ bool Crane::Dim::stop()
     mDir = 0;
     mSwitchIndex = -1;
 
-    decideRelays();
+    updateDriver();
     mDriverDirSlow->off();
     return true;
 }

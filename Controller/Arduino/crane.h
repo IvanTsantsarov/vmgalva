@@ -37,7 +37,7 @@ private:
         EtherPort *mEther = nullptr;
 
 
-        void decideRelays();
+        void updateDriver();
 
 	public:
         Dim(EtherPort* ether, uint8_t craneIndex, float p = 0.0f )
