@@ -15,7 +15,9 @@ Controller::Controller()
 {
 	mEther = new EtherPort;
 
-    mCrane[0] = new Crane(mEther, 0, SIM_CRANE1_X, 0);
+    // create cranes
+    for( uint8_t i = 0; i < CRANES_COUNT; i ++)
+        mCrane[i] = new Crane(mEther, i, SIM_CRANE1_X, 0);
 }
 
 void Controller::setup()

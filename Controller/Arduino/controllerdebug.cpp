@@ -74,7 +74,7 @@ void Controller::processUSB()
                 gLog.error(String(F("Invalid argument:")) + arg);
 
         }else
-            gLog.error(F("Crane not available"));
+            gLog.error(F("Crane laser not available"));
 
     }else
     if( cmd.equals(F("mem")) )
