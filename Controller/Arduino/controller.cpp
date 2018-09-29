@@ -16,19 +16,6 @@ Controller::Controller()
 	mEther = new EtherPort;
 
     mCrane[0] = new Crane(mEther, 0, SIM_CRANE1_X, 0);
-
-/*
- *  // Uncomment if there is a second crane
-    if( CRANES_COUNT > 1)
-    {
-
-        mCrane[1] = new Crane(mEther, 0,
-                              CRANE2_PIN_LEFT, CRANE2_PIN_RIGHT, CRANE2_PIN_HFAST,
-                              CRANE2_PIN_UP, CRANE2_PIN_DOWN, CRANE2_PIN_VFAST,
-                              SIM_CRANE2_X, 0);
-  }
-  */
-
 }
 
 void Controller::setup()
@@ -41,10 +28,6 @@ void Controller::setup()
 	mEther->setup(true);
 
 	mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
-
-    mCrane[0]->setup( CRANE1_PIN_LEFT, CRANE1_PIN_RIGHT,
-                      CRANE1_PIN_UP, CRANE1_PIN_DOWN,
-                      CRANE1_PIN_SLOW );
 }
 
 void Controller::commandReady()
@@ -79,8 +62,8 @@ void Controller::commandReady()
 		}
 		break;
 
-        case Cmd::CraneRelays:
-            mCrane[index]->setup( mEther->toByte(2), mEther->toByte(3), mEther->toByte(4), mEther->toByte(5), mEther->toByte(6) );
+        case Cmd::CraneDrivers:
+            mCrane[index]->setupDrivers( mEther->toByte(2), mEther->toByte(3), mEther->toByte(4), mEther->toByte(5), mEther->toByte(6) );
         break;
 
 		case Cmd::Version:
@@ -95,16 +78,22 @@ void Controller::commandReady()
             mEther->sendFloat(Cmd::LaserGet, mCrane[index]->measureH(), index );
         break;
 
-		case Cmd::CraneGotoH: mCrane[index]->gotoH(mEther->toFloat()); break;
-		case Cmd::CraneGotoV: mCrane[index]->gotoV(mEther->toFloat()); break;
-		case Cmd::CraneMoveH: mCrane[index]->moveH(mEther->toInt()); break;
-		case Cmd::CraneMoveV: mCrane[index]->moveV(mEther->toInt()); break;
+        case Cmd::CraneGotoH: mCrane[index]->H().move((float)mEther->toFloat()); break;
+        case Cmd::CraneGotoV: mCrane[index]->V().move((float)mEther->toFloat()); break;
+        case Cmd::CraneMoveH: mCrane[index]->H().move((int)mEther->toInt()); break;
+        case Cmd::CraneMoveV: mCrane[index]->V().move((int)mEther->toInt()); break;
 
-		case Cmd::CraneMinH: mCrane[index]->setMinH(mEther->toFloat()); break;
-		case Cmd::CraneMaxH: mCrane[index]->setMaxH(mEther->toFloat()); break;
-		case Cmd::CraneMinV: mCrane[index]->setMinV(mEther->toFloat()); break;
-		case Cmd::CraneMaxV: mCrane[index]->setMaxV(mEther->toFloat()); break;
-        // case Cmd::CraneProxPin: mCrane[index]->setProximityPin((uint8_t)mEther->toInt()); break;
+        case Cmd::CraneMinH: mCrane[index]->H().setMin(mEther->toFloat()); break;
+        case Cmd::CraneMaxH: mCrane[index]->H().setMax(mEther->toFloat()); break;
+        case Cmd::CraneMinV: mCrane[index]->V().setMin(mEther->toFloat()); break;
+        case Cmd::CraneMaxV: mCrane[index]->V().setMax(mEther->toFloat()); break;
+
+        case Cmd::CraneSwitchesCountH: mCrane[index]->H().setupSwitches(mEther->toInt()); break;
+        case Cmd::CraneSwitchH: mCrane[index]->H().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toFloat(4)); break;
+
+        case Cmd::CraneSwitchesCountV: mCrane[index]->V().setupSwitches(mEther->toInt()); break;
+        case Cmd::CraneSwitchV: mCrane[index]->V().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toFloat(4)); break;
+
 
         case Cmd::CraneStop: mCrane[index]->stop(); break;
 

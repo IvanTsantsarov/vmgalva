@@ -9,7 +9,7 @@
 	#include <SPI.h>
     #include <Controllino.h> /* Usage of CONTROLLINO library allows you to use CONTROLLINO_xx aliases in your sketch. */
 	#include <Ethernet.h>
-#define FLOAT double
+    #define FLOAT double
 #endif
 
 

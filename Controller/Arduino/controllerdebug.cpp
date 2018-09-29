@@ -48,28 +48,28 @@ void Controller::processUSB()
     }else
     if( cmd.equals(F("laser")) )
     {
-        if( mCrane[0]->laserH() )
+        if( mCrane[0]->H().laser() )
         {
             if( arg.equals("on"))
             {
                 gLog.println(F("Starting laser..."));
-                mCrane[0]->laserH()->start();
+                mCrane[0]->H().laser()->start();
             }else
             if( arg.equals("off"))
             {
                 gLog.println(F("Stoping laser..."));
-                mCrane[0]->laserH()->stop();
+                mCrane[0]->H().laser()->stop();
             }else
             if( arg.equals("get"))
             {
                 gLog.println(F("Laser measuring..."));
-                if( !mCrane[0]->laserH()->measure() )
+                if( !mCrane[0]->H().laser()->measure() )
                 {
-                    gLog.error( String(F("Laser measurment failed!")) + String(errString(mCrane[0]->laserH()->error(), false)) );
-                    gLog.error( String((int)mCrane[0]->laserH()->error(), DEC) );
+                    gLog.error( String(F("Laser measurment failed!")) + String(errString(mCrane[0]->H().laser()->error(), false)) );
+                    gLog.error( String((int)mCrane[0]->H().laser()->error(), DEC) );
                 }
                 else
-                    gLog.println( String(F("Laser dist:")) + String(mCrane[0]->laserH()->distance()) + String(F(" mm")) );
+                    gLog.println( String(F("Laser dist:")) + String(mCrane[0]->H().laser()->distance()) + String(F(" mm")) );
             }else
                 gLog.error(String(F("Invalid argument:")) + arg);
 
@@ -119,7 +119,7 @@ void Controller::processUSB()
 
     if( 0 <= sw)
     {
-        TSwitch tsw(sw);
-        gLog.println( String(F("Tswitch ")) + String(sw, DEC) + F(" is ") + (tsw.isOn() ? F("ON") : F("OFF")) );
+        // gLog.println( String(F("Tswitch ")) + String(sw, DEC) + F(" is ") + (tsw.isOn() ? F("ON") : F("OFF")) );
+        gLog.println( F("Not implemented. See PLC leds"));
     }
 }

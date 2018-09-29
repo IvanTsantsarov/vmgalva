@@ -14,7 +14,7 @@
 class LaserLase : public Laser
 {
 public:
-    LaserLase(uint8_t deviceID);
+    LaserLase(uint8_t deviceID = -1);
 
     bool setup();
     bool update();

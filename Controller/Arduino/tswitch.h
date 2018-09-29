@@ -7,11 +7,15 @@ class TSwitch
 {
     uint8_t mPin = 255;
     bool mIsOn = false;
+    bool mIsNormalOn = false;
+    float mValue;
 public:
-    TSwitch(uint8_t inputNum);
+    TSwitch(uint8_t inputNum, bool normalOn, float value = 0.0f);
+    float value(){ return mValue; }
     bool update(); // returns true if inverted
     bool isOn(){ return mIsOn; }
     bool isOff(){ return !mIsOn; }
+    bool triggered() { return mIsNormalOn ? (isOn() ? false : true) : (isOn() ? true : false); }
 };
 
 #endif // TSWITCH_H

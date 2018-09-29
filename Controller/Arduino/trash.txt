@@ -353,3 +353,62 @@ for( int i = 0; i < len; i ++ )
 }
 gLog.info(tmp);
 // trash end
+
+
+void Crane::decideLaserH()
+{
+    // if there is an hozontal movement operation administered
+    // check for laser signal
+    if( !mLaserH->isRuning() )
+    {
+        // if there is no signal from the laser
+        // trow an error end return from procedure
+        if( millis() > mOperTimeout )
+        {
+            mEther->sendError(Err::LaserNoSignal, mIndex, (int)Err::CraneOpTimeout, mLaserH->type() );
+            gLog.error( String("LaserH: ") + String(errString(Err::LaserNoSignal)) );
+            return;
+        }
+
+        // send to laser a start signal
+        // again and again
+        mLaserH->start();
+    }else
+    if( !mOperStarted )
+    {
+        // if the laser is running, but the operation is not started
+        // start it
+        if( Operation::GotoH == mOper )
+            mH.move(mOperDir);
+        else
+        if( Operation::MoveH == mOper )
+            mH.move(mOperDir);
+
+        mOperStarted = true;
+    }
+}
+
+
+void Crane::gotoH(float h)
+{
+    mOper = Operation::GotoH;
+    mOperDst = h;
+    mOperTimeout = millis() + CRANE_OPERATION_HORIZ_TIMEOUT;
+}
+
+
+bool Crane::Dim::move(uint16_t switchIndex)
+{
+    if( switchIndex > mSwitchIndex )
+        mDir = 1;
+    else
+    if( switchIndex < mSwitchIndex )
+        mDir = -1;
+    else
+        mDir = 0;
+
+    mSwitchIndex = switchIndex;
+
+    decideRelays();
+    return true;
+}

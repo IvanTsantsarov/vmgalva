@@ -1,7 +1,7 @@
 #include "tswitch.h"
 
-TSwitch::TSwitch(uint8_t inputNum)
-    : mPin(inputNum + CONTROLLINO_A0)
+TSwitch::TSwitch(uint8_t inputNum, bool normalOn, float value)
+    : mPin(inputNum + CONTROLLINO_A0), mIsNormalOn(normalOn), mValue(value)
 {
 
     pinMode(mPin, INPUT);

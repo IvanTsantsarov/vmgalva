@@ -24,6 +24,7 @@ enum struct Err
     LaserError, // error in specific laser (see subcode)
     LaserNoSignal, // no signal from laser
     LaserTimeout, // trying to read from laser , but timeout expired
+    SwitchNull, // requested switch doesnt exist
 
 	Last // save count of errors
 };

@@ -369,12 +369,12 @@ void SoftwareSerial::print(const String& str, bool isError)
     String ps = str;
     if( isError)
     {
-        fprintf(stderr, "%s", ps.data());
+        fprintf(stderr, "SoftwareSerial::print():%s", ps.data());
         fflush(stderr);
     }
     else
     {
-        fprintf(stdout, "%s", ps.data());
+        fprintf(stdout, "SoftwareSerial::print():%s", ps.data());
         fflush(stdout);
     }
 
@@ -386,6 +386,9 @@ void SoftwareSerial::print(const String& str, bool isError)
 
 void SoftwareSerial::flush()
 {
+    if( !mSerialPort.isOpen() )
+        return;
+
     mSerialPort.flush();
 }
 
@@ -502,9 +505,9 @@ void EthernetServer::begin()
     connect(mServer, SIGNAL(newConnection()), this, SLOT(onConnection()));
 
     if( !mServer->listen(addr, mPort))
-        qDebug() << "Server.begin error listen!";
+        qDebug() << "Simulator Server begin error listen!";
     else
-        qDebug() << "Server.listening on " << addr.toString() << "@" << mPort << "...";
+        qDebug() << "Simulator listening on " << addr.toString() << "@" << mPort << "...";
 }
 
 void EthernetServer::onConnection()

@@ -1,12 +1,14 @@
 #include "crane.h"
-#include "laserDimetix.h"
-#include "laserLidar.h"
-#include "laserLase.h"
-#include "laserSim.h"
 #include "logger.h"
 #include "relay.h"
 #include "tswitch.h"
 #include "sensorproximity.h"
+
+#include "laserDimetix.h"
+#include "laserLidar.h"
+#include "laserLase.h"
+#include "laserSim.h"
+
 //////////////////////////////////////////////////////////////////////////////////////////
 /// Crane::Dim
 //////////////////////////////////////////////////////////////////////////////////////////
@@ -16,24 +18,47 @@ void Crane::Dim::decideRelays()
     /// here send start/stop commands to PWM trought relays
     switch(mDir)
     {
-        case -1: mRelayDirPlus->off(); mRelayDirMin->on(); break;
-        case  0: mRelayDirMin->off();  mRelayDirPlus->off(); break;
-        case +1: mRelayDirMin->off();  mRelayDirPlus->on(); break;
+        case -1: mDriverDirPlus->off(); mDriverDirMin->on(); break;
+        case  0: mDriverDirMin->off();  mDriverDirPlus->off(); break;
+        case +1: mDriverDirMin->off();  mDriverDirPlus->on(); break;
     }
 }
 
-void Crane::Dim::setup(uint8_t pinDirMin, uint8_t pinDirPlus, uint8_t pinDirSlow)
+void Crane::Dim::setupDriver(uint8_t relayDirMin, uint8_t relayDirPlus, uint8_t relayDirSlow)
 {
-    mRelayDirMin = new Relay(pinDirMin);
-    mRelayDirPlus = new Relay(pinDirPlus);
-    mRelayDirSlow = new Relay(pinDirSlow);
+    mDriverDirMin = new Relay(relayDirMin);
+    mDriverDirPlus = new Relay(relayDirPlus);
+    mDriverDirSlow = new Relay(relayDirSlow);
 }
 
-void Crane::Dim::setupTSw(uint8_t pinTSwMin, uint8_t pinTSwMid, uint8_t pinTSwMax)
+void Crane::Dim::setupSwitches(uint16_t count)
 {
-    mTSwitches[static_cast<int>(TSwPos::Min)] = new TSwitch(pinTSwMin);
-    mTSwitches[static_cast<int>(TSwPos::Mid)] = new TSwitch(pinTSwMid);
-    mTSwitches[static_cast<int>(TSwPos::Max)] = new TSwitch(pinTSwMax);
+    mSwitches = new TSwitch* [count];
+    mSwitchesCount = count;
+}
+
+void Crane::Dim::setupSwitch(uint8_t inputPin, bool normalOn, float value)
+{
+    mSwitches[mSwitchSetupIndex++] = new TSwitch(inputPin, normalOn, value);
+}
+
+bool Crane::Dim::setupLaser(Device::Type type)
+{
+    if( mLaser )
+        delete mLaser;
+
+    switch(type)
+    {
+    case Device::Type::LidarTF: mLaser = new LaserLidar; break;
+    case Device::Type::DimetixDLS: mLaser = new LaserDimetix; break;
+    case Device::Type::LaseELD_P: mLaser = new LaserLase; break;
+    default: return false;
+    }
+
+    if( !mLaser->setup() )
+        mEther->sendError(Err::LaserNoSignal, mLaser->id(), 0, mLaser->type() );
+
+    return true;
 }
 
 
@@ -45,6 +70,24 @@ bool Crane::Dim::move(float p)
     mIsManual = false;
 
     decideRelays();
+
+    // try to find closest t-switch
+    if( mSwitches && nullptr == mLaser)
+    {
+        float minDist = -1.0f;
+        mSwitchIndex = -1;
+        for( int i = 0; i < mSwitchesCount; i ++)
+        {
+            float dist = p - sw(i)->value();
+            if( dist < 0.0f) dist = -dist;
+            if( minDist > dist)
+            {
+                minDist = dist;
+                mSwitchIndex = i;
+            }
+        }
+    }
+
     return true;
 }
 
@@ -59,25 +102,9 @@ bool Crane::Dim::move(int dir)
     return true;
 }
 
-bool Crane::Dim::move(Crane::TSwPos tsw)
-{
-    if( mTSw < tsw )
-        mDir = -1;
-    else
-    if( mTSw > tsw )
-        mDir = 1;
-    else
-        mDir = 0;
-
-    mTSw = tsw;
-
-    decideRelays();
-    return true;
-}
-
 void Crane::Dim::slowdown()
 {
-    mRelayDirSlow->on();
+    mDriverDirSlow->on();
 }
 
 bool Crane::Dim::stop()
@@ -85,21 +112,43 @@ bool Crane::Dim::stop()
     if( !isMoving() )
         return false;
 
+    if( mLaser )
+        mLaser->stop();
+
     mDP = mP;
     mDir = 0;
+    mSwitchIndex = -1;
+
     decideRelays();
-    mRelayDirSlow->off();
+    mDriverDirSlow->off();
     return true;
 }
 
 bool Crane::Dim::update()
 {
+    if( 0 != mDir )
+    {
+        if( mLaser && !mLaser->isRuning() )
+        {
+            mLaser->start();
+            return false;
+        }
+    }
+
     if( mIsManual )
+    {
+        if( mSwitches )
+        {
+            // min max protection
+            if( swFirst()->triggered() || swLast()->triggered() )
+                stop();
+        }
         return false;
+    }
 
     // if its working on T-Switches and the switch if off
     // then it's arrived
-    if( mTSw != TSwPos::None && mTSwitches[static_cast<int>(mTSw)]->isOff())
+    if( mSwitchIndex >= 0 && sw(mSwitchIndex)->triggered())
     {
         stop();
         return true;
@@ -144,68 +193,68 @@ void Crane::Dim::simulate(float speed)
     }
 }
 
+float Crane::Dim::measure()
+{
+    if( mLaser && laser()->measure())
+        return laser()->distance();
+
+    return 0.0f;
+}
+
+TSwitch *Crane::Dim::sw(uint16_t index)
+{
+    if( nullptr == mSwitches )
+    {
+        gLog.warning( F("Switches array not created! ") );
+        mEther->sendError(Err::SwitchNull, mCraneIndex, index, Device::Type::TSwitch);
+        return nullptr;
+    }
+
+    if( index >= mSwitchesCount )
+    {
+        gLog.warning( String(F("Requested index of switch outside of the bounds! ")) + String(index, DEC) );
+        mEther->sendError(Err::SwitchNull, mCraneIndex, index, Device::Type::TSwitch);
+        return nullptr;
+    }
+
+    if( nullptr == mSwitches[index])
+    {
+        gLog.warning( String(F("Requested index of switch not created!! ")) + String(index, DEC) );
+        mEther->sendError(Err::SwitchNull, mCraneIndex, index, Device::Type::TSwitch);
+        return nullptr;
+    }
+
+    return mSwitches[index];
+}
+
+TSwitch *Crane::Dim::swFirst()
+{
+    return sw(0);
+}
+
+TSwitch *Crane::Dim::swLast()
+{
+    return sw(mSwitchesCount-1);
+}
+
 //////////////////////////////////////////////////////////////////////////////////////////
 /// Crane::Dim
 //////////////////////////////////////////////////////////////////////////////////////////
 
 Crane::Crane(EtherPort* ether, uint8_t index, float h, float v) :
     mIndex(index),
-    mH(h),
-    mV(v)
+    mH(ether, h),
+    mV(ether, v)
 {
-    mLaserH = new LaserDimetix();
-    // mLaserV = new LaserSim(1);// now vertical laser currently
     mEther = ether;
 }
 
-void Crane::setup(uint8_t pinLeft, uint8_t pinRight, uint8_t pinUp, uint8_t pinDown, uint8_t pinSlow)
-{
-    if( !mLaserH->setup() )
-        mEther->sendError(Err::LaserNoSignal, mLaserH->id(), 0, mLaserH->type() );
-
-    mH.setup(pinLeft, pinRight, pinSlow);
-    mV.setup(pinUp, pinDown, pinSlow);
-}
-
-void Crane::setupTSw(uint8_t inputUp, uint8_t inputMid, uint8_t inputDown)
-{
-}
-
-
-void Crane::moveH(int dir)
-{
-    mOper = Operation::MoveH;
-    mOperDir = dir;
-    mOperTimeout = millis() + CRANE_OPERATION_HORIZ_TIMEOUT;
-}
-
-void Crane::moveV(int dir)
-{
-    mOper = Operation::MoveV;
-    mOperDir = dir;
-    mOperTimeout = millis() + CRANE_OPERATION_VERT_TIMEOUT;
-}
-
-void Crane::gotoH(float h)
-{
-    mOper = Operation::GotoH;
-    mOperDst = h;
-    mOperTimeout = millis() + CRANE_OPERATION_HORIZ_TIMEOUT;
-}
-
-void Crane::gotoV(float v)
-{
-    mOper = Operation::GotoV;
-    mOperDst = v;
-    mOperTimeout = millis() + CRANE_OPERATION_VERT_TIMEOUT;
-}
 
 void Crane::stop()
 {
     if( mH.stop() && !mH.isManual() )
     {
         mEther->sendCmd(Cmd::CraneArrivedH, mIndex);
-        mLaserH->stop();
     }
 
 	if( mV.stop() && !mV.isManual() )
@@ -214,87 +263,24 @@ void Crane::stop()
     }
 }
 
+
 void Crane::update(bool isSimulation, float simSpeed)
 {
-    // handle horizontal laser if there is no simulation
-    if( !isSimulation  && mLaserH )
-	{
-        // notify controller for laser error
-        if( !mLaserH->update() && !mLaserH->isOk() )
-        {
-            mEther->sendError(mLaserH->error(), mIndex, mLaserH->subError(), mLaserH->type() );
-            gLog.error( String("LaserH: ") + errString(mLaserH->error()) );
-        }else
-        if( Operation::GotoH == mOper || Operation::MoveH == mOper )
-        {
-            // if there is an hozontal movement operation administered
-            // check for laser signal
-            if( !mLaserH->isRuning() )
-            {
-                // if there is no signal from the laser
-                // trow an error end return from procedure
-                if( millis() > mOperTimeout )
-                {
-                    mEther->sendError(Err::LaserNoSignal, mIndex, (int)Err::CraneOpTimeout, mLaserH->type() );
-                    gLog.error( String("LaserH: ") + String(errString(Err::LaserNoSignal)) );
-                    return;
-                }
-
-                // send to laser a start signal
-                // again and again
-                mLaserH->start();
-            }else
-            if( !mOperStarted )
-            {
-                // if the laser is running, but the operation is not started
-                // start it
-                if( Operation::GotoH == mOper )
-                    gotoH(mOperDst);
-                else
-                if( Operation::MoveH == mOper )
-                    moveH(mOperDir);
-
-                mOperStarted = true;
-            }
-        }
-	}
-
-
     if( isSimulation )
     {
         mH.simulate(simSpeed);
         mV.simulate(simSpeed);
-    }
-    else
+    }else
     {
-        if( mLaserH )
-            mH.set(mLaserH->distance());
-        if( mLaserV )
-            mV.set(mLaserV->distance());
-
-    }
-
-    bool isUpdateH = mH.update();
-    bool isUpdateV = mV.update();
-
-
-    if( isUpdateH ||  isUpdateV )
-    {
-        mOper = Operation::None;
-        mOperStarted = false;
-
-        if( isUpdateH )
+        if( mH.update() )
             mEther->sendCmd(Cmd::CraneArrivedH, mIndex);
-
-        if( isUpdateV )
+        if( mV.update() )
             mEther->sendCmd(Cmd::CraneArrivedV, mIndex);
     }
 }
 
 float Crane::measureH()
 {
-    if( laserH() && laserH()->measure())
-        return laserH()->distance();
-
-    return 0.0f;
+    return mH.measure();
 }
+

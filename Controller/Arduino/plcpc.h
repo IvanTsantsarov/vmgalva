@@ -57,8 +57,8 @@ public:
 
 
 	// overwrite SCom members
-	FLOAT toFloat() { return SCom::toFloat(PLC_PC_VALUE_INDEX);	}
-	long toInt() { return SCom::toInt(PLC_PC_VALUE_INDEX); }
+    FLOAT toFloat(int index = PLC_PC_VALUE_INDEX) { return SCom::toFloat(index);	}
+    long toInt(int index = PLC_PC_VALUE_INDEX) { return SCom::toInt(index); }
 
 	void removeCommand(){ restartBuffer(); }
 };

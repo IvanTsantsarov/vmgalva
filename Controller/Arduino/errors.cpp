@@ -30,7 +30,8 @@ const char gErrStrings[(uint8_t)Err::Last][50] PROGMEM = { \
 "Laser is unrelaible",\
 "Laser specific",\
 "Laser no signal",\
-"Laser timeout"\
+"Laser timeout",\
+"T-Switch doesn't exist",
 };
 
 const char gErrStringsBG[(uint8_t)Err::Last][80] PROGMEM = { \
@@ -54,7 +55,8 @@ const char gErrStringsBG[(uint8_t)Err::Last][80] PROGMEM = { \
 "Некоректен лазер",\
 "Специфична за модела лазер",\
 "Няма сигнал от лазера",\
-"Изтече времето за комуникация с лазера"\
+"Изтече времето за комуникация с лазера",\
+"Крайният изкл. не съществува"\
 };
 
 
