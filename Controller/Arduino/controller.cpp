@@ -90,12 +90,14 @@ void Controller::commandReady()
         case Cmd::CraneMinV: mCrane[index]->V().setMin(mEther->toFloat()); break;
         case Cmd::CraneMaxV: mCrane[index]->V().setMax(mEther->toFloat()); break;
 
+        case Cmd::CraneLaserH: mCrane[index]->H().setupLaser((Device::Type)mEther->toInt()); break;
+        case Cmd::CraneLaserV: mCrane[index]->V().setupLaser((Device::Type)mEther->toInt()); break;
+
         case Cmd::CraneSwitchesCountH: mCrane[index]->H().setupSwitches(mEther->toInt()); break;
         case Cmd::CraneSwitchH: mCrane[index]->H().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toFloat(4)); break;
 
         case Cmd::CraneSwitchesCountV: mCrane[index]->V().setupSwitches(mEther->toInt()); break;
         case Cmd::CraneSwitchV: mCrane[index]->V().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toFloat(4)); break;
-
 
         case Cmd::CraneStop: mCrane[index]->stop(); break;
 

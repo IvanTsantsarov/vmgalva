@@ -51,10 +51,13 @@ const char *Device::name(Device::Type type)
 {
     switch(type)
     {
-    case Device::Type::None: return "";
-    case Device::Type::LidarTF: return "";
-    case Device::Type::DimetixDLS: return "";
-    case Device::Type::Unknown: return "";
+    case Device::Type::None: return "None";
+    case Device::Type::Proximity: return "Proximity";
+    case Device::Type::LaserSim: return "Sim. laser";
+    case Device::Type::TSwitch: return "T-Switch";
+    case Device::Type::LidarTF: return "Lidar TF";
+    case Device::Type::DimetixDLS: return "Dimetix DLS";
+    case Device::Type::LaseELD_P: return "Lase ELD P";
     }
 
     return "";

@@ -54,6 +54,9 @@ void MainWindow::setupConfigTab()
 		p.mPoolMin = s.value( QString( "crane%1/pmin").arg(i)).toFloat();
 		p.mPoolMax = s.value( QString( "crane%1/pmax").arg(i)).toFloat();
 
+        p.mHoriz.load( &s, QString( "crane%1/horiz").arg(i) );
+        p.mVert.load( &s, QString( "crane%1/vert").arg(i) );
+
 		mLine->crane((CraneIndex)i)->setParams(p, mLine->eth());
 	}
 
@@ -198,6 +201,9 @@ void MainWindow::on_btnLineSave_clicked()
 
 		s.setValue( QString("crane%1/pmin").arg(index), p.mPoolMin);
 		s.setValue( QString("crane%1/pmax").arg(index), p.mPoolMax);
+
+        p.mHoriz.save( &s, QString("crane%1/horiz").arg(index));
+        p.mVert.save( &s, QString("crane%1/vert").arg(index));
 	}
 
 	// save all pools

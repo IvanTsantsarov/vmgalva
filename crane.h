@@ -6,6 +6,8 @@
 #include <QGraphicsLineItem>
 #include "controlelement.h"
 #include "task.h"
+#include "Controller/Arduino/device.h"
+#include "Controller/Arduino/commands.h"
 
 class Pool;
 class Package;
@@ -18,6 +20,7 @@ class Arrow;
 class Label;
 class EthernetPort;
 class DirAnim;
+class QSettings;
 
 class Crane : public ControlElement
 {
@@ -37,6 +40,31 @@ public:
 		QRectF mAreaStart;
 
 		uchar mPoolMin = 0, mPoolMax = 0;
+
+        struct SwitchParams
+        {
+            uint8_t mPin = 255;
+            float mPos = -1.0f;
+            bool mIsNormalOn = false;
+        };
+
+        struct Dimension
+        {
+            // Smooth = true: lasers
+            // Smooth = false: t-switches
+            bool mIsSmoothMeasure = false; //
+            QList<SwitchParams> mSwitches;
+            Device::Type mDevice = Device::Type::None;
+
+            void send(EthernetPort* eth , uint8_t index, Cmd cmdSwitchesCount, Cmd cmdSwitch);
+            void save(QSettings* s, const QString& section );
+            void load(QSettings* s, const QString& section );
+
+        };
+
+        Dimension mHoriz, mVert;
+
+
 	};
 
 

@@ -25,18 +25,18 @@
 
 enum struct PoolStatus
 {
-	Error = 0,
-	Start,
-	Stop,
-	Load,
-	Free
+    Error = 0,
+    Start,
+    Stop,
+    Load,
+    Free
 };
 
 
 enum struct Cmd
 {
-	Hello = 1, // system is ready, argument is HELLO definition
-	Error, // returns error, argument is error value from "enum Error"
+    Hello = 1, // system is ready, argument is HELLO definition
+    Error, // returns error, argument is error value from "enum Error"
 
     /// Requesting
     Version, // returns current version of the controller software
@@ -44,11 +44,14 @@ enum struct Cmd
     LaserGet, // measure horizontal distance to laser
 
     /// Configurations
-	CraneMinH, // sets crane minimum horizontal distance
-	CraneMaxH, // sets crane maximum horizontal distance
+    CraneMinH, // sets crane minimum horizontal distance
+    CraneMaxH, // sets crane maximum horizontal distance
 
-	CraneMinV, // sets crane minimum vertical distance
-	CraneMaxV, // sets crane maximum horizontal distance
+    CraneMinV, // sets crane minimum vertical distance
+    CraneMaxV, // sets crane maximum horizontal distance
+
+    CraneLaserH, // contains device id of the laser
+    CraneLaserV, // contains device id of the laser
 
     CraneSwitchesCountH, // contains count of horizontal switchs
     CraneSwitchH, // crane index, switch pos
@@ -60,29 +63,29 @@ enum struct Cmd
     // horizontal relays
     CraneDrivers,     // inverter crane relay positiv direction
 
-    SetupEnd, // setup finished - will generate errors if configuration expects more
+    CraneParamsEnd, // End of sending params
 
     /// Actions
 
     CraneMoveH, // starn moving horizotanly. Argument is -1, 0, 1. 0 is stop
     CraneMoveV, // starn moving verticaly. Argument is -1, 0, 1. 0 is stop
-	CraneGotoH, // goto horizontal position, argument is position
-	CraneGotoV, // goto vertival position, argument is position
-	CraneStop, // stops crane and returns CraneArrivedH or CraneArrivedV depending on movement
+    CraneGotoH, // goto horizontal position, argument is position
+    CraneGotoV, // goto vertival position, argument is position
+    CraneStop, // stops crane and returns CraneArrivedH or CraneArrivedV depending on movement
 
     /// Notifications
     CraneArrivedH, // crane arrived at the destination horizontal position
     CraneArrivedV, // crane arrived at the destination vertical position
 
-	CraneH, // returns crane horizontal position
-	CraneV, // returns crane vertical position
+    CraneH, // returns crane horizontal position
+    CraneV, // returns crane vertical position
 
     /// Pools
     Pool, // returns PoolStatus enum
 
     /// Simulation
-	Simulation, // starts/stops simulation, argument is boolean (int 1/0)
-	SimulationSpeed // set simulation speed, argument is float (speed koef)
+    Simulation, // starts/stops simulation, argument is boolean (int 1/0)
+    SimulationSpeed // set simulation speed, argument is float (speed koef)
 };
 
 

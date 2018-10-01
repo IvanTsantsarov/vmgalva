@@ -1,3 +1,4 @@
+#include <QSettings>
 #include "crane.h"
 #include "svg.h"
 #include "ethernet.h"
@@ -118,12 +119,70 @@ void Crane::showArea(bool isShow)
 	mArea->setVisible(isShow);
 }
 
+void Crane::Params::Dimension::save(QSettings *s, const QString &section)
+{
+    s->setValue( QString( "%1/is_smooth").arg(section), mIsSmoothMeasure);
+    s->setValue( QString( "%1/device").arg(section), (int)mDevice);
+    s->setValue( QString( "%1/sw_count").arg(section), mSwitches.count());
+
+    int i = 0;
+    foreach( Crane::Params::SwitchParams swp, mSwitches )
+    {
+        s->setValue( QString("%1/sw_count/sw%2/normal_on").arg(section).arg(i), swp.mIsNormalOn);
+        s->setValue( QString("%1/sw_count/sw%2/pin").arg(section).arg(i), swp.mPin);
+        s->setValue( QString("%1/sw_count/sw%2/pos").arg(section).arg(i), swp.mPos);
+        i ++;
+    }
+}
+
+void Crane::Params::Dimension::load(QSettings *s, const QString &section)
+{
+    mIsSmoothMeasure = s->value( QString( "%1/is_smooth").arg(section)).toBool();
+    mDevice = (Device::Type) s->value( QString( "%1/device").arg(section)).toInt();
+    int swCount = s->value( QString( "%1/sw_count").arg(section)).toInt();
+
+    for( int i = 0 ; swCount; i ++)
+    {
+        Crane::Params::SwitchParams swp;
+        swp.mIsNormalOn = s->value( QString( "%1/sw_count/sw%2/normal_on").arg(section).arg(i)).toBool();
+        swp.mPin = s->value( QString( "%1/sw_count/sw%2/pin").arg(section).arg(i)).toInt();
+        swp.mPos = s->value( QString( "%1/sw_count/sw%2/pos").arg(section).arg(i)).toFloat();
+        mSwitches.append(swp);
+    }
+}
+
+void Crane::Params::Dimension::send( EthernetPort* eth, uint8_t craneIndex, Cmd cmdSwitchesCount, Cmd cmdSwitch)
+{
+    if( mIsSmoothMeasure )
+    {
+        eth->sendInt(Cmd::CraneLaserH, (int)mDevice, craneIndex);
+        return;
+    }
+
+    eth->sendInt(cmdSwitchesCount, mSwitches.count(), craneIndex );
+    foreach( SwitchParams sw, mSwitches )
+    {
+        eth->setByte(0, (uint8_t)cmdSwitch );
+        eth->setByte(1, craneIndex);
+        eth->setByte(2, sw.mPin);
+        eth->setByte(3, sw.mIsNormalOn);
+        eth->setFloat(4, sw.mPos);
+        eth->sendBuffer();
+    }
+}
+
+
 void Crane::sendParams(EthernetPort* eth)
 {
 	eth->sendFloat(Cmd::CraneMinH, mParams.mArea.left(), index());
 	eth->sendFloat(Cmd::CraneMaxH, mParams.mArea.right(), index());
 	eth->sendFloat(Cmd::CraneMinV, mParams.mArea.top(), index());
 	eth->sendFloat(Cmd::CraneMaxV, mParams.mArea.bottom(), index());
+
+    mParams.mHoriz.send(eth, index(), Cmd::CraneSwitchesCountH, Cmd::CraneSwitchH);
+    mParams.mVert.send(eth, index(), Cmd::CraneSwitchesCountV, Cmd::CraneSwitchV);
+
+    eth->sendCmd(Cmd::CraneParamsEnd, index());
 }
 
 
