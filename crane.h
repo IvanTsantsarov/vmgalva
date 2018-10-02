@@ -48,12 +48,27 @@ public:
             bool mIsNormalOn = false;
         };
 
+
         struct Dimension
         {
             // Smooth = true: lasers
             // Smooth = false: t-switches
             bool mIsSmoothMeasure = false; //
-            QList<SwitchParams> mSwitches;
+            QList<SwitchParams*> mSwitches;
+            void clearSwitches()
+            {
+                foreach( SwitchParams* swp, mSwitches)
+                    delete swp;
+
+                mSwitches.clear();
+            }
+            void removeSwitch(uint index)
+            {
+                Q_ASSERT(index < mSwitches.count());
+                delete mSwitches[index];
+                mSwitches.removeAt(index);
+            }
+
             Device::Type mDevice = Device::Type::None;
 
             void send(EthernetPort* eth , uint8_t index, Cmd cmdSwitchesCount, Cmd cmdSwitch);
@@ -63,8 +78,7 @@ public:
         };
 
         Dimension mHoriz, mVert;
-
-
+        uint8_t mPinDriverMinusH, mPinDriverPlusH, mPinDriverMinusV, mPinDriverPlusV, mPinDriverSlow;
 	};
 
 

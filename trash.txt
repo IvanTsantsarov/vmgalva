@@ -638,3 +638,7 @@ o4-09=000
 o4-11=00
 o2-06=00*
 o2-09=02*
+
+Crane* c = mLine->crane(mSelectedCrane);
+
+Crane::Params::SwitchParams* swp = GuiTools::getListItemDataPtr<Crane::Params::SwitchParams>(item);

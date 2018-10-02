@@ -13,6 +13,7 @@
 
 #include "Controller/Arduino/defines.h"
 
+class QListWidgetItem;
 
 namespace Ui {
 class MainWindow;
@@ -328,6 +329,17 @@ private slots:
 	void on_treeDebugConfigFiles_activated(const QModelIndex &index);
 
 	void on_btnDebugConfigSave_clicked();
+
+    void on_radioCraneSmoothMeasureH_toggled(bool checked);
+    void on_radioCraneDiscretMeasureV_toggled(bool checked);
+
+    void on_btnCraneSwAddH_clicked();
+
+    void on_btnCraneSwRemoveH_clicked();
+
+    void on_btnCraneSwChangeH_clicked();
+
+    void on_listCraneSwitchesH_currentItemChanged(QListWidgetItem *current, QListWidgetItem *previous);
 
 private:
 	Ui::MainWindow *ui;

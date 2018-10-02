@@ -858,6 +858,9 @@
                     <layout class="QVBoxLayout" name="verticalLayout_8">
                      <item>
                       <layout class="QHBoxLayout" name="horizontalLayout_12">
+                       <property name="spacing">
+                        <number>0</number>
+                       </property>
                        <item>
                         <spacer name="horizontalSpacer_3">
                          <property name="orientation">
@@ -962,6 +965,9 @@
                      </item>
                      <item>
                       <layout class="QHBoxLayout" name="horizontalLayout_8">
+                       <property name="spacing">
+                        <number>0</number>
+                       </property>
                        <item>
                         <spacer name="horizontalSpacer_4">
                          <property name="orientation">
@@ -1012,6 +1018,21 @@
                         <string>Манипулатор</string>
                        </property>
                        <layout class="QGridLayout" name="gridLayout_5">
+                        <property name="leftMargin">
+                         <number>0</number>
+                        </property>
+                        <property name="topMargin">
+                         <number>0</number>
+                        </property>
+                        <property name="rightMargin">
+                         <number>0</number>
+                        </property>
+                        <property name="bottomMargin">
+                         <number>0</number>
+                        </property>
+                        <property name="spacing">
+                         <number>0</number>
+                        </property>
                         <item row="1" column="6">
                          <widget class="QSpinBox" name="spinLineCraneVertEmpty">
                           <property name="toolTip">
@@ -1294,173 +1315,517 @@
                     </layout>
                    </item>
                    <item>
-                    <widget class="QGroupBox" name="groupBoxCrane2">
+                    <widget class="QGroupBox" name="groupBoxCraneMeasure">
                      <property name="title">
-                      <string>Манипулатор </string>
+                      <string>Манип.  измерване</string>
                      </property>
                      <layout class="QVBoxLayout" name="verticalLayout_36">
+                      <property name="spacing">
+                       <number>0</number>
+                      </property>
+                      <property name="topMargin">
+                       <number>0</number>
+                      </property>
+                      <property name="bottomMargin">
+                       <number>0</number>
+                      </property>
                       <item>
-                       <layout class="QVBoxLayout" name="verticalLayout_35">
-                        <item>
-                         <layout class="QHBoxLayout" name="horizontalLayout_15">
+                       <widget class="QTabWidget" name="tabWidgetCraneMeasure">
+                        <property name="currentIndex">
+                         <number>0</number>
+                        </property>
+                        <widget class="QWidget" name="tabCraneMeasureH">
+                         <attribute name="title">
+                          <string>Хоризонтално</string>
+                         </attribute>
+                         <layout class="QVBoxLayout" name="verticalLayout_37">
+                          <property name="spacing">
+                           <number>0</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
                           <item>
-                           <widget class="QRadioButton" name="radioCraneHorizType">
-                            <property name="toolTip">
-                             <string>Измерване на хоризонталното отместване</string>
+                           <layout class="QHBoxLayout" name="horizontalLayout_20">
+                            <property name="bottomMargin">
+                             <number>0</number>
                             </property>
-                            <property name="text">
-                             <string>Хориз.</string>
-                            </property>
-                           </widget>
+                            <item>
+                             <widget class="QRadioButton" name="radioCraneSmoothMeasureH">
+                              <property name="toolTip">
+                               <string>Измерване от плавен тип: лазери, ленти и т.н.</string>
+                              </property>
+                              <property name="text">
+                               <string>Плавнo</string>
+                              </property>
+                              <property name="checkable">
+                               <bool>true</bool>
+                              </property>
+                              <property name="checked">
+                               <bool>false</bool>
+                              </property>
+                             </widget>
+                            </item>
+                            <item>
+                             <widget class="QRadioButton" name="radioCraneDiscretMeasureH">
+                              <property name="toolTip">
+                               <string>Измерване стъпково ( крайни изключватели)</string>
+                              </property>
+                              <property name="text">
+                               <string>Дискретнo</string>
+                              </property>
+                             </widget>
+                            </item>
+                           </layout>
                           </item>
                           <item>
-                           <widget class="QRadioButton" name="radioCraneVertType">
-                            <property name="toolTip">
-                             <string>Измерване на вертикалното отклонение</string>
-                            </property>
-                            <property name="text">
-                             <string>Верт.</string>
-                            </property>
-                           </widget>
+                           <layout class="QHBoxLayout" name="horizontalLayout_30">
+                            <item>
+                             <widget class="QLabel" name="labelCraneMeasureDeviceH">
+                              <property name="text">
+                               <string>Устройство:</string>
+                              </property>
+                              <property name="alignment">
+                               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                              </property>
+                             </widget>
+                            </item>
+                            <item>
+                             <widget class="QComboBox" name="comboBoxCraneMeasureDeviceH">
+                              <property name="sizePolicy">
+                               <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                                <horstretch>0</horstretch>
+                                <verstretch>0</verstretch>
+                               </sizepolicy>
+                              </property>
+                             </widget>
+                            </item>
+                           </layout>
                           </item>
-                         </layout>
-                        </item>
-                       </layout>
-                      </item>
-                      <item>
-                       <layout class="QHBoxLayout" name="horizontalLayout_20">
-                        <item>
-                         <widget class="QRadioButton" name="radioCraneSmoothMeasure">
-                          <property name="toolTip">
-                           <string>Измерване от плавен тип: лазери, ленти и т.н.</string>
-                          </property>
-                          <property name="text">
-                           <string>Плавно</string>
-                          </property>
-                         </widget>
-                        </item>
-                        <item>
-                         <widget class="QRadioButton" name="radioCraneDiscretMeasure">
-                          <property name="toolTip">
-                           <string>Измерване стъпково ( крайни изключватели)</string>
-                          </property>
-                          <property name="text">
-                           <string>Дискретно</string>
-                          </property>
-                         </widget>
-                        </item>
-                       </layout>
-                      </item>
-                      <item>
-                       <layout class="QHBoxLayout" name="horizontalLayout_27">
-                        <item>
-                         <widget class="QWidget" name="widgetMeasureDiscrette" native="true">
-                          <layout class="QHBoxLayout" name="horizontalLayout_22">
-                           <item>
-                            <layout class="QHBoxLayout" name="horizontalLayout_21">
-                             <item>
-                              <widget class="QListWidget" name="listCraneSwitches">
-                               <property name="sizePolicy">
-                                <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
-                                 <horstretch>0</horstretch>
-                                 <verstretch>0</verstretch>
-                                </sizepolicy>
+                          <item>
+                           <layout class="QHBoxLayout" name="horizontalLayout_27">
+                            <property name="spacing">
+                             <number>0</number>
+                            </property>
+                            <item>
+                             <widget class="QWidget" name="widgetMeasureDiscretteH" native="true">
+                              <layout class="QHBoxLayout" name="horizontalLayout_22">
+                               <property name="spacing">
+                                <number>0</number>
                                </property>
-                              </widget>
-                             </item>
-                             <item>
-                              <layout class="QVBoxLayout" name="verticalLayout_37">
+                               <property name="leftMargin">
+                                <number>0</number>
+                               </property>
+                               <property name="topMargin">
+                                <number>0</number>
+                               </property>
+                               <property name="rightMargin">
+                                <number>0</number>
+                               </property>
+                               <property name="bottomMargin">
+                                <number>0</number>
+                               </property>
                                <item>
-                                <widget class="QDoubleSpinBox" name="spinCraneSwPos">
-                                 <property name="toolTip">
-                                  <string>Разстояние до сензора в мм</string>
+                                <layout class="QHBoxLayout" name="horizontalLayout_21">
+                                 <property name="spacing">
+                                  <number>0</number>
                                  </property>
-                                </widget>
-                               </item>
-                               <item>
-                                <widget class="QSpinBox" name="spinCraneSwPin">
-                                 <property name="toolTip">
-                                  <string>Пин номер на контролера</string>
-                                 </property>
-                                 <property name="maximum">
-                                  <number>255</number>
-                                 </property>
-                                 <property name="value">
-                                  <number>255</number>
-                                 </property>
-                                </widget>
-                               </item>
-                               <item>
-                                <widget class="QCheckBox" name="checkCraneSwNormOn">
-                                 <property name="text">
-                                  <string>норм вкл</string>
-                                 </property>
-                                </widget>
-                               </item>
-                               <item>
-                                <layout class="QHBoxLayout" name="horizontalLayout_24">
                                  <item>
-                                  <widget class="QPushButton" name="btnCraneSwRemove">
-                                   <property name="maximumSize">
-                                    <size>
-                                     <width>32</width>
-                                     <height>32</height>
-                                    </size>
-                                   </property>
-                                   <property name="toolTip">
-                                    <string>Премахни избрания краен изкл.</string>
-                                   </property>
-                                   <property name="text">
-                                    <string>-</string>
-                                   </property>
-                                  </widget>
-                                 </item>
-                                 <item>
-                                  <widget class="QPushButton" name="btnCraneSwAdd">
+                                  <widget class="QListWidget" name="listCraneSwitchesH">
                                    <property name="sizePolicy">
-                                    <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                                    <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
                                      <horstretch>0</horstretch>
                                      <verstretch>0</verstretch>
                                     </sizepolicy>
                                    </property>
-                                   <property name="maximumSize">
-                                    <size>
-                                     <width>32</width>
-                                     <height>32</height>
-                                    </size>
-                                   </property>
-                                   <property name="baseSize">
-                                    <size>
-                                     <width>0</width>
-                                     <height>0</height>
-                                    </size>
-                                   </property>
-                                   <property name="toolTip">
-                                    <string>Добави краен изключвател</string>
-                                   </property>
-                                   <property name="text">
-                                    <string>+</string>
-                                   </property>
                                   </widget>
+                                 </item>
+                                 <item>
+                                  <layout class="QGridLayout" name="gridLayout_11">
+                                   <property name="spacing">
+                                    <number>0</number>
+                                   </property>
+                                   <item row="4" column="0">
+                                    <widget class="QCheckBox" name="checkCraneSwNormOnH">
+                                     <property name="text">
+                                      <string>норм вкл</string>
+                                     </property>
+                                    </widget>
+                                   </item>
+                                   <item row="2" column="0">
+                                    <layout class="QHBoxLayout" name="horizontalLayout_24">
+                                     <property name="spacing">
+                                      <number>0</number>
+                                     </property>
+                                     <item>
+                                      <widget class="QPushButton" name="btnCraneSwRemoveH">
+                                       <property name="maximumSize">
+                                        <size>
+                                         <width>32</width>
+                                         <height>32</height>
+                                        </size>
+                                       </property>
+                                       <property name="toolTip">
+                                        <string>Премахни избрания краен изкл.</string>
+                                       </property>
+                                       <property name="text">
+                                        <string>-</string>
+                                       </property>
+                                      </widget>
+                                     </item>
+                                     <item>
+                                      <widget class="QPushButton" name="btnCraneSwAddH">
+                                       <property name="sizePolicy">
+                                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                                         <horstretch>0</horstretch>
+                                         <verstretch>0</verstretch>
+                                        </sizepolicy>
+                                       </property>
+                                       <property name="maximumSize">
+                                        <size>
+                                         <width>32</width>
+                                         <height>32</height>
+                                        </size>
+                                       </property>
+                                       <property name="baseSize">
+                                        <size>
+                                         <width>0</width>
+                                         <height>0</height>
+                                        </size>
+                                       </property>
+                                       <property name="toolTip">
+                                        <string>Добави краен изключвател</string>
+                                       </property>
+                                       <property name="text">
+                                        <string>+</string>
+                                       </property>
+                                      </widget>
+                                     </item>
+                                     <item>
+                                      <widget class="QPushButton" name="btnCraneSwChangeH">
+                                       <property name="sizePolicy">
+                                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                                         <horstretch>0</horstretch>
+                                         <verstretch>0</verstretch>
+                                        </sizepolicy>
+                                       </property>
+                                       <property name="maximumSize">
+                                        <size>
+                                         <width>32</width>
+                                         <height>32</height>
+                                        </size>
+                                       </property>
+                                       <property name="baseSize">
+                                        <size>
+                                         <width>0</width>
+                                         <height>0</height>
+                                        </size>
+                                       </property>
+                                       <property name="toolTip">
+                                        <string>Добави краен изключвател</string>
+                                       </property>
+                                       <property name="text">
+                                        <string>&lt;</string>
+                                       </property>
+                                      </widget>
+                                     </item>
+                                    </layout>
+                                   </item>
+                                   <item row="4" column="1">
+                                    <widget class="QDoubleSpinBox" name="spinCraneSwPosH">
+                                     <property name="toolTip">
+                                      <string>Разстояние до сензора в мм</string>
+                                     </property>
+                                     <property name="maximum">
+                                      <double>60000.000000000000000</double>
+                                     </property>
+                                    </widget>
+                                   </item>
+                                   <item row="2" column="1">
+                                    <widget class="QSpinBox" name="spinCraneSwPinH">
+                                     <property name="toolTip">
+                                      <string>Пин номер на контролера</string>
+                                     </property>
+                                     <property name="maximum">
+                                      <number>255</number>
+                                     </property>
+                                     <property name="value">
+                                      <number>255</number>
+                                     </property>
+                                    </widget>
+                                   </item>
+                                  </layout>
                                  </item>
                                 </layout>
                                </item>
                               </layout>
-                             </item>
-                            </layout>
-                           </item>
-                          </layout>
-                         </widget>
-                        </item>
-                        <item>
-                         <widget class="QComboBox" name="comboBoxCraneMeasureDevice"/>
-                        </item>
-                       </layout>
+                             </widget>
+                            </item>
+                           </layout>
+                          </item>
+                         </layout>
+                        </widget>
+                        <widget class="QWidget" name="tabCraneMeasureV">
+                         <attribute name="title">
+                          <string>Вертикално</string>
+                         </attribute>
+                         <layout class="QVBoxLayout" name="verticalLayout_35">
+                          <property name="spacing">
+                           <number>0</number>
+                          </property>
+                          <property name="leftMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="topMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="rightMargin">
+                           <number>0</number>
+                          </property>
+                          <property name="bottomMargin">
+                           <number>0</number>
+                          </property>
+                          <item>
+                           <layout class="QHBoxLayout" name="horizontalLayout_28">
+                            <property name="bottomMargin">
+                             <number>0</number>
+                            </property>
+                            <item>
+                             <widget class="QRadioButton" name="radioCraneSmoothMeasureV">
+                              <property name="toolTip">
+                               <string>Измерване от плавен тип: лазери, ленти и т.н.</string>
+                              </property>
+                              <property name="text">
+                               <string>Плавнo</string>
+                              </property>
+                              <property name="checkable">
+                               <bool>true</bool>
+                              </property>
+                              <property name="checked">
+                               <bool>false</bool>
+                              </property>
+                             </widget>
+                            </item>
+                            <item>
+                             <widget class="QRadioButton" name="radioCraneDiscretMeasureV">
+                              <property name="toolTip">
+                               <string>Измерване стъпково ( крайни изключватели)</string>
+                              </property>
+                              <property name="text">
+                               <string>Дискретнo</string>
+                              </property>
+                             </widget>
+                            </item>
+                           </layout>
+                          </item>
+                          <item>
+                           <layout class="QHBoxLayout" name="horizontalLayout_31">
+                            <item>
+                             <widget class="QLabel" name="labelCraneMeasureDeviceV">
+                              <property name="text">
+                               <string>Устройство:</string>
+                              </property>
+                              <property name="alignment">
+                               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                              </property>
+                             </widget>
+                            </item>
+                            <item>
+                             <widget class="QComboBox" name="comboBoxCraneMeasureDeviceV">
+                              <property name="sizePolicy">
+                               <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                                <horstretch>0</horstretch>
+                                <verstretch>0</verstretch>
+                               </sizepolicy>
+                              </property>
+                             </widget>
+                            </item>
+                           </layout>
+                          </item>
+                          <item>
+                           <layout class="QHBoxLayout" name="horizontalLayout_29">
+                            <property name="spacing">
+                             <number>0</number>
+                            </property>
+                            <item>
+                             <widget class="QWidget" name="widgetMeasureDiscretteV" native="true">
+                              <layout class="QHBoxLayout" name="horizontalLayout_32">
+                               <property name="spacing">
+                                <number>0</number>
+                               </property>
+                               <property name="leftMargin">
+                                <number>0</number>
+                               </property>
+                               <property name="topMargin">
+                                <number>0</number>
+                               </property>
+                               <property name="rightMargin">
+                                <number>0</number>
+                               </property>
+                               <property name="bottomMargin">
+                                <number>0</number>
+                               </property>
+                               <item>
+                                <layout class="QHBoxLayout" name="horizontalLayout_33">
+                                 <property name="spacing">
+                                  <number>0</number>
+                                 </property>
+                                 <item>
+                                  <widget class="QListWidget" name="listCraneSwitchesV">
+                                   <property name="sizePolicy">
+                                    <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+                                     <horstretch>0</horstretch>
+                                     <verstretch>0</verstretch>
+                                    </sizepolicy>
+                                   </property>
+                                  </widget>
+                                 </item>
+                                 <item>
+                                  <layout class="QGridLayout" name="gridLayout_13">
+                                   <property name="spacing">
+                                    <number>0</number>
+                                   </property>
+                                   <item row="2" column="0">
+                                    <layout class="QHBoxLayout" name="horizontalLayout_34">
+                                     <property name="spacing">
+                                      <number>0</number>
+                                     </property>
+                                     <item>
+                                      <widget class="QPushButton" name="btnCraneSwRemoveV">
+                                       <property name="maximumSize">
+                                        <size>
+                                         <width>32</width>
+                                         <height>32</height>
+                                        </size>
+                                       </property>
+                                       <property name="toolTip">
+                                        <string>Премахни избрания краен изкл.</string>
+                                       </property>
+                                       <property name="text">
+                                        <string>-</string>
+                                       </property>
+                                      </widget>
+                                     </item>
+                                     <item>
+                                      <widget class="QPushButton" name="btnCraneSwAddV">
+                                       <property name="sizePolicy">
+                                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                                         <horstretch>0</horstretch>
+                                         <verstretch>0</verstretch>
+                                        </sizepolicy>
+                                       </property>
+                                       <property name="maximumSize">
+                                        <size>
+                                         <width>32</width>
+                                         <height>32</height>
+                                        </size>
+                                       </property>
+                                       <property name="baseSize">
+                                        <size>
+                                         <width>0</width>
+                                         <height>0</height>
+                                        </size>
+                                       </property>
+                                       <property name="toolTip">
+                                        <string>Добави краен изключвател</string>
+                                       </property>
+                                       <property name="text">
+                                        <string>+</string>
+                                       </property>
+                                      </widget>
+                                     </item>
+                                     <item>
+                                      <widget class="QPushButton" name="btnCraneSwChangeV">
+                                       <property name="sizePolicy">
+                                        <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                                         <horstretch>0</horstretch>
+                                         <verstretch>0</verstretch>
+                                        </sizepolicy>
+                                       </property>
+                                       <property name="maximumSize">
+                                        <size>
+                                         <width>32</width>
+                                         <height>32</height>
+                                        </size>
+                                       </property>
+                                       <property name="baseSize">
+                                        <size>
+                                         <width>0</width>
+                                         <height>0</height>
+                                        </size>
+                                       </property>
+                                       <property name="toolTip">
+                                        <string>Добави краен изключвател</string>
+                                       </property>
+                                       <property name="text">
+                                        <string>&lt;</string>
+                                       </property>
+                                      </widget>
+                                     </item>
+                                    </layout>
+                                   </item>
+                                   <item row="4" column="0">
+                                    <widget class="QCheckBox" name="checkCraneSwNormOnV">
+                                     <property name="text">
+                                      <string>норм вкл</string>
+                                     </property>
+                                    </widget>
+                                   </item>
+                                   <item row="4" column="1">
+                                    <widget class="QDoubleSpinBox" name="spinCraneSwPosV">
+                                     <property name="toolTip">
+                                      <string>Разстояние до сензора в мм</string>
+                                     </property>
+                                    </widget>
+                                   </item>
+                                   <item row="2" column="1">
+                                    <widget class="QSpinBox" name="spinCraneSwPinV">
+                                     <property name="toolTip">
+                                      <string>Пин номер на контролера</string>
+                                     </property>
+                                     <property name="maximum">
+                                      <number>255</number>
+                                     </property>
+                                     <property name="value">
+                                      <number>255</number>
+                                     </property>
+                                    </widget>
+                                   </item>
+                                  </layout>
+                                 </item>
+                                </layout>
+                               </item>
+                              </layout>
+                             </widget>
+                            </item>
+                           </layout>
+                          </item>
+                         </layout>
+                        </widget>
+                       </widget>
                       </item>
-                      <item>
+                     </layout>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QGroupBox" name="groupBox_5">
+                     <property name="title">
+                      <string>Манип у-е</string>
+                     </property>
+                     <layout class="QGridLayout" name="gridLayout_10">
+                      <item row="0" column="0">
                        <layout class="QGridLayout" name="gridLayout_7">
                         <item row="0" column="3">
-                         <widget class="QSpinBox" name="spinDriverLeft_2">
+                         <widget class="QSpinBox" name="spinPinDriverMinusH">
                           <property name="toolTip">
                            <string>Пин на контролера към инвертора хоризонтално минус</string>
                           </property>
@@ -1472,13 +1837,10 @@
                           </property>
                          </widget>
                         </item>
-                        <item row="2" column="4">
-                         <widget class="QLabel" name="label_26">
-                          <property name="toolTip">
-                           <string/>
-                          </property>
+                        <item row="4" column="2">
+                         <widget class="QLabel" name="label_27">
                           <property name="text">
-                           <string>Верт +</string>
+                           <string>Бавно</string>
                           </property>
                          </widget>
                         </item>
@@ -1489,17 +1851,10 @@
                           </property>
                          </widget>
                         </item>
-                        <item row="0" column="4">
-                         <widget class="QLabel" name="label_25">
-                          <property name="text">
-                           <string>Верт -</string>
-                          </property>
-                         </widget>
-                        </item>
-                        <item row="2" column="6">
-                         <widget class="QSpinBox" name="spinDriverLeft_3">
+                        <item row="4" column="3">
+                         <widget class="QSpinBox" name="spinPinDriverSlow">
                           <property name="toolTip">
-                           <string>Пин на контролера към инвертора вертикално плюс</string>
+                           <string>Пин на контролера към инвертора за бавна скорост</string>
                           </property>
                           <property name="maximum">
                            <number>255</number>
@@ -1509,8 +1864,15 @@
                           </property>
                          </widget>
                         </item>
-                        <item row="0" column="6">
-                         <widget class="QSpinBox" name="spinDriverLeft_4">
+                        <item row="2" column="2">
+                         <widget class="QLabel" name="label_25">
+                          <property name="text">
+                           <string>Верт -</string>
+                          </property>
+                         </widget>
+                        </item>
+                        <item row="2" column="3">
+                         <widget class="QSpinBox" name="spinPinDriverMinusV">
                           <property name="toolTip">
                            <string>Пин на контролера към инвертора вертикално минус</string>
                           </property>
@@ -1522,15 +1884,15 @@
                           </property>
                          </widget>
                         </item>
-                        <item row="2" column="2">
+                        <item row="1" column="2">
                          <widget class="QLabel" name="label_9">
                           <property name="text">
                            <string>Хориз +</string>
                           </property>
                          </widget>
                         </item>
-                        <item row="2" column="3">
-                         <widget class="QSpinBox" name="spinDriverLeft">
+                        <item row="1" column="3">
+                         <widget class="QSpinBox" name="spinPinDriverPlusH">
                           <property name="toolTip">
                            <string>Пин на контролера към инвертора хоризонтално минус</string>
                           </property>
@@ -1543,16 +1905,19 @@
                          </widget>
                         </item>
                         <item row="3" column="2">
-                         <widget class="QLabel" name="label_27">
+                         <widget class="QLabel" name="label_26">
+                          <property name="toolTip">
+                           <string/>
+                          </property>
                           <property name="text">
-                           <string>Бавно</string>
+                           <string>Верт +</string>
                           </property>
                          </widget>
                         </item>
                         <item row="3" column="3">
-                         <widget class="QSpinBox" name="spinDriverLeft_5">
+                         <widget class="QSpinBox" name="spinPinDriverPlusV">
                           <property name="toolTip">
-                           <string>Пин на контролера към инвертора за бавна скорост</string>
+                           <string>Пин на контролера към инвертора вертикално плюс</string>
                           </property>
                           <property name="maximum">
                            <number>255</number>
@@ -1562,7 +1927,7 @@
                           </property>
                          </widget>
                         </item>
-                        <item row="3" column="6">
+                        <item row="5" column="3">
                          <widget class="QPushButton" name="btnLineCraneSave">
                           <property name="text">
                            <string>Запази</string>

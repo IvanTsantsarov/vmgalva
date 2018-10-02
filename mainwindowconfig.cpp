@@ -6,14 +6,12 @@
 #include "crane.h"
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+#include "guitools.h"
 
 #include "manifacture.h"
 #include "dialogmanifacture.h"
-
-
-
-
 #include "task.h"
+
 void MainWindow::setupConfigTab()
 {
 	mManif = new Manifacture;
@@ -89,6 +87,14 @@ void MainWindow::setupConfigTab()
 	ui->tableConfigManifSteps->setHorizontalHeaderItem(1, new QTableWidgetItem("Престой"));
 	ui->tableConfigManifSteps->horizontalHeader()->setStretchLastSection(true);
 
+    for( int i = (int)Device::Type::None + 1; i < (int)Device::Type::Unknown; i ++)
+    {
+        ui->comboBoxCraneMeasureDeviceH->addItem(QString(Device::name((Device::Type)i)), i);
+        ui->comboBoxCraneMeasureDeviceV->addItem(QString(Device::name((Device::Type)i)), i);
+    }
+
+    ui->radioCraneSmoothMeasureH->setChecked(true);
+    ui->radioCraneDiscretMeasureV->setChecked(true);
 }
 
 
@@ -164,6 +170,38 @@ void MainWindow::on_btnLineCraneSave_clicked()
 
 	p.mPoolMin = ui->spinLineCranePoolMin->value() - 1;
 	p.mPoolMax = ui->spinLineCranePoolMax->value() - 1;
+
+    // Measurment
+
+    // horizontal
+    p.mHoriz.mIsSmoothMeasure = ui->radioCraneSmoothMeasureH->isChecked();
+    p.mHoriz.mDevice = (Device::Type) ui->comboBoxCraneMeasureDeviceH->currentData().toInt();
+    int swCount = ui->listCraneSwitchesH->count();
+    p.mHoriz.clearSwitches();
+    for( int row = 0; row < swCount; row ++)
+    {
+        Crane::Params::SwitchParams* swp = (Crane::Params::SwitchParams*) GuiTools::getListItemDataPtr(ui->listCraneSwitchesH, row);
+        p.mHoriz.mSwitches.append(swp);
+    }
+
+    // vertical
+    p.mVert.mIsSmoothMeasure = ui->radioCraneSmoothMeasureV->isChecked();
+    p.mVert.mDevice = (Device::Type) ui->comboBoxCraneMeasureDeviceV->currentData().toInt();
+    swCount = ui->listCraneSwitchesV->count();
+    p.mVert.clearSwitches();
+    for( int row = 0; row < swCount; row ++)
+    {
+        Crane::Params::SwitchParams* swp = (Crane::Params::SwitchParams*) GuiTools::getListItemDataPtr(ui->listCraneSwitchesV, row);
+        p.mVert.mSwitches.append(swp);
+    }
+
+
+    // Inverter Control
+    p.mPinDriverMinusH = ui->spinPinDriverMinusH->value();
+    p.mPinDriverPlusH = ui->spinPinDriverPlusH->value();
+    p.mPinDriverMinusV = ui->spinPinDriverMinusV->value();
+    p.mPinDriverPlusV = ui->spinPinDriverPlusV->value();
+    p.mPinDriverSlow = ui->spinPinDriverSlow->value();
 
 	mLine->crane(mSelectedCrane)->setParams(p, mLine->eth());
 }
@@ -524,4 +562,73 @@ void MainWindow::on_btnPinConfigSave_clicked()
 	s.setValue("pin/config", pin);
 	mPinConfig = pin;
 	msgInfo("Конфигураторският пин е сменен успешно!");
+}
+
+
+void MainWindow::on_radioCraneSmoothMeasureH_toggled(bool checked)
+{
+    ui->widgetMeasureDiscretteH->setEnabled(!checked);
+    ui->labelCraneMeasureDeviceH->setEnabled(checked);
+    ui->comboBoxCraneMeasureDeviceH->setEnabled(checked);
+}
+
+void MainWindow::on_radioCraneDiscretMeasureV_toggled(bool checked)
+{
+    ui->widgetMeasureDiscretteV->setEnabled(checked);
+    ui->labelCraneMeasureDeviceV->setEnabled(!checked);
+    ui->comboBoxCraneMeasureDeviceV->setEnabled(!checked);
+}
+
+
+void MainWindow::on_btnCraneSwAddH_clicked()
+{
+    Crane::Params::SwitchParams* swp = new Crane::Params::SwitchParams;
+    swp->mIsNormalOn = ui->checkCraneSwNormOnH->isChecked();
+    swp->mPos = ui->spinCraneSwPosH->value();
+    swp->mPin = ui->spinCraneSwPinH->value();
+
+    QListWidgetItem* item = new QListWidgetItem( QString("%1").arg(swp->mPos,2), ui->listCraneSwitchesH );
+
+    GuiTools::setListItemDataPtr(item, swp);
+    //ui->listCraneSwitchesH->addItem(item);
+    ui->listCraneSwitchesH->setCurrentItem(item);
+}
+
+void MainWindow::on_btnCraneSwRemoveH_clicked()
+{
+    if( !ui->listCraneSwitchesH->currentItem() )
+    {
+        msgError("Няма селектиран краен изключвател");
+        return;
+    }
+
+    QListWidgetItem* item = ui->listCraneSwitchesH->currentItem();
+    uint row = ui->listCraneSwitchesH->currentRow();
+    delete item;
+}
+
+
+void MainWindow::on_btnCraneSwChangeH_clicked()
+{
+    QListWidgetItem* item = ui->listCraneSwitchesH->currentItem();
+    if( !item )
+    {
+        msgError("Няма селектиран краен изключвател");
+        return;
+    }
+
+    Crane::Params::SwitchParams* swp = (Crane::Params::SwitchParams*) GuiTools::getListItemDataPtr(item);
+    swp->mIsNormalOn = ui->checkCraneSwNormOnH->isChecked();
+    swp->mPos = ui->spinCraneSwPosH->value();
+    swp->mPin = ui->spinCraneSwPinH->value();
+    item->setText(QString("%1").arg(swp->mPos,2));
+}
+
+
+void MainWindow::on_listCraneSwitchesH_currentItemChanged(QListWidgetItem *current, QListWidgetItem *previous)
+{
+    Crane::Params::SwitchParams* swp = (Crane::Params::SwitchParams*) GuiTools::getListItemDataPtr(current);
+    ui->checkCraneSwNormOnH->setChecked(swp->mIsNormalOn);
+    ui->spinCraneSwPosH->setValue(swp->mPos);
+    ui->spinCraneSwPinH->setValue(swp->mPin);
 }
