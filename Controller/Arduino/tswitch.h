@@ -11,6 +11,7 @@ class TSwitch
     float mValue;
 public:
     TSwitch(uint8_t inputNum, bool normalOn, float value = 0.0f);
+    uint8_t pin(){ return mPin; }
     float value(){ return mValue; }
     bool update(); // returns true if inverted
     bool isOn(){ return mIsOn; }

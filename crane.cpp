@@ -181,8 +181,6 @@ void Crane::sendParams(EthernetPort* eth)
 
     mParams.mHoriz.send(eth, index(), Cmd::CraneSwitchesCountH, Cmd::CraneSwitchH);
     mParams.mVert.send(eth, index(), Cmd::CraneSwitchesCountV, Cmd::CraneSwitchV);
-
-    eth->sendCmd(Cmd::CraneParamsEnd, index());
 }
 
 

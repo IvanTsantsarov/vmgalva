@@ -46,6 +46,7 @@ const char *Device::subErrorString(unsigned short suberror)
     return Device::subErr(mType, suberror);
 }
 
+#endif
 
 const char *Device::name(Device::Type type)
 {
@@ -68,5 +69,4 @@ const char *Device::getName()
     return Device::name(mType);
 }
 
-#endif
 

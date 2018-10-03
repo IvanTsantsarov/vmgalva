@@ -35,6 +35,9 @@ public:
 
     static void* getListItemDataPtr(QListWidget* list, int row);
     static void *getListItemDataPtr(QListWidgetItem* item);
+
+    static void msgError(const QString& str);
+    static void msgInfo(const QString& str);
 };
 
 #endif // GUITOOLS_H

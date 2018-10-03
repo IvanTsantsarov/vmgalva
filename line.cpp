@@ -241,6 +241,8 @@ void Line::sendParams()
 	// send crane parameters
 	for( uchar i = 0; i < CRANES_COUNT; i ++)
 		mCranes[i]->sendParams(mEth);
+
+    mEth->sendCmd(Cmd::SetupEnd);
 }
 
 void Line::commandReady()

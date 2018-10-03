@@ -63,7 +63,7 @@ enum struct Cmd
     // horizontal relays
     CraneDrivers,     // inverter crane relay positiv direction
 
-    CraneParamsEnd, // End of sending params
+    SetupEnd, // End of sending params
 
     /// Actions
 

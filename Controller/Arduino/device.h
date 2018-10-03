@@ -29,10 +29,9 @@ public:
 #ifdef __PC__
     const char* subErrorString(unsigned short suberror);
     static const char* subErr(Device::Type type, unsigned short suberror);
-
+#endif
     const char* getName();
     static const char* name(Device::Type type);
-#endif
 };
 
 #endif // DEVICE_H

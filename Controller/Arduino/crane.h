@@ -80,12 +80,20 @@ private:
 		void setMax(float m){ mMax = m; }
         int dir(){ return mDir; }
 
+        float getMax(){ return mMax; }
+        float getMin(){ return mMin; }
+        float getMid(){ return mMid; }
+
         Laser* laser(){ return mLaser; }
         float measure();
 
+        uint16_t switchesCount(){ return mSwitchesCount; }
+        int16_t relay(int8_t r);
         TSwitch* sw(uint16_t index);
         TSwitch* swFirst();
         TSwitch* swLast();
+
+        String printParams(int spaces = 0);
 
     };
 

@@ -23,9 +23,17 @@ Controller::Controller()
 void Controller::setup()
 {
     gLog.begin();
-	gLog.info("==========================");
-    gLog.info(String(NAME) + " " + String(VERSION_MAJOR) + "." + String(VERSION_MINOR));
-	gLog.info("==========================");
+    gLog.println
+    ("======================================================");
+    gLog.print(
+    " ___  ___ _____  __  ____   __  __  _____  __  __  __\n "
+    "\\  \\/  //     \\|  ||    \\ |  \\/  |/  _  \\|  ||  \\|  |\n"
+    "  \\    / |  |  ||  ||  |  ||      ||  _  ||  ||      |\n"
+    "   \\__/  \\_____/|__||____/ |_|\\/|_|\\_/ \\_/|__||__|\\__|\n" );
+    gLog.println
+    ("======================================================");
+    gLog.println(String(NAME) + " " + String(VERSION_MAJOR) + "." + String(VERSION_MINOR));
+    //gLog.info("==========================");
 
 	mEther->setup(true);
 
@@ -46,63 +54,62 @@ void Controller::commandReady()
 	// gLog.info( String("Cmd=") + (int)mEther->cmd());
 	switch(mEther->cmd())
 	{
-		case Cmd::Hello:
-		{
-			mEther->client().flush();
-
-			mIsHello = true;
-			mEther->sendHello(); // send back hello
-			gLog.info("Hello command!");
-
-			for( unsigned char i = 0; i < CRANES_COUNT; i ++)
-			{
-				mEther->sendFloat(Cmd::CraneH, mCrane[i]->h(), i);
-				mEther->sendFloat(Cmd::CraneV, mCrane[i]->v(), i);
-			}
-
-			mEther->flush();
-		}
-		break;
-
-        case Cmd::CraneDrivers:
-            mCrane[index]->setupDrivers( mEther->toByte(2), mEther->toByte(3), mEther->toByte(4), mEther->toByte(5), mEther->toByte(6) );
-        break;
-
-		case Cmd::Version:
-			mEther->sendVersion(VERSION_MAJOR, VERSION_MINOR);
-		break;
-
-		case Cmd::MemFree:
-			mEther->sendInt( Cmd::MemFree, memFree() );
-		break;
-
-        case Cmd::LaserGet:
-            mEther->sendFloat(Cmd::LaserGet, mCrane[index]->measureH(), index );
-        break;
-
         case Cmd::CraneGotoH: mCrane[index]->H().move((float)mEther->toFloat()); break;
         case Cmd::CraneGotoV: mCrane[index]->V().move((float)mEther->toFloat()); break;
         case Cmd::CraneMoveH: mCrane[index]->H().move((int)mEther->toInt()); break;
         case Cmd::CraneMoveV: mCrane[index]->V().move((int)mEther->toInt()); break;
-
-        case Cmd::CraneMinH: mCrane[index]->H().setMin(mEther->toFloat()); break;
-        case Cmd::CraneMaxH: mCrane[index]->H().setMax(mEther->toFloat()); break;
-        case Cmd::CraneMinV: mCrane[index]->V().setMin(mEther->toFloat()); break;
-        case Cmd::CraneMaxV: mCrane[index]->V().setMax(mEther->toFloat()); break;
-
-        case Cmd::CraneLaserH: mCrane[index]->H().setupLaser((Device::Type)mEther->toInt()); break;
-        case Cmd::CraneLaserV: mCrane[index]->V().setupLaser((Device::Type)mEther->toInt()); break;
-
-        case Cmd::CraneSwitchesCountH: mCrane[index]->H().setupSwitches(mEther->toInt()); break;
-        case Cmd::CraneSwitchH: mCrane[index]->H().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toFloat(4)); break;
-
-        case Cmd::CraneSwitchesCountV: mCrane[index]->V().setupSwitches(mEther->toInt()); break;
-        case Cmd::CraneSwitchV: mCrane[index]->V().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toFloat(4)); break;
-
         case Cmd::CraneStop: mCrane[index]->stop(); break;
 
 		case Cmd::Simulation: simEnable((bool)mEther->toInt()); break;
 		case Cmd::SimulationSpeed: simSetSpeed(mEther->toFloat()); break;
+
+        // Crane params (setup)
+        case Cmd::CraneMinH: mCrane[index]->H().setMin(mEther->toFloat()); break;
+        case Cmd::CraneMaxH: mCrane[index]->H().setMax(mEther->toFloat()); break;
+        case Cmd::CraneMinV: mCrane[index]->V().setMin(mEther->toFloat()); break;
+        case Cmd::CraneMaxV: mCrane[index]->V().setMax(mEther->toFloat()); break;
+        case Cmd::CraneDrivers:
+            mCrane[index]->setupDrivers( mEther->toByte(2), mEther->toByte(3), mEther->toByte(4), mEther->toByte(5), mEther->toByte(6) );
+        break;
+        case Cmd::CraneLaserH: mCrane[index]->H().setupLaser((Device::Type)mEther->toInt()); break;
+        case Cmd::CraneLaserV: mCrane[index]->V().setupLaser((Device::Type)mEther->toInt()); break;
+        case Cmd::CraneSwitchesCountH: mCrane[index]->H().setupSwitches(mEther->toInt()); break;
+        case Cmd::CraneSwitchH: mCrane[index]->H().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toFloat(4)); break;
+        case Cmd::CraneSwitchesCountV: mCrane[index]->V().setupSwitches(mEther->toInt()); break;
+        case Cmd::CraneSwitchV: mCrane[index]->V().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toFloat(4)); break;
+        case Cmd::SetupEnd: setupEnd(); break;
+
+        // Handshake command
+        case Cmd::Hello:
+        {
+            mEther->client().flush();
+
+            mIsHello = true;
+            mEther->sendHello(); // send back hello
+            gLog.info("Hello command!");
+
+            for( unsigned char i = 0; i < CRANES_COUNT; i ++)
+            {
+                mEther->sendFloat(Cmd::CraneH, mCrane[i]->h(), i);
+                mEther->sendFloat(Cmd::CraneV, mCrane[i]->v(), i);
+            }
+
+            mEther->flush();
+        }
+        break;
+
+        // Get commands
+        case Cmd::Version:
+            mEther->sendVersion(VERSION_MAJOR, VERSION_MINOR);
+        break;
+
+        case Cmd::MemFree:
+            mEther->sendInt( Cmd::MemFree, memFree() );
+        break;
+
+        case Cmd::LaserGet:
+            mEther->sendFloat(Cmd::LaserGet, mCrane[index]->measureH(), index );
+        break;
 
 		default:
 			mEther->sendError(Err::UnknownCommand);
@@ -173,6 +180,24 @@ int Controller::memFree()
 #else
 	return 8000000;
 #endif
+}
+
+void Controller::setupEnd()
+{
+    gLog.println( String(F("______Setup end______")) );
+
+    // Output all params to debug console
+    for( int ci = 0; ci < CRANES_COUNT; ci ++)
+    {
+        Crane* c = mCrane[ci];
+        gLog.println( String(F("--- Crane ")) + ci + F(" ---") );
+        gLog.println( String(F("  Horizontal: ")) );
+        gLog.println(c->H().printParams(4));
+        gLog.println( String(F("  Vertical: ")) );
+        gLog.println(c->V().printParams(4));
+    }
+
+    gLog.println( String(F("_____________________")) );
 }
 
 

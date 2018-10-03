@@ -1,4 +1,5 @@
 #include "guitools.h"
+#include "mainwindow.h"
 
 #include <QRadioButton>
 #include <QCheckBox>
@@ -100,4 +101,14 @@ void* GuiTools::getListItemDataPtr(QListWidgetItem *item)
 {
     Q_ASSERT(item);
     return item->data(Qt::UserRole).value<void*>();
+}
+
+void GuiTools::msgError(const QString &str)
+{
+    gMainWindow->msgError(str, false);
+}
+
+void GuiTools::msgInfo(const QString &str)
+{
+    gMainWindow->msgInfo(str, false);
 }
