@@ -252,7 +252,7 @@ MainWindow::MainWindow(QWidget *parent) :
 void MainWindow::onConnected()
 {
     ui->tabWidget->setEnabled(true);
-	ui->checkBoxControlSim->setChecked(true);
+    ui->checkBoxControlSim->setChecked(false);
 
 	selectControlElement(mLine->pool(0));
 

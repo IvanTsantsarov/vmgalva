@@ -70,6 +70,8 @@ bool Crane::Dim::setupLaser(Device::Type type)
     if( mLaser )
         delete mLaser;
 
+    mLaser = nullptr;
+
     switch(type)
     {
     case Device::Type::LidarTF: mLaser = new LaserLidar; break;
@@ -146,6 +148,9 @@ bool Crane::Dim::stop()
 
 bool Crane::Dim::update()
 {
+    if( mLaser )
+        mLaser->update();
+
     if( 0 != mDir )
     {
         if( mLaser && !mLaser->isRuning() )
