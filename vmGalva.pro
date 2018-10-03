@@ -110,4 +110,5 @@ RESOURCES += \
 DISTFILES += \
     questions.txt \
     trash.txt \
-    todo.txt
+    todo.txt \
+    res/line.conf
