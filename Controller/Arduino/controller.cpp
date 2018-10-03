@@ -184,20 +184,22 @@ int Controller::memFree()
 
 void Controller::setupEnd()
 {
-    gLog.println( String(F("______Setup end______")) );
+    gLog.println( String(F("_________________________")) );
+    gLog.println( String(F("__________Setup__________")) );
+
 
     // Output all params to debug console
     for( int ci = 0; ci < CRANES_COUNT; ci ++)
     {
         Crane* c = mCrane[ci];
-        gLog.println( String(F("--- Crane ")) + ci + F(" ---") );
-        gLog.println( String(F("  Horizontal: ")) );
+        gLog.println( String(F("Crane ")) + ci);
+        gLog.println( String(F("  Horizontal:")) );
         gLog.println(c->H().printParams(4));
-        gLog.println( String(F("  Vertical: ")) );
+        gLog.println( String(F("  Vertical:")) );
         gLog.println(c->V().printParams(4));
     }
 
-    gLog.println( String(F("_____________________")) );
+    gLog.println( String(F("_________Setup end_______")) );
 }
 
 

@@ -254,14 +254,16 @@ String Crane::Dim::printParams(int spaces)
     String rp = String(F(")"));
     String dd = String(F(":"));
     String nl = String(F("\n"));
+    String X = String(F("X"));
     String s;
     for( int i = 0; i < spaces; i ++)
         s += String(F(" "));
 
     String out = s + String(F("Zone (min, mid, max): ")) + getMin() + sc + getMid() + sc + getMax() + nl;
     out += s + String(F("Invertor pins (min, plus, slow): ")) +
-                  mDriverDirMin->pin() + sc + mDriverDirPlus->pin() + sc + mDriverDirSlow->pin() + nl;
-
+                        (mDriverDirMin ? mDriverDirMin->pin() : X) + sc +
+                        (mDriverDirPlus ? mDriverDirPlus->pin() : X) + sc +
+                        (mDriverDirSlow ? mDriverDirSlow->pin() : X ) + nl;
     if( mLaser )
         out += s + String(F("Laser:")) + Device::name(mLaser->type());
 

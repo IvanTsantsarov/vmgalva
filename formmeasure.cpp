@@ -13,11 +13,9 @@ FormMeasure::FormMeasure(QWidget *parent) :
     for( int i = (int)Device::Type::None; i < (int)Device::Type::Unknown; i ++)
     {
         ui->comboBoxCraneMeasureDevice->addItem(QString(Device::name((Device::Type)i)), i);
-        ui->comboBoxCraneMeasureDevice->addItem(QString(Device::name((Device::Type)i)), i);
     }
 
     ui->radioCraneSmoothMeasure->setChecked(true);
-    ui->radioCraneDiscretMeasure->setChecked(true);
 }
 
 FormMeasure::~FormMeasure()

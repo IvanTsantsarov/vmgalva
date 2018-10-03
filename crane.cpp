@@ -141,7 +141,7 @@ void Crane::Params::Dimension::load(QSettings *s, const QString &section)
     mDevice = (Device::Type) s->value( QString( "%1/device").arg(section)).toInt();
     int swCount = s->value( QString( "%1/sw_count").arg(section)).toInt();
 
-    for( int i = 0 ; swCount; i ++)
+    for( int i = 0 ; i < swCount; i ++)
     {
         Crane::Params::SwitchParams* swp = new Crane::Params::SwitchParams;
         swp->mIsNormalOn = s->value( QString( "%1/sw_count/sw%2/normal_on").arg(section).arg(i)).toBool();
