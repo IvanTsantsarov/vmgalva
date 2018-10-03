@@ -56,6 +56,12 @@ void MainWindow::setupConfigTab()
         p.mHoriz.load( &s, QString( "crane%1/horiz").arg(i) );
         p.mVert.load( &s, QString( "crane%1/vert").arg(i) );
 
+        p.mPinDriverMinusH =   (uint8_t)s.value( QString("crane%1/pinminh").arg( i)).toInt();
+        p.mPinDriverPlusH =    (uint8_t)s.value( QString("crane%1/pinplush").arg(i)).toInt();
+        p.mPinDriverMinusV =   (uint8_t)s.value( QString("crane%1/pinminv").arg( i)).toInt();
+        p.mPinDriverPlusV =    (uint8_t)s.value( QString("crane%1/pinplusv").arg(i)).toInt();
+        p.mPinDriverSlow =     (uint8_t)s.value( QString("crane%1/pinslow").arg( i)).toInt();
+
 		mLine->crane((CraneIndex)i)->setParams(p, mLine->eth());
 	}
 
@@ -215,6 +221,12 @@ void MainWindow::on_btnLineSave_clicked()
 
 		s.setValue( QString("crane%1/pmin").arg(index), p.mPoolMin);
 		s.setValue( QString("crane%1/pmax").arg(index), p.mPoolMax);
+
+        s.setValue( QString("crane%1/pinminh").arg(index), p.mPinDriverMinusH);
+        s.setValue( QString("crane%1/pinplush").arg(index), p.mPinDriverPlusH);
+        s.setValue( QString("crane%1/pinminv").arg(index), p.mPinDriverMinusV);
+        s.setValue( QString("crane%1/pinplusv").arg(index), p.mPinDriverPlusV);
+        s.setValue( QString("crane%1/pinslow").arg(index), p.mPinDriverSlow);
 
         p.mHoriz.save( &s, QString("crane%1/horiz").arg(index));
         p.mVert.save( &s, QString("crane%1/vert").arg(index));

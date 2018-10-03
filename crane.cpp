@@ -130,9 +130,11 @@ void Crane::Params::Dimension::save(QSettings *s, const QString &section)
     {
         s->setValue( QString("%1/sw_count/sw%2/normal_on").arg(section).arg(i), swp->mIsNormalOn);
         s->setValue( QString("%1/sw_count/sw%2/pin").arg(section).arg(i), swp->mPin);
-        s->setValue( QString("%1/sw_count/sw%2/pos").arg(section).arg(i), swp->mPos);
+        s->setValue( QString("%1/sw_count/sw%2/pos").arg(section).arg(i), (int)swp->mPos);
         i ++;
     }
+
+
 }
 
 void Crane::Params::Dimension::load(QSettings *s, const QString &section)
@@ -146,7 +148,7 @@ void Crane::Params::Dimension::load(QSettings *s, const QString &section)
         Crane::Params::SwitchParams* swp = new Crane::Params::SwitchParams;
         swp->mIsNormalOn = s->value( QString( "%1/sw_count/sw%2/normal_on").arg(section).arg(i)).toBool();
         swp->mPin = s->value( QString( "%1/sw_count/sw%2/pin").arg(section).arg(i)).toInt();
-        swp->mPos = s->value( QString( "%1/sw_count/sw%2/pos").arg(section).arg(i)).toFloat();
+        swp->mPos = (float)s->value( QString( "%1/sw_count/sw%2/pos").arg(section).arg(i)).toInt();
         mSwitches.append(swp);
     }
 }
@@ -181,6 +183,16 @@ void Crane::sendParams(EthernetPort* eth)
 
     mParams.mHoriz.send(eth, index(), Cmd::CraneSwitchesCountH, Cmd::CraneSwitchH);
     mParams.mVert.send(eth, index(), Cmd::CraneSwitchesCountV, Cmd::CraneSwitchV);
+
+    // send control pins
+    eth->setByte(0, (uint8_t)Cmd::CraneDrivers );
+    eth->setByte(1, index());
+    eth->setByte(2, (uint8_t)mParams.mPinDriverMinusH);
+    eth->setByte(3, (uint8_t)mParams.mPinDriverPlusH);
+    eth->setByte(4, (uint8_t)mParams.mPinDriverMinusV);
+    eth->setByte(5, (uint8_t)mParams.mPinDriverPlusV);
+    eth->setByte(6, (uint8_t)mParams.mPinDriverSlow);
+    eth->sendBuffer();
 }
 
 

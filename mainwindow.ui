@@ -1332,7 +1332,7 @@
                       <item>
                        <widget class="QTabWidget" name="tabWidgetCraneMeasure">
                         <property name="currentIndex">
-                         <number>1</number>
+                         <number>0</number>
                         </property>
                         <widget class="QWidget" name="tabCraneMeasureH">
                          <attribute name="title">

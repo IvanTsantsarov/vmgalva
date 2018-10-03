@@ -451,6 +451,15 @@ void MainWindow::onCraneSelection()
 
 		ui->spinLineCranePoolMin->setValue( p.mPoolMin + 1 );
 		ui->spinLineCranePoolMax->setValue( p.mPoolMax + 1 );
+
+        ui->widgetCraneMeasureH->load(p.mHoriz);
+        ui->widgetCraneMeasureV->load(p.mVert);
+
+        ui->spinPinDriverMinusH->setValue(p.mPinDriverMinusH);
+        ui->spinPinDriverPlusH->setValue(p.mPinDriverPlusH);
+        ui->spinPinDriverMinusV->setValue(p.mPinDriverMinusV);
+        ui->spinPinDriverPlusV->setValue(p.mPinDriverPlusV);
+        ui->spinPinDriverSlow->setValue(p.mPinDriverSlow);
 	}
 }
 

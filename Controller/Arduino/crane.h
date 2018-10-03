@@ -106,11 +106,11 @@ public:
 
     Crane(EtherPort* ether, uint8_t index, float h, float v );
 
-    void setupDrivers(uint8_t pinLeft, uint8_t pinRight,
-               uint8_t pinUp, uint8_t pinDown, uint8_t pinSlow)
+    void setupDrivers(uint8_t relayMinH, uint8_t relayPlusH,
+               uint8_t relayMinV, uint8_t relayPlusV, uint8_t relaySlow)
     {
-        mH.setupDriver(pinLeft, pinRight, pinSlow);
-        mV.setupDriver(pinUp, pinDown, pinSlow);
+        mH.setupDriver(relayMinH, relayPlusH, relaySlow);
+        mV.setupDriver(relayMinV, relayPlusV, relaySlow);
     }
 
     uint8_t index(){ return mIndex; }

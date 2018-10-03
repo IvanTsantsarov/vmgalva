@@ -60,7 +60,7 @@ enum struct Cmd
     CraneSwitchV, //
 
     // Argument is of Relay config command is relay index
-    // horizontal relays
+    // horizontal relays in sequence min_h, plus_h, min_v, plus_v, slow
     CraneDrivers,     // inverter crane relay positiv direction
 
     SetupEnd, // End of sending params

@@ -4,6 +4,7 @@
 #include "guitools.h"
 #include "ui_formmeasure.h"
 
+
 FormMeasure::FormMeasure(QWidget *parent) :
     QWidget(parent),
     ui(new Ui::FormMeasure)
@@ -31,6 +32,22 @@ void FormMeasure::on_radioCraneSmoothMeasure_toggled(bool checked)
     ui->comboBoxCraneMeasureDevice->setEnabled(checked);
 }
 
+void FormMeasure::on_radioCraneDiscretMeasure_toggled(bool checked)
+{
+    ui->widgetMeasureDiscrette->setEnabled(checked);
+    ui->labelCraneMeasureDevice->setEnabled(!checked);
+    ui->comboBoxCraneMeasureDevice->setEnabled(!checked);
+}
+
+ QListWidgetItem* FormMeasure::addSwitch(Crane::Params::SwitchParams* swp)
+{
+    QListWidgetItem* item = new QListWidgetItem( QString("%1").arg(swp->mPos,2), ui->listCraneSwitches );
+    GuiTools::setListItemDataPtr(item, swp);
+    //ui->listCraneSwitchesH->addItem(item);
+    ui->listCraneSwitches->setCurrentItem(item);
+    return item;
+}
+
 
 void FormMeasure::on_btnCraneSwAdd_clicked()
 {
@@ -38,12 +55,7 @@ void FormMeasure::on_btnCraneSwAdd_clicked()
     swp->mIsNormalOn = ui->checkCraneSwNormOn->isChecked();
     swp->mPos = ui->spinCraneSwPos->value();
     swp->mPin = ui->spinCraneSwPin->value();
-
-    QListWidgetItem* item = new QListWidgetItem( QString("%1").arg(swp->mPos,2), ui->listCraneSwitches );
-
-    GuiTools::setListItemDataPtr(item, swp);
-    //ui->listCraneSwitchesH->addItem(item);
-    ui->listCraneSwitches->setCurrentItem(item);
+    addSwitch(swp);
 }
 
 void FormMeasure::on_btnCraneSwRemove_clicked()
@@ -97,3 +109,19 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
         dim.mSwitches.append(swp);
     }
 }
+
+void FormMeasure::load(Crane::Params::Dimension &dim)
+{
+    ui->radioCraneSmoothMeasure->setChecked(dim.mIsSmoothMeasure);
+    ui->comboBoxCraneMeasureDevice->setCurrentIndex(ui->comboBoxCraneMeasureDevice->findData((int)dim.mDevice));
+
+    ui->listCraneSwitches->clear();
+    for( int row = 0; row < dim.mSwitches.count(); row ++)
+    {
+        Crane::Params::SwitchParams* swp = new Crane::Params::SwitchParams;
+        addSwitch(dim.mSwitches[row]);
+    }
+
+    ui->radioCraneDiscretMeasure->setChecked(dim.mIsSmoothMeasure);
+}
+

@@ -33,7 +33,25 @@ void Crane::Dim::setupDriver(uint8_t relayDirMin, uint8_t relayDirPlus, uint8_t 
 
 void Crane::Dim::setupSwitches(uint16_t count)
 {
-    mSwitches = new TSwitch* [count];
+    if( mSwitches )
+    {
+        for( int i = 0; i < mSwitchesCount; i ++)
+        {
+            if( !mSwitches[i] )
+                continue;
+            delete mSwitches[i];
+            mSwitches[i] = nullptr;
+        }
+
+        mSwitchesCount = 0;
+    }
+
+    if( !count  )
+        return;
+
+    if( !mSwitches )
+        mSwitches = new TSwitch* [count];
+
     mSwitchesCount = count;
 }
 
