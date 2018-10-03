@@ -33,6 +33,8 @@ void Crane::Dim::setupDriver(uint8_t relayDirMin, uint8_t relayDirPlus, uint8_t 
 
 void Crane::Dim::setupSwitches(uint16_t count)
 {
+    mSwitchSetupIndex = 0;
+
     if( mSwitches )
     {
         for( int i = 0; i < mSwitchesCount; i ++)
@@ -43,6 +45,8 @@ void Crane::Dim::setupSwitches(uint16_t count)
             mSwitches[i] = nullptr;
         }
 
+        delete mSwitches;
+        mSwitches = nullptr;
         mSwitchesCount = 0;
     }
 
@@ -51,6 +55,7 @@ void Crane::Dim::setupSwitches(uint16_t count)
 
     if( !mSwitches )
         mSwitches = new TSwitch* [count];
+
 
     mSwitchesCount = count;
 }
@@ -279,9 +284,9 @@ String Crane::Dim::printParams(int spaces)
 
     String out = s + String(F("Zone (min, mid, max): ")) + getMin() + sc + getMid() + sc + getMax() + nl;
     out += s + String(F("Invertor pins (min, plus, slow): ")) +
-                        (mDriverDirMin ? mDriverDirMin->pin() : X) + sc +
-                        (mDriverDirPlus ? mDriverDirPlus->pin() : X) + sc +
-                        (mDriverDirSlow ? mDriverDirSlow->pin() : X ) + nl;
+                        (mDriverDirMin ?  String(mDriverDirMin->pin(), DEC) : X) + sc +
+                        (mDriverDirPlus ? String(mDriverDirPlus->pin(), DEC) : X) + sc +
+                        (mDriverDirSlow ? String(mDriverDirSlow->pin(), DEC) : X ) + nl;
     if( mLaser )
         out += s + String(F("Laser:")) + Device::name(mLaser->type());
 
@@ -290,7 +295,12 @@ String Crane::Dim::printParams(int spaces)
         out += s + String(F("Switches (pin, value) count=")) + mSwitchesCount + sp + dd + nl;
         String ss = s + s;
         for( int i = 0; i < mSwitchesCount; i ++)
-            out += ss + mSwitches[i]->pin() + sc + mSwitches[i]->value() + nl;
+        {
+            if( mSwitches[i] )
+                out += ss + mSwitches[i]->pin() + sc + mSwitches[i]->value() + nl;
+            else
+                out += ss + String(F("NULL")) + nl;
+        }
     }
 
     return out;

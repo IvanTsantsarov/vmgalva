@@ -122,6 +122,6 @@ void FormMeasure::load(Crane::Params::Dimension &dim)
         addSwitch(dim.mSwitches[row]);
     }
 
-    ui->radioCraneDiscretMeasure->setChecked(dim.mIsSmoothMeasure);
+    ui->radioCraneSmoothMeasure->setChecked(dim.mIsSmoothMeasure);
 }
 
