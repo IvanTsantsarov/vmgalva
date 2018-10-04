@@ -42,7 +42,6 @@ bool LaserDimetix::update()
     mError = Err::Ok;
     mSubError = 0;
 
-
     // if no ID
     if( (id() < 0) && (millis() > mIdTimeout) )
     {
@@ -75,6 +74,7 @@ bool LaserDimetix::update()
             changeId( static_cast<int8_t>(toByte(1)) - '0' );
             String str = String( F("Laser Dimetrix ID = ")) + String(id(), DEC);
             gLog.info(str);
+            mIsSetup = true;
             return true;
         }
     }
@@ -95,7 +95,7 @@ bool LaserDimetix::update()
 
 	// distance command
 	const char cmd = (char) toByte(2);
-	if( 'h' == cmd || 'g' == cmd)
+    if( 'h' == cmd || 'g' == cmd )
 	{
         if( (bufferLen() < 12) || ('+' != (char)toByte(3))  )
 		{
@@ -109,7 +109,7 @@ bool LaserDimetix::update()
 	}
 
 	// parse error
-	if( '@' == cmd)
+    if( '@' == cmd )
 	{
 		// error
 		if( bufferLen() < 6 )

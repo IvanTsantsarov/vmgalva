@@ -330,6 +330,8 @@ private slots:
 
 	void on_btnDebugConfigSave_clicked();
 
+    void on_btnDebugControllerRestart_clicked();
+
 private:
 	Ui::MainWindow *ui;
 

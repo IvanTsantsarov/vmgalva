@@ -36,8 +36,8 @@ private:
         Laser* mLaser = nullptr;
         EtherPort *mEther = nullptr;
 
-
         void updateDriver();
+        bool mPositionKnown = false;
 
 	public:
         Dim(EtherPort* ether, uint8_t craneIndex, float p = 0.0f )
@@ -70,7 +70,7 @@ private:
 		inline bool isMoving(){ return (0 != mDir); }
 
 		// returns true if destination is reached
-        bool update();
+        bool update(bool isSimulation, float simSpeed);
         void goFast(bool is = true);
 
         void simulate(float k);

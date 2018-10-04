@@ -41,6 +41,7 @@ void MainWindow::on_btnDebugControllerFreeMem_clicked()
 void MainWindow::on_btnDebugControllerReconect_clicked()
 {
 	mLine->eth()->close();
+    mIsConnected = false;
 }
 
 void MainWindow::on_treeDebugConfigFiles_activated(const QModelIndex &index)
@@ -77,4 +78,10 @@ void MainWindow::on_btnDebugConfigSave_clicked()
 	else
 		msgError( QString("%1 saving!").arg(fi.fileName()));
 
+}
+
+
+void MainWindow::on_btnDebugControllerRestart_clicked()
+{
+    mLine->eth()->sendCmd(Cmd::Restart);
 }

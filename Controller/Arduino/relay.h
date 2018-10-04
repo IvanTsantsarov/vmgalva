@@ -13,6 +13,7 @@ public:
     void on(bool is = true);
     void off(bool is = true);
     inline int16_t pin(){ return mIndex + CONTROLLINO_R0; }
+    inline int16_t index(){ return mIndex; }
     static void allOff();
 };
 

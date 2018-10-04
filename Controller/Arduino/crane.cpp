@@ -15,6 +15,14 @@
 
 void Crane::Dim::updateDriver()
 {
+    // PREVENT FROM RUNNING WITHOUT LASER !!!
+    if( mDir && !mLaser->isRuning() )
+        return;
+
+    // if not initialized - exit
+    if( !mDriverDirMin || !mDriverDirPlus )
+        return;
+
     /// here send start/stop commands to PWM trought relays
     switch(mDir)
     {
@@ -34,6 +42,7 @@ void Crane::Dim::setupDriver(uint8_t relayDirMin, uint8_t relayDirPlus, uint8_t 
 void Crane::Dim::setupSwitches(uint16_t count)
 {
     mSwitchSetupIndex = 0;
+    mPositionKnown = false;
 
     if( mSwitches )
     {
@@ -56,6 +65,16 @@ void Crane::Dim::setupSwitches(uint16_t count)
     if( !mSwitches )
         mSwitches = new TSwitch* [count];
 
+    // try to find position
+    for( int i = 0; i < mSwitchesCount; i ++ )
+    {
+        if( mSwitches[i]->triggered() )
+        {
+            mPositionKnown = true;
+            mP = mSwitches[i]->value();
+            break;
+        }
+    }
 
     mSwitchesCount = count;
 }
@@ -71,6 +90,7 @@ bool Crane::Dim::setupLaser(Device::Type type)
         delete mLaser;
 
     mLaser = nullptr;
+    mPositionKnown = false;
 
     switch(type)
     {
@@ -111,8 +131,6 @@ bool Crane::Dim::move(float p)
         }
     }
 
-    updateDriver();
-
     return true;
 }
 
@@ -120,7 +138,6 @@ bool Crane::Dim::move(int dir)
 {
     mDir = dir;
     mIsManual = true;
-    updateDriver();
     return true;
 }
 
@@ -146,10 +163,31 @@ bool Crane::Dim::stop()
     return true;
 }
 
-bool Crane::Dim::update()
+bool Crane::Dim::update(bool isSimulation, float simSpeed)
 {
+    // initialize position if setup
+    if( !mPositionKnown && mLaser )
+    {
+        if( mLaser->isSetup() )
+            measure();
+        else
+        if( mLaser->isRuning() )
+            mPositionKnown = true;
+    }
+
+
+    if( isSimulation )
+    {
+        simulate(simSpeed);
+    }else
     if( mLaser )
+    {
+        // measure with laser if not a simulation
         mLaser->update();
+        mP = mLaser->distance();
+    }
+
+    updateDriver();
 
     if( 0 != mDir )
     {
@@ -158,13 +196,16 @@ bool Crane::Dim::update()
             mLaser->start();
             return false;
         }
-    }
+    }else
+        if( mLaser && mLaser->isRuning() )
+            mLaser->stop();
+
 
     if( mIsManual )
     {
         if( mSwitches )
         {
-            // min max protection
+            // min max postition protection
             if( swFirst()->triggered() || swLast()->triggered() )
                 stop();
         }
@@ -220,8 +261,13 @@ void Crane::Dim::simulate(float speed)
 
 float Crane::Dim::measure()
 {
-    if( mLaser && laser()->measure())
-        return laser()->distance();
+    if( mLaser && mLaser->measure())
+    {
+        mPositionKnown = true;
+        mP = mLaser->distance();
+        gLog.println( String(F("Laser dist:")) + String(laser()->distance()) + String(F(" mm")) );
+        return mLaser->distance();
+    }
 
     return 0.0f;
 }
@@ -288,10 +334,10 @@ String Crane::Dim::printParams(int spaces)
         s += String(F(" "));
 
     String out = s + String(F("Zone (min, mid, max): ")) + getMin() + sc + getMid() + sc + getMax() + nl;
-    out += s + String(F("Invertor pins (min, plus, slow): ")) +
-                        (mDriverDirMin ?  String(mDriverDirMin->pin(), DEC) : X) + sc +
-                        (mDriverDirPlus ? String(mDriverDirPlus->pin(), DEC) : X) + sc +
-                        (mDriverDirSlow ? String(mDriverDirSlow->pin(), DEC) : X ) + nl;
+    out += s + String(F("Invertor relays indices (min, plus, slow): ")) +
+                        (mDriverDirMin ?  String(mDriverDirMin->index(), DEC) : X) + sc +
+                        (mDriverDirPlus ? String(mDriverDirPlus->index(), DEC) : X) + sc +
+                        (mDriverDirSlow ? String(mDriverDirSlow->index(), DEC) : X ) + nl;
     if( mLaser )
         out += s + String(F("Laser:")) + Device::name(mLaser->type());
 
@@ -340,17 +386,10 @@ void Crane::stop()
 
 void Crane::update(bool isSimulation, float simSpeed)
 {
-    if( isSimulation )
-    {
-        mH.simulate(simSpeed);
-        mV.simulate(simSpeed);
-    }else
-    {
-        if( mH.update() )
-            mEther->sendCmd(Cmd::CraneArrivedH, mIndex);
-        if( mV.update() )
-            mEther->sendCmd(Cmd::CraneArrivedV, mIndex);
-    }
+    if( mH.update(isSimulation, simSpeed) )
+        mEther->sendCmd(Cmd::CraneArrivedH, mIndex);
+    if( mV.update(isSimulation, simSpeed) )
+        mEther->sendCmd(Cmd::CraneArrivedV, mIndex);
 }
 
 float Crane::measureH()

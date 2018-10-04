@@ -210,7 +210,7 @@ MainWindow::MainWindow(QWidget *parent) :
     mCheckConnectLocal->setText("Local");
     mCheckConnectLocal->setToolTip("Connect to this PC, running emulation of controller.\nValid only in debug mode");
     statusBar()->addPermanentWidget(mCheckConnectLocal);
-    mCheckConnectLocal->setChecked(true);
+    mCheckConnectLocal->setChecked(false);
 #endif
 
 
@@ -835,4 +835,3 @@ void MainWindow::on_tabWidget_currentChanged(int tab)
 		}
 	}
 }
-

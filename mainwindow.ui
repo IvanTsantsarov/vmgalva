@@ -51,7 +51,7 @@
            </sizepolicy>
           </property>
           <property name="currentIndex">
-           <number>0</number>
+           <number>2</number>
           </property>
           <widget class="QWidget" name="tabControl">
            <attribute name="title">
@@ -1843,6 +1843,13 @@
                     <widget class="QPushButton" name="btnDebugControllerReconect">
                      <property name="text">
                       <string>Reconnect</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QPushButton" name="btnDebugControllerRestart">
+                     <property name="text">
+                      <string>Restart</string>
                      </property>
                     </widget>
                    </item>

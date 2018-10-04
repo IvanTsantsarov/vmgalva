@@ -34,6 +34,7 @@ public:
 	void simSetSpeed(float speed) { mSimSpeed = speed; }
 	int memFree(); // free memory
     void setupEnd();
+    void restart();
 
 };
 

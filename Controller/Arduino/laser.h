@@ -15,6 +15,7 @@ protected:
 	uint16_t mSubError = 0;
 
 	bool mIsRunning = false;
+    bool mIsSetup = false;
 
 public:
     Laser(Device::Type type, int deviceID, uint8_t index, int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0);
@@ -29,6 +30,7 @@ public:
     virtual void start() = 0; // start meaasuring
     virtual void stop() {} // stop measuring
     bool isRuning(){ return mIsRunning; } // is measuring started
+    bool isSetup(){ return mIsSetup; }
 
 	Err error(){ return mError; }
 	bool isOk(){ return Err::Ok == mError; }

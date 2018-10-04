@@ -111,6 +111,10 @@ void Controller::commandReady()
             mEther->sendFloat(Cmd::LaserGet, mCrane[index]->measureH(), index );
         break;
 
+        case Cmd::Restart:
+            restart();
+        break;
+
 		default:
 			mEther->sendError(Err::UnknownCommand);
 			break;
@@ -161,6 +165,7 @@ void Controller::update()
 void Controller::simEnable(bool is)
 {
     mIsSim = is;
+    gLog.println( String(F("Simulation ")) + (mIsSim ? String(F("Enabled")) : String(F("Disabled"))) );
 }
 
 int Controller::memFree()
@@ -203,8 +208,6 @@ void Controller::setupEnd()
 }
 
 
-
-
 void Controller::simStart()
 {
 	// send all pools started
@@ -212,4 +215,11 @@ void Controller::simStart()
 		mEther->sendInt(Cmd::Pool, (int)PoolStatus::Start, i);
 }
 
-
+void Controller::restart()
+{
+    gLog.println("Restarting...");
+    delay(200);
+#ifndef __PC__
+    asm volatile( "jmp 0" );
+#endif
+}

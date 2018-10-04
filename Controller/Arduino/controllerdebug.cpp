@@ -43,6 +43,7 @@ void Controller::processUSB()
         gLog.println(F("laser <on/off/get>: Start/Stop laser and get distance in mm"));
         gLog.println(F("mem: Get free memory"));
         gLog.println(F("r[0..15] <on/off>: Relay on/off"));
+        gLog.println(F("rst: Reset"));
         gLog.println(F("sw[0..2] : Returns t-switch status"));
         gLog.println(F("======"));
     }else
@@ -68,8 +69,6 @@ void Controller::processUSB()
                     gLog.error( String(F("Laser measurment failed!")) + String(errString(mCrane[0]->H().laser()->error(), false)) );
                     gLog.error( String((int)mCrane[0]->H().laser()->error(), DEC) );
                 }
-                else
-                    gLog.println( String(F("Laser dist:")) + String(mCrane[0]->H().laser()->distance()) + String(F(" mm")) );
             }else
                 gLog.error(String(F("Invalid argument:")) + arg);
 
@@ -97,6 +96,8 @@ void Controller::processUSB()
     else if( cmd.equals(F("r13")) ) relay = 13;
     else if( cmd.equals(F("r14")) ) relay = 14;
     else if( cmd.equals(F("r15")) ) relay = 15;
+
+    else if( cmd.equals(F("rst")) ) restart();
 
     else if( cmd.equals(F("sw0")) ) sw = 0;
     else if( cmd.equals(F("sw1")) ) sw = 1;

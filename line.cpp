@@ -243,6 +243,7 @@ void Line::sendParams()
 		mCranes[i]->sendParams(mEth);
 
     mEth->sendCmd(Cmd::SetupEnd);
+    qDebug() << "Params sent to controller";
 }
 
 void Line::commandReady()

@@ -15,8 +15,6 @@ FormMeasure::FormMeasure(QWidget *parent) :
     {
         ui->comboBoxCraneMeasureDevice->addItem(QString(Device::name((Device::Type)i)), i);
     }
-
-    ui->radioCraneSmoothMeasure->setChecked(true);
 }
 
 FormMeasure::~FormMeasure()
@@ -91,6 +89,9 @@ void FormMeasure::on_btnCraneSwChange_clicked()
 
 void FormMeasure::on_listCraneSwitches_currentItemChanged(QListWidgetItem *current, QListWidgetItem *previous)
 {
+    if( !current )
+        return;
+
     Crane::Params::SwitchParams* swp = (Crane::Params::SwitchParams*) GuiTools::getListItemDataPtr(current);
     ui->checkCraneSwNormOn->setChecked(swp->mIsNormalOn);
     ui->spinCraneSwPos->setValue(swp->mPos);
@@ -112,16 +113,17 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
 
 void FormMeasure::load(Crane::Params::Dimension &dim)
 {
-    ui->radioCraneSmoothMeasure->setChecked(dim.mIsSmoothMeasure);
     ui->comboBoxCraneMeasureDevice->setCurrentIndex(ui->comboBoxCraneMeasureDevice->findData((int)dim.mDevice));
 
     ui->listCraneSwitches->clear();
     for( int row = 0; row < dim.mSwitches.count(); row ++)
     {
-        Crane::Params::SwitchParams* swp = new Crane::Params::SwitchParams;
         addSwitch(dim.mSwitches[row]);
     }
 
-    ui->radioCraneSmoothMeasure->setChecked(dim.mIsSmoothMeasure);
+    if( dim.mIsSmoothMeasure )
+        ui->radioCraneSmoothMeasure->setChecked(true);
+    else
+        ui->radioCraneDiscretMeasure->setChecked(true);
 }
 
