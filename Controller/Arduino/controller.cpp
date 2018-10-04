@@ -115,6 +115,10 @@ void Controller::commandReady()
             restart();
         break;
 
+        case Cmd::Pause:
+            pause(mEther->toBool());
+        break;
+
 		default:
 			mEther->sendError(Err::UnknownCommand);
 			break;
@@ -222,4 +226,14 @@ void Controller::restart()
 #ifndef __PC__
     asm volatile( "jmp 0" );
 #endif
+}
+
+void Controller::pause(bool is)
+{
+    mIsPaused = is;
+    for( int i = 0; i < CRANES_COUNT; i ++)
+        mCrane[i]->pause(is);
+
+    gLog.println( mIsPaused ? String(F("Paused")) : String(F("Resumed")) );
+    mEther->sendPause(is);
 }

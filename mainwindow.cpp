@@ -570,6 +570,9 @@ void MainWindow::onUpdate()
 #else
         mLine->update();
 #endif
+        // update paused button
+        if( mLine->isPaused() != mFormSimple->isPaused() )
+            mFormSimple->showPause(mLine->isPaused());
     }
 
 	foreach (Svg* se, mElementScenes)

@@ -1,6 +1,7 @@
 #include "guitools.h"
 #include "formsimple.h"
 #include "line.h"
+#include "ethernet.h"
 #include "mainwindow.h"
 
 #include "ui_formsimple.h"
@@ -35,10 +36,11 @@ FormSimple::~FormSimple()
 	delete ui;
 }
 
-bool bbb = true;
-void FormSimple::on_btnStop_clicked()
+void FormSimple::showPause(bool is)
 {
-    if( bbb )
+    mIsPaused = is;
+
+    if( mIsPaused )
     {
         GuiTools::setPushIcons(ui->btnStop, "start.png","", 144, 142);
         GuiTools::setWidgetImage(ui->widgetStop, "emergency_start.png");
@@ -48,8 +50,11 @@ void FormSimple::on_btnStop_clicked()
         GuiTools::setPushIcons(ui->btnStop, "stop.png", "", 144, 142);
         GuiTools::setWidgetImage(ui->widgetStop, "emergency.png");
     }
+}
 
-    bbb = !bbb;
+void FormSimple::on_btnStop_clicked()
+{
+    mLine->eth()->sendPause(!mIsPaused);
 }
 
 void FormSimple::on_btnSimpleManual_pressed(int dirh, int dirv)

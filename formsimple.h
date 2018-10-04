@@ -26,10 +26,14 @@ class FormSimple : public QWidget
 
     QWidget* mTabs[3];
     bool mModeCanceled = false;
+    bool mIsPaused = false;
 
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);
 	~FormSimple();
+
+    void showPause(bool is);
+    bool isPaused(){ return mIsPaused; }
 
 private slots:
     void on_btnStop_clicked();

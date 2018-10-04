@@ -46,6 +46,7 @@ public:
 	void sendFloat(Cmd cmd, FLOAT f, uint8_t index = 0);
 	void sendInt(Cmd cmd, long i, uint8_t index = 0);
 	void sendHello();
+    void sendPause(bool is);
 	bool isHello();
 	bool isError() { return Cmd::Error == cmd();	}
 	void sendVersion(char major, char minor);
@@ -59,6 +60,7 @@ public:
 	// overwrite SCom members
     FLOAT toFloat(int index = PLC_PC_VALUE_INDEX) { return SCom::toFloat(index);	}
     long toInt(int index = PLC_PC_VALUE_INDEX) { return SCom::toInt(index); }
+    bool toBool(int index = PLC_PC_VALUE_INDEX) { return (bool)SCom::toByte(index); }
 
 	void removeCommand(){ restartBuffer(); }
 };

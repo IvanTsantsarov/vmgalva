@@ -38,6 +38,7 @@ private:
 
         void updateDriver();
         bool mPositionKnown = false;
+        bool mIsPaused = false;
 
 	public:
         Dim(EtherPort* ether, uint8_t craneIndex, float p = 0.0f )
@@ -66,6 +67,8 @@ private:
         void slowdown();
 
 		bool stop();
+        void pause(bool is);
+        bool isPaused(){ return mIsPaused; }
 
 		inline bool isMoving(){ return (0 != mDir); }
 
@@ -98,7 +101,7 @@ private:
     };
 
     uint8_t mIndex;
-	Dim mH, mV;
+    Dim mH, mV;
 
     EtherPort* mEther = nullptr;
 
@@ -122,6 +125,7 @@ public:
 
 	// manual movement [-1, 0, 1]. Zero is stop
     void stop();
+    void pause(bool is);
 
 	bool isMoving(){ return mH.isMoving() && mV.isMoving(); }
 

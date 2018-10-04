@@ -165,6 +165,10 @@ bool Crane::Dim::stop()
 
 bool Crane::Dim::update(bool isSimulation, float simSpeed)
 {
+    // do not update if paused
+    if( mIsPaused )
+        return false;
+
     // initialize position if setup
     if( !mPositionKnown && mLaser )
     {
@@ -175,7 +179,7 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed)
             mPositionKnown = true;
     }
 
-
+    // update position
     if( isSimulation )
     {
         simulate(simSpeed);
@@ -187,8 +191,10 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed)
         mP = mLaser->distance();
     }
 
+    // update inverter relays
     updateDriver();
 
+    // check laser
     if( 0 != mDir )
     {
         if( mLaser && !mLaser->isRuning() )
@@ -201,13 +207,17 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed)
             mLaser->stop();
 
 
+    // protect from exiting line
     if( mIsManual )
     {
         if( mSwitches )
         {
             // min max postition protection
             if( swFirst()->triggered() || swLast()->triggered() )
+            {
                 stop();
+                return true;
+            }
         }
         return false;
     }
@@ -220,6 +230,7 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed)
         return true;
     }
 
+    // check for end position
     if( mDir > 0)
     {
         if( mP >= mDP )
@@ -357,9 +368,34 @@ String Crane::Dim::printParams(int spaces)
     return out;
 }
 
+void Crane::Dim::pause(bool is)
+{
+    mIsPaused = is;
+    mPositionKnown = false;
+
+    if( is )
+    {
+        // stop all movement
+        if( mDriverDirMin )
+            mDriverDirMin->off();
+
+        if( mDriverDirPlus )
+            mDriverDirPlus->off();
+
+        if( mDriverDirSlow )
+            mDriverDirSlow->off();
+
+        // but do NOT STOP the laser
+        if( mLaser )
+            mLaser->stop();
+    }
+}
+
+
 //////////////////////////////////////////////////////////////////////////////////////////
 /// Crane::Dim
 //////////////////////////////////////////////////////////////////////////////////////////
+
 
 Crane::Crane(EtherPort* ether, uint8_t index, float h, float v) :
     mIndex(index),
@@ -381,6 +417,12 @@ void Crane::stop()
     {
           mEther->sendCmd(Cmd::CraneArrivedV, mIndex);
     }
+}
+
+void Crane::pause(bool is)
+{
+    mH.pause(is);
+    mV.pause(is);
 }
 
 

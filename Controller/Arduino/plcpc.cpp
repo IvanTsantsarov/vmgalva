@@ -46,7 +46,14 @@ void PlcPc::sendHello()
 {
 	fillCmd(Cmd::Hello);
     setInt(PLC_PC_VALUE_INDEX, HELLO);
-	sendBuffer();
+    sendBuffer();
+}
+
+void PlcPc::sendPause(bool is)
+{
+    fillCmd(Cmd::Pause);
+    setByte(PLC_PC_VALUE_INDEX, is);
+    sendBuffer();
 }
 
 bool PlcPc::isHello()

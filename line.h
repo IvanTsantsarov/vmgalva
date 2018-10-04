@@ -51,6 +51,7 @@ private:
 	bool mIsReadyForAuto = false;
 
 	bool craneTaskCheck(Crane* c, int poolIndex);
+    bool mIsPaused = false;
 
 public:
 
@@ -68,6 +69,7 @@ public:
 	bool isSemiAuto(){ return Mode::Semi == mMode; }
 	bool isAuto(){ return Mode::Auto == mMode; }
 	bool isGame(){ return Mode::Game == mMode; }
+    bool isPaused(){ return mIsPaused; }
 
 	bool isReadyForAuto();
 

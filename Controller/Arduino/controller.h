@@ -25,6 +25,7 @@ class Controller
 	float mSimSpeed = 1.0f;
 
 	bool mIsConnected = false;
+    bool mIsPaused = false;
 
 public:
 	Controller();
@@ -35,6 +36,7 @@ public:
 	int memFree(); // free memory
     void setupEnd();
     void restart();
+    void pause(bool is);
 
 };
 

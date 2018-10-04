@@ -1,5 +1,3 @@
-#include <QGraphicsScene>
-
 #include "line.h"
 #include "task.h"
 #include "package.h"
@@ -287,6 +285,11 @@ void Line::commandReady()
 		case Cmd::MemFree:
 			gLog.info(QString("Free mem:%1").arg(mEth->toInt()));
 		break;
+
+        case Cmd::Pause:
+            mIsPaused = mEth->toBool();
+            gLog.info(mIsPaused ? "Paused" : "Unpaused");
+        break;
 
 		default:
 		break;
