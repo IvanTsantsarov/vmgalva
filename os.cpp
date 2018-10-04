@@ -34,7 +34,6 @@ bool OS::runShellCmd(QString cmd, bool isRoot, QString* out)
 	QByteArray buffer;
 	bool retval = false;
 
-
 	if( !isRoot)
 	{
 		process1.start( cmd );
