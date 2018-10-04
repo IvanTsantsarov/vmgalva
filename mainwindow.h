@@ -34,6 +34,7 @@ class Manifacture;
 class Manager;
 class DialogManifacture;
 class FormSimple;
+class OS;
 
 class SceneView : public QGraphicsView
 {
@@ -118,6 +119,8 @@ class MainWindow : public QMainWindow
 #ifdef QT_DEBUG
     QCheckBox* mCheckConnectLocal = nullptr;
 #endif
+
+    OS* mOs = nullptr;
 
 protected:
 	bool event(QEvent *e);
@@ -331,6 +334,12 @@ private slots:
 	void on_btnDebugConfigSave_clicked();
 
     void on_btnDebugControllerRestart_clicked();
+
+    void on_btnDebugControllerReconRest_clicked();
+
+    void on_editTerminalCmd_returnPressed();
+
+    void on_btnTerminalClear_clicked();
 
 private:
 	Ui::MainWindow *ui;

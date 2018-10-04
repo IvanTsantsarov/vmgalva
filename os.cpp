@@ -45,7 +45,7 @@ bool OS::runShellCmd(QString cmd, bool isRoot, QString* out)
 			buffer.append(process1.readAll());
 
 		if( out)
-			*out = QString::fromLatin1(buffer);
+            *out = QString::fromUtf8(buffer);
 
 		return retval;
 	}

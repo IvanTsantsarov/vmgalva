@@ -251,7 +251,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
 void MainWindow::onConnected()
 {
-    ui->tabWidget->setEnabled(true);
+    mFormSimple->setEnabled(true);
     ui->checkBoxControlSim->setChecked(false);
 
 	selectControlElement(mLine->pool(0));
@@ -264,7 +264,7 @@ void MainWindow::onConnected()
 
 void MainWindow::onDisconnected()
 {
-	setEnabled(false);
+    mFormSimple->setEnabled(false);
 	msgError("Прекъна връзката с контролера!");
 }
 

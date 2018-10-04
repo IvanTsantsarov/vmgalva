@@ -8,10 +8,14 @@
 #include "ui_mainwindow.h"
 #include "Controller/Arduino/commands.h"
 #include "settings.h"
+#include "os.h"
 
 void MainWindow::setupDebugTab()
 {
 	QFileSystemModel* model = new QFileSystemModel();
+
+    mOs = new OS;
+    mOs->init();
 
 	model->setReadOnly(true);
 
@@ -41,6 +45,18 @@ void MainWindow::on_btnDebugControllerFreeMem_clicked()
 void MainWindow::on_btnDebugControllerReconect_clicked()
 {
 	mLine->eth()->close();
+    mIsConnected = false;
+}
+
+void MainWindow::on_btnDebugControllerRestart_clicked()
+{
+    mLine->eth()->sendCmd(Cmd::Restart);
+}
+
+void MainWindow::on_btnDebugControllerReconRest_clicked()
+{
+    mLine->eth()->sendCmd(Cmd::Restart);
+    mLine->eth()->close();
     mIsConnected = false;
 }
 
@@ -81,7 +97,21 @@ void MainWindow::on_btnDebugConfigSave_clicked()
 }
 
 
-void MainWindow::on_btnDebugControllerRestart_clicked()
+void MainWindow::on_editTerminalCmd_returnPressed()
 {
-    mLine->eth()->sendCmd(Cmd::Restart);
+    QString out, str = ui->editTerminalCmd->text();
+    ui->editTerminalCmd->clear();
+    mOs->runShellCmd(str, ui->checkDebugTerminalRoot->isChecked(), &out);
+
+    ui->editTerminal->append(">");
+    ui->editTerminal->append(str);
+    ui->editTerminal->append("\n");
+    ui->editTerminal->append("<");
+    ui->editTerminal->append(out);
+    ui->editTerminal->append("\n");
+}
+
+void MainWindow::on_btnTerminalClear_clicked()
+{
+    ui->editTerminal->clear();
 }
