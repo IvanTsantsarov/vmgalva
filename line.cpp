@@ -266,19 +266,17 @@ void Line::commandReady()
 
 		case Cmd::CraneArrivedH:
 			c->onPathNode(true, gLog.msec(), mEth);
-            c->showDirAnim(true, 0);
 		break;
 
 		case Cmd::CraneArrivedV:
 			c->onPathNode(false, gLog.msec(), mEth);
-            c->showDirAnim(false, 0);
 		break;
 
-        case Cmd::CraneMoveH:
+        case Cmd::CraneDriverH:
             c->showDirAnim(true, mEth->toInt());
         break;
 
-        case Cmd::CraneMoveV:
+        case Cmd::CraneDriverV:
             c->showDirAnim(false, mEth->toInt());
         break;
 

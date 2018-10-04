@@ -69,7 +69,7 @@ enum struct Cmd
 
     /// Actions
 
-    CraneMoveH, // starn moving horizotanly. Argument is -1, 0, 1. 0 is stop
+    CraneMoveH, // starn moving horizotanly. Argument is -1, 0, 1. zero is stop
     CraneMoveV, // starn moving verticaly. Argument is -1, 0, 1. 0 is stop
     CraneGotoH, // goto horizontal position, argument is position
     CraneGotoV, // goto vertival position, argument is position
@@ -81,6 +81,9 @@ enum struct Cmd
 
     CraneH, // returns crane horizontal position
     CraneV, // returns crane vertical position
+
+    CraneDriverH, // returns horizorntal driver (inverter) state
+    CraneDriverV, // returns vertical driver (inverter) state
 
     /// Pools
     Pool, // returns PoolStatus enum

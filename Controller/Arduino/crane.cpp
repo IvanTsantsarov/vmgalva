@@ -13,6 +13,18 @@
 /// Crane::Dim
 //////////////////////////////////////////////////////////////////////////////////////////
 
+
+void Crane::Dim::notifyForDriverChange(Relay* r, bool isOn)
+{
+    if( r->isOn() == isOn )
+        return;
+
+    if( mIsHoriz )
+        mEther->sendInt(Cmd::CraneDriverH, mDir);
+    else
+        mEther->sendInt(Cmd::CraneDriverV, mDir);
+}
+
 void Crane::Dim::updateDriver()
 {
     // PREVENT FROM RUNNING WITHOUT LASER !!!
@@ -26,9 +38,27 @@ void Crane::Dim::updateDriver()
     /// here send start/stop commands to PWM trought relays
     switch(mDir)
     {
-        case -1: mDriverDirPlus->off(); mDriverDirMin->on(); break;
-        case  0: mDriverDirMin->off();  mDriverDirPlus->off(); break;
-        case +1: mDriverDirMin->off();  mDriverDirPlus->on(); break;
+        case -1:
+            notifyForDriverChange(mDriverDirPlus, false);
+            mDriverDirPlus->off();
+
+            notifyForDriverChange(mDriverDirMin, true);
+            mDriverDirMin->on();
+        break;
+        case  0:
+            notifyForDriverChange(mDriverDirMin, false);
+            mDriverDirMin->off();
+
+            notifyForDriverChange(mDriverDirPlus, false);
+            mDriverDirPlus->off();
+        break;
+        case +1:
+            notifyForDriverChange(mDriverDirMin, false);
+            mDriverDirMin->off();
+
+            notifyForDriverChange(mDriverDirPlus, true);
+            mDriverDirPlus->on();
+        break;
     }
 }
 
@@ -399,8 +429,8 @@ void Crane::Dim::pause(bool is)
 
 Crane::Crane(EtherPort* ether, uint8_t index, float h, float v) :
     mIndex(index),
-    mH(ether, h),
-    mV(ether, v)
+    mH(ether, index, true, h),
+    mV(ether, index, false, v)
 {
     mEther = ether;
 }

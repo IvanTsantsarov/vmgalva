@@ -39,10 +39,13 @@ private:
         void updateDriver();
         bool mPositionKnown = false;
         bool mIsPaused = false;
+        bool mIsHoriz;
+
+        void notifyForDriverChange(Relay* r, bool isOn);
 
 	public:
-        Dim(EtherPort* ether, uint8_t craneIndex, float p = 0.0f )
-            : mP(p), mCraneIndex(craneIndex), mEther(ether) { }
+        Dim(EtherPort* ether, uint8_t craneIndex, bool isHoriz, float p = 0.0f )
+            : mP(p), mCraneIndex(craneIndex), mEther(ether), mIsHoriz(isHoriz) { }
 
         // setup inverted pin relays
         void setupDriver(uint8_t relayDirMin, uint8_t relayDirPlus, uint8_t relayDirSlow);
