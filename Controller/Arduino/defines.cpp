@@ -7,14 +7,15 @@
 unsigned char CON_MAC[6] = { 0xDE, 0xAD, 0xBE, 0xEF, 0xFE, 0xED };
 unsigned char ETH_MASK[4] = { 255, 255, 255, 0 };
 unsigned char ETH_DNS[4] = { 8, 8, 8, 8 };
-#ifdef QT_CORE_LIB
-unsigned char CON_IP[4] = { 192, 168, 0, 100 };
 unsigned char CONL_IP[4] = { 127, 0, 0, 1 };
+
+#ifdef Q_DEBUG
+unsigned char CON_IP[4] = { 192, 168, 0, 100 };
 unsigned char SRV_IP[4] = { 192, 168, 0, 254 };
 unsigned char ETH_GW[4] = { 192, 168, 0, 1 };
 #else
+#pragma message("Warning! Building in Release will change IP for direct connection to controller!")
 unsigned char CON_IP[4] = { 192, 168, 1, 100 };
-unsigned char CONL_IP[4] = { 127, 0, 0, 1 };
 unsigned char SRV_IP[4] = { 192, 168, 1, 254 };
 unsigned char ETH_GW[4] = { 192, 168, 1, 1 };
 #endif

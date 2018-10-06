@@ -10,6 +10,15 @@ CONFIG -= app_bundle
 
 TEMPLATE = app
 
+CONFIG(debug,debug|release) {
+        #DESTDIR = ../debug
+        DEFINES += Q_DEBUG
+}else{
+        #DESTDIR = ../release
+        DEFINES += Q_RELEASE
+}
+
+
 SOURCES += main.cpp \
     Arduino/crane.cpp \
     Arduino/simulator.cpp \
