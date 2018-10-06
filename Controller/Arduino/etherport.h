@@ -24,6 +24,7 @@ public:
     void sendBuffer();
 	void flush(){ mClient.flush(); }
 	bool connected(){ return mClient.connected(); }
+    void printInfo();
 
 	bool isServer(){ return mIsServer; }
 };

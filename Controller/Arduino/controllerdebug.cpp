@@ -40,12 +40,21 @@ void Controller::processUSB()
     if( cmd.equals(F("help")) )
     {
         gLog.println(F("=== COMMANDS ==="));
+        gLog.println(F("ip <new IP>: Set IP. If argument is missing - returns IP"));
         gLog.println(F("laser <on/off/get>: Start/Stop laser and get distance in mm"));
         gLog.println(F("mem: Get free memory"));
         gLog.println(F("r[0..15] <on/off>: Relay on/off"));
         gLog.println(F("rst: Reset"));
         gLog.println(F("sw[0..2] : Returns t-switch status"));
         gLog.println(F("======"));
+    }else
+    if( cmd.equals(F("ip")) )
+    {
+        if( !arg.length() )
+        {
+            mEther->printInfo();
+            return;
+        }
     }else
     if( cmd.equals(F("laser")) )
     {
