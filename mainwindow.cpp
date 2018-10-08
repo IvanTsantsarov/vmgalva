@@ -599,9 +599,6 @@ void MainWindow::onUpdate()
 void MainWindow::onUpdateSerialSetup()
 {
     bool isConnected = mLine->eth()->isOK();
-    // dissable control panel connected
-    ui->tabWidget->setEnabled(isConnected);
-    ui->viewScene->setEnabled(isConnected);
 
     if( isConnected )
 	{
@@ -620,7 +617,15 @@ void MainWindow::onUpdateSerialSetup()
 			mIsConnected = false;
             setStatus("Прекъсната връзка!");
         }else
+        {
             setStatus("Свързване с контролера...");
+#ifdef QT_DEBUG
+            // connect to local PLC, running on emulation
+            mLine->eth()->connectToController(mCheckConnectLocal->isChecked());
+#else
+            mLine->eth()->connectToController();
+#endif
+        }
 
 	}
 }

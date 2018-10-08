@@ -86,7 +86,7 @@ bool EthernetPort::connectToController(bool isConnectLocal)
 	mSocket->connectToHost(QHostAddress(ipStr), ETH_PORT);
 
 	qDebug() << QString("Conecting to controller %1...").arg(addr);
-    if( mSocket->waitForConnected(2000) )
+    if( mSocket->waitForConnected(100) )
 	{
         qDebug() << QString("Conected to controller %1!").arg(addr);
 		sendHello();

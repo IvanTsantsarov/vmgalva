@@ -1,11 +1,5 @@
 #include "defines.h"
 
-
-// uncomennt IN_MANIFACTURE to enable direct connection with ethernet
-// cable without using a router
-// Before that configure control panel pc to manual ip4
-//#define IN_MANIFACTURE 1
-
 // CON = CONTROLER on arduino PLC
 // CONL = CONTROLER on local pc with emulator, where server is started
 // SRV = SERVER station

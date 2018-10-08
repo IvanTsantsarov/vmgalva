@@ -1,12 +1,17 @@
 #ifndef DEFINES_H
 #define DEFINES_H
 
-#define NAME "Galva"
+#define NAME F("vmGalva")
 
 #define VERSION_MAJOR 0
-#define VERSION_MINOR 9
+#define VERSION_MINOR 10
 
 #define BAUDRATE 115200
+
+// uncomennt IN_MANIFACTURE to enable direct connection with ethernet
+// cable without using a router
+// Before that configure control panel pc to manual ip4
+#define IN_MANIFACTURE 1
 
 #define ETH_PORT 7812
 extern unsigned char CON_MAC[6];

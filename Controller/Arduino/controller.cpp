@@ -30,10 +30,20 @@ void Controller::setup()
     "\\  \\/  //     \\|  ||    \\ |  \\/  |/  _  \\|  ||  \\|  |\n"
     "  \\    / |  |  ||  ||  |  ||      ||  _  ||  ||      |\n"
     "   \\__/  \\_____/|__||____/ |_|\\/|_|\\_/ \\_/|__||__|\\__|\n" );
+    gLog.println(F("© Ivan Tsantsarov 1.01.2018"));
     gLog.println
     ("======================================================");
     gLog.println(String(NAME) + " " + String(VERSION_MAJOR) + "." + String(VERSION_MINOR));
-    //gLog.info("==========================");
+
+#ifdef IN_MANIFACTURE
+    gLog.println(String(F("in manifacture mode")));
+#else
+    gLog.println(String(F("in test mode")));
+#endif
+    gLog.println
+    ("------------------------------------------------------");
+
+
 
 	mEther->setup(true);
 

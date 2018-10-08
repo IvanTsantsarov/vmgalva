@@ -51,7 +51,7 @@
            </sizepolicy>
           </property>
           <property name="currentIndex">
-           <number>2</number>
+           <number>1</number>
           </property>
           <widget class="QWidget" name="tabControl">
            <attribute name="title">
@@ -1121,7 +1121,7 @@
                         <item row="1" column="0">
                          <widget class="QLabel" name="label_13">
                           <property name="text">
-                           <string>Хориз:</string>
+                           <string>H:</string>
                           </property>
                           <property name="alignment">
                            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -1157,7 +1157,7 @@
                         <item row="3" column="0">
                          <widget class="QLabel" name="label_14">
                           <property name="text">
-                           <string>Верт:</string>
+                           <string>V:</string>
                           </property>
                           <property name="alignment">
                            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -1210,7 +1210,7 @@
                         <item row="4" column="0">
                          <widget class="QLabel" name="label_23">
                           <property name="text">
-                           <string>Зона хориз.</string>
+                           <string>Зона H.</string>
                           </property>
                           <property name="alignment">
                            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -1230,7 +1230,7 @@
                         <item row="5" column="0">
                          <widget class="QLabel" name="label_24">
                           <property name="text">
-                           <string>Зона верт..</string>
+                           <string>Зона V</string>
                           </property>
                           <property name="alignment">
                            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>

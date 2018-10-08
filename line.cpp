@@ -312,10 +312,7 @@ void Line::handleError()
 bool Line::update(bool isConnectLocal)
 {
 	if( !mEth->isOK())
-	{
-        mEth->connectToController(isConnectLocal);
         return false;
-	}
 
 	for( uchar i = 0; i < CRANES_COUNT; i ++ )
 	{
