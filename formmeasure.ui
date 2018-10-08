@@ -245,7 +245,7 @@
       </widget>
      </item>
      <item>
-      <widget class="QSpinBox" name="spinCranSlowDist">
+      <widget class="QSpinBox" name="spinCranDistSlow">
        <property name="toolTip">
         <string>Разстояние до целта в мм, на което да превключи на бавна скорост</string>
        </property>
@@ -268,7 +268,7 @@
       </widget>
      </item>
      <item>
-      <widget class="QSpinBox" name="spinCranStopDist">
+      <widget class="QSpinBox" name="spinCranDistStop">
        <property name="toolTip">
         <string>Разстояние до целта в мм, на което да подаде сигнал за стоп</string>
        </property>

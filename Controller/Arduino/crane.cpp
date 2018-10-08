@@ -140,8 +140,16 @@ bool Crane::Dim::setupLaser(Device::Type type)
 
 bool Crane::Dim::move(float p)
 {
-    mDP = p;
+
+    // calculates direction depending of destination point
     mDir =  p > mP ? 1 : -1;
+
+    // calculates destination distance
+    mDP = p + (mDir < 0 ? mDistStop : -mDistStop);
+
+    // calculates distance to slowdown
+    mDPSlow = p + (mDir < 0 ? mDistSlow : -mDistSlow);
+
     mIsManual = false;
 
     // try to find closest t-switch
@@ -184,7 +192,6 @@ bool Crane::Dim::stop()
     if( mLaser )
         mLaser->stop();
 
-    mDP = mP;
     mDir = 0;
     mSwitchIndex = -1;
 
@@ -267,7 +274,9 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed)
         {
             stop();
             return true;
-        }
+        }else
+        if( mP >= mDPSlow )
+            slowdown();
     }
     else
     if( mDir < 0)
@@ -276,7 +285,9 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed)
         {
             stop();
             return true;
-        }
+        }else
+        if( mP >= mDPSlow )
+            slowdown();
     }
 
     return false;
@@ -298,6 +309,37 @@ void Crane::Dim::simulate(float speed)
         if( mP > mMin )
             mP -= mV * speed;
     }
+}
+
+void Crane::Dim::setDistSlow(float d)
+{
+    if( d < mDistStop )
+    {
+        if( mIsHoriz)
+            gLog.error(F("Horzontal dimension:"));
+        else
+            gLog.error(F("Vertical dimension:"));
+
+        gLog.error(F("Slow distance cannot be less then stop distance!"));
+        return;
+    }
+
+    mDistSlow = d;
+}
+
+void Crane::Dim::setDistStop(float d)
+{
+    if( d > mDistSlow )
+    {
+        if( mIsHoriz)
+            gLog.error(F("Horzontal dimension:"));
+        else
+            gLog.error(F("Vertical dimension:"));
+        gLog.error(F("Stop distance cannot be less then stop distance!"));
+        return;
+    }
+
+    mDistStop = d;
 }
 
 float Crane::Dim::measure()

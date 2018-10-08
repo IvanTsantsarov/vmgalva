@@ -78,6 +78,12 @@ void Controller::commandReady()
         case Cmd::CraneMaxH: mCrane[index]->H().setMax(mEther->toFloat()); break;
         case Cmd::CraneMinV: mCrane[index]->V().setMin(mEther->toFloat()); break;
         case Cmd::CraneMaxV: mCrane[index]->V().setMax(mEther->toFloat()); break;
+
+        case Cmd::CraneDistSlowH: mCrane[index]->H().setDistSlow((float)mEther->toInt()); break;
+        case Cmd::CraneDistStopH: mCrane[index]->H().setDistStop((float)mEther->toInt()); break;
+        case Cmd::CraneDistSlowV: mCrane[index]->V().setDistSlow((float)mEther->toInt()); break;
+        case Cmd::CraneDistStopV: mCrane[index]->V().setDistStop((float)mEther->toInt()); break;
+
         case Cmd::CraneDrivers:
             mCrane[index]->setupDrivers( mEther->toByte(2), mEther->toByte(3), mEther->toByte(4), mEther->toByte(5), mEther->toByte(6) );
         break;

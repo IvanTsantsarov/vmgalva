@@ -19,7 +19,11 @@ class Crane
 private:
 	class Dim
 	{
-        float mP = 0.0f, mDP = 0.0f, mMax = 0.0f, mMid = 0.0f, mMin = 0.0f;
+        float mP = 0.0f, mDP = 0.0f, mDPSlow = 0.0f;
+        float mMax = 0.0f, mMid = 0.0f, mMin = 0.0f;
+        float mDistSlow = 0.0f, mDistStop = 0.0f;
+
+
 		int mDir = 0; // -1, 0, 1
         int mSwitchIndex = -1;
         uint16_t mSwitchSetupIndex = 0;
@@ -84,6 +88,8 @@ private:
 		void setMin(float m){ mMin = m; }
         void setMid(float m){ mMid = m; }
 		void setMax(float m){ mMax = m; }
+        void setDistSlow(float d);
+        void setDistStop(float d);
         int dir(){ return mDir; }
 
         float getMax(){ return mMax; }

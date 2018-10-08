@@ -55,6 +55,9 @@ public:
             // Smooth = false: t-switches
             bool mIsSmoothMeasure = false; //
             QList<SwitchParams*> mSwitches;
+            uint mDistSlow = 0;
+            uint mDistStop = 0;
+
             void clearSwitches()
             {
                 foreach( SwitchParams* swp, mSwitches)
@@ -71,7 +74,7 @@ public:
 
             Device::Type mDevice = Device::Type::None;
 
-            void send(EthernetPort* eth , uint8_t index, Cmd cmdSwitchesCount, Cmd cmdSwitch);
+            void send(EthernetPort* eth , uint8_t index, Cmd cmdSwitchesCount, Cmd cmdSwitch, Cmd cmdDistSlow, Cmd cmdDistStop);
             void save(QSettings* s, const QString& section );
             void load(QSettings* s, const QString& section );
 

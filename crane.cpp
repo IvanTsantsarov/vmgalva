@@ -134,7 +134,8 @@ void Crane::Params::Dimension::save(QSettings *s, const QString &section)
         i ++;
     }
 
-
+    s->setValue( QString( "%1/dist_stop").arg(section), mDistStop);
+    s->setValue( QString( "%1/dist_slow").arg(section), mDistSlow);
 }
 
 void Crane::Params::Dimension::load(QSettings *s, const QString &section)
@@ -151,15 +152,23 @@ void Crane::Params::Dimension::load(QSettings *s, const QString &section)
         swp->mPos = (float)s->value( QString( "%1/sw_count/sw%2/pos").arg(section).arg(i)).toInt();
         mSwitches.append(swp);
     }
+
+    mDistSlow = s->value(QString( "%1/dist_slow").arg(section)).toUInt();
+    mDistStop = s->value(QString( "%1/dist_stop").arg(section)).toUInt();
 }
 
-void Crane::Params::Dimension::send( EthernetPort* eth, uint8_t craneIndex, Cmd cmdSwitchesCount, Cmd cmdSwitch)
+void Crane::Params::Dimension::send( EthernetPort* eth, uint8_t craneIndex, Cmd cmdSwitchesCount, Cmd cmdSwitch, Cmd cmdDistSlow, Cmd cmdDistStop)
 {
     if( mIsSmoothMeasure )
     {
         eth->sendInt(Cmd::CraneLaserH, (int)mDevice, craneIndex);
         return;
     }
+
+    eth->sendInt(cmdDistSlow, mDistSlow, craneIndex );
+    eth->sendInt(cmdDistStop, mDistStop, craneIndex );
+
+    eth->sendInt(cmdSwitchesCount, mSwitches.count(), craneIndex );
 
     eth->sendInt(cmdSwitchesCount, mSwitches.count(), craneIndex );
     foreach( SwitchParams* sw, mSwitches )
@@ -181,8 +190,8 @@ void Crane::sendParams(EthernetPort* eth)
 	eth->sendFloat(Cmd::CraneMinV, mParams.mArea.top(), index());
 	eth->sendFloat(Cmd::CraneMaxV, mParams.mArea.bottom(), index());
 
-    mParams.mHoriz.send(eth, index(), Cmd::CraneSwitchesCountH, Cmd::CraneSwitchH);
-    mParams.mVert.send(eth, index(), Cmd::CraneSwitchesCountV, Cmd::CraneSwitchV);
+    mParams.mHoriz.send(eth, index(), Cmd::CraneSwitchesCountH, Cmd::CraneSwitchH, Cmd::CraneDistSlowH, Cmd::CraneDistStopH);
+    mParams.mVert.send(eth, index(), Cmd::CraneSwitchesCountV, Cmd::CraneSwitchV, Cmd::CraneDistSlowV, Cmd::CraneDistStopV);
 
     // send control pins
     eth->setByte(0, (uint8_t)Cmd::CraneDrivers );

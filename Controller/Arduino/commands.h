@@ -52,6 +52,11 @@ enum struct Cmd
     CraneMinV, // sets crane minimum vertical distance
     CraneMaxV, // sets crane maximum horizontal distance
 
+    CraneDistSlowH, // sets crane horizontal distance to slowdown
+    CraneDistStopH, // sets crane horizontal distance to stop
+    CraneDistSlowV, // sets crane vertical distance to slowdown
+    CraneDistStopV, // sets crane vertical distance to stop
+
     CraneLaserH, // contains device id of the laser
     CraneLaserV, // contains device id of the laser
 

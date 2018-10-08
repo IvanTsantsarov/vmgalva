@@ -109,11 +109,18 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
         Crane::Params::SwitchParams* swp = (Crane::Params::SwitchParams*) GuiTools::getListItemDataPtr(ui->listCraneSwitches, row);
         dim.mSwitches.append(swp);
     }
+
+    dim.mDistSlow = ui->spinCranDistSlow->value();
+    dim.mDistStop = ui->spinCranDistStop->value();
+
 }
 
 void FormMeasure::load(Crane::Params::Dimension &dim)
 {
     ui->comboBoxCraneMeasureDevice->setCurrentIndex(ui->comboBoxCraneMeasureDevice->findData((int)dim.mDevice));
+
+    ui->spinCranDistSlow->setValue(dim.mDistSlow);
+    ui->spinCranDistStop->setValue(dim.mDistStop);
 
     ui->listCraneSwitches->clear();
     for( int row = 0; row < dim.mSwitches.count(); row ++)
