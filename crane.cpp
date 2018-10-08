@@ -159,14 +159,14 @@ void Crane::Params::Dimension::load(QSettings *s, const QString &section)
 
 void Crane::Params::Dimension::send( EthernetPort* eth, uint8_t craneIndex, Cmd cmdSwitchesCount, Cmd cmdSwitch, Cmd cmdDistSlow, Cmd cmdDistStop)
 {
+    eth->sendInt(cmdDistSlow, mDistSlow, craneIndex );
+    eth->sendInt(cmdDistStop, mDistStop, craneIndex );
+
     if( mIsSmoothMeasure )
     {
         eth->sendInt(Cmd::CraneLaserH, (int)mDevice, craneIndex);
         return;
     }
-
-    eth->sendInt(cmdDistSlow, mDistSlow, craneIndex );
-    eth->sendInt(cmdDistStop, mDistStop, craneIndex );
 
     eth->sendInt(cmdSwitchesCount, mSwitches.count(), craneIndex );
 

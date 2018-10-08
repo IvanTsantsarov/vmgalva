@@ -217,10 +217,12 @@ void Controller::setupEnd()
     for( int ci = 0; ci < CRANES_COUNT; ci ++)
     {
         Crane* c = mCrane[ci];
+        c->setupEnd();
+
         gLog.println( String(F("Crane ")) + ci);
-        gLog.println( String(F("  Horizontal:")) );
+        gLog.println( String(F("  Horizontal:")) + c->h() );
         gLog.println(c->H().printParams(4));
-        gLog.println( String(F("  Vertical:")) );
+        gLog.println( String(F("  Vertical:")) + c->v() );
         gLog.println(c->V().printParams(4));
     }
 

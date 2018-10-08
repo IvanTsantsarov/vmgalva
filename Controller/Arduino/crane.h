@@ -63,6 +63,9 @@ private:
         //setup with a laser
         bool setupLaser(Device::Type type);
 
+        // called when setup is ended
+        void setupEnd();
+
         float get(){ return mP; }
         void set(float pos){ mP = pos;}
 
@@ -123,6 +126,12 @@ public:
     {
         mH.setupDriver(relayMinH, relayPlusH, relaySlow);
         mV.setupDriver(relayMinV, relayPlusV, relaySlow);
+    }
+
+    void setupEnd()
+    {
+        mH.setupEnd();
+        mV.setupEnd();
     }
 
     uint8_t index(){ return mIndex; }

@@ -369,12 +369,12 @@ void SoftwareSerial::print(const String& str, bool isError)
     String ps = str;
     if( isError)
     {
-        fprintf(stderr, "#%s", ps.data());
+        fprintf(stderr, "%s", ps.data());
         fflush(stderr);
     }
     else
     {
-        fprintf(stdout, "#%s", ps.data());
+        fprintf(stdout, "%s", ps.data());
         fflush(stdout);
     }
 

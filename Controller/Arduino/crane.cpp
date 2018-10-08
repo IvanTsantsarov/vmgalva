@@ -92,21 +92,14 @@ void Crane::Dim::setupSwitches(uint16_t count)
     if( !count  )
         return;
 
-    if( !mSwitches )
-        mSwitches = new TSwitch* [count];
-
-    // try to find position
-    for( int i = 0; i < mSwitchesCount; i ++ )
-    {
-        if( mSwitches[i]->triggered() )
-        {
-            mPositionKnown = true;
-            mP = mSwitches[i]->value();
-            break;
-        }
-    }
-
     mSwitchesCount = count;
+
+    if( !mSwitches )
+    {
+        mSwitches = new TSwitch* [mSwitchesCount];
+        for( int i = 0; i < mSwitchesCount; i ++)
+            mSwitches[i] = nullptr;
+    }
 }
 
 void Crane::Dim::setupSwitch(uint8_t inputPin, bool normalOn, float value)
@@ -134,6 +127,20 @@ bool Crane::Dim::setupLaser(Device::Type type)
         mEther->sendError(Err::LaserNoSignal, mLaser->id(), 0, mLaser->type() );
 
     return true;
+}
+
+void Crane::Dim::setupEnd()
+{
+    // try to find position
+    for( int i = 0; i < mSwitchesCount; i ++ )
+    {
+        if( mSwitches[i]->triggered() )
+        {
+            mPositionKnown = true;
+            mP = mSwitches[i]->value();
+            break;
+        }
+    }
 }
 
 

@@ -11,7 +11,12 @@ bool EtherPort::setup(bool isServer)
 {
     mIsServer = isServer;
 
-    uint8_t* ip = CON_IP;
+    uint8_t* ip =
+#ifdef __PC__
+    CONL_IP;
+#else
+    CON_IP;
+#endif
 
     Ethernet.begin( CON_MAC, ip, ETH_DNS, ETH_GW, ETH_MASK );
 
