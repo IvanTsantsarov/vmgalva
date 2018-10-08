@@ -437,6 +437,8 @@ String Crane::Dim::printParams(int spaces)
         }
     }
 
+    out += s + String(F("Distance to slowdown:")) + mDistSlow;
+    out += s + String(F("Distance to stop:")) + mDistStop;
     return out;
 }
 
