@@ -379,7 +379,7 @@ void Crane::pathGotoH(float p, uint msec)
 	node.line->setZValue(5);
 	mPath.append(node);
 
-	mLastGotoPt.setX(p);
+    mLastGotoPt.setX(p);
 }
 
 void Crane::pathGotoV(float p, Pool* pool, bool isPick, uint msec)
@@ -399,7 +399,7 @@ void Crane::pathGotoV(float p, Pool* pool, bool isPick, uint msec)
 	node.line->setZValue(5);
 	mPath.append(node);
 
-	mLastGotoPt.setY(pathY);
+    mLastGotoPt.setY(pathY);
 }
 
 // called when when crane arrived on destination (horizontal or vertical) position
@@ -435,7 +435,10 @@ void Crane::pathUpdate(ulong msec, EthernetPort* eth)
 		return;
 
 	if( mPathIt != mPath.begin() )
+    {
 		mPathIt = mPath.begin();
+        decidePickDrop(true);
+    }
 
 
 	PathNode& node = *mPathIt;
@@ -447,35 +450,6 @@ void Crane::pathUpdate(ulong msec, EthernetPort* eth)
 		eth->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos, index());
 		return;
 	}
-
-	// picking and droping packages only on vertical movement
-	if( node.pool && !node.isH )
-	{
-		Package* p = node.isPick ? node.pool->package() : mPackage;
-		float cy = mCraneHook->pos().y() + mCraneHook->rect().height() + p->hookHeight();
-		float py = node.pool->center().y();
-
-		// dropping
-		if(node.isPick)
-		{
-//			if( cy < py )
-			{
-				// picking
-				attach( node.pool->pickPackage() );
-				node.pool = nullptr;
-			}
-		}else
-		{
-//			if( cy > py)
-			{
-				// dropping
-				node.pool->dropPackage(mPackage);
-				detach();
-				node.pool = nullptr;
-			}
-		}
-	}
-
 
 	if( !node.when )
 		return;
@@ -505,9 +479,30 @@ void Crane::setVisualProgress(float pr)
 	}
 }
 
+void Crane::decidePickDrop(bool isStartingNode)
+{
+    PathNode& node = *mPathIt;
+    // drop package
+    if(!node.pool || node.isH )
+        return;
+
+    if( !node.isPick && !isStartingNode )
+    {
+        node.pool->dropPackage(mPackage);
+        detach();
+        node.pool = nullptr;
+    }else
+    if( node.isPick )
+    {
+        attach( node.pool->pickPackage() );
+        node.pool = nullptr;
+    }
+}
 // switch to next movement node
 bool Crane::nextNode(EthernetPort* eth)
 {
+    decidePickDrop(false);
+
 	// remove visual path line
 	delete mPathIt->line;
 
@@ -521,8 +516,10 @@ bool Crane::nextNode(EthernetPort* eth)
 		return true;
 	}
 
-	// send to the controller new command for movement
-	const PathNode& node = *mPathIt;
+    const PathNode& node = *mPathIt;
+
+    decidePickDrop(true);
+
 	eth->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos, index());
 
 	return false;

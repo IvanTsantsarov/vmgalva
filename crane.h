@@ -150,6 +150,8 @@ private:
 	Task mCurrentTask;
 
     QString formatDistance(float dist);
+
+    void decidePickDrop(bool isStartingNode);
 public:
 
 	Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene);
