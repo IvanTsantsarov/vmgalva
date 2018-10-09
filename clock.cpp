@@ -30,6 +30,7 @@ Clock::Clock(QGraphicsScene* scene, const QPointF& pos, float len)
 	mLenght = len;
 
     QFont f = scene->font();
+    f.setPixelSize(180);
 
 	mTime = scene->addSimpleText("");
 	mTime->setBrush(TIME_COL);
