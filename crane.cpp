@@ -458,7 +458,7 @@ void Crane::pathUpdate(ulong msec, EthernetPort* eth)
 		// dropping
 		if(node.isPick)
 		{
-			if( cy < py )
+//			if( cy < py )
 			{
 				// picking
 				attach( node.pool->pickPackage() );
@@ -466,7 +466,7 @@ void Crane::pathUpdate(ulong msec, EthernetPort* eth)
 			}
 		}else
 		{
-			if( cy > py)
+//			if( cy > py)
 			{
 				// dropping
 				node.pool->dropPackage(mPackage);
