@@ -1,6 +1,7 @@
 #include "guitools.h"
 #include "formsimple.h"
 #include "line.h"
+#include "crane.h"
 #include "ethernet.h"
 #include "mainwindow.h"
 
@@ -26,7 +27,6 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
         ui->tabWidget->removeTab(0);
 
     ui->radioSControlManual->setChecked(true);
-    onModeChanged();
 }
 
 
@@ -83,6 +83,8 @@ void FormSimple::onModeChanged()
     {
         ui->tabWidget->addTab(ui->tabManual, "Ръчно");
         mLine->setMode(Line::Mode::Manual);
+
+
     }else
     if( ui->radioSControlSemi->isChecked() )
     {
@@ -127,4 +129,43 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
         }
         onModeChanged();
     }
+}
+
+void FormSimple::on_btnSimpleReadyIn_clicked()
+{
+    if( !mLine->addPackage(0) )
+        gMainWindow->msgError("Грешка при зареждане на продукция! Свободна ли е ваната за зареждане?", true);
+}
+
+void FormSimple::on_btnSimpleLoad_clicked()
+{
+    if( !mLine->cranePick(gMainWindow->selectedCrane(), 0))
+        gMainWindow->msgError("Моля първо заредете продукция!");
+}
+
+
+void FormSimple::on_btnSimpleSink_clicked()
+{
+    mLine->craneDrop(gMainWindow->selectedCrane(), gMainWindow->selectedPool());
+}
+
+void FormSimple::on_btnSimplePick_clicked()
+{
+    mLine->cranePick(gMainWindow->selectedCrane(), gMainWindow->selectedPool());
+}
+
+void FormSimple::on_btnSimpleDip_clicked()
+{
+    mLine->craneDropick(gMainWindow->selectedCrane(), gMainWindow->selectedPool(), 5, 6);
+}
+
+void FormSimple::on_btnSimpleReturn_clicked()
+{
+    mLine->craneDropret(gMainWindow->selectedCrane(), 0);
+}
+
+void FormSimple::on_btnSimpleReadyOut_clicked()
+{
+    if( !mLine->removePackage(0))
+        gMainWindow->msgError("Ваната за зареждане е празна!");
 }

@@ -13,6 +13,7 @@ const char gErrStrings[(uint8_t)Err::Last][50] PROGMEM = { \
 "Ok", \
 "Wrong Hello",\
 "Unknown command",\
+"No id",\
 "Crane disconnected",\
 "Crane jammed in horiz move",\
 "Crane jammed in vert move",\
@@ -38,6 +39,7 @@ const char gErrStringsBG[(uint8_t)Err::Last][80] PROGMEM = { \
 "Без грешка", \
 "Грешен поздрав",\
 "Непозната грешка",\
+"Устройството няма ID",\
 "Манипулатора не е свързан",\
 "Манипулатора заседна при хориз. движение",\
 "Манипулатора заседна при верт. движение",\

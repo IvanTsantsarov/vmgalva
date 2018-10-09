@@ -30,7 +30,7 @@ public:
 	};
 
 private:
-	Mode mMode = Mode::Manual;
+    Mode mMode = Mode::Off;
 
 	QList<Package*> mPackages;
 	QVector<Pool*> mPools;

@@ -6,6 +6,7 @@ enum struct Err
 	Ok = 0,
 	WrongHello, // wrong handshake
 	UnknownCommand, // unknown command
+    DeviceNoID, // no id of the device
 	CraneDisconected, // argument is crane index
 	CraneJamedH, // argument is crane index
 	CraneJamedV, // argument is crane index

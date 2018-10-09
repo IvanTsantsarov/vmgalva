@@ -84,16 +84,18 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 	cRectIn.setAlpha(50);
 	cRectOut.setAlpha(100);
 	cName.setAlpha(150);
-	mAreaStart = mScene->addRect(mParams.mAreaStart, cRectOut, cRectIn);
+    mAreaStart = mScene->addRect(mParams.mAreaStart, cRectOut, cRectIn);
+    //mAreaStart->setZValue(100);
+
 
 	mAreaStartText = mScene->addSimpleText(mName);
 	mAreaStartText->setPen(Qt::NoPen);
-	mAreaStartText->setBrush(cName);
+    mAreaStartText->setBrush(cName);
+    //mAreaStartText->setZValue(101);
 
-
-	showArea(false);
-	showAreaStart(false);
-	updateVisuals();
+    showArea(false);
+    showAreaStart(false);
+    updateVisuals();
 }
 
 void Crane::setParams(const Crane::Params& p, EthernetPort* eth)
@@ -221,7 +223,7 @@ void Crane::showAreaStart(bool is)
 
 bool Crane::checkAreaStart()
 {
-	return mAreaStart->rect().contains(rect());
+    return mAreaStart->rect().contains(rect());
 }
 
 

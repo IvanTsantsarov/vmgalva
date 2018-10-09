@@ -28,7 +28,7 @@ void Crane::Dim::notifyForDriverChange(Relay* r, bool isOn)
 void Crane::Dim::updateDriver()
 {
     // PREVENT FROM RUNNING WITHOUT LASER !!!
-    if( mDir && !mLaser->isRuning() )
+    if( mDir && mLaser && !mLaser->isRuning() )
         return;
 
     // if not initialized - exit
@@ -145,19 +145,21 @@ void Crane::Dim::setupEnd()
 
 
 
-bool Crane::Dim::move(float p)
+bool Crane::Dim::moveDst(float p, bool isSimulation)
 {
-
     // calculates direction depending of destination point
     mDir =  p > mP ? 1 : -1;
 
     // calculates destination distance
-    mDP = p + (mDir < 0 ? mDistStop : -mDistStop);
+    if( isSimulation )
+        mDP = p;
+    else
+        mDP = p + (mDir < 0 ? mDistStop : -mDistStop);
 
     // calculates distance to slowdown
     mDPSlow = p + (mDir < 0 ? mDistSlow : -mDistSlow);
 
-    mIsManual = false;
+    mIsDestination = true;
 
     // try to find closest t-switch
     if( mSwitches && nullptr == mLaser)
@@ -179,10 +181,10 @@ bool Crane::Dim::move(float p)
     return true;
 }
 
-bool Crane::Dim::move(int dir)
+bool Crane::Dim::moveDir(int dir)
 {
     mDir = dir;
-    mIsManual = true;
+    mIsDestination = false;
     return true;
 }
 
@@ -207,14 +209,14 @@ bool Crane::Dim::stop()
     return true;
 }
 
-bool Crane::Dim::update(bool isSimulation, float simSpeed)
+// returns false if update process should be interrupted
+bool Crane::Dim::updateLaser()
 {
-    // do not update if paused
-    if( mIsPaused )
-        return false;
+    if( !mLaser )
+        return true;
 
     // initialize position if setup
-    if( !mPositionKnown && mLaser )
+    if( !mPositionKnown )
     {
         if( mLaser->isSetup() )
             measure();
@@ -223,47 +225,38 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed)
             mPositionKnown = true;
     }
 
-    // update position
-    if( isSimulation )
-    {
-        simulate(simSpeed);
-    }else
-    if( mLaser )
-    {
-        // measure with laser if not a simulation
-        mLaser->update();
-        mP = mLaser->distance();
-    }
-
-    // update inverter relays
-    updateDriver();
-
+    // if no simulation
     // check laser
     if( 0 != mDir )
     {
-        if( mLaser && !mLaser->isRuning() )
+        if( !mLaser->isRuning() )
         {
             mLaser->start();
             return false;
         }
+
+        // measure with laser if not a simulation
+        mLaser->update();
+        mP = mLaser->distance();
     }else
-        if( mLaser && mLaser->isRuning() )
+        if( mLaser->isRuning() )
             mLaser->stop();
 
+    return true;
+}
+
+// returns true if the crane has arrived
+bool Crane::Dim::updateSwitches()
+{
+    if( (!mSwitchesCount) || (nullptr == mSwitches) )
+        return false;
 
     // protect from exiting line
-    if( mIsManual )
+    // min max postition protection
+    if( !mIsDestination && (swFirst()->triggered() || swLast()->triggered()) )
     {
-        if( mSwitches )
-        {
-            // min max postition protection
-            if( swFirst()->triggered() || swLast()->triggered() )
-            {
-                stop();
-                return true;
-            }
-        }
-        return false;
+        stop();
+        return true;
     }
 
     // if its working on T-Switches and the switch if off
@@ -274,6 +267,11 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed)
         return true;
     }
 
+    return false;
+}
+
+bool Crane::Dim::updateDestination()
+{
     // check for end position
     if( mDir > 0)
     {
@@ -296,6 +294,35 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed)
         if( mP >= mDPSlow )
             slowdown();
     }
+
+    return false;
+}
+
+bool Crane::Dim::update(bool isSimulation, float simSpeed)
+{
+    // do not update if paused
+    if( mIsPaused )
+        return false;
+
+    // update position
+    if( isSimulation )
+    {
+        simulate(simSpeed);
+    }else
+    {
+        if( !updateLaser())
+            return false;
+
+        // update inverter
+        updateDriver();
+
+        if( updateSwitches() )
+            return true;
+    }
+
+
+    if( mIsDestination )
+        return updateDestination();
 
     return false;
 }

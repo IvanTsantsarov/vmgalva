@@ -134,6 +134,12 @@ bool LaserDimetix::update()
 
 bool LaserDimetix::measure()
 {
+    if( !isSetup())
+    {
+        mError = Err::DeviceNoID;
+        return false;
+    }
+
 	sendCmd("g");
 
     while( !update() )
@@ -153,11 +159,23 @@ bool LaserDimetix::measure()
 
 void LaserDimetix::start()
 {
+    if( !isSetup())
+    {
+        mError = Err::DeviceNoID;
+        return;
+    }
+
 	sendCmd("h");
 }
 
 void LaserDimetix::stop()
 {
+    if( !isSetup())
+    {
+        mError = Err::DeviceNoID;
+        return;
+    }
+
 	sendCmd("c");
 	mIsRunning = false;
 }

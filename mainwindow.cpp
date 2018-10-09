@@ -210,7 +210,6 @@ MainWindow::MainWindow(QWidget *parent) :
     mCheckConnectLocal->setText("Local");
     mCheckConnectLocal->setToolTip("Connect to this PC, running emulation of controller.\nValid only in debug mode");
     statusBar()->addPermanentWidget(mCheckConnectLocal);
-    mCheckConnectLocal->setChecked(false);
 #endif
 
 
@@ -247,18 +246,22 @@ MainWindow::MainWindow(QWidget *parent) :
 #endif
 
     mIsLoaded = true;
+
+
+    ui->checkBoxControlSim->setChecked(true);
+    mCheckConnectLocal->setChecked(true);
 }
 
 void MainWindow::onConnected()
 {
     mFormSimple->setEnabled(true);
-    ui->checkBoxControlSim->setChecked(false);
 
-	selectControlElement(mLine->pool(0));
+    selectControlElement(mLine->pool(0));
 
 	selectControlElement(mLine->crane(CraneIndex::Front));
 
 	// send line params
+    mLine->simEnable(ui->checkBoxControlSim->isChecked());
 	mLine->sendParams();
 }
 
@@ -816,6 +819,25 @@ void MainWindow::on_btnShowCraneBack_clicked()
 
 void MainWindow::on_tabWidget_currentChanged(int tab)
 {
+    if( 0 == tab )
+    {
+        for( uchar i = 0; i < CRANES_COUNT; i++)
+        {
+            mLine->crane((CraneIndex)i)->showArea(false);
+            mLine->crane((CraneIndex)i)->showAreaStart(false);
+        }
+    }else
+    {
+        for( uchar i = 0; i < CRANES_COUNT; i++)
+        {
+            mLine->crane((CraneIndex)i)->showArea(true);
+            mLine->crane((CraneIndex)i)->showAreaStart(true);
+        }
+    }
+
+    if( mPinConfig.isEmpty() )
+        return;
+
 	ui->btnConfigUnlock->setEnabled(true);
 	ui->widgetConfigMode->setEnabled(false);
 
@@ -826,20 +848,4 @@ void MainWindow::on_tabWidget_currentChanged(int tab)
 	ui->groupBoxLine->setVisible(false);
 	ui->groupBoxManif->setVisible(false);
 	ui->groupBoxSecurity->setVisible(false);
-
-	if( !tab )
-	{
-		for( uchar i = 0; i < CRANES_COUNT; i++)
-		{
-			mLine->crane((CraneIndex)i)->showArea(false);
-			mLine->crane((CraneIndex)i)->showAreaStart(false);
-		}
-	}else
-	{
-		for( uchar i = 0; i < CRANES_COUNT; i++)
-		{
-			mLine->crane((CraneIndex)i)->showArea(true);
-			mLine->crane((CraneIndex)i)->showAreaStart(true);
-		}
-	}
 }

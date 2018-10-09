@@ -54,6 +54,20 @@ private slots:
 
     void on_radioSControlAuto_toggled(bool checked);
 
+    void on_btnSimpleLoad_clicked();
+
+    void on_btnSimpleReadyIn_clicked();
+
+    void on_btnSimpleSink_clicked();
+
+    void on_btnSimplePick_clicked();
+
+    void on_btnSimpleDip_clicked();
+
+    void on_btnSimpleReturn_clicked();
+
+    void on_btnSimpleReadyOut_clicked();
+
 private:
 	Ui::FormSimple *ui;
 };

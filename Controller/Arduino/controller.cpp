@@ -33,12 +33,12 @@ void Controller::setup()
     gLog.println(F("© Ivan Tsantsarov 1.01.2018"));
     gLog.println
     ("======================================================");
-    gLog.println(String(NAME) + " " + String(VERSION_MAJOR) + "." + String(VERSION_MINOR));
+    gLog.print(String(NAME) + " " + String(VERSION_MAJOR) + "." + String(VERSION_MINOR));
 
 #ifdef IN_MANIFACTURE
-    gLog.println(String(F("in manifacture mode")));
+    gLog.println(String(F(" MANIFACTURING MODE")));
 #else
-    gLog.println(String(F("in test mode")));
+    gLog.println(String(F(" TEST MODE")));
 #endif
     gLog.println
     ("------------------------------------------------------");
@@ -64,10 +64,10 @@ void Controller::commandReady()
 	// gLog.info( String("Cmd=") + (int)mEther->cmd());
 	switch(mEther->cmd())
 	{
-        case Cmd::CraneGotoH: mCrane[index]->H().move((float)mEther->toFloat()); break;
-        case Cmd::CraneGotoV: mCrane[index]->V().move((float)mEther->toFloat()); break;
-        case Cmd::CraneMoveH: mCrane[index]->H().move((int)mEther->toInt()); break;
-        case Cmd::CraneMoveV: mCrane[index]->V().move((int)mEther->toInt()); break;
+        case Cmd::CraneGotoH: mCrane[index]->H().moveDst((float)mEther->toFloat(), mIsSim); break;
+        case Cmd::CraneGotoV: mCrane[index]->V().moveDst((float)mEther->toFloat(), mIsSim); break;
+        case Cmd::CraneMoveH: mCrane[index]->H().moveDir((int)mEther->toInt()); break;
+        case Cmd::CraneMoveV: mCrane[index]->V().moveDir((int)mEther->toInt()); break;
         case Cmd::CraneStop: mCrane[index]->stop(); break;
 
 		case Cmd::Simulation: simEnable((bool)mEther->toInt()); break;

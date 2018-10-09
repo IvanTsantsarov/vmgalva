@@ -27,7 +27,7 @@ private:
 		int mDir = 0; // -1, 0, 1
         int mSwitchIndex = -1;
         uint16_t mSwitchSetupIndex = 0;
-		bool mIsManual = false;
+        bool mIsDestination = false;
 		float mV = SIM_CRANE_V;
         uint8_t mCraneIndex = 0;
 
@@ -46,6 +46,10 @@ private:
         bool mIsHoriz;
 
         void notifyForDriverChange(Relay* r, bool isOn);
+
+        bool updateLaser();
+        bool updateSwitches();
+        bool updateDestination();
 
 	public:
         Dim(EtherPort* ether, uint8_t craneIndex, bool isHoriz, float p = 0.0f )
@@ -69,10 +73,10 @@ private:
         float get(){ return mP; }
         void set(float pos){ mP = pos;}
 
-		bool isManual(){ return mIsManual; }
+        bool isManual(){ return mIsDestination; }
 
-        bool move(float p);
-        bool move(int dir);
+        bool moveDst(float p, bool isSimulation);
+        bool moveDir(int dir);
 
         void slowdown();
 

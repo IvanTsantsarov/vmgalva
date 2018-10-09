@@ -56,7 +56,7 @@ bool Line::setMode(const Line::Mode m)
 	for(uchar i = 0; i < CRANES_COUNT; i ++)
 	{
 		mCranes[i]->taskCancelAll(mEth);
-		mCranes[i]->showAreaStart(false);
+        mCranes[i]->showAreaStart(m == Mode::Manual);
 	}
 
 	mIsReadyForAuto = false;
