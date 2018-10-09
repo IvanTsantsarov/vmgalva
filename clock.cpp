@@ -29,15 +29,21 @@ Clock::Clock(QGraphicsScene* scene, const QPointF& pos, float len)
 	mPos = pos;
 	mLenght = len;
 
+    QFont f = scene->font();
+
 	mTime = scene->addSimpleText("");
 	mTime->setBrush(TIME_COL);
 	mTimeUp = scene->addSimpleText("");
 	mTimeUp->setBrush(TIME_UP_COL);
+    mTime->setFont(f);
 
 	mTimeReq = scene->addSimpleText("");
 	mTimeReq->setBrush(TIME_REQ_COL);
-	mTimeAdd = scene->addSimpleText("");
+    mTimeReq->setFont(f);
+
+    mTimeAdd = scene->addSimpleText("");
 	mTimeAdd->setBrush(TIME_ADD_COL);
+    mTimeAdd->setFont(f);
 }
 
 Clock::~Clock()
@@ -53,7 +59,11 @@ void Clock::start(uint secReq, uint secInitial)
 	mIsActive = true;
 	mSecReq = secReq;
 	mTime->show();
-	mTimeReq->show();
+
+    if( secReq )
+        mTimeReq->show();
+    else
+        mTimeReq->hide();
 
 	mMsecStarted = gLog.msec();
 	mSecInitial = secInitial;
@@ -95,9 +105,12 @@ void Clock::update()
 	mTime->setText(sec2str(elapsed()));
 
 
-	QString str = sec2str(mSecReq);
-	float w = fm.width(str);
+    if( mSecReq )
+    {
+        QString str = sec2str(mSecReq);
+        float w = fm.width(str);
 
-	mTimeReq->setPos(QPointF(mPos.x() + mLenght - w - chW, mPos.y() - h));
-	mTimeReq->setText(str);
+        mTimeReq->setPos(QPointF(mPos.x() + mLenght - w - chW, mPos.y() - h));
+        mTimeReq->setText(str);
+    }
 }

@@ -59,9 +59,12 @@ bool Line::setMode(const Line::Mode m)
         mCranes[i]->showAreaStart(m == Mode::Manual);
 	}
 
-	mIsReadyForAuto = false;
+
 	mMode = m;
-	return true;
+    if( Mode::Manual == mMode )
+        mIsReadyForAuto = false;
+
+    return true;
 }
 
 int Line::addPool(uint op, float distance)
@@ -332,18 +335,19 @@ bool Line::update(bool isConnectLocal)
 	}
 
 	// manage start rects
-	if( !mIsReadyForAuto && (Mode::Semi == mMode || Mode::Auto == mMode) )
+    if( Mode::Manual == mMode )
 	{
 		mIsReadyForAuto = true;
 		for(uchar i = 0; i < CRANES_COUNT; i ++)
 		{
-
 			if( !mCranes[i]->checkAreaStart() )
 			{
 				mCranes[i]->showAreaStart(true);
 				mIsReadyForAuto = false;
 			}else
+            {
 				mCranes[i]->showAreaStart(false);
+            }
 		}
 	}
 

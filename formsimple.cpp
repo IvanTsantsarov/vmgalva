@@ -83,8 +83,6 @@ void FormSimple::onModeChanged()
     {
         ui->tabWidget->addTab(ui->tabManual, "Ръчно");
         mLine->setMode(Line::Mode::Manual);
-
-
     }else
     if( ui->radioSControlSemi->isChecked() )
     {
@@ -113,7 +111,9 @@ void FormSimple::on_radioSControlSemi_toggled(bool checked)
     {
         if( !mLine->isReadyForAuto() )
         {
-            // ui->radioSControlManual->setChecked(true);
+            ui->radioSControlManual->setChecked(true);
+            gMainWindow->msgInfo("Моля, позиционирайте манипулаторите в съответните им стартови зони!");
+            return;
         }
         onModeChanged();
     }
@@ -125,7 +125,9 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
     {
         if( !mLine->isReadyForAuto() )
         {
-            // ui->radioSControlManual->setChecked(true);
+            ui->radioSControlManual->setChecked(true);
+            gMainWindow->msgInfo("Моля, позиционирайте манипулаторите в съответните им стартови зони!");
+            return;
         }
         onModeChanged();
     }

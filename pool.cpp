@@ -111,13 +111,15 @@ void Pool::dropPackage(Package* package, uint secInitial)
 		secRequired = mPackage->manifacture()->current()->seconds();
 	}
 
-	// for different then Loading operation pool clock will beused
+    // for different then Loading operation pool clock will be used
 	if( Operation::Loading < mOperation )
 		mClock->start(secRequired, secInitial);
 	else
+    {
 		// make mIsStepReady true for the Loading pool to trigger
 		// manager to pick this package ;)
 		mIsStepReady = true;
+    }
 }
 
 Package* Pool::pickPackage()
