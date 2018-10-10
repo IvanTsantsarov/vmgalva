@@ -552,3 +552,29 @@ void MainWindow::on_btnPinConfigSave_clicked()
 	msgInfo("Конфигураторският пин е сменен успешно!");
 }
 
+
+
+void MainWindow::on_btnLinePoolCraneUp_clicked()
+{
+    mLine->crane(mSelectedCrane)->pathGotoV(0);
+}
+
+void MainWindow::on_btnLinePoolCraneHMinus_pressed()
+{
+    mLine->craneMoveH(mSelectedCrane, -1);
+}
+
+void MainWindow::on_btnLinePoolCraneHMinus_released()
+{
+    mLine->craneMoveH(mSelectedCrane, 0);
+}
+
+void MainWindow::on_btnLinePoolCraneHPlus_pressed()
+{
+    mLine->craneMoveH(mSelectedCrane, +1);
+}
+
+void MainWindow::on_btnLinePoolCraneHPlus_released()
+{
+    mLine->craneMoveH(mSelectedCrane, 0);
+}

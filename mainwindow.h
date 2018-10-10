@@ -341,6 +341,16 @@ private slots:
 
     void on_btnTerminalClear_clicked();
 
+    void on_btnLinePoolCraneUp_clicked();
+
+    void on_btnLinePoolCraneHMinus_pressed();
+
+    void on_btnLinePoolCraneHMinus_released();
+
+    void on_btnLinePoolCraneHPlus_pressed();
+
+    void on_btnLinePoolCraneHPlus_released();
+
 private:
 	Ui::MainWindow *ui;
 
