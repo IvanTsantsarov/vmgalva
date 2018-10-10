@@ -42,6 +42,9 @@ bool LaserDimetix::update()
     mError = Err::Ok;
     mSubError = 0;
 
+    // here for stopLater() update
+    Laser::update();
+
     // if no ID
     if( (id() < 0) && (millis() > mIdTimeout) )
     {
@@ -165,6 +168,7 @@ void LaserDimetix::start()
         return;
     }
 
+    Laser::start();
 	sendCmd("h");
 }
 

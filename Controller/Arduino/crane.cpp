@@ -239,8 +239,10 @@ bool Crane::Dim::updateLaser()
         mLaser->update();
         mP = mLaser->distance();
     }else
+        // if no direction of movement, but still laser running
+        // stop it later
         if( mLaser->isRuning() )
-            mLaser->stop();
+            mLaser->stopLater();
 
     return true;
 }

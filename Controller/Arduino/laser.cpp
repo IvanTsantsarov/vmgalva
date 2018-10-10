@@ -20,6 +20,31 @@ Laser::~Laser()
     stop();
 }
 
+bool Laser::update()
+{
+    if( !mStopTimeout)
+        return false;
+
+    if( millis() > mStopTimeout )
+    {
+        stop();
+        mStopTimeout = 0;
+        return true;
+    }
+
+    return false;
+}
+
+void Laser::start()
+{
+    mStopTimeout = 0;
+}
+
+void Laser::stopLater(uint msec)
+{
+    mStopTimeout = millis() + msec;
+}
+
 
 
 

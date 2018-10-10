@@ -5,16 +5,19 @@
 #include "errors.h"
 #include "device.h"
 
+#define LASER_STOP_LATER_TIMEOUT 5000
 
 class Laser : public Device, public SerialPort
 {
+    uint mStopTimeout = 0;
+
 protected:
     FLOAT mDistance = 0; // mm
 
     Err mError = Err::Ok;
 	uint16_t mSubError = 0;
 
-	bool mIsRunning = false;
+    bool mIsRunning = false;
     bool mIsSetup = false;
 
 public:
@@ -25,10 +28,11 @@ public:
     FLOAT distance(){ return mDistance; }
 
     virtual bool setup() = 0;
-    virtual bool update() = 0;
+    virtual bool update(); //  must be called first in child class
     virtual bool measure() = 0; // measure one time
-    virtual void start() = 0; // start meaasuring
+    virtual void start(); // start meaasuring - must be called first in child class
     virtual void stop() {} // stop measuring
+    void stopLater(uint msec = LASER_STOP_LATER_TIMEOUT); // stop measuring
     bool isRuning(){ return mIsRunning; } // is measuring started
     bool isSetup(){ return mIsSetup; }
 
