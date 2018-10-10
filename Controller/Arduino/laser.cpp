@@ -40,7 +40,7 @@ void Laser::start()
     mStopTimeout = 0;
 }
 
-void Laser::stopLater(uint msec)
+void Laser::stopLater(uint32_t msec)
 {
     mStopTimeout = millis() + msec;
 }

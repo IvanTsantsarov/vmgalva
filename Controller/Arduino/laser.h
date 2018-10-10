@@ -9,7 +9,7 @@
 
 class Laser : public Device, public SerialPort
 {
-    uint mStopTimeout = 0;
+    uint32_t mStopTimeout = 0;
 
 protected:
     FLOAT mDistance = 0; // mm
@@ -32,7 +32,7 @@ public:
     virtual bool measure() = 0; // measure one time
     virtual void start(); // start meaasuring - must be called first in child class
     virtual void stop() {} // stop measuring
-    void stopLater(uint msec = LASER_STOP_LATER_TIMEOUT); // stop measuring
+    void stopLater(uint32_t msec = LASER_STOP_LATER_TIMEOUT); // stop measuring
     bool isRuning(){ return mIsRunning; } // is measuring started
     bool isSetup(){ return mIsSetup; }
 
