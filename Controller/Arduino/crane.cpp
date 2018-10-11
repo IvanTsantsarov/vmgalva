@@ -340,10 +340,16 @@ void Crane::Dim::simulate(float speed)
     {
         if( mP < mMax )
             mP += mV * speed;
+
+        if( mP > mMax )
+            mP = mMax;
     }else
     {
         if( mP > mMin )
             mP -= mV * speed;
+
+        if( mP < mMin )
+            mP = mMin;
     }
 }
 
@@ -452,7 +458,7 @@ String Crane::Dim::printParams(int spaces)
     for( int i = 0; i < spaces; i ++)
         s += String(F(" "));
 
-    String out = s + String(F("Zone (min, mid, max): ")) + getMin() + sc + getMid() + sc + getMax() + nl;
+    String out = s + String(F("Zone (min, max): ")) + getMin() + sc + getMax() + nl;
     out += s + String(F("Invertor relays indices (min, plus, slow): ")) +
                         (mDriverDirMin ?  String(mDriverDirMin->index(), DEC) : X) + sc +
                         (mDriverDirPlus ? String(mDriverDirPlus->index(), DEC) : X) + sc +

@@ -621,9 +621,19 @@ void Crane::taskCancelAll(EthernetPort* eth)
 	mTasksIt = mTasks.end();
 }
 
+void Crane::taskPick(Pool *p, uint msec)
+{
+    return taskNew(Task::Type::Pick, p, msec);
+}
+
+void Crane::taskDrop(Pool *p)
+{
+    return taskNew(Task::Type::Drop, p);
+}
+
 bool Crane::tasksAvailable()
 {
-	return mTasks.count() > 0;
+    return mTasks.count() > 0;
 }
 
 QVector<Task> Crane::tasksAll()

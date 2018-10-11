@@ -58,6 +58,11 @@ void Svg::rotate(float angle)
     // mSvgItem->setRotation(angle);
 }
 
+void Svg::scale(float s)
+{
+    mSvgItem->setScale(s);
+}
+
 void Svg::startRotation(int rpm)
 {
 	mRotationTime = 1;

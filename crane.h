@@ -204,8 +204,8 @@ public:
 	void taskCancelAll(EthernetPort* eth);
 
 
-	void taskPick(Pool* p, uint msec){ return taskNew(Task::Type::Pick, p, msec); }
-	void taskDrop(Pool* p){ return taskNew(Task::Type::Drop, p); }
+    void taskPick(Pool* p, uint msec);
+    void taskDrop(Pool* p);
 	void taskDropick(Pool* p, uint msecDry, uint msecDown){ return taskNew(Task::Type::Dropick, p, msecDry, msecDown); }
 	void taskDropret(Pool* p){ return taskNew(Task::Type::Dropret, p); }
 	void taskGoto(Pool* p, uint msecDry = 0){ return taskNew(Task::Type::Goto, p, msecDry); }

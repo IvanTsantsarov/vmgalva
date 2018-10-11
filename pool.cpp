@@ -8,6 +8,7 @@
 #include "manifacture.h"
 #include "clock.h"
 #include "package.h"
+#include "diranim.h"
 
 #include "svg.h"
 
@@ -66,9 +67,6 @@ Pool::Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene) :
 	mLock = new Svg(":/res/lock.svg", scene, 3);
 	mLock->show(false);
 
-	mPos.setY( pos.y() );
-	setDistance( pos.x() );
-
 	// add Svgs to ControlElement's list
 	addSvg(mPool);
 
@@ -80,6 +78,16 @@ Pool::Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene) :
 	// create clock for measuring downtime
 	QRectF r = rect();
 	mClock = new Clock(scene, QPointF(pos.x() - r.width()/2, pos.y() - r.height()), r.width() );
+
+    // todo: show animation
+    mAnimDropPick = new DirAnim(scene, false, 5, 250, 250);
+    mAnimDropPick->setDir(0);
+    mAnimDropPick->setZValue(200);
+    //mAnimDropPick->scale(0.2);
+
+    mPos.setY( pos.y() );
+    setDistance( pos.x() );
+
 }
 
 Pool::~Pool()
@@ -120,6 +128,8 @@ void Pool::dropPackage(Package* package, uint secInitial)
 		// manager to pick this package ;)
 		mIsStepReady = true;
     }
+
+    mAnimDropPick->setDir(0);
 }
 
 Package* Pool::pickPackage()
@@ -130,6 +140,7 @@ Package* Pool::pickPackage()
 	mPackage = nullptr;
 	mClock->stop();
 	mIsStepReady = false;
+    mAnimDropPick->setDir(0);
 	return p;
 }
 
@@ -168,28 +179,13 @@ void Pool::setOperation(Pool::Operation op)
 	QFont f = mText->font();
 	f.setPixelSize(r.height() / 6);
 	mText->setFont(f);
-	QFontMetrics fm(f);
-
-	float xpos = r.left() + (r.width() - fm.width(note)) * 0.5f;
-	float ypos = r.bottom() + 5;
-	mText->setPos( mPool->pos().x() + xpos, mPool->pos().y() + ypos );
 }
 
 // set distance from inital point in the map
 void Pool::setDistance(float distance)
 {
 	mPos.setX(distance);
-	QRectF r = mPool->rect();
-	QPointF posPool = QPointF(mPos.x() - r.width() * 0.5f,  mPos.y() - r.height());
-	mPool->setPos( posPool );
-	mLock->setPos( posPool );
-	if( mGear )
-	{
-		mGear->setPos( QPointF(mPos.x(), mPos.y() - r.height() * 0.5f) );
-		mGear->rotate(0);
-	}
-	r.moveTo(posPool);
-	updateSelectionRect(r);
+    updateVisuals();
 }
 
 void Pool::update()
@@ -200,6 +196,8 @@ void Pool::update()
 		if( mPackage->manifacture() && !mIsStepReady && mPackage->manifacture()->current() )
 			mIsStepReady = mPackage->manifacture()->current()->setElapsed(mClock->elapsed());
 	}
+
+    mAnimDropPick->update();
 }
 
 
@@ -223,5 +221,44 @@ bool Pool::unlock(Crane* byCrane)
 		return false;
 	mCraneLock = nullptr;
 	mLock->show(false);
-	return true;
+    return true;
+}
+
+void Pool::showDropAnim()
+{
+    mAnimDropPick->setDir(1);
+}
+
+void Pool::showPickAnim()
+{
+    mAnimDropPick->setDir(-1);
+}
+
+
+void Pool::updateVisuals()
+{
+
+    QRectF r = mPool->rect();
+    QPointF posPool = QPointF(mPos.x() - r.width() * 0.5f,  mPos.y() - r.height());
+    mPool->setPos( posPool );
+    mLock->setPos( posPool );
+    if( mGear )
+    {
+        mGear->setPos( QPointF(mPos.x(), mPos.y() - r.height() * 0.5f) );
+        mGear->rotate(0);
+    }
+    r.moveTo(posPool);
+    updateSelectionRect(r);
+
+    // update text
+    QFont f = mText->font();
+    QFontMetrics fm(f);
+    r = mPool->rect();
+    float xpos = r.left() + (r.width() - fm.width(mText->text())) * 0.5f;
+    float ypos = r.bottom() + 5;
+    mText->setPos( mPool->pos().x() + xpos, mPool->pos().y() + ypos );
+
+    // udpate animation
+    // mAnimDropPick->setPos(center().x(), mPos.y() - r.height() - mAnimDropPick->height());
+    mAnimDropPick->setPos(pos().x() - r.width(), mPos.y());
 }

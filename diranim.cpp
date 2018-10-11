@@ -49,23 +49,25 @@ void DirAnim::hide()
 void DirAnim::setPos(float x, float y)
 {
     for( int i = 0; i < mArrows.count(); i ++)
-    {
         mArrows[i]->setPos( mIsHorizontal ? QPointF(x + i*mWidth, y) : QPointF( x, y + i*mHeight) );
-        mArrows[i]->rotate(mAngle);
-    }
 }
 
 void DirAnim::setDir(int dir)
 {
     mDir = dir;
+    if( !dir )
+    {
+        hide();
+        return;
+    }
+
     mAngle = mDir < 0 ? 0 : 180;
     mIsInvertedSeq = mDir < 0;
 
-    if( !dir )
-        hide();
-    else
-        show();
+    for( int i = 0; i < mArrows.count(); i ++)
+        mArrows[i]->rotate(mAngle);
 
+    show();
 }
 
 void DirAnim::update()
@@ -73,7 +75,7 @@ void DirAnim::update()
     if( !gMainWindow->isLoaded())
         return;
 
-    if( mTime && gMainWindow->msec() > mTime )
+    if( mDir && mTime && gMainWindow->msec() > mTime )
     {
         mTime = gMainWindow->msec() + mBlinkDistance;
 
@@ -96,4 +98,16 @@ int DirAnim::width()
 int DirAnim::height()
 {
     return mIsHorizontal ? mHeight : mHeight * mArrows.count();
+}
+
+void DirAnim::scale(float s)
+{
+    for( int i = 0; i < mArrows.count(); i ++)
+        mArrows[i]->scale(s);
+}
+
+void DirAnim::setZValue(uint z)
+{
+    for( int i = 0; i < mArrows.count(); i ++)
+        mArrows[i]->setZValue(z);
 }

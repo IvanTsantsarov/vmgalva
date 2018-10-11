@@ -352,6 +352,8 @@ bool MainWindow::msgQuestion(const QString& msg)
 
 uint MainWindow::msec()
 {
+    if( nullptr == mLine )
+        return 0;
     return static_cast<uint>( qRound( mTime.elapsed() * mLine->simSpeed()) );
 }
 
@@ -383,9 +385,8 @@ void MainWindow::ensureVisible(QRectF r)
 
 void MainWindow::ensureVisible(CraneIndex ci)
 {
-	if( !ui->checkControlCraneEnsureVisible->isChecked() || mSelectedCrane != ci )
-		return;
-	ui->viewScene->ensureVisible(mLine->crane(ci)->rect());
+    if( mSelectedCrane == ci && (ui->checkControlCraneEnsureVisible->isChecked() || mFormSimple->isEnsureVisibleCrane()) )
+        ui->viewScene->ensureVisible(mLine->crane(ci)->rect());
 }
 
 

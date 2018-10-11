@@ -29,6 +29,7 @@ public:
 	void setX(float distance);
 	void setPos(QPointF pos);
 	void rotate(float angle);
+    void scale(float s);
 
 	void startRotation(int rpm);
 	void stopRotation(bool isInit = true);

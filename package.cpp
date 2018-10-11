@@ -1,21 +1,31 @@
+#include <QGraphicsScene>
+#include <QGraphicsPathItem>
+#include <QPainterPath>
 #include "package.h"
 #include "svg.h"
 #include "manifacture.h"
+
+#define PACKAGE_PATH_HIGHT 400
+#define PACKAGE_PATH_ARROW_SIZE 100
 
 Package::Package(QPointF pos, QGraphicsScene* scene, Manifacture* m)
 {
 	mDrum = new Svg(":/res/package_drum.svg", scene);
 	mHandle = new Svg(":/res/package_handle.svg", scene);
 	mManifacture = m;
+    mScene = scene;
 	setPos(pos);
 }
 
 Package::~Package()
 {
+    removeAllSteps();
+
 	delete mDrum;
 	delete mHandle;
 	if( mManifacture )
 		delete mManifacture;
+
 }
 
 void Package::setPos(QPointF pos)
@@ -34,10 +44,99 @@ void Package::setRotation(int rpm)
 		mDrum->stopRotation();
 }
 
+void Package::setPool(uchar poolIndex)
+{
+    mPoolIndex = (int)poolIndex;
+    removeStep(mPoolIndex);
+}
+
+int Package::pool()
+{
+    return mPoolIndex;
+}
+
 
 
 float Package::hookHeight()
 {
-	return 20;// because of svg file
+    return 20;// because of svg file
+}
+
+void Package::addNextStep(Pool* pool)
+{
+    Q_ASSERT(pool);
+    int poolIndex = pool->index();
+
+    if( mPoolIndex < 0 || poolIndex == mPoolIndex )
+        return;
+
+    QPointF pt = pool->pos();
+
+    Step pp;
+    pp.mPoolIndex = poolIndex;
+    pp.mPt = pt;
+
+    QPainterPath qpp;
+
+    if( mSteps.count() )
+    {
+        QPointF lastpt = mSteps.last().mPt;
+        qpp.moveTo(lastpt);
+        QPointF cpt1 = lastpt + QPointF(lastpt.x(), lastpt.y() - PACKAGE_PATH_HIGHT);
+        QPointF cpt2 = pt + QPointF(pt.x(), pt.y() - PACKAGE_PATH_HIGHT);
+        qpp.cubicTo(cpt1, cpt2, pt);
+
+        QPointF apt = pt + QPointF(pt.x() - PACKAGE_PATH_ARROW_SIZE, pt.y() - PACKAGE_PATH_ARROW_SIZE);
+        qpp.moveTo(apt);
+        qpp.lineTo(pt);
+        apt = pt + QPointF(pt.x() + PACKAGE_PATH_ARROW_SIZE, pt.y() - PACKAGE_PATH_ARROW_SIZE);
+        qpp.moveTo(apt);
+        qpp.lineTo(pt);
+
+        pp.mArrow = mScene->addPath(qpp);
+    }
+
+    mSteps.append(pp);
+}
+
+bool Package::removeStep(int poolIndex)
+{
+    if( poolIndex < 0 )
+        return false;
+
+    int i = 0;
+    for(QList<Package::Step>::iterator it = mSteps.begin(); it != mSteps.end(); it ++, i ++)
+    {
+        Step s = *it;
+        if( s.mPoolIndex == poolIndex )
+        {
+            if( s.mArrow )
+                delete s.mArrow;
+            mSteps.removeAt(i);
+            return true;
+        }
+    }
+
+    return false;
+}
+
+void Package::removeAllSteps()
+{
+    foreach( Step s, mSteps)
+    {
+        if( s.mArrow )
+            delete s.mArrow;
+    }
+
+    mSteps.clear();
+}
+
+void Package::showSteps(bool is)
+{
+    foreach( Step s, mSteps)
+    {
+        if( s.mArrow )
+            s.mArrow->setVisible(is);
+    }
 }
 

@@ -15,6 +15,7 @@ class QGraphicsProxyWidget;
 class QGraphicsSimpleTextItem;
 class Clock;
 class Crane;
+class DirAnim;
 
 class Pool : public ControlElement
 {
@@ -41,7 +42,8 @@ private:
 	ulong mDowntimeAdd = 0; // additional downtime in milliseconds
 
 	Package* mPackage = nullptr;
-	Svg *mPool = nullptr, *mGear = nullptr, *mLock = nullptr;
+    Svg *mPool = nullptr, *mGear = nullptr, *mLock = nullptr;
+    DirAnim* mAnimDropPick = nullptr;
 	QGraphicsSimpleTextItem* mText = nullptr;
 
 	Clock* mClock = nullptr;
@@ -51,6 +53,7 @@ private:
 
 	Crane* mCraneLock = nullptr;
 	bool mIsStepReady = false; // is production ready for moving into new pool
+    void updateVisuals();
 public:
 	Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene);
 	~Pool();
@@ -86,6 +89,10 @@ public:
 	bool isFull(){ return nullptr != package(); }
 
 	bool isStepReady(){ return mIsStepReady; }
+
+    void showDropAnim();
+    void showPickAnim();
+    void hideAnim();
 
 };
 

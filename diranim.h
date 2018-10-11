@@ -29,6 +29,8 @@ public:
     int dir(){ return mDir; }
     int width();
     int height();
+    void scale(float s);
+    void setZValue(uint z);
 
     void update();
 

@@ -62,5 +62,9 @@
         <file>res/emergency_start.png</file>
         <file>res/btn_ready_out.svg.png</file>
         <file>res/btn_ready_in.svg.png</file>
+        <file>res/crane_hook.png</file>
+        <file>res/crane_hook_eye.png</file>
+        <file>res/tools.png</file>
+        <file>res/crane_in_area.png</file>
     </qresource>
 </RCC>

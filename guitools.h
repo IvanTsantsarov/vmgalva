@@ -10,6 +10,7 @@ class QCheckBox;
 class QPushButton;
 class QListWidget;
 class QWidget;
+class QGroupBox;
 
 class GuiTools
 {
@@ -22,6 +23,9 @@ public:
                               int sx = 64, int sy = 64);
     static void setCheckIcons(QCheckBox* check, const QString& imageOn, const QString& imageOff,
                               int sx = 64, int sy = 64);
+
+
+
 
     // currently is unable to change button's pressed/released image
     static void setPushIcons(QPushButton* btn, const QString& imagePressed, const QString& imageReleased = QString(""),

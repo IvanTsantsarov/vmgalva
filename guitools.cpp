@@ -2,6 +2,7 @@
 #include "mainwindow.h"
 
 #include <QRadioButton>
+#include <QGroupBox>
 #include <QCheckBox>
 #include <QPushButton>
 #include <QListWidget>

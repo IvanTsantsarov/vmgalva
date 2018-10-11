@@ -20,7 +20,7 @@ private:
 	class Dim
 	{
         float mP = 0.0f, mDP = 0.0f, mDPSlow = 0.0f;
-        float mMax = 0.0f, mMid = 0.0f, mMin = 0.0f;
+        float mMin = 0.0f, mMax = 0.0f;
         float mDistSlow = 0.0f, mDistStop = 0.0f;
 
 
@@ -93,7 +93,6 @@ private:
         void simulate(float k);
 
 		void setMin(float m){ mMin = m; }
-        void setMid(float m){ mMid = m; }
 		void setMax(float m){ mMax = m; }
         void setDistSlow(float d);
         void setDistStop(float d);
@@ -101,7 +100,7 @@ private:
 
         float getMax(){ return mMax; }
         float getMin(){ return mMin; }
-        float getMid(){ return mMid; }
+
 
         Laser* laser(){ return mLaser; }
         float measure();

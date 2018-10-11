@@ -22,6 +22,8 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setWidgetImage(ui->widgetStop, "emergency.png");
 
     GuiTools::setPushIcons(ui->btnStop, "start.png", "stop.png", 144, 142);
+    GuiTools::setCheckIcons(ui->checkCraneEnsureVisible, "crane_hook_eye.png", "crane_hook.png", 50, 50);
+    GuiTools::setPushIcons(ui->btnCraneGotoInitial, "crane_in_area.png", "crane_in_area.png", 50, 50);
 
     for( int i = 0; i < 3; i ++)
         ui->tabWidget->removeTab(0);
@@ -97,6 +99,11 @@ void FormSimple::onModeChanged()
 
 }
 
+bool FormSimple::isEnsureVisibleCrane()
+{
+    return ui->checkCraneEnsureVisible->isChecked();
+}
+
 void FormSimple::on_radioSControlManual_toggled(bool checked)
 {
     if( checked )
@@ -170,4 +177,13 @@ void FormSimple::on_btnSimpleReadyOut_clicked()
 {
     if( !mLine->removePackage(0))
         gMainWindow->msgError("Ваната за зареждане е празна!");
+}
+
+void FormSimple::on_btnCraneGotoInitial_clicked()
+{
+    Crane* c = mLine->crane(gMainWindow->selectedCrane());
+    if( !c)
+        return;
+    c->pathGotoV(0);
+    c->pathGotoH(c->params().mAreaStart.center().x());
 }

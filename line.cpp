@@ -395,6 +395,7 @@ bool Line::cranePick(CraneIndex ci, int fromPool)
 	Crane* c = crane(ci);
 	if( !craneTaskCheck(c, fromPool) )
 		return false;
+    pool(fromPool)->showPickAnim();
 	c->taskPick(pool(fromPool), pool(fromPool)->operation() == Pool::Operation::Loading ? 0 : 5000);
 	return true;
 }
@@ -404,6 +405,7 @@ bool Line::craneDrop(CraneIndex ci, int atPool)
 	Crane* c = crane(ci);
 	if( !craneTaskCheck(c, atPool) )
 		return false;
+    pool(atPool)->showDropAnim();
 	c->taskDrop(pool(atPool));
 	return true;
 }
@@ -422,6 +424,7 @@ bool Line::craneDropret(CraneIndex ci, int atPool)
 	Crane* c = crane(ci);
 	if( !craneTaskCheck(c, atPool) )
 		return false;
+    pool(atPool)->showDropAnim();
 	c->taskDropret(pool(atPool));
 	return true;
 }

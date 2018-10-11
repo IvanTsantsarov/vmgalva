@@ -28,12 +28,14 @@ class FormSimple : public QWidget
     bool mModeCanceled = false;
     bool mIsPaused = false;
 
+
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);
 	~FormSimple();
 
     void showPause(bool is);
     bool isPaused(){ return mIsPaused; }
+    bool isEnsureVisibleCrane();
 
 private slots:
     void on_btnStop_clicked();
@@ -67,6 +69,9 @@ private slots:
     void on_btnSimpleReturn_clicked();
 
     void on_btnSimpleReadyOut_clicked();
+
+
+    void on_btnCraneGotoInitial_clicked();
 
 private:
 	Ui::FormSimple *ui;
