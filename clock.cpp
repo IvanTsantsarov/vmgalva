@@ -9,7 +9,7 @@
 #define TIME_UP_COL QColor(100, 50, 50, 200)
 #define TIME_REQ_COL QColor(50, 50, 50, 200)
 #define TIME_ADD_COL QColor(50, 100, 50, 200)
-#define CLOCK_FONT_SIZE 240
+#define CLOCK_FONT_SIZE 220
 
 QString Clock::sec2str(uint s, uint m, uint h, bool isPlus)
 {

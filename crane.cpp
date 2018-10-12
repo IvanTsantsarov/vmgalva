@@ -25,6 +25,8 @@
 #define VISUAL_BRUSH_STATUS QColor(191, 142, 36, 200)
 #define VISUAL_BRUSH_STATUS_BACK QColor(255, 255, 255, 200)
 
+#define CRANE_AREA_START_BLINK_INTERVAL 300
+
 Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene) :
 	ControlElement(scene, ControlElement::Type::Crane, index)
 {
@@ -91,6 +93,7 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 	mAreaStartText = mScene->addSimpleText(mName);
 	mAreaStartText->setPen(Qt::NoPen);
     mAreaStartText->setBrush(cName);
+    mAreaStartText->setFont(f);
     //mAreaStartText->setZValue(101);
 
     showArea(false);
@@ -208,8 +211,11 @@ void Crane::sendParams(EthernetPort* eth)
 
 
 
-void Crane::showAreaStart(bool is)
+void Crane::showAreaStart(bool is, bool isBlinking )
 {
+    if( !isBlinking && mAreaStartBlinkTime )
+        return;
+
 	if( is )
 	{
 		mAreaStart->show();
@@ -328,6 +334,22 @@ void Crane::updateVisuals()
 
 	mNameText->setRotation(90);
     mNameText->setPos(mCrane->pos() + QPointF(100, 200));
+
+
+
+    // update area blinkin
+    if( mAreaStartBlinkTime && gLog.msec() > mAreaStartBlinkTime)
+    {
+        mAreaStartBlink = !mAreaStartBlink;
+        mAreaStartBlinkTime = gLog.msec() + CRANE_AREA_START_BLINK_INTERVAL;
+        showAreaStart(mAreaStartBlink, true);
+        qDebug() << "blink";
+        if( gLog.msec() > mAreaStartBlinkDuration)
+        {
+            mAreaStartBlinkTime = 0;
+            showAreaStart(true);
+        }
+    }
 }
 
 
@@ -666,4 +688,19 @@ void Crane::showDirAnim(bool isHoriz, int dir)
 {
     DirAnim* anim = isHoriz ? mDirAnimH : mDirAnimV;
     anim->setDir(dir);
+}
+
+void Crane::blinkAreaStart(uint msec)
+{
+    showAreaStart(true);
+    mAreaStartBlink = true;
+
+    if( !msec)
+    {
+        mAreaStartBlinkTime = 0;
+        return;
+    }
+
+    mAreaStartBlinkTime = gLog.msec() + CRANE_AREA_START_BLINK_INTERVAL;
+    mAreaStartBlinkDuration = gLog.msec() + msec;
 }

@@ -112,32 +112,29 @@ void FormSimple::on_radioSControlManual_toggled(bool checked)
     }
 }
 
-void FormSimple::on_radioSControlSemi_toggled(bool checked)
+void FormSimple::checkAuto(bool checked)
 {
     if( checked  )
     {
         if( !mLine->isReadyForAuto() )
         {
             ui->radioSControlManual->setChecked(true);
-            gMainWindow->msgInfo("Моля, позиционирайте манипулаторите в съответните им стартови зони!");
+            gMainWindow->msgInfo("Моля, позиционирайте манипулаторите в съответните им стартови зони докато те изчезнат!");
+            mLine->crane(gMainWindow->selectedCrane())->blinkAreaStart(3000);
             return;
         }
         onModeChanged();
     }
 }
 
+void FormSimple::on_radioSControlSemi_toggled(bool checked)
+{
+    checkAuto(checked);
+}
+
 void FormSimple::on_radioSControlAuto_toggled(bool checked)
 {
-    if( checked )
-    {
-        if( !mLine->isReadyForAuto() )
-        {
-            ui->radioSControlManual->setChecked(true);
-            gMainWindow->msgInfo("Моля, позиционирайте манипулаторите в съответните им стартови зони!");
-            return;
-        }
-        onModeChanged();
-    }
+    checkAuto(checked);
 }
 
 void FormSimple::on_btnSimpleReadyIn_clicked()

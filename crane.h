@@ -138,6 +138,9 @@ private:
 
 	void taskNew(Task::Type t, Pool* p, uint msec1 = 0, uint msec2 = 0);
 
+    bool mAreaStartBlink = true;
+    uint mAreaStartBlinkTime = 0;
+    uint mAreaStartBlinkDuration = 0;
 	QGraphicsRectItem* mAreaStart = nullptr;
 	QGraphicsSimpleTextItem* mAreaStartText = nullptr;
 	QGraphicsSimpleTextItem* mNameText = nullptr;
@@ -159,7 +162,7 @@ public:
 	Params params(){ return mParams; }
 	Task currentTask(){ return mCurrentTask; }
 	void updateAreaStart();
-	void showAreaStart(bool is);
+    void showAreaStart(bool is, bool isBlinking = false);
 	bool checkAreaStart();
 
 	void setParams(const Crane::Params& p, EthernetPort* eth);
@@ -218,6 +221,7 @@ public:
 	bool isBusy();
 
     void showDirAnim(bool isHoriz, int dir);
+    void blinkAreaStart(uint msec = 0);
 };
 
 #endif // Crane_H

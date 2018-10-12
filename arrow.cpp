@@ -34,7 +34,7 @@ void Arrow::update(const QPointF& p1, float len, QString str)
 	mText->setText( str );
 	float strW = mText->rect().width();
 	float strH = mText->rect().height();
-	float chW = 5;
+    float chW = strH;
 
 	if( mIsH )
 	{

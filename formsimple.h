@@ -28,6 +28,7 @@ class FormSimple : public QWidget
     bool mModeCanceled = false;
     bool mIsPaused = false;
 
+    void checkAuto(bool checked);
 
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);
