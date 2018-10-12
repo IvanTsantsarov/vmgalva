@@ -166,7 +166,7 @@ void Label::setText(const QString& str)
 			row.append(s);
 			rowW += fm.width(row);
 
-			if( (i != ilast) && (rowW > mMaxWidth) )
+            if( (i != ilast) && (rowW > mMaxWidth) && s.length() > 3 )
 			{
 				all.append(row);
 				all.append('\n');

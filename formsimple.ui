@@ -572,7 +572,7 @@
      <item>
       <widget class="QGroupBox" name="groupBoxTools">
        <property name="title">
-        <string>Инстр.</string>
+        <string>Инструм.</string>
        </property>
        <property name="flat">
         <bool>true</bool>
@@ -588,6 +588,9 @@
          <layout class="QGridLayout" name="gridLayout_6">
           <item row="0" column="0">
            <widget class="QCheckBox" name="checkCraneEnsureVisible">
+            <property name="toolTip">
+             <string>Следене на селектирания манипулатор</string>
+            </property>
             <property name="text">
              <string/>
             </property>
@@ -620,8 +623,14 @@
               <height>50</height>
              </size>
             </property>
+            <property name="toolTip">
+             <string>Закарай избрания манипулатор в инициална позиция</string>
+            </property>
             <property name="text">
              <string/>
+            </property>
+            <property name="flat">
+             <bool>false</bool>
             </property>
            </widget>
           </item>

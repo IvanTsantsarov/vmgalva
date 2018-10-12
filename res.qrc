@@ -66,5 +66,7 @@
         <file>res/crane_hook_eye.png</file>
         <file>res/tools.png</file>
         <file>res/crane_in_area.png</file>
+        <file>res/ensure_visible_on.png</file>
+        <file>res/ensure_visible_off.png</file>
     </qresource>
 </RCC>

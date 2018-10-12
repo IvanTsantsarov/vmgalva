@@ -22,7 +22,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setWidgetImage(ui->widgetStop, "emergency.png");
 
     GuiTools::setPushIcons(ui->btnStop, "start.png", "stop.png", 144, 142);
-    GuiTools::setCheckIcons(ui->checkCraneEnsureVisible, "crane_hook_eye.png", "crane_hook.png", 50, 50);
+    GuiTools::setCheckIcons(ui->checkCraneEnsureVisible, "ensure_visible_on.png", "ensure_visible_off.png", 50, 50);
     GuiTools::setPushIcons(ui->btnCraneGotoInitial, "crane_in_area.png", "crane_in_area.png", 50, 50);
 
     for( int i = 0; i < 3; i ++)

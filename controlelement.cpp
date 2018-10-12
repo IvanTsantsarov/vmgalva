@@ -15,7 +15,7 @@
 #define COLOR_HOVER QColor(72, 92, 124, 30)
 
 
-#define SELECTION_WIDTH 5
+#define SELECTION_WIDTH 50
 
 ControlElement::Selection ControlElement::mSelectionMode = ControlElement::Selection::Single;
 QList<ControlElement*> ControlElement::mElements;

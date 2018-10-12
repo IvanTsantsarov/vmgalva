@@ -9,6 +9,7 @@
 #define TIME_UP_COL QColor(100, 50, 50, 200)
 #define TIME_REQ_COL QColor(50, 50, 50, 200)
 #define TIME_ADD_COL QColor(50, 100, 50, 200)
+#define CLOCK_FONT_SIZE 240
 
 QString Clock::sec2str(uint s, uint m, uint h, bool isPlus)
 {
@@ -36,7 +37,7 @@ Clock::Clock(QGraphicsScene* scene, const QPointF& pos, float len)
 	mLenght = len;
 
     QFont f = scene->font();
-    f.setPixelSize(180);
+    f.setPixelSize(CLOCK_FONT_SIZE);
 
 	mTime = scene->addSimpleText("");
 	mTime->setBrush(TIME_COL);

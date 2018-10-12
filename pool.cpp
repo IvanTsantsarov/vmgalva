@@ -12,13 +12,14 @@
 
 #include "svg.h"
 
+#define POOL_TEXT_SIZE 160
 
 QString Pool::mOperationNames[(int)Pool::Operation::Last] =
 {
 	"Празен",
 	"Зареждане",
-	"Обезмасл.",
-	"Ел. обезмасл.",
+    "Обезм.",
+    "Ел. обезм.",
 	"Вода",
 	"Байц",
 	"Жълто пас.",
@@ -87,7 +88,6 @@ Pool::Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene) :
 
     mPos.setY( pos.y() );
     setDistance( pos.x() );
-
 }
 
 Pool::~Pool()
@@ -134,7 +134,10 @@ void Pool::dropPackage(Package* package, uint secInitial)
 
 Package* Pool::pickPackage()
 {
-	Q_ASSERT(mPackage);
+    mAnimDropPick->setDir(0);
+
+    if( !mPackage)
+        return nullptr;
 	Package* p = mPackage;
 	mPackage->setRotation(0);
 	mPackage = nullptr;
@@ -172,12 +175,12 @@ QRectF Pool::rect()
 void Pool::setOperation(Pool::Operation op)
 {
 	mOperation = op;
-	QString note = QString("%1 %2").arg(index() + 1).arg(operationString(op));
+    QString note = QString("%1 %2").arg(index()).arg(operationString(op));
 	mText->setText(note);
 
-	QRectF r = mPool->rect();
+
 	QFont f = mText->font();
-	f.setPixelSize(r.height() / 6);
+    f.setPixelSize(POOL_TEXT_SIZE);
 	mText->setFont(f);
 }
 
@@ -234,6 +237,11 @@ void Pool::showPickAnim()
     mAnimDropPick->setDir(-1);
 }
 
+void Pool::hideAnim()
+{
+    mAnimDropPick->setDir(0);
+}
+
 
 void Pool::updateVisuals()
 {
@@ -246,9 +254,14 @@ void Pool::updateVisuals()
         mGear->setPos( QPointF(mPos.x(), mPos.y() - r.height() * 0.5f) );
         mGear->rotate(0);
     }
+
+    // udpate animation
+    // mAnimDropPick->setPos(center().x(), mPos.y() - r.height() - mAnimDropPick->height());
+    mAnimDropPick->setPos(center().x(), mPos.y() - r.height() - mAnimDropPick->height());
+
+
     r.moveTo(posPool);
     updateSelectionRect(r);
-
     // update text
     QFont f = mText->font();
     QFontMetrics fm(f);
@@ -257,7 +270,4 @@ void Pool::updateVisuals()
     float ypos = r.bottom() + 5;
     mText->setPos( mPool->pos().x() + xpos, mPool->pos().y() + ypos );
 
-    // udpate animation
-    // mAnimDropPick->setPos(center().x(), mPos.y() - r.height() - mAnimDropPick->height());
-    mAnimDropPick->setPos(pos().x() - r.width(), mPos.y());
 }

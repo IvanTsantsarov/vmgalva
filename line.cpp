@@ -59,6 +59,8 @@ bool Line::setMode(const Line::Mode m)
         mCranes[i]->showAreaStart(m == Mode::Manual);
 	}
 
+    for(uchar i = 0; i < mPools.count(); i ++)
+        pool(i)->hideAnim();
 
 	mMode = m;
     if( Mode::Manual == mMode )
@@ -138,12 +140,11 @@ bool Line::removePackage(uint poolIndex)
 {
 	Package* pack = nullptr;
 	Q_ASSERT( pool(poolIndex) );
-	pack = pool(poolIndex)->package();
+    pack = pool(poolIndex)->pickPackage();
 
 	if( !pack )
 		return false;
 
-	pool(poolIndex)->pickPackage();
 	mPackages.removeOne(pack);
 	delete pack;
 	return true;
@@ -326,11 +327,15 @@ bool Line::update(bool isConnectLocal)
 			if( (c->tasksAvailable() || c->currentTask().isValid()) && Task::Status::Error == c->taskNext())
 			{
 				Task t = c->currentTask();
+
+                if( t.pool() )
+                    t.pool()->hideAnim();
+
 				gLog.error(QString("%1 грешка '%2' при задача '%3' (Вана %4)")
 						   .arg(c->name())
 						   .arg(t.errorString())
 						   .arg(t.typeString())
-						   .arg(t.pool() ? t.pool()->index() : -1));
+                           .arg(t.pool() ? t.pool()->index() : -1), true);
 			}
 	}
 

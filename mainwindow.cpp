@@ -48,6 +48,7 @@ MainWindow* gMainWindow = nullptr;
 
 
 //1366x768
+#define SCENE_FONT_SIZE 200
 #define SCENE_SCALE_FIT_W 0.048
 #define SCENE_SCALE_FIT_H 0.125
 
@@ -77,7 +78,7 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->setupUi(this);
 	gMainWindow = this;
 
-    font.setPixelSize(120);
+    font.setPixelSize(SCENE_FONT_SIZE);
     ui->viewScene->setFont(font);
     mScene.setFont(font);
 
@@ -192,7 +193,7 @@ MainWindow::MainWindow(QWidget *parent) :
     font.setPixelSize(300);
 	mMessageLabel = new Label(&mScene, font);
 	mMessageLabel->enableShadow(true);
-	mMessageLabel->setMaxWidth(400);
+    mMessageLabel->setMaxWidth(10000);
 	mLabels.append(mMessageLabel);
 
 
@@ -249,7 +250,10 @@ MainWindow::MainWindow(QWidget *parent) :
 
 
     ui->checkBoxControlSim->setChecked(true);
+
+#ifdef Q_DEBUG
     mCheckConnectLocal->setChecked(true);
+#endif
 }
 
 void MainWindow::onConnected()
@@ -623,7 +627,7 @@ void MainWindow::onUpdateSerialSetup()
         }else
         {
             setStatus("Свързване с контролера...");
-#ifdef QT_DEBUG
+#ifdef Q_DEBUG
             // connect to local PLC, running on emulation
             mLine->eth()->connectToController(mCheckConnectLocal->isChecked());
 #else

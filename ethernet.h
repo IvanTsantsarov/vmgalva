@@ -16,7 +16,7 @@ class EthernetPort : public QObject, public PlcPc
 public:
 	EthernetPort();
 	void setup();
-    bool connectToController(bool isConnectLocal);
+    bool connectToController(bool isConnectLocal = false);
 
 	bool isOK(){ return mIsOK; }
 	virtual ~EthernetPort();

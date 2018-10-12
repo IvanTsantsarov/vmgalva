@@ -227,6 +227,8 @@ void Controller::setupEnd()
     }
 
     gLog.println( String(F("_________Setup end_______")) );
+
+    mEther->sendPause(mIsPaused);
 }
 
 
