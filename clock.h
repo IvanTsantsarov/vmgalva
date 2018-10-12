@@ -2,6 +2,7 @@
 #define CLOCK_H
 
 #include <QRectF>
+#include <QString>
 
 class QTime;
 class QGraphicsScene;
@@ -22,14 +23,17 @@ class Clock
 	QPointF mPos;
 	float mLenght;
 
-	static QString sec2str(uint seconds, bool isPlus = false);
+    static QString sec2str(uint s, uint m, uint h, bool isPlus = false);
 
-	void rebuildFromSec(uint sec = 0);
+    static void rebuildFromSec(uint& sec, uint& minutes, uint& hours);
 
 	uint mMsecStarted = 0;
 	uint mSecInitial = 0;
 	uint mSec = 0;
 	uint mMin = 0;
+    uint mHours = 0;
+
+    QString mRequiredStr;
 
 public:
 	Clock(QGraphicsScene* scene, const QPointF& pos, float len);
@@ -38,6 +42,9 @@ public:
 	uint elapsed(); // elapsed seconds
 	void stop();
 	void update();
+    void setPos(QPointF pt);
+    QPointF pos(){ return mPos; }
+    QString toString(bool isPlus = false);
 };
 
 #endif // CLOCK_H

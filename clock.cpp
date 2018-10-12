@@ -10,18 +10,24 @@
 #define TIME_REQ_COL QColor(50, 50, 50, 200)
 #define TIME_ADD_COL QColor(50, 100, 50, 200)
 
-QString Clock::sec2str(uint seconds, bool isPlus)
+QString Clock::sec2str(uint s, uint m, uint h, bool isPlus)
 {
-	uint minutes = seconds / 60;
-	seconds -= minutes * 60;
-	return QString("%1%2:%3").arg(isPlus ? "+" : "").arg(minutes, 1, 10, QChar('0') ).arg(seconds, 2, 10, QChar('0') );
+    return QString("%1%2:%3:%4")
+            .arg(isPlus ? "+" : "")
+            .arg(h, 1, 10, QChar('0') )
+            .arg(m, 2, 10, QChar('0') )
+            .arg(s, 2, 10, QChar('0') );
 }
 
-void Clock::rebuildFromSec(uint sec)
+void Clock::rebuildFromSec(uint& sec, uint& minutes, uint& hours)
 {
-	mSec = sec + mSecInitial;
-	mMin = mSec / 60;
-	mSec = mSec - mMin * 60;
+    hours = sec / 3600;
+
+    uint hs = hours * 3600;
+    minutes = (sec - hs) / 60;
+
+    uint ms = minutes * 60;
+    sec = sec - hs - ms;
 }
 
 Clock::Clock(QGraphicsScene* scene, const QPointF& pos, float len)
@@ -70,14 +76,18 @@ void Clock::start(uint secReq, uint secInitial)
 	mSecInitial = secInitial;
 	mSec = 0;
 	mMin = 0;
-	rebuildFromSec();
+    rebuildFromSec(mSec, mMin, mHours);
+
+    uint h = 0, m = 0, s = mSecReq;
+    Clock::rebuildFromSec(s, m, h);
+    mRequiredStr = sec2str(s, m, h);
 
 	update();
 }
 
 uint Clock::elapsed()
 {
-	return mMin * 60 + mSec;
+    return mHours*3600 + mMin*60 + mSec;
 }
 
 void Clock::stop()
@@ -97,21 +107,30 @@ void Clock::update()
 
 	QFontMetricsF fm(mTime->font());
 	float h = fm.height();
-	float chW = fm.width("0") * 0.5f;
 
-	uint sec = (gLog.msec() - mMsecStarted) / 1000;
-	rebuildFromSec(sec);
+    mSec = (gLog.msec() - mMsecStarted) / 1000;
+    rebuildFromSec(mSec, mMin, mHours);
 
-	mTime->setPos(QPointF(mPos.x() + chW, mPos.y() - h));
-	mTime->setText(sec2str(elapsed()));
-
+    QString str = toString();
+    uint w = fm.width(str);
+    mTime->setText(str);
+    mTime->setPos(QPointF(mPos.x() + mLenght - w, mPos.y() - h));
 
     if( mSecReq )
     {
-        QString str = sec2str(mSecReq);
-        float w = fm.width(str);
-
-        mTimeReq->setPos(QPointF(mPos.x() + mLenght - w - chW, mPos.y() - h));
+        w = fm.width(mRequiredStr);
+        mTimeReq->setPos(QPointF(mPos.x() + mLenght - w, mPos.y() - 2*h));
         mTimeReq->setText(str);
     }
+}
+
+void Clock::setPos(QPointF pt)
+{
+    mPos = pt;
+    update();
+}
+
+QString Clock::toString(bool isPlus)
+{
+    return sec2str(mSec, mMin, mHours, isPlus);
 }

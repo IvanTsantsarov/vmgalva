@@ -237,7 +237,6 @@ void Pool::showPickAnim()
 
 void Pool::updateVisuals()
 {
-
     QRectF r = mPool->rect();
     QPointF posPool = QPointF(mPos.x() - r.width() * 0.5f,  mPos.y() - r.height());
     mPool->setPos( posPool );
