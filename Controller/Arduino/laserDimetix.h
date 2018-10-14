@@ -12,11 +12,13 @@
 
 
 #define LaserDimetix_ID_Timeout 1000
+#define LaserDimetix_Running_Timeout 2000
 
 class LaserDimetix : public Laser
 {
 	void sendCmd(const String& str, const String& param = String());
     unsigned long mIdTimeout = 0;
+    unsigned long mRunningTimeout = 0;
 
 public:
     LaserDimetix();

@@ -161,6 +161,10 @@ bool Crane::Dim::moveDst(float p, bool isSimulation)
 
     mIsDestination = true;
 
+    // start laser
+    if( mLaser && mDir )
+        mLaser->start();
+
     // try to find closest t-switch
     if( mSwitches && nullptr == mLaser)
     {
@@ -185,6 +189,14 @@ bool Crane::Dim::moveDir(int dir)
 {
     mDir = dir;
     mIsDestination = false;
+
+    if( !mDir)
+        stop();
+
+    // start laser
+    if( mLaser && mDir )
+        mLaser->start();
+
     return true;
 }
 
@@ -195,11 +207,8 @@ void Crane::Dim::slowdown()
 
 bool Crane::Dim::stop()
 {
-    if( !isMoving() )
-        return false;
-
     if( mLaser )
-        mLaser->stop();
+        mLaser->stopLater();
 
     mDir = 0;
     mSwitchIndex = -1;
@@ -215,34 +224,21 @@ bool Crane::Dim::updateLaser()
     if( !mLaser )
         return true;
 
+    // update laser
+    mLaser->update();
+
     // initialize position if setup
     if( !mPositionKnown )
     {
         if( mLaser->isSetup() )
             measure();
-        else
-        if( mLaser->isRuning() )
-            mPositionKnown = true;
     }
 
-    // if no simulation
-    // check laser
-    if( 0 != mDir )
+    if( mLaser->isRuning() )
     {
-        if( !mLaser->isRuning() )
-        {
-            mLaser->start();
-            return false;
-        }
-
-        // measure with laser if not a simulation
-        mLaser->update();
+        mPositionKnown = true;
         mP = mLaser->distance();
-    }else
-        // if no direction of movement, but still laser running
-        // stop it later
-        if( mLaser->isRuning() )
-            mLaser->stopLater();
+    }
 
     return true;
 }
@@ -503,7 +499,7 @@ void Crane::Dim::pause(bool is)
 
         // but do NOT STOP the laser
         if( mLaser )
-            mLaser->stop();
+            mLaser->stopLater();
     }
 }
 

@@ -1,5 +1,6 @@
 #include "includes.h"
 #include "laser.h"
+#include "logger.h"
 
 Laser::Laser(Device::Type type, int deviceID, uint8_t index, int bufferSize, uint8_t *header, int headerLen) :
     Device(type, deviceID),
@@ -17,18 +18,39 @@ Laser::Laser(Device::Type type, int deviceID, uint8_t index, uint8_t* footer, ui
 
 Laser::~Laser()
 {
-    stop();
+
 }
 
 bool Laser::update()
 {
-    if( !mStopTimeout)
+    if( mIsRunning )
+    {
+        if( mIsStopping && millis() > mCmdTimeout )
+        {
+            stop();
+            mCmdTimeout = millis() + LASER_CMD_TIMEOUT;
+            gLog.println("Laser stop timeout");// trash
+
+        }else
+            mIsStopping = false;
+    }else
+    {
+        if( mIsStarting && millis() > mCmdTimeout )
+        {
+            start();
+            mCmdTimeout = millis() + LASER_CMD_TIMEOUT;
+            gLog.println("Laser start timeout");// trash
+        }else
+            mIsStarting = false;
+    }
+
+    if( !mStopingLaterTimeout)
         return false;
 
-    if( millis() > mStopTimeout )
+    if( millis() > mStopingLaterTimeout )
     {
         stop();
-        mStopTimeout = 0;
+        mStopingLaterTimeout = 0;
         return true;
     }
 
@@ -37,12 +59,38 @@ bool Laser::update()
 
 void Laser::start()
 {
-    mStopTimeout = 0;
+    if( mIsStarting )
+        return;
+
+    mStopingLaterTimeout = 0;
+    mIsStopping = false;
+    mIsStarting = true;
+    mCmdTimeout = millis() + LASER_CMD_TIMEOUT;
+
+    gLog.println("Laser start");// trash
 }
 
-void Laser::stopLater(uint32_t msec)
+void Laser::stop()
 {
-    mStopTimeout = millis() + msec;
+    if( mIsStopping )
+        return;
+
+    mStopingLaterTimeout = 0;
+    mIsStopping = true;
+    mIsStarting = false;
+
+    mCmdTimeout = millis() + LASER_CMD_TIMEOUT;
+    gLog.println("Laser stop");// trash
+}
+
+void Laser::stopLater(unsigned long msec)
+{
+    if( mStopingLaterTimeout )
+        return;
+
+    mStopingLaterTimeout = millis() + msec;
+    gLog.println("Laser stopLater");// trash
+
 }
 
 

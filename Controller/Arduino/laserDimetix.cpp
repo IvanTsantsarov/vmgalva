@@ -42,18 +42,19 @@ bool LaserDimetix::update()
     mError = Err::Ok;
     mSubError = 0;
 
-    // here for stopLater() update
-    Laser::update();
-
     // if no ID
     if( (id() < 0) && (millis() > mIdTimeout) )
     {
         print( String("dg") + LaserDimetix_FOOTER );
         mIdTimeout = LaserDimetix_ID_Timeout + millis();
+        gLog.println(F("Waiting for Dimetix lazer..."));
     }
 
 	if( !SerialPort::update())
 		return false;
+
+    // here for stopLater() update
+    Laser::update();
 
 	if( bufferLen() < 3 )
 	{
@@ -67,6 +68,11 @@ bool LaserDimetix::update()
 		 return false;
 	}
 
+    if( '?' == (char)toByte(2) )
+    {
+        mIsRunning = false;
+        return true;
+    }
 
     // test for Device Get (dg) command received from laser
     if( id() < 0 && bufferLen() >= 4 )
@@ -108,8 +114,12 @@ bool LaserDimetix::update()
 
         mDistance = (float)parseNumber(4, 8) * 0.1f; // because laser returns in 1/10 mm
 		mIsRunning = true;
+        mRunningTimeout = millis() + LaserDimetix_Running_Timeout;
 		return true;
 	}
+
+    if( mRunningTimeout && millis() > mRunningTimeout )
+        mIsRunning = false;
 
 	// parse error
     if( '@' == cmd )
@@ -157,6 +167,7 @@ bool LaserDimetix::measure()
         }
     }
 
+    mIsRunning = false;
     return true;
 }
 
@@ -168,8 +179,14 @@ void LaserDimetix::start()
         return;
     }
 
+    if( isStopping() )
+        return;
+
     Laser::start();
 	sendCmd("h");
+
+    gLog.println("Dimetix start");// trash
+
 }
 
 void LaserDimetix::stop()
@@ -179,9 +196,9 @@ void LaserDimetix::stop()
         mError = Err::DeviceNoID;
         return;
     }
-
+    Laser::stop();
 	sendCmd("c");
-	mIsRunning = false;
+    gLog.println("Dimetix stop");// trash
 }
 
 String LaserDimetix::errorStringSub()

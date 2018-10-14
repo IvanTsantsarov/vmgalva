@@ -249,10 +249,10 @@ MainWindow::MainWindow(QWidget *parent) :
     mIsLoaded = true;
 
 
-    ui->checkBoxControlSim->setChecked(true);
+    ui->checkBoxControlSim->setChecked(false);
 
 #ifdef Q_DEBUG
-    mCheckConnectLocal->setChecked(true);
+    mCheckConnectLocal->setChecked(false);
 #endif
 }
 

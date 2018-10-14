@@ -6,10 +6,16 @@
 #include "device.h"
 
 #define LASER_STOP_LATER_TIMEOUT 5000
+#define LASER_CMD_TIMEOUT 1000
 
 class Laser : public Device, public SerialPort
 {
-    uint32_t mStopTimeout = 0;
+    unsigned long mStopingLaterTimeout = 0;
+    unsigned long mCmdTimeout = 0;
+
+    bool mIsStopping = false;
+    bool mIsStarting = false;
+
 
 protected:
     FLOAT mDistance = 0; // mm
@@ -31,10 +37,14 @@ public:
     virtual bool update(); //  must be called first in child class
     virtual bool measure() = 0; // measure one time
     virtual void start(); // start meaasuring - must be called first in child class
-    virtual void stop() {} // stop measuring
-    void stopLater(uint32_t msec = LASER_STOP_LATER_TIMEOUT); // stop measuring
+    virtual void stop();; // stop measuring
+    void stopLater(unsigned long msec = LASER_STOP_LATER_TIMEOUT); // stop measuring
     bool isRuning(){ return mIsRunning; } // is measuring started
     bool isSetup(){ return mIsSetup; }
+    bool isStarting(){ return mIsStarting; }
+    bool isStopping(){ return mIsStopping; }
+    bool isStoppingLater(){ return mStopingLaterTimeout > 0; }
+
 
 	Err error(){ return mError; }
 	bool isOk(){ return Err::Ok == mError; }

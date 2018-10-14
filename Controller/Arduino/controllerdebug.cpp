@@ -37,6 +37,8 @@ void Controller::processUSB()
     int relay = -1;
     int sw = -1;
 
+    Crane* crane = mCrane[0];
+
     if( cmd.equals(F("help")) )
     {
         gLog.println(F("=== COMMANDS ==="));
@@ -58,25 +60,32 @@ void Controller::processUSB()
     }else
     if( cmd.equals(F("laser")) )
     {
-        if( mCrane[0]->H().laser() )
-        {
+        if( crane->H().laser() )
+        {            
+            if( !arg.length() )
+            {
+                gLog.println( crane->H().laser()->getName());
+                gLog.println( String(F("Laser is ")) +
+                              (crane->H().laser()->isRuning() ?
+                               String(F("ON")) : String(F("OFF")) ) );
+            }else
             if( arg.equals("on"))
             {
                 gLog.println(F("Starting laser..."));
-                mCrane[0]->H().laser()->start();
+                crane->H().laser()->start();
             }else
             if( arg.equals("off"))
             {
                 gLog.println(F("Stoping laser..."));
-                mCrane[0]->H().laser()->stop();
+                crane->H().laser()->stop();
             }else
             if( arg.equals("get"))
             {
                 gLog.println(F("Laser measuring..."));
-                if( !mCrane[0]->H().laser()->measure() )
+                if( !crane->H().laser()->measure() )
                 {
-                    gLog.error( String(F("Laser measurment failed!")) + String(errString(mCrane[0]->H().laser()->error(), false)) );
-                    gLog.error( String((int)mCrane[0]->H().laser()->error(), DEC) );
+                    gLog.error( String(F("Laser measurment failed!")) + String(errString(crane->H().laser()->error(), false)) );
+                    gLog.error( String((int)crane->H().laser()->error(), DEC) );
                 }
             }else
                 gLog.error(String(F("Invalid argument:")) + arg);
