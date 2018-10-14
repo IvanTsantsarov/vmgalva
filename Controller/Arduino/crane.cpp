@@ -165,6 +165,9 @@ bool Crane::Dim::moveDst(float p, bool isSimulation)
     if( mLaser && mDir )
         mLaser->start();
 
+    // start fast
+    slowdown(false);
+
     // try to find closest t-switch
     if( mSwitches && nullptr == mLaser)
     {
@@ -192,6 +195,8 @@ bool Crane::Dim::moveDir(int dir)
 
     if( !mDir)
         stop();
+    else
+        slowdown(false); // start fast
 
     // start laser
     if( mLaser && mDir )
@@ -200,9 +205,20 @@ bool Crane::Dim::moveDir(int dir)
     return true;
 }
 
-void Crane::Dim::slowdown()
+void Crane::Dim::slowdown(bool is)
+{    
+    mDriverDirSlow->off(is);
+
+    if( is )
+        gLog.println("slowdown");// trash
+  else
+        gLog.println("fast");// trash
+
+}
+
+bool Crane::Dim::isSlowdown()
 {
-    mDriverDirSlow->on();
+    return mDriverDirSlow->isOff();
 }
 
 bool Crane::Dim::stop()
@@ -214,7 +230,6 @@ bool Crane::Dim::stop()
     mSwitchIndex = -1;
 
     updateDriver();
-    mDriverDirSlow->off();
     return true;
 }
 
@@ -278,7 +293,7 @@ bool Crane::Dim::updateDestination()
             stop();
             return true;
         }else
-        if( mP >= mDPSlow )
+        if( mP >= mDPSlow && !isSlowdown() )
             slowdown();
     }
     else
@@ -289,7 +304,7 @@ bool Crane::Dim::updateDestination()
             stop();
             return true;
         }else
-        if( mP >= mDPSlow )
+        if( mP <= mDPSlow && !isSlowdown() )
             slowdown();
     }
 
@@ -494,10 +509,6 @@ void Crane::Dim::pause(bool is)
         if( mDriverDirPlus )
             mDriverDirPlus->off();
 
-        if( mDriverDirSlow )
-            mDriverDirSlow->off();
-
-        // but do NOT STOP the laser
         if( mLaser )
             mLaser->stopLater();
     }

@@ -78,7 +78,9 @@ private:
         bool moveDst(float p, bool isSimulation);
         bool moveDir(int dir);
 
-        void slowdown();
+        void slowdown(bool is = true);
+        bool isSlowdown();
+
 
 		bool stop();
         void pause(bool is);
