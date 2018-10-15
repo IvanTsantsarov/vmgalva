@@ -301,7 +301,7 @@ void Crane::updateVisuals()
 	if( mVisualArrowH )
     {
 
-        QString posStr = mShowInMM ? QString((int)pos().x()) : formatDistance( pos().x() );
+        QString posStr = mShowInMM ? QString("%1").arg((int)pos().x()) : formatDistance( pos().x() );
 
         if( (uchar)CraneIndex::Front == index() )
             mVisualArrowH->update( QPoint(0, 100), pos().x() - rect().width() * 0.6f, posStr );
@@ -311,7 +311,7 @@ void Crane::updateVisuals()
 
 	if( mVisualArrowV )
 	{
-        QString posStr = mShowInMM ? QString((int)pos().y()) : formatDistance( pos().y() );
+        QString posStr = mShowInMM ? QString("%1").arg((int)pos().y()) : formatDistance( pos().y() );
         mVisualArrowV->update( QPointF(pos().x(), 200), pos().y() + rect().height() - 680, posStr );
 	}
 

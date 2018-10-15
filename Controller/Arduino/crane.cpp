@@ -218,6 +218,9 @@ void Crane::Dim::slowdown(bool is)
 
 bool Crane::Dim::isSlowdown()
 {
+    if( !mDriverDirSlow )
+        return false;
+
     return mDriverDirSlow->isOff();
 }
 
@@ -261,7 +264,7 @@ bool Crane::Dim::updateLaser()
 // returns true if the crane has arrived
 bool Crane::Dim::updateSwitches()
 {
-    if( (!mSwitchesCount) || (!mSwitches) )
+    if( (0 > mSwitchIndex) || !mSwitchesCount || !mSwitches || !swFirst() || !swLast() || !!sw(mSwitchIndex) )
         return false;
 
     // protect from exiting line
@@ -343,6 +346,9 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed)
 void Crane::Dim::simulate(float speed)
 {
     speed *= 0.01f;
+
+    if( isSlowdown() )
+        speed *= 0.5;
 
     if( !mDir )
         return;
