@@ -301,7 +301,7 @@ void Crane::updateVisuals()
 	if( mVisualArrowH )
     {
 
-        QString posStr = formatDistance( pos().x() );
+        QString posStr = mShowInMM ? QString((int)pos().x()) : formatDistance( pos().x() );
 
         if( (uchar)CraneIndex::Front == index() )
             mVisualArrowH->update( QPoint(0, 100), pos().x() - rect().width() * 0.6f, posStr );
@@ -311,7 +311,8 @@ void Crane::updateVisuals()
 
 	if( mVisualArrowV )
 	{
-        mVisualArrowV->update( QPointF(pos().x(), 200), pos().y() + rect().height() - 680, formatDistance(pos().y()) );
+        QString posStr = mShowInMM ? QString((int)pos().y()) : formatDistance( pos().y() );
+        mVisualArrowV->update( QPointF(pos().x(), 200), pos().y() + rect().height() - 680, posStr );
 	}
 
     if( mDirAnimH )
@@ -703,4 +704,9 @@ void Crane::blinkAreaStart(uint msec)
 
     mAreaStartBlinkTime = gLog.msec() + CRANE_AREA_START_BLINK_INTERVAL;
     mAreaStartBlinkDuration = gLog.msec() + msec;
+}
+
+void Crane::showInMM(bool is)
+{
+    mShowInMM = is;
 }

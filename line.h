@@ -127,6 +127,8 @@ public:
 	void craneCancelAllTasks(CraneIndex ci);
 
 	bool cranePool(CraneIndex ci, uint pi);
+
+    void showInMM(bool is = true);
 };
 
 #endif // PRODUCTIONLINE_H

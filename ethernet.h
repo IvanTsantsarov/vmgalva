@@ -13,6 +13,7 @@ class EthernetPort : public QObject, public PlcPc
 	QTcpSocket* mSocket = nullptr;
 
 	bool mIsQuit = false;
+    unsigned long mSilenceTime = 0;
 public:
 	EthernetPort();
 	void setup();

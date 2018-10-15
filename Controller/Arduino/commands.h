@@ -39,6 +39,7 @@ enum struct Cmd
     Error, // returns error, argument is error value from "enum Error"
     Restart, // restart/reset controller
     Pause, // pause line - argument is boolean
+    Alive, // just to show it's alive
 
     /// Requesting
     Version, // returns current version of the controller software

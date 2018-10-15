@@ -2,6 +2,7 @@
 #include <QHostAddress>
 
 #include "ethernet.h"
+#include "logger.h"
 #include "Controller/Arduino/defines.h"
  #include "os.h"
 
@@ -130,7 +131,20 @@ void EthernetPort::close()
 int EthernetPort::available()
 {
 	Q_ASSERT(mSocket);
-	return mSocket->bytesAvailable();
+
+    int bytesCount = mSocket->bytesAvailable();
+    if( bytesCount )
+        mSilenceTime = gLog.msec() + ETHERNET_SILENCE_TIMEOUT;
+    else
+    {
+        if( gLog.msec() > mSilenceTime && isOK() )
+        {
+            close();
+            gLog.error("Връзката с контролера е прекъсната!");
+        }
+    }
+
+    return bytesCount;
 }
 
 char EthernetPort::recieveChar()

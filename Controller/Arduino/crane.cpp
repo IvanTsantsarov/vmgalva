@@ -261,7 +261,7 @@ bool Crane::Dim::updateLaser()
 // returns true if the crane has arrived
 bool Crane::Dim::updateSwitches()
 {
-    if( (!mSwitchesCount) || (nullptr == mSwitches) )
+    if( (!mSwitchesCount) || (!mSwitches) )
         return false;
 
     // protect from exiting line

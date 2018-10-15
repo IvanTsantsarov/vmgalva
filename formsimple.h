@@ -24,6 +24,7 @@ class FormSimple : public QWidget
 
     void onModeChanged();
 
+
     QWidget* mTabs[3];
     bool mModeCanceled = false;
     bool mIsPaused = false;
@@ -37,6 +38,7 @@ public:
     void showPause(bool is);
     bool isPaused(){ return mIsPaused; }
     bool isEnsureVisibleCrane();
+    bool isMM();
 
 private slots:
     void on_btnStop_clicked();
@@ -73,6 +75,8 @@ private slots:
 
 
     void on_btnCraneGotoInitial_clicked();
+
+    void on_checkCraneM_toggled(bool checked);
 
 private:
 	Ui::FormSimple *ui;

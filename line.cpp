@@ -465,5 +465,11 @@ bool Line::cranePool(CraneIndex ci, uint pi)
 	Pool* p = pool(pi);
 
 	c->taskGoto(p, Pool::Operation::Loading == p->operation() ? 0 : 5000);
-	return false;
+    return false;
+}
+
+void Line::showInMM(bool is)
+{
+    for( uchar i = 0; i < CRANES_COUNT; i ++ )
+        mCranes[i]->showInMM(is);
 }

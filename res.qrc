@@ -68,5 +68,7 @@
         <file>res/crane_in_area.png</file>
         <file>res/ensure_visible_on.png</file>
         <file>res/ensure_visible_off.png</file>
+        <file>res/mm.png</file>
+        <file>res/m.png</file>
     </qresource>
 </RCC>

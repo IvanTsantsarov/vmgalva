@@ -11,6 +11,7 @@ class Controller
 {
 	bool mIsHello = false;
     unsigned long mTimeSendInfo = 0;
+    unsigned long mTimeEtherSilence = 0;
 
 	Crane* mCrane[CRANES_COUNT];
 

@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1136</width>
+    <width>1165</width>
     <height>321</height>
    </rect>
   </property>
@@ -596,7 +596,7 @@
             </property>
            </widget>
           </item>
-          <item row="2" column="0">
+          <item row="3" column="0">
            <spacer name="verticalSpacer">
             <property name="orientation">
              <enum>Qt::Vertical</enum>
@@ -609,7 +609,7 @@
             </property>
            </spacer>
           </item>
-          <item row="1" column="0">
+          <item row="2" column="0">
            <widget class="QPushButton" name="btnCraneGotoInitial">
             <property name="minimumSize">
              <size>
@@ -631,6 +631,16 @@
             </property>
             <property name="flat">
              <bool>false</bool>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QCheckBox" name="checkCraneM">
+            <property name="toolTip">
+             <string>Следене на селектирания манипулатор</string>
+            </property>
+            <property name="text">
+             <string/>
             </property>
            </widget>
           </item>

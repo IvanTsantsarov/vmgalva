@@ -23,6 +23,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
 
     GuiTools::setPushIcons(ui->btnStop, "start.png", "stop.png", 144, 142);
     GuiTools::setCheckIcons(ui->checkCraneEnsureVisible, "ensure_visible_on.png", "ensure_visible_off.png", 50, 50);
+    GuiTools::setCheckIcons(ui->checkCraneM, "mm.png", "m.png", 50, 50);
     GuiTools::setPushIcons(ui->btnCraneGotoInitial, "crane_in_area.png", "crane_in_area.png", 50, 50);
 
     for( int i = 0; i < 3; i ++)
@@ -183,4 +184,9 @@ void FormSimple::on_btnCraneGotoInitial_clicked()
         return;
     c->pathGotoV(0);
     c->pathGotoH(c->params().mAreaStart.center().x());
+}
+
+void FormSimple::on_checkCraneM_toggled(bool checked)
+{
+    mLine->showInMM(checked);
 }

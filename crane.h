@@ -118,7 +118,7 @@ private:
 
 	Svg *mCrane = nullptr, *mCraneHook = nullptr;
 
-	void updateVisuals();
+    void updateVisuals();
 	bool nextNode(EthernetPort* eth);
 	bool mIsPathFinished = true;
 
@@ -155,6 +155,8 @@ private:
     QString formatDistance(float dist);
 
     void decidePickDrop(bool isStartingNode);
+
+    bool mShowInMM = false;
 public:
 
 	Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene);
@@ -222,6 +224,8 @@ public:
 
     void showDirAnim(bool isHoriz, int dir);
     void blinkAreaStart(uint msec = 0);
+
+    void showInMM(bool is = true);
 };
 
 #endif // Crane_H

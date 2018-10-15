@@ -180,6 +180,11 @@ void Controller::update()
 		mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
 	}
 
+    if( millis() > mTimeEtherSilence )
+    {
+        mEther->sendCmd(Cmd::Alive);
+        mTimeEtherSilence = millis() + ETHERNET_SILENCE_TIMEOUT;
+    }
 }
 
 void Controller::simEnable(bool is)

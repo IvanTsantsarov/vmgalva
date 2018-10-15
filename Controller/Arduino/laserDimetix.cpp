@@ -25,7 +25,7 @@ bool LaserDimetix::setup()
 #ifdef __linux__
     p->mName = "ttyUSB0";
 #else
-    p.mName = "COM7";
+    p->mName = "COM7";
 #endif
 #else
     unsigned int p = SERIAL_7E1;
