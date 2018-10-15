@@ -191,6 +191,12 @@ void Controller::simEnable(bool is)
 {
     mIsSim = is;
     gLog.println( String(F("Simulation ")) + (mIsSim ? String(F("Enabled")) : String(F("Disabled"))) );
+
+    if( !is)
+        return;
+
+    for( int i = 0 ; i < CRANES_COUNT; i ++)
+        mCrane[i]->startSimulation();
 }
 
 int Controller::memFree()
@@ -241,8 +247,9 @@ void Controller::simStart()
 {
 	// send all pools started
 	for( unsigned int i = 0; i < 26; i++)
-		mEther->sendInt(Cmd::Pool, (int)PoolStatus::Start, i);
+        mEther->sendInt(Cmd::Pool, (int)PoolStatus::Start, i);
 }
+
 
 void Controller::restart()
 {

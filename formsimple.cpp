@@ -182,6 +182,16 @@ void FormSimple::on_btnCraneGotoInitial_clicked()
     Crane* c = mLine->crane(gMainWindow->selectedCrane());
     if( !c)
         return;
+
+    if( c->checkAreaStart() )
+    {
+        gMainWindow->msgInfo("Mанипулатора e в инициална позиция.");
+        return;
+    }
+
+    if( !gMainWindow->msgQuestion("Сигурни ли сте, че искате манипулатора да отиде в инициална позиция сам?"))
+        return;
+
     c->pathGotoV(0);
     c->pathGotoH(c->params().mAreaStart.center().x());
 }

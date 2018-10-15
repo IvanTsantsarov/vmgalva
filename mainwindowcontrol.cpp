@@ -107,14 +107,12 @@ bool MainWindow::isReadyForAutoAndSemi(bool checkMode)
 			return false;
 	}
 
-	for( uchar i = 0; i < CRANES_COUNT; i ++)
-	{
-		if( !mLine->isReadyForAuto() )
-        {
-            msgWarning( QString("Моля първо позиционирайте %1 кран в стартовата позиция!").arg((uchar)CraneIndex::Front == i ? "предният" : "задният" ) );
-            return false;
-        }
+    if( !mLine->isReadyForAuto() )
+    {
+        msgWarning( QString("Моля първо позиционирайте %1 кран в стартовата позиция!").arg((uchar)CraneIndex::Front == i ? "предният" : "задният" ) );
+        return false;
     }
+
 	return true;
 }
 

@@ -28,6 +28,7 @@ class Controller
 	bool mIsConnected = false;
     bool mIsPaused = false;
 
+
 public:
 	Controller();
 	void setup();

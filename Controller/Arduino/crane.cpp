@@ -355,19 +355,37 @@ void Crane::Dim::simulate(float speed)
 
     if( mDir > 0)
     {
-        if( mP < mMax )
-            mP += mV * speed;
+        if( mPSim < mMax )
+            mPSim += mV * speed;
 
-        if( mP > mMax )
-            mP = mMax;
+        if( mPSim > mMax )
+            mPSim = mMax;
     }else
     {
-        if( mP > mMin )
-            mP -= mV * speed;
+        if( mPSim > mMin )
+            mPSim -= mV * speed;
 
-        if( mP < mMin )
-            mP = mMin;
+        if( mPSim < mMin )
+            mPSim = mMin;
     }
+
+    if( mLaser )
+        mP = mPSim;
+    else
+    if( mSwitches )
+    {
+        for( int i = 0; i < mSwitchesCount; i ++)
+        {
+            float dist = mSwitches[i]->value() - mPSim;
+            if( dist < 0.0f ) dist = -dist;
+            if( dist < 1 )
+            {
+                mP = mPSim;
+                break;
+            }
+        }
+    }
+
 }
 
 void Crane::Dim::setDistSlow(float d)
@@ -566,5 +584,11 @@ void Crane::update(bool isSimulation, float simSpeed)
 float Crane::measureH()
 {
     return mH.measure();
+}
+
+void Crane::startSimulation()
+{
+    mH.startSimulation();
+    mV.startSimulation();
 }
 

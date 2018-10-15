@@ -19,7 +19,7 @@ class Crane
 private:
 	class Dim
 	{
-        float mP = 0.0f, mDP = 0.0f, mDPSlow = 0.0f;
+        float mP = 0.0f, mPSim = 0.0f, mDP = 0.0f, mDPSlow = 0.0f;
         float mMin = 0.0f, mMax = 0.0f;
         float mDistSlow = 0.0f, mDistStop = 0.0f;
 
@@ -115,6 +115,7 @@ private:
 
         String printParams(int spaces = 0);
 
+        void startSimulation(){ mPSim = mP; }
     };
 
     uint8_t mIndex;
@@ -155,6 +156,8 @@ public:
     void update(bool isSimulation, float simSpeed = 0.0f);
 
     float measureH();
+
+    void startSimulation();
 
 };
 
