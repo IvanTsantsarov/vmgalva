@@ -4,6 +4,7 @@
 #include "crane.h"
 #include "ethernet.h"
 #include "mainwindow.h"
+#include "dialogsimplerecipe.h"
 
 #include "ui_formsimple.h"
 
@@ -25,6 +26,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setCheckIcons(ui->checkCraneEnsureVisible, "ensure_visible_on.png", "ensure_visible_off.png", 50, 50);
     GuiTools::setCheckIcons(ui->checkCraneM, "mm.png", "m.png", 50, 50);
     GuiTools::setPushIcons(ui->btnCraneGotoInitial, "crane_in_area.png", "crane_in_area.png", 50, 50);
+    GuiTools::setPushIcons(ui->btnRecipe, "sequence.png", "sequence.png", 50, 50);
 
     for( int i = 0; i < 3; i ++)
         ui->tabWidget->removeTab(0);
@@ -199,4 +201,10 @@ void FormSimple::on_btnCraneGotoInitial_clicked()
 void FormSimple::on_checkCraneM_toggled(bool checked)
 {
     mLine->showInMM(checked);
+}
+
+void FormSimple::on_btnRecipe_clicked()
+{
+    DialogSimpleRecipe dlg(gMainWindow);
+    dlg.exec();
 }

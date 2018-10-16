@@ -78,6 +78,8 @@ private slots:
 
     void on_checkCraneM_toggled(bool checked);
 
+    void on_btnRecipe_clicked();
+
 private:
 	Ui::FormSimple *ui;
 };

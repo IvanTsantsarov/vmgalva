@@ -108,10 +108,7 @@ bool MainWindow::isReadyForAutoAndSemi(bool checkMode)
 	}
 
     if( !mLine->isReadyForAuto() )
-    {
-        msgWarning( QString("Моля първо позиционирайте %1 кран в стартовата позиция!").arg((uchar)CraneIndex::Front == i ? "предният" : "задният" ) );
         return false;
-    }
 
 	return true;
 }

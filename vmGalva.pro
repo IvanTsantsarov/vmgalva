@@ -71,7 +71,8 @@ SOURCES += \
     Controller/Arduino/device.cpp \
     diranim.cpp \
     guitools.cpp \
-    formmeasure.cpp
+    formmeasure.cpp \
+    dialogsimplerecipe.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -102,7 +103,8 @@ HEADERS += \
     Controller/Arduino/device.h \
     diranim.h \
     guitools.h \
-    formmeasure.h
+    formmeasure.h \
+    dialogsimplerecipe.h
 
 FORMS += \
         mainwindow.ui \
@@ -111,7 +113,8 @@ FORMS += \
     dialogrootpass.ui \
     dialogmanifacture.ui \
     formsimple.ui \
-    formmeasure.ui
+    formmeasure.ui \
+    dialogsimplerecipe.ui
 
 RESOURCES += \
     res.qrc

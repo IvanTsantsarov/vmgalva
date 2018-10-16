@@ -70,5 +70,10 @@
         <file>res/ensure_visible_off.png</file>
         <file>res/mm.png</file>
         <file>res/m.png</file>
+        <file>res/minus.png</file>
+        <file>res/plus.png</file>
+        <file>res/cancel.png</file>
+        <file>res/ok.png</file>
+        <file>res/sequence.png</file>
     </qresource>
 </RCC>

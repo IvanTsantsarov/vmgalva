@@ -29,33 +29,47 @@ QString Pool::mOperationNames[(int)Pool::Operation::Last] =
 
 QString Pool::operationName()
 {
-	return mOperationNames[(int)mOperation];
+    return opName(mOperation);
+}
+
+QString Pool::opName(Pool::Operation op)
+{
+    return mOperationNames[(int)op];
+}
+
+QString Pool::svgName(Pool::Operation op, bool* isGear)
+{
+    if(isGear) *isGear = true;
+
+    QString opSvg;
+    // decide witch svg file to open from the resource file for specified operation
+    switch(op)
+    {
+        case Operation::None: opSvg = "pool_none"; if(isGear) *isGear = false; break;
+        case Operation::Loading: opSvg = "pool_loading";  if(isGear) *isGear = false; break;
+        case Operation::Degreasing: opSvg = "pool_degreasing"; break;
+        case Operation::DegreasingElectro: opSvg = "pool_degreasing_electro"; break;
+        case Operation::Water: opSvg = "pool_water"; break;
+        case Operation::Pickling: opSvg = "pool_pickling"; break;
+        case Operation::YellowPass: opSvg = "pool_yellow"; break;
+        case Operation::BluePass: opSvg = "pool_blue"; break;
+        case Operation::Zinc: opSvg = "pool_zinc"; break;
+        default:
+            opSvg = "pool"; break;
+        break;
+
+    }
+
+    return  QString(":/res/%1.svg").arg(opSvg);
 }
 
 Pool::Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene) :
 	ControlElement(scene, ControlElement::Type::Pool, index)
 {
 
-	QString poolSvgName;
-	bool isGear = true;
 
-	// decide witch svg file to open from the resource file for specified operation
-	switch(op)
-	{
-		case Operation::None: poolSvgName = "pool_none"; isGear = false; break;
-		case Operation::Loading: poolSvgName = "pool_loading";  isGear = false; break;
-		case Operation::Degreasing: poolSvgName = "pool_degreasing"; break;
-		case Operation::DegreasingElectro: poolSvgName = "pool_degreasing_electro"; break;
-		case Operation::Water: poolSvgName = "pool_water"; break;
-		case Operation::Pickling: poolSvgName = "pool_pickling"; break;
-		case Operation::YellowPass: poolSvgName = "pool_yellow"; break;
-		case Operation::BluePass: poolSvgName = "pool_blue"; break;
-		case Operation::Zinc: poolSvgName = "pool_zinc"; break;
-		default:
-			poolSvgName = "pool.svg"; break;
-		break;
-
-	}
+    bool isGear;
+    QString poolSvgName = svgName(op, &isGear);
 
 	if( isGear )
 	{
@@ -64,7 +78,7 @@ Pool::Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene) :
 		setRotation(8);
 	}
 
-	mPool = new Svg(QString(":/res/%1.svg").arg(poolSvgName), scene, 2);
+    mPool = new Svg(poolSvgName, scene, 2);
 	mLock = new Svg(":/res/lock.svg", scene, 3);
 	mLock->show(false);
 

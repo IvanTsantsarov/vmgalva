@@ -61,6 +61,8 @@ public:
 	static QString mOperationNames[(int)Operation::Last];
 
 	QString operationName();
+    static QString opName(Pool::Operation op);
+    static QString svgName(Pool::Operation op, bool *isGear = nullptr);
 
 	void setOperation(Operation op);
 	void setDistance(float distance);

@@ -3,6 +3,7 @@
 #include <QShortcut>
 #include <QGraphicsSimpleTextItem>
 #include <QFontDatabase>
+#include <QDesktopWidget>
 #include <QDir>
 
 #include "mainwindow.h"
@@ -88,7 +89,13 @@ MainWindow::MainWindow(QWidget *parent) :
 	// showFullScreen();
 	setGeometry(0, 0, WINDOW_SIZE_X, WINDOW_SIZE_Y);
     setMinimumSize( QSize(WINDOW_SIZE_X, WINDOW_SIZE_Y) );
+
+#ifdef Q_DEBUG
+    QSize sz = QApplication::desktop()->screenGeometry().size();
+    setMaximumSize( sz );
+#else
     setMaximumSize( QSize(WINDOW_SIZE_X, WINDOW_SIZE_Y) );
+#endif;
 
     gOS.init();
 
@@ -237,23 +244,20 @@ MainWindow::MainWindow(QWidget *parent) :
 	QObject::connect(QApplication::instance(), SIGNAL(commitDataRequest(QSessionManager&)), this, SLOT(onShutdown(QSessionManager&)));
 
 
-	onUpdateSerialSetup();
-
-	ui->tabWidget->setMaximumHeight(APPLICATION_TAB_HEIGHT);
 	ui->tabWidget->setMinimumHeight(APPLICATION_TAB_HEIGHT);
 
 #ifndef QT_DEBUG
+    ui->tabWidget->setMaximumHeight(APPLICATION_TAB_HEIGHT);
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 #endif
-
     mIsLoaded = true;
-
-
-    ui->checkBoxControlSim->setChecked(false);
-
+    ui->checkBoxControlSim->setChecked(true);
 #ifdef Q_DEBUG
-    mCheckConnectLocal->setChecked(false);
+    mCheckConnectLocal->setChecked(true);
 #endif
+
+
+    onUpdateSerialSetup();
 }
 
 void MainWindow::onConnected()
