@@ -63,6 +63,7 @@ public:
 	bool load(const QString& name);
 	bool save();
 	void create(const QString& name){ mSteps.clear(); mName = name; }
+    void clear(){ mSteps.clear(); }
 
 	QString name(){ return mName; }
 	bool isValid(){ return !mName.isEmpty() && mSteps.count() > 0; }

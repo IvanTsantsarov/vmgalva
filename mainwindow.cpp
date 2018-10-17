@@ -100,7 +100,7 @@ MainWindow::MainWindow(QWidget *parent) :
     gOS.init();
 
     // show error message
-    if( !QFile::exists(SETTINGS_LINE_PATH))
+    if( !QFile::exists(LineSettingsPath))
     {
         QString msg = QString("Конфигурационният файл не съществува! (%1/%2)").arg(QDir::currentPath()).arg(SETTINGS_LINE_PATH);
         QMessageBox::critical(this, "Грешка!", msg);

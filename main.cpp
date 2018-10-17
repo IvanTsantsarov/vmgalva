@@ -1,5 +1,7 @@
 #include "mainwindow.h"
 #include "settings.h"
+#include "Controller/Arduino/defines.h"
+
 #include <QApplication>
 #include <QStandardPaths>
 
@@ -8,8 +10,8 @@
 
 int main(int argc, char *argv[])
 {
-	qDebug() << APPLICATION_NAME << APPLICATION_VERSION << " is starting in current dir:" << QDir::currentPath();
-	qDebug() << "Config dir is:" << QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
+    qDebug() << APPLICATION_NAME << VERSION_MAJOR << "." << VERSION_MINOR << " is starting in current dir:" << QDir::currentPath();
+    qDebug() << "Config dir is:" << Settings::fullPath("");
 	QApplication a(argc, argv);
 	MainWindow w;
 	w.show();

@@ -141,7 +141,7 @@ Manifacture::Step& Manifacture::at(const uint index)
 
 QStringList Manifacture::files()
 {
-	QDir dir(Settings::fullPath(SETTINGS_MANIF_DIR));
+    QDir dir(ManifSettingsPath);
 
 	QStringList filter;
 	filter.append("*.*");
