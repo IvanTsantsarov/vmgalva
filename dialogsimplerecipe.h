@@ -3,6 +3,7 @@
 
 #include <QDialog>
 #include "manifacture.h"
+#include <QTimer>
 
 class QTableWidgetItem;
 class Manifacture;
@@ -15,12 +16,15 @@ class DialogSimpleRecipe : public QDialog
 {
     Q_OBJECT
 
+    QTimer mTimer;
     int addStep(Manifacture* m = nullptr);
     bool mIsChanged = false;
     bool mIsReload = false;
+    unsigned int mTimeStatus = 0;
     Manifacture mRecipe;
 
     void setStatus(const QString& txt = "");
+    void updateWidth();
 public:
     explicit DialogSimpleRecipe(QWidget *parent = nullptr);
     ~DialogSimpleRecipe();
@@ -43,6 +47,8 @@ private slots:
 
 private:
     Ui::DialogSimpleRecipe *ui;
+private slots:
+    void onUpdateStatus();
 };
 
 #endif // DIALOGSIMPLERECIPE_H

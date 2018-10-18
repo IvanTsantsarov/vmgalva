@@ -113,13 +113,15 @@ private:
     DirAnim* mDirAnimH = nullptr;
     DirAnim* mDirAnimV = nullptr;
 
+    EthernetPort* mEth;
+
 	// crane's tool position
 	QPointF mPosition;
 
 	Svg *mCrane = nullptr, *mCraneHook = nullptr;
 
     void updateVisuals();
-	bool nextNode(EthernetPort* eth);
+    bool nextNode();
 	bool mIsPathFinished = true;
 
 
@@ -159,7 +161,7 @@ private:
     bool mShowInMM = false;
 public:
 
-	Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene);
+    Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene, EthernetPort* eth);
 	QString name(){ return mName; }
 	Params params(){ return mParams; }
 	Task currentTask(){ return mCurrentTask; }
@@ -167,9 +169,9 @@ public:
     void showAreaStart(bool is, bool isBlinking = false);
 	bool checkAreaStart();
 
-	void setParams(const Crane::Params& p, EthernetPort* eth);
+    void setParams(const Crane::Params& p);
 	void showArea(bool isShow = true);
-	void sendParams(EthernetPort* eth);
+    void sendParams();
 
 	// attach package of production to crane's hook
 	bool attach(Package* p);
@@ -192,9 +194,9 @@ public:
 	void pathGotoV(float p, Pool* pool = nullptr, bool isPick = false, uint msec = 0); // add to path a vertical node, msec is delay on this node
 
 
-	bool onPathNode(bool isH, uint msec, EthernetPort* eth);
+    bool onPathNode(bool isH, uint msec);
 	inline bool isPath(){ return mPath.count() > 0; }
-	void pathUpdate(ulong msec, EthernetPort* eth);
+    void pathUpdate(ulong msec);
 
 	void setVisualStatus(const QString& text = QString());
 
@@ -205,8 +207,8 @@ public:
 
 	// Tasks
 	Task::Status taskNext();
-	void taskCancelCurrent(EthernetPort* eth);
-	void taskCancelAll(EthernetPort* eth);
+    void taskCancelCurrent(bool isWarning = true);
+    void taskCancelAll();
 
 
     void taskPick(Pool* p, uint msec);
@@ -226,6 +228,10 @@ public:
     void blinkAreaStart(uint msec = 0);
 
     void showInMM(bool is = true);
+
+    void goFast(bool is = true);
+    void setFast(bool is = true);
+    void stop();
 };
 
 #endif // Crane_H

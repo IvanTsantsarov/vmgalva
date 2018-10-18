@@ -1,6 +1,7 @@
 #include <QPushButton>
 #include <QTimeEdit>
 #include <QSettings>
+#include <QScrollBar>
 
 #include "dialogsimplerecipe.h"
 #include "ui_dialogsimplerecipe.h"
@@ -8,7 +9,8 @@
 #include "mainwindow.h"
 #include "logger.h"
 
-
+#define UPDATE_STATUS_INTERVAL 300
+#define STATUS_TIMEOUT 3000
 
 
 DialogSimpleRecipe::DialogSimpleRecipe(QWidget *parent) :
@@ -37,7 +39,28 @@ DialogSimpleRecipe::DialogSimpleRecipe(QWidget *parent) :
 
     ui->comboRecepies->setCurrentIndex(currentIndex);
 
-    // GuiTools::setPushIcons(, "",)
+    connect(&mTimer, SIGNAL(timeout()), this, SLOT(onUpdateStatus()) );
+    mTimer.start(UPDATE_STATUS_INTERVAL);
+
+    ui->editStatus->setStyleSheet( "color: red;"
+                                   "border:0px" );
+
+    QFont f = ui->tableSteps->verticalHeader()->font();
+    f.setPointSize(f.pointSize() * 1.2f);
+    ui->tableSteps->verticalHeader()->setFont(f);
+
+    updateWidth();
+}
+
+void DialogSimpleRecipe::updateWidth()
+{
+    int w = ui->tableSteps->width() -
+            ui->tableSteps->columnWidth(1) -
+            ui->tableSteps->verticalHeader()->width() -
+            (ui->tableSteps->verticalScrollBar()->isVisible() ? ui->tableSteps->verticalScrollBar()->width() : 0);
+    ui->tableSteps->setColumnWidth(0, w);
+
+    ui->comboRecepies->setMinimumWidth( ui->editName->width() );
 }
 
 DialogSimpleRecipe::~DialogSimpleRecipe()
@@ -55,6 +78,8 @@ void DialogSimpleRecipe::loadRecipe(const QString &name)
         addStep(&mRecipe);
 
     mIsChanged = false;
+
+    updateWidth();
 }
 
 bool DialogSimpleRecipe::saveRecipe()
@@ -115,11 +140,13 @@ int DialogSimpleRecipe::addStep(Manifacture* m)
         te->setTime(s.toTime());
     }
 
+    updateWidth();
     return row;
 }
 
 void DialogSimpleRecipe::setStatus(const QString &txt)
 {
+    mTimeStatus = gLog.msec() + STATUS_TIMEOUT;
     ui->editStatus->setText(txt);
 }
 
@@ -134,7 +161,10 @@ void DialogSimpleRecipe::on_btnRemove_clicked()
 {
     int row = ui->tableSteps->currentRow();
     if( row < 0)
+    {
+        setStatus("Моля, първо изберете стъпка!");
         return;
+    }
 
     QComboBox* combo = (QComboBox*) ui->tableSteps->cellWidget(row, 0);
     QString op = Pool::opName((Pool::Operation)combo->currentData().toInt());
@@ -186,4 +216,13 @@ void DialogSimpleRecipe::on_btnCancel_clicked()
     }
 
     close();
+}
+
+void DialogSimpleRecipe::onUpdateStatus()
+{
+    if( mTimeStatus && gLog.msec() > mTimeStatus)
+    {
+        ui->editStatus->clear();
+        mTimeStatus = 0;
+    }
 }

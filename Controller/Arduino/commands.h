@@ -58,6 +58,8 @@ enum struct Cmd
     CraneDistSlowV, // sets crane vertical distance to slowdown
     CraneDistStopV, // sets crane vertical distance to stop
 
+    CraneSetFast, // set crane initial fast/slow movement in manual mode (boolean arg)
+
     CraneLaserH, // contains device id of the laser
     CraneLaserV, // contains device id of the laser
 
@@ -79,6 +81,7 @@ enum struct Cmd
     CraneMoveV, // starn moving verticaly. Argument is -1, 0, 1. 0 is stop
     CraneGotoH, // goto horizontal position, argument is position
     CraneGotoV, // goto vertival position, argument is position
+    CraneMoveFast, // argument is boolean
     CraneStop, // stops crane and returns CraneArrivedH or CraneArrivedV depending on movement
 
     /// Notifications

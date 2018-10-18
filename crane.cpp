@@ -27,8 +27,9 @@
 
 #define CRANE_AREA_START_BLINK_INTERVAL 300
 
-Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene) :
-	ControlElement(scene, ControlElement::Type::Crane, index)
+Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene, EthernetPort *eth) :
+    ControlElement(scene, ControlElement::Type::Crane, index),
+    mEth(eth)
 {
 	mName = name;
 	mColor = color;
@@ -101,7 +102,7 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
     updateVisuals();
 }
 
-void Crane::setParams(const Crane::Params& p, EthernetPort* eth)
+void Crane::setParams(const Crane::Params& p)
 {
 	mParams = p;
 
@@ -115,8 +116,8 @@ void Crane::setParams(const Crane::Params& p, EthernetPort* eth)
 	QRectF rt = mAreaStartText->boundingRect();
 	mAreaStartText->setPos(r.topLeft().x() + (r.width() - rt.width()) * 0.5f, r.bottom() - rt.height());
 
-	if( eth->isOK())
-		sendParams(eth);
+    if( mEth->isOK())
+        sendParams();
 }
 
 void Crane::showArea(bool isShow)
@@ -188,25 +189,25 @@ void Crane::Params::Dimension::send( EthernetPort* eth, uint8_t craneIndex, Cmd 
 }
 
 
-void Crane::sendParams(EthernetPort* eth)
+void Crane::sendParams()
 {
-	eth->sendFloat(Cmd::CraneMinH, mParams.mArea.left(), index());
-	eth->sendFloat(Cmd::CraneMaxH, mParams.mArea.right(), index());
-	eth->sendFloat(Cmd::CraneMinV, mParams.mArea.top(), index());
-	eth->sendFloat(Cmd::CraneMaxV, mParams.mArea.bottom(), index());
+    mEth->sendFloat(Cmd::CraneMinH, mParams.mArea.left(), index());
+    mEth->sendFloat(Cmd::CraneMaxH, mParams.mArea.right(), index());
+    mEth->sendFloat(Cmd::CraneMinV, mParams.mArea.top(), index());
+    mEth->sendFloat(Cmd::CraneMaxV, mParams.mArea.bottom(), index());
 
-    mParams.mHoriz.send(eth, index(), Cmd::CraneSwitchesCountH, Cmd::CraneSwitchH, Cmd::CraneDistSlowH, Cmd::CraneDistStopH);
-    mParams.mVert.send(eth, index(), Cmd::CraneSwitchesCountV, Cmd::CraneSwitchV, Cmd::CraneDistSlowV, Cmd::CraneDistStopV);
+    mParams.mHoriz.send(mEth, index(), Cmd::CraneSwitchesCountH, Cmd::CraneSwitchH, Cmd::CraneDistSlowH, Cmd::CraneDistStopH);
+    mParams.mVert.send(mEth, index(), Cmd::CraneSwitchesCountV, Cmd::CraneSwitchV, Cmd::CraneDistSlowV, Cmd::CraneDistStopV);
 
     // send control pins
-    eth->setByte(0, (uint8_t)Cmd::CraneDrivers );
-    eth->setByte(1, index());
-    eth->setByte(2, (uint8_t)mParams.mPinDriverMinusH);
-    eth->setByte(3, (uint8_t)mParams.mPinDriverPlusH);
-    eth->setByte(4, (uint8_t)mParams.mPinDriverMinusV);
-    eth->setByte(5, (uint8_t)mParams.mPinDriverPlusV);
-    eth->setByte(6, (uint8_t)mParams.mPinDriverSlow);
-    eth->sendBuffer();
+    mEth->setByte(0, (uint8_t)Cmd::CraneDrivers );
+    mEth->setByte(1, index());
+    mEth->setByte(2, (uint8_t)mParams.mPinDriverMinusH);
+    mEth->setByte(3, (uint8_t)mParams.mPinDriverPlusH);
+    mEth->setByte(4, (uint8_t)mParams.mPinDriverMinusV);
+    mEth->setByte(5, (uint8_t)mParams.mPinDriverPlusV);
+    mEth->setByte(6, (uint8_t)mParams.mPinDriverSlow);
+    mEth->sendBuffer();
 }
 
 
@@ -427,7 +428,7 @@ void Crane::pathGotoV(float p, Pool* pool, bool isPick, uint msec)
 
 // called when when crane arrived on destination (horizontal or vertical) position
 // and returns true if switched to the next node
-bool Crane::onPathNode(bool isH, uint msec, EthernetPort* eth)
+bool Crane::onPathNode(bool isH, uint msec)
 {
 	if( !isPath() )
 		return false;
@@ -442,7 +443,7 @@ bool Crane::onPathNode(bool isH, uint msec, EthernetPort* eth)
 	// move to next
 	if( !node.msec )
 	{
-		nextNode(eth);
+        nextNode();
 		return true;
 	}
 
@@ -452,7 +453,7 @@ bool Crane::onPathNode(bool isH, uint msec, EthernetPort* eth)
 }
 
 // msec is miliseconds since starting of the program
-void Crane::pathUpdate(ulong msec, EthernetPort* eth)
+void Crane::pathUpdate(ulong msec)
 {
 	if( !mPath.count() )
 		return;
@@ -470,7 +471,7 @@ void Crane::pathUpdate(ulong msec, EthernetPort* eth)
 		// if path is finished
 		// crane is stopped, so it must started again
 		mIsPathFinished = false;
-		eth->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos, index());
+        mEth->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos, index());
 		return;
 	}
 
@@ -482,7 +483,7 @@ void Crane::pathUpdate(ulong msec, EthernetPort* eth)
 		// show progress of waiting
 		setVisualProgress( (float)(msec-node.when) / (float)node.msec );
 	else
-		nextNode(eth); // if delay expired - move to next path node
+        nextNode(); // if delay expired - move to next path node
 }
 
 void Crane::setVisualStatus(const QString& text)
@@ -522,7 +523,7 @@ void Crane::decidePickDrop(bool isStartingNode)
     }
 }
 // switch to next movement node
-bool Crane::nextNode(EthernetPort* eth)
+bool Crane::nextNode()
 {
     decidePickDrop(false);
 
@@ -543,7 +544,7 @@ bool Crane::nextNode(EthernetPort* eth)
 
     decidePickDrop(true);
 
-	eth->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos, index());
+    mEth->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos, index());
 
 	return false;
 }
@@ -626,20 +627,26 @@ Task::Status Crane::taskNext()
 	return status;
 }
 
-void Crane::taskCancelCurrent(EthernetPort* eth)
+void Crane::stop()
+{
+    mEth->sendCmd(Cmd::CraneStop, index());
+}
+
+void Crane::taskCancelCurrent(bool isWarning)
 {
 	pathClear();
-	eth->sendCmd(Cmd::CraneStop);
-	if( mCurrentTask.isValid() )
+    stop();
+
+    if( isWarning && mCurrentTask.isValid() )
 	{
 		gLog.warning(QString("Задача '%1' отказана!").arg(mCurrentTask.makeInfo()));
 		mCurrentTask = Task();
 	}
 }
 
-void Crane::taskCancelAll(EthernetPort* eth)
+void Crane::taskCancelAll()
 {
-	taskCancelCurrent(eth);
+    taskCancelCurrent();
 	mTasks.clear();
 	mTasksIt = mTasks.end();
 }
@@ -709,4 +716,14 @@ void Crane::blinkAreaStart(uint msec)
 void Crane::showInMM(bool is)
 {
     mShowInMM = is;
+}
+
+void Crane::goFast(bool is)
+{
+    mEth->sendBool(Cmd::CraneMoveFast, is, index());
+}
+
+void Crane::setFast(bool is)
+{
+    mEth->sendBool(Cmd::CraneSetFast, is, index());
 }

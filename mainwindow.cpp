@@ -66,6 +66,8 @@ MainWindow::MainWindow(QWidget *parent) :
 	ui(new Ui::MainWindow)
 {
 
+    mIsTouchscreen = QTouchDevice::devices().count() > 0;
+
 	int id = QFontDatabase::addApplicationFont(":/res/font.ttf");
 	QString family = QFontDatabase::applicationFontFamilies(id).at(0);
 	QFont font(family);

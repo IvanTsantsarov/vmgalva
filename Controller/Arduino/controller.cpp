@@ -68,6 +68,7 @@ void Controller::commandReady()
         case Cmd::CraneGotoV: mCrane[index]->V().moveDst((float)mEther->toFloat(), mIsSim); break;
         case Cmd::CraneMoveH: mCrane[index]->H().moveDir((int)mEther->toInt()); break;
         case Cmd::CraneMoveV: mCrane[index]->V().moveDir((int)mEther->toInt()); break;
+        case Cmd::CraneMoveFast: mCrane[index]->V().slowdown(!mEther->toBool()); break;
         case Cmd::CraneStop: mCrane[index]->stop(); break;
 
 		case Cmd::Simulation: simEnable((bool)mEther->toInt()); break;
@@ -83,6 +84,8 @@ void Controller::commandReady()
         case Cmd::CraneDistStopH: mCrane[index]->H().setDistStop((float)mEther->toInt()); break;
         case Cmd::CraneDistSlowV: mCrane[index]->V().setDistSlow((float)mEther->toInt()); break;
         case Cmd::CraneDistStopV: mCrane[index]->V().setDistStop((float)mEther->toInt()); break;
+        case Cmd::CraneSetFast: mCrane[index]->setManualFast((float)mEther->toBool()); break;
+
 
         case Cmd::CraneDrivers:
             mCrane[index]->setupDrivers( mEther->toByte(2), mEther->toByte(3), mEther->toByte(4), mEther->toByte(5), mEther->toByte(6) );

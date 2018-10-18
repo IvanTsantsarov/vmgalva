@@ -76,7 +76,7 @@ private:
         bool isManual(){ return mIsDestination; }
 
         bool moveDst(float p, bool isSimulation);
-        bool moveDir(int dir);
+        bool moveDir(int dir, bool isFast = false);
 
         void slowdown(bool is = true);
         bool isSlowdown();
@@ -122,6 +122,7 @@ private:
     Dim mH, mV;
 
     EtherPort* mEther = nullptr;
+    bool mIsManualFast = false;
 
 public:
 
@@ -158,7 +159,7 @@ public:
     float measureH();
 
     void startSimulation();
-
+    void setManualFast(bool is){ mIsManualFast = is; }
 };
 
 #endif // CRANE_H

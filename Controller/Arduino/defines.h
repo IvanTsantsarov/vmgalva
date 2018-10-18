@@ -4,7 +4,7 @@
 #define NAME F("vmGalva")
 
 #define VERSION_MAJOR 0
-#define VERSION_MINOR 14
+#define VERSION_MINOR 15
 
 #define BAUDRATE 115200
 

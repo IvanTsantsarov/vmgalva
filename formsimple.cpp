@@ -26,7 +26,13 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setCheckIcons(ui->checkCraneEnsureVisible, "ensure_visible_on.png", "ensure_visible_off.png", 50, 50);
     GuiTools::setCheckIcons(ui->checkCraneM, "mm.png", "m.png", 50, 50);
     GuiTools::setPushIcons(ui->btnCraneGotoInitial, "crane_in_area.png", "crane_in_area.png", 50, 50);
+    GuiTools::setPushIcons(ui->btnCraneGotoInitialCancel, "crane_in_area_cancel.png", "crane_in_area_cancel.png", 50, 50);
     GuiTools::setPushIcons(ui->btnRecipe, "sequence.png", "sequence.png", 50, 50);
+
+    GuiTools::setCheckIcons(ui->checkManualFast, "fast.png", "fast_unchecked.png", 100, 100);
+
+    ui->checkManualFast->setVisible(!gMainWindow->isTouchscreen());
+    ui->btnSimpleManualFast->setVisible(gMainWindow->isTouchscreen());
 
     for( int i = 0; i < 3; i ++)
         ui->tabWidget->removeTab(0);
@@ -198,6 +204,14 @@ void FormSimple::on_btnCraneGotoInitial_clicked()
     c->pathGotoH(c->params().mAreaStart.center().x());
 }
 
+void FormSimple::on_btnCraneGotoInitialCancel_clicked()
+{
+    Crane* c = mLine->crane(gMainWindow->selectedCrane());
+    if( !c)
+        return;
+    c->taskCancelCurrent(false);
+}
+
 void FormSimple::on_checkCraneM_toggled(bool checked)
 {
     mLine->showInMM(checked);
@@ -207,4 +221,31 @@ void FormSimple::on_btnRecipe_clicked()
 {
     DialogSimpleRecipe dlg(gMainWindow);
     dlg.exec();
+}
+
+
+void FormSimple::on_btnSimpleManualFast_pressed()
+{
+    Crane* c = mLine->crane(gMainWindow->selectedCrane());
+    if( !c)
+        return;
+    c->goFast(true);
+}
+
+void FormSimple::on_btnSimpleManualFast_released()
+{
+    Crane* c = mLine->crane(gMainWindow->selectedCrane());
+    if( !c)
+        return;
+
+    c->goFast(false);
+}
+
+void FormSimple::on_checkManualFast_toggled(bool checked)
+{
+    Crane* c = mLine->crane(gMainWindow->selectedCrane());
+    if( !c)
+        return;
+
+    c->setFast(checked);
 }

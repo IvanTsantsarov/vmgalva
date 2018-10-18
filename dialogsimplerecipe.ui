@@ -33,6 +33,9 @@
          </item>
          <item>
           <widget class="QComboBox" name="comboRecepies">
+           <property name="focusPolicy">
+            <enum>Qt::NoFocus</enum>
+           </property>
            <item>
             <property name="text">
              <string>&lt;Нова рецепта&gt;</string>
@@ -59,6 +62,9 @@
         <layout class="QVBoxLayout" name="verticalLayout_3">
          <item>
           <widget class="QTableWidget" name="tableSteps">
+           <property name="focusPolicy">
+            <enum>Qt::NoFocus</enum>
+           </property>
            <column>
             <property name="text">
              <string>Стъпка</string>
@@ -75,21 +81,33 @@
           <layout class="QHBoxLayout" name="horizontalLayout_3">
            <item>
             <widget class="QPushButton" name="btnAdd">
+             <property name="focusPolicy">
+              <enum>Qt::NoFocus</enum>
+             </property>
              <property name="toolTip">
               <string>Добавя стъпка към текущата рецепта</string>
              </property>
              <property name="text">
               <string/>
              </property>
+             <property name="autoDefault">
+              <bool>false</bool>
+             </property>
             </widget>
            </item>
            <item>
             <widget class="QPushButton" name="btnRemove">
+             <property name="focusPolicy">
+              <enum>Qt::NoFocus</enum>
+             </property>
              <property name="toolTip">
               <string>Премахва избраната стъпка от текущата рецепта</string>
              </property>
              <property name="text">
               <string/>
+             </property>
+             <property name="autoDefault">
+              <bool>false</bool>
              </property>
             </widget>
            </item>
@@ -118,6 +136,15 @@
     <layout class="QHBoxLayout" name="horizontalLayout">
      <item>
       <widget class="QLineEdit" name="editStatus">
+       <property name="focusPolicy">
+        <enum>Qt::NoFocus</enum>
+       </property>
+       <property name="text">
+        <string/>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignBottom|Qt::AlignLeading|Qt::AlignLeft</set>
+       </property>
        <property name="readOnly">
         <bool>true</bool>
        </property>
@@ -125,6 +152,9 @@
      </item>
      <item>
       <widget class="QPushButton" name="btnSave">
+       <property name="focusPolicy">
+        <enum>Qt::NoFocus</enum>
+       </property>
        <property name="toolTip">
         <string>Запазва редактираната рецепта</string>
        </property>
@@ -135,11 +165,17 @@
      </item>
      <item>
       <widget class="QPushButton" name="btnCancel">
+       <property name="focusPolicy">
+        <enum>Qt::NoFocus</enum>
+       </property>
        <property name="toolTip">
         <string>Затваря диалога</string>
        </property>
        <property name="text">
         <string>Отказ</string>
+       </property>
+       <property name="autoDefault">
+        <bool>false</bool>
        </property>
       </widget>
      </item>

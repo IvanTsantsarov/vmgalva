@@ -122,6 +122,9 @@ class MainWindow : public QMainWindow
 
     OS* mOs = nullptr;
 
+    bool mIsSimpleControlMode = true;
+    bool mIsTouchscreen = false;
+
 protected:
 	bool event(QEvent *e);
 
@@ -175,8 +178,7 @@ public:
     uint selectedPool(){ return mSelectedPool; }
     Line* line(){ return mLine; }
 
-    bool mIsSimpleControlMode = true;
-
+    bool isTouchscreen(){ return mIsTouchscreen; }
 
 private slots:
 	void onUpdate();

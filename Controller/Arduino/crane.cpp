@@ -188,7 +188,7 @@ bool Crane::Dim::moveDst(float p, bool isSimulation)
     return true;
 }
 
-bool Crane::Dim::moveDir(int dir)
+bool Crane::Dim::moveDir(int dir, bool isFast)
 {
     mDir = dir;
     mIsDestination = false;
@@ -196,7 +196,7 @@ bool Crane::Dim::moveDir(int dir)
     if( !mDir)
         stop();
     else
-        slowdown(false); // start fast
+        slowdown(!isFast);
 
     // start laser
     if( mLaser && mDir )

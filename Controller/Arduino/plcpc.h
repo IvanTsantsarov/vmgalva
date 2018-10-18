@@ -8,7 +8,6 @@
 
 
 #define PLC_PC_VALUE_INDEX 2
-
 #define PLC_PC_DEVICE_INDEX 5
 
 class PlcPc : public SCom
@@ -45,6 +44,7 @@ public:
     void sendError(Err err, uint8_t index = 0, uint16_t subError = 0, Device::Type dev = Device::Type::None);
 	void sendFloat(Cmd cmd, FLOAT f, uint8_t index = 0);
 	void sendInt(Cmd cmd, long i, uint8_t index = 0);
+    void sendBool(Cmd cmd, bool b, uint8_t index = 0);
 	void sendHello();
     void sendPause(bool is);
 	bool isHello();

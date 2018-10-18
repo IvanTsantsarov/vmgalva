@@ -19,17 +19,17 @@ Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool)
 	mSize = QSize(width, height);
 	mMinDistPool = minDistPool;
 
+    mEth = new EthernetPort();
+    mEth->setup();
+
     for( uint8_t i = 0; i < CRANES_COUNT; i ++)
     {
         bool isOdd = i % 2;
-        mCranes[i] = new Crane("Преден манип.", isOdd ? CRANE_FRONT_COLOR : CRANE_BACK_COLOR, i, QPointF(50, 0), scene);
+        mCranes[i] = new Crane("Преден манип.", isOdd ? CRANE_FRONT_COLOR : CRANE_BACK_COLOR, i, QPointF(50, 0), scene, mEth);
     }
 
 //    mCranes[(uchar)CraneIndex::Front] = new Crane("Преден манип.", CRANE_FRONT_COLOR, (uchar)CraneIndex::Front, QPointF(50, 0), scene);
 //    mCranes[(uchar)CraneIndex::Back] = new Crane("Заден манип.", CRANE_BACK_COLOR, (uchar)CraneIndex::Back, QPointF(200, 0), scene);
-
-	mEth = new EthernetPort();
-	mEth->setup();
 }
 
 Line::~Line()
@@ -55,7 +55,7 @@ bool Line::setMode(const Line::Mode m)
 
 	for(uchar i = 0; i < CRANES_COUNT; i ++)
 	{
-		mCranes[i]->taskCancelAll(mEth);
+        mCranes[i]->taskCancelAll();
         mCranes[i]->showAreaStart(m == Mode::Manual);
 	}
 
@@ -242,7 +242,7 @@ void Line::sendParams()
 {
 	// send crane parameters
 	for( uchar i = 0; i < CRANES_COUNT; i ++)
-		mCranes[i]->sendParams(mEth);
+        mCranes[i]->sendParams();
 
     mEth->sendCmd(Cmd::SetupEnd);
     qDebug() << "Params sent to controller";
@@ -269,11 +269,11 @@ void Line::commandReady()
 		break;
 
 		case Cmd::CraneArrivedH:
-			c->onPathNode(true, gLog.msec(), mEth);
+            c->onPathNode(true, gLog.msec());
 		break;
 
 		case Cmd::CraneArrivedV:
-			c->onPathNode(false, gLog.msec(), mEth);
+            c->onPathNode(false, gLog.msec());
 		break;
 
         case Cmd::CraneDriverH:
@@ -321,7 +321,7 @@ bool Line::update(bool isConnectLocal)
 	for( uchar i = 0; i < CRANES_COUNT; i ++ )
 	{
 		Crane* c = mCranes[i];
-		c->pathUpdate(gLog.msec(), mEth);
+        c->pathUpdate(gLog.msec());
 
 		if( !c->isPath() )
 			if( (c->tasksAvailable() || c->currentTask().isValid()) && Task::Status::Error == c->taskNext())
@@ -452,7 +452,7 @@ void Line::craneCancelCurrentTask(CraneIndex ci)
 
 void Line::craneCancelAllTasks(CraneIndex ci)
 {
-	crane(ci)->taskCancelAll(mEth);
+    crane(ci)->taskCancelAll();
 }
 
 

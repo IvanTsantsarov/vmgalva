@@ -75,5 +75,9 @@
         <file>res/cancel.png</file>
         <file>res/ok.png</file>
         <file>res/sequence.png</file>
+        <file>res/crane_in_area_cancel.png</file>
+        <file>res/crane_all.svg</file>
+        <file>res/fast.png</file>
+        <file>res/fast_unchecked.png</file>
     </qresource>
 </RCC>

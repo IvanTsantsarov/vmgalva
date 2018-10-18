@@ -80,6 +80,14 @@ private slots:
 
     void on_btnRecipe_clicked();
 
+    void on_btnCraneGotoInitialCancel_clicked();
+
+    void on_btnSimpleManualFast_pressed();
+
+    void on_btnSimpleManualFast_released();
+
+    void on_checkManualFast_toggled(bool checked);
+
 private:
 	Ui::FormSimple *ui;
 };
