@@ -27,6 +27,7 @@ class Controller
 
 	bool mIsConnected = false;
     bool mIsPaused = false;
+    bool mIsManualFast = false;
 
 
 public:
@@ -39,6 +40,7 @@ public:
     void setupEnd();
     void restart();
     void pause(bool is);
+    void setManualFast(bool is);
 
 };
 
