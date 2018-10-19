@@ -67,6 +67,7 @@ private slots:
     void on_btnCancel_clicked();
 
 private:
+    void resizeEvent(QResizeEvent *e);
     Ui::DialogSimpleRecipe *ui;
 private slots:
     void onUpdateStatus();

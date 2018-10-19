@@ -43,6 +43,13 @@ DialogSimpleRecipe::DialogSimpleRecipe(QWidget *parent) :
     setStatus("Добре дошли в редактора на рецепти!", false);
 
     updateWidth();
+
+    ui->comboRecepies->setCurrentIndex(-1);
+    if( ui->comboRecepies->count() )
+    {
+        ui->comboRecepies->setCurrentIndex(0);
+        updateWidth();
+    }
 }
 
 void DialogSimpleRecipe::updateWidth()
@@ -289,13 +296,17 @@ void DialogSimpleRecipe::on_btnCancel_clicked()
     close();
 }
 
+void DialogSimpleRecipe::resizeEvent(QResizeEvent *e)
+{
+    updateWidth();
+}
+
 void DialogSimpleRecipe::onUpdateStatus()
 {
     if( mTimeStatus && gLog.msec() > mTimeStatus)
     {
         ui->editStatus->clear();
         mTimeStatus = 0;
-        updateWidth();
     }
 }
 
@@ -353,7 +364,8 @@ void DialogSimpleRecipe::on_btnDeleteRecipe_clicked()
 
     if( !f.exists() )
     {
-        setStatus(QString("Рецепта %1 още не е запазена!").arg(name));
+        ui->tableSteps->setRowCount(0);
+        ui->comboRecepies->removeItem(ui->comboRecepies->currentIndex());
         return;
     }
 
