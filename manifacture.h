@@ -64,6 +64,7 @@ public:
 	bool save();
 	void create(const QString& name){ mSteps.clear(); mName = name; }
     void clear(){ mSteps.clear(); }
+    void clearName(){ mName.clear(); }
 
 	QString name(){ return mName; }
 	bool isValid(){ return !mName.isEmpty() && mSteps.count() > 0; }

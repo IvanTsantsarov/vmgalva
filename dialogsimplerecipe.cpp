@@ -1,5 +1,4 @@
 #include <QPushButton>
-#include <QTimeEdit>
 #include <QSettings>
 #include <QScrollBar>
 
@@ -12,6 +11,7 @@
 #define UPDATE_STATUS_INTERVAL 300
 #define STATUS_TIMEOUT 3000
 
+#define DIALOG_RECIPE_NAME "Рецепта"
 
 DialogSimpleRecipe::DialogSimpleRecipe(QWidget *parent) :
     QDialog(parent),
@@ -50,11 +50,15 @@ DialogSimpleRecipe::DialogSimpleRecipe(QWidget *parent) :
     ui->tableSteps->verticalHeader()->setFont(f);
 
     updateWidth();
+
+    setChanged(false);
 }
 
 void DialogSimpleRecipe::updateWidth()
 {
+    int border = 4;
     int w = ui->tableSteps->width() -
+            border -
             ui->tableSteps->columnWidth(1) -
             ui->tableSteps->verticalHeader()->width() -
             (ui->tableSteps->verticalScrollBar()->isVisible() ? ui->tableSteps->verticalScrollBar()->width() : 0);
@@ -77,8 +81,6 @@ void DialogSimpleRecipe::loadRecipe(const QString &name)
     for( int i = 0; i < mRecipe.count(); i ++ )
         addStep(&mRecipe);
 
-    mIsChanged = false;
-
     updateWidth();
 }
 
@@ -97,9 +99,25 @@ bool DialogSimpleRecipe::saveRecipe()
         mRecipe.create(name);
     }
 
+    if( ui->tableSteps->rowCount() == 0 )
+    {
+        setStatus("Рецептата е празна!");
+        return false;
+    }
+
+
+    mRecipe.clear();
     for( int i = 0; i < ui->tableSteps->rowCount(); i ++)
     {
         Pool::Operation op = (Pool::Operation) ((QComboBox*)ui->tableSteps->cellWidget(i, 0))->currentData().toInt();
+        if( Pool::Operation::None == op )
+        {
+            setStatus(QString("Стъпка %1 е празна!").arg(i+1));
+            ui->tableSteps->cellWidget(i, 0)->setFocus();
+            mRecipe.clear();
+            return false;
+        }
+
         QTime tm = ((QTimeEdit*)ui->tableSteps->cellWidget(i, 1))->time();
         Manifacture::Step s(Manifacture::Step::Type::None, op, 0, tm.minute()* 60 + tm.second() );
         mRecipe.add(s);
@@ -108,11 +126,36 @@ bool DialogSimpleRecipe::saveRecipe()
 
     bool result = mRecipe.save();
     if( result )
+    {
         setStatus(QString("Рецепта \"%1\" запазена успешно!").arg(mRecipe.name()));
+        setChanged(false);
+    }
     else
         setStatus(QString("Грешка при запазването на рецепта \"%1\"!").arg(mRecipe.name()));
 
     return result;
+}
+
+void DialogSimpleRecipe::setChanged(bool is)
+{
+    if( is == mIsChanged)
+        return;
+
+    ui->btnSave->setEnabled(is);
+
+    mIsChanged = is;
+    QString title = DIALOG_RECIPE_NAME;
+    title += " ";
+
+    if( mRecipe.name().isEmpty() )
+        title += "<Нова>";
+    else
+        title += mRecipe.name();
+
+    if( is )
+        title += " *";
+
+    setWindowTitle(title);
 }
 
 int DialogSimpleRecipe::addStep(Manifacture* m)
@@ -121,17 +164,20 @@ int DialogSimpleRecipe::addStep(Manifacture* m)
     ui->tableSteps->setRowCount(row+1);
 
     // fill combo in cell with operations
-    QComboBox* combo = new QComboBox(ui->tableSteps);
+    ComboOp* combo = new ComboOp(ui->tableSteps);
     for( int i = (int)Pool::Operation::None; i < (int)Pool::Operation::Last; i ++)
     {
         Pool::Operation op = (Pool::Operation)i;
         combo->addItem(QIcon(Pool::svgName(op)), Pool::opName(op), i);
     }
     ui->tableSteps->setCellWidget(row, 0, combo );
+    connect(combo, SIGNAL(currentIndexChanged(int)), this, SLOT(onOperationChanged(int)) );
 
-    QTimeEdit* te = new QTimeEdit(ui->tableSteps);
+
+    TimeEditStep* te = new TimeEditStep(ui->tableSteps);
     te->setDisplayFormat("mm:ss");
     ui->tableSteps->setCellWidget(row, 1, te );
+    connect(te, SIGNAL(timeChanged(const QTime)), this, SLOT(onTimeChanged(const QTime)) );
 
     if( m )
     {
@@ -154,6 +200,7 @@ void DialogSimpleRecipe::setStatus(const QString &txt)
 void DialogSimpleRecipe::on_btnAdd_clicked()
 {
     addStep();
+    setChanged();
 }
 
 
@@ -173,21 +220,14 @@ void DialogSimpleRecipe::on_btnRemove_clicked()
             return;
 
     ui->tableSteps->removeRow(row);
+
+    setChanged();
 }
 
-
-void DialogSimpleRecipe::on_tableSteps_cellChanged(int row, int column)
-{
-    mIsChanged = true;
-}
 
 void DialogSimpleRecipe::on_comboRecepies_currentIndexChanged(int index)
 {
-    if( mIsChanged )
-    {
-        if( gMainWindow->msgQuestion("Текущата рецепта е променена. Желаете ли да запазите промените?"))
-            saveRecipe();
-    }
+    promptSaving();
 
     ui->editName->setVisible(index == 0);
 
@@ -195,7 +235,12 @@ void DialogSimpleRecipe::on_comboRecepies_currentIndexChanged(int index)
         loadRecipe(ui->comboRecepies->itemText(index));
     else
     if( index == 0)
+    {
         ui->tableSteps->setRowCount(0);
+        mRecipe.clearName();
+    }
+
+    setChanged(false);
 }
 
 void DialogSimpleRecipe::on_btnSave_clicked()
@@ -206,15 +251,7 @@ void DialogSimpleRecipe::on_btnSave_clicked()
 
 void DialogSimpleRecipe::on_btnCancel_clicked()
 {
-    if( mIsChanged )
-    {
-        if( gMainWindow->msgQuestion("Текущата рецепта е променена. Желаете ли да запазите промените?"))
-        {
-            if( !saveRecipe())
-                return;
-        }
-    }
-
+    promptSaving();
     close();
 }
 
@@ -225,4 +262,21 @@ void DialogSimpleRecipe::onUpdateStatus()
         ui->editStatus->clear();
         mTimeStatus = 0;
     }
+}
+
+void DialogSimpleRecipe::onOperationChanged(int index)
+{
+    setChanged();
+}
+
+void DialogSimpleRecipe::onTimeChanged(const QTime &time)
+{
+    setChanged();
+}
+
+
+void DialogSimpleRecipe::promptSaving()
+{
+    if( mIsChanged && gMainWindow->msgQuestion("Текущата рецепта е променена. Желаете ли да я запазите?"))
+        saveRecipe();
 }
