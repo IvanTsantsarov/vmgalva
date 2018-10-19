@@ -5,6 +5,7 @@
 #include "dialogsimplerecipe.h"
 #include "ui_dialogsimplerecipe.h"
 #include "guitools.h"
+#include "dialogname.h"
 #include "mainwindow.h"
 #include "logger.h"
 
@@ -21,6 +22,7 @@ DialogSimpleRecipe::DialogSimpleRecipe(QWidget *parent) :
 
 
     ui->btnSave->setIcon(QIcon(":/res/ok.png"));
+    ui->btnSaveAs->setIcon(QIcon(":/res/copy.png"));
     ui->btnCancel->setIcon(QIcon(":/res/cancel.png"));
 
     GuiTools::setPushIcons( ui->btnAdd, "plus.png", "plus.png", 50, 50 );
@@ -70,33 +72,34 @@ void DialogSimpleRecipe::loadRecipe(const QString &name)
     updateWidth();
 }
 
-bool DialogSimpleRecipe::saveRecipe()
+bool DialogSimpleRecipe::saveRecipe(bool isSaveAs)
 {
-    if( ui->comboRecepies->currentIndex() == 0)
+    if( ui->tableSteps->rowCount() == 0 )
     {
-        QString name = ui->editName->text().trimmed();
+        setStatus("Рецептата е празна!");
+        return false;
+    }
+
+    if( isSaveAs || (ui->comboRecepies->currentIndex() == 0) )
+    {
+        DialogName dn("Въведете име на рецептата", this);
+        if( !dn.run())
+            return false;
+
+        QString name = dn.str();
         if(name.isEmpty())
         {
-            setStatus("Моля, въведете името на новата рецепта!");
-            ui->editName->setFocus();
+            setStatus("Името на новата рецепта е празно!");
             return false;
         }
 
         if( ui->comboRecepies->findText(name) >= 0 )
         {
             setStatus("Рецепта с това име вече съществува!");
-            ui->editName->setFocus();
             return false;
         }
 
         mRecipe.create(name);
-    }
-
-
-    if( ui->tableSteps->rowCount() == 0 )
-    {
-        setStatus("Рецептата е празна!");
-        return false;
     }
 
 
@@ -265,9 +268,6 @@ void DialogSimpleRecipe::on_comboRecepies_currentIndexChanged(int index)
     mLastRecipeIndex = index;
 
     ui->btnDeleteRecipe->setDisabled(!index);
-    ui->editName->setVisible(index == 0);
-    ui->editName->clear();
-    ui->editName->setFocus();
 
     if( index >= 1)
         loadRecipe(ui->comboRecepies->itemText(index));
@@ -348,7 +348,7 @@ void DialogSimpleRecipe::refreshRecipies()
 
 void DialogSimpleRecipe::on_btnDeleteRecipe_clicked()
 {
-    QString name = ui->comboRecepies->currentIndex() ? ui->comboRecepies->currentText() : ui->editName->text();
+    QString name = mRecipe.name();
 
     QString path = ManifSettingsPath + name + SETTINGS_EXT;
     QFile f(path);
@@ -372,4 +372,13 @@ void DialogSimpleRecipe::on_btnDeleteRecipe_clicked()
 
 
     refreshRecipies();
+}
+
+void DialogSimpleRecipe::on_btnSaveAs_clicked()
+{
+    if( saveRecipe(true) )
+    {
+        refreshRecipies();
+        ui->comboRecepies->setCurrentText(mRecipe.name());
+    }
 }

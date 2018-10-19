@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>518</width>
-    <height>462</height>
+    <height>727</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -18,13 +18,6 @@
     <normaloff>:/res/sequence.png</normaloff>:/res/sequence.png</iconset>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
-   <item>
-    <widget class="QLineEdit" name="editName">
-     <property name="placeholderText">
-      <string>&lt;Име на рецептата&gt;</string>
-     </property>
-    </widget>
-   </item>
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout_2">
      <item>
@@ -162,6 +155,22 @@
         </size>
        </property>
       </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnSaveAs">
+       <property name="enabled">
+        <bool>true</bool>
+       </property>
+       <property name="focusPolicy">
+        <enum>Qt::NoFocus</enum>
+       </property>
+       <property name="toolTip">
+        <string>Запазва редактираната рецепта</string>
+       </property>
+       <property name="text">
+        <string>Копирай</string>
+       </property>
+      </widget>
      </item>
      <item>
       <widget class="QPushButton" name="btnSave">

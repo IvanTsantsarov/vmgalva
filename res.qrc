@@ -79,5 +79,6 @@
         <file>res/crane_all.svg</file>
         <file>res/fast.png</file>
         <file>res/fast_unchecked.png</file>
+        <file>res/copy.png</file>
     </qresource>
 </RCC>

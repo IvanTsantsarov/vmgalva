@@ -1,0 +1,31 @@
+#include "dialogname.h"
+#include "ui_dialogname.h"
+
+DialogName::DialogName(const QString &caption, QWidget *parent) :
+    QDialog(parent),
+    ui(new Ui::DialogName)
+{
+    ui->setupUi(this);
+}
+
+DialogName::~DialogName()
+{
+    delete ui;
+}
+
+QString DialogName::str()
+{
+    return ui->edit->text();
+}
+
+
+void DialogName::on_btnOk_clicked()
+{
+    mIsOK = true;
+    close();
+}
+
+void DialogName::on_btnCancel_clicked()
+{
+    close();
+}

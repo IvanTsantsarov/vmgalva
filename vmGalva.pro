@@ -72,7 +72,8 @@ SOURCES += \
     diranim.cpp \
     guitools.cpp \
     formmeasure.cpp \
-    dialogsimplerecipe.cpp
+    dialogsimplerecipe.cpp \
+    dialogname.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -104,7 +105,8 @@ HEADERS += \
     diranim.h \
     guitools.h \
     formmeasure.h \
-    dialogsimplerecipe.h
+    dialogsimplerecipe.h \
+    dialogname.h
 
 FORMS += \
         mainwindow.ui \
@@ -114,7 +116,8 @@ FORMS += \
     dialogmanifacture.ui \
     formsimple.ui \
     formmeasure.ui \
-    dialogsimplerecipe.ui
+    dialogsimplerecipe.ui \
+    dialogname.ui
 
 RESOURCES += \
     res.qrc

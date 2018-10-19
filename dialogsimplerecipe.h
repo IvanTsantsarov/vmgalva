@@ -51,7 +51,7 @@ public:
     ~DialogSimpleRecipe();
 
     void loadRecipe(const QString& name);
-    bool saveRecipe();
+    bool saveRecipe(bool isSaveAs = false);
     void setChanged(bool is = true);
 
 private slots:
@@ -73,6 +73,7 @@ private slots:
     void onTimeChanged(const QTime &time);
 
     void on_btnDeleteRecipe_clicked();
+    void on_btnSaveAs_clicked();
 };
 
 #endif // DIALOGSIMPLERECIPE_H
