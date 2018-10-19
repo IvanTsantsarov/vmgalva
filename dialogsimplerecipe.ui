@@ -26,16 +26,43 @@
     </widget>
    </item>
    <item>
-    <widget class="QComboBox" name="comboRecepies">
-     <property name="focusPolicy">
-      <enum>Qt::NoFocus</enum>
-     </property>
+    <layout class="QHBoxLayout" name="horizontalLayout_2">
      <item>
-      <property name="text">
-       <string>&lt;Нова рецепта&gt;</string>
-      </property>
+      <widget class="QComboBox" name="comboRecepies">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="focusPolicy">
+        <enum>Qt::NoFocus</enum>
+       </property>
+       <item>
+        <property name="text">
+         <string>&lt;Нова рецепта&gt;</string>
+        </property>
+       </item>
+      </widget>
      </item>
-    </widget>
+     <item>
+      <widget class="QPushButton" name="btnDeleteRecipe">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
+       <property name="toolTip">
+        <string>Изтрий селектираната рецепта</string>
+       </property>
+       <property name="text">
+        <string/>
+       </property>
+       <property name="icon">
+        <iconset resource="res.qrc">
+         <normaloff>:/res/cancel.png</normaloff>:/res/cancel.png</iconset>
+       </property>
+      </widget>
+     </item>
+    </layout>
    </item>
    <item>
     <widget class="QTableWidget" name="tableSteps">
@@ -138,6 +165,9 @@
      </item>
      <item>
       <widget class="QPushButton" name="btnSave">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
        <property name="focusPolicy">
         <enum>Qt::NoFocus</enum>
        </property>

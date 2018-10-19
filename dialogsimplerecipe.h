@@ -35,14 +35,17 @@ class DialogSimpleRecipe : public QDialog
 
     QTimer mTimer;
     int addStep(Manifacture* m = nullptr);
-    bool mIsChanged = true;
+    bool mIsChanged = false;
     bool mIsReload = false;
+    bool mIsRefreshingRecipies = false;
     unsigned int mTimeStatus = 0;
+    int mLastRecipeIndex = 0;
     Manifacture mRecipe;
 
-    void setStatus(const QString& txt = "");
+    void setStatus(const QString& txt = "", bool isError = true);
     void updateWidth();
-    void promptSaving();
+    bool promptSaving();
+    void refreshRecipies();
 public:
     explicit DialogSimpleRecipe(QWidget *parent = nullptr);
     ~DialogSimpleRecipe();
@@ -69,6 +72,7 @@ private slots:
     void onOperationChanged(int index);
     void onTimeChanged(const QTime &time);
 
+    void on_btnDeleteRecipe_clicked();
 };
 
 #endif // DIALOGSIMPLERECIPE_H
