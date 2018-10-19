@@ -45,7 +45,8 @@ class DialogSimpleRecipe : public QDialog
     void setStatus(const QString& txt = "", bool isError = true);
     void updateWidth();
     bool promptSaving();
-    void refreshRecipies();
+    bool promptName();
+    void refreshRecipies(bool saveCurrentIndex = true);
 public:
     explicit DialogSimpleRecipe(QWidget *parent = nullptr);
     ~DialogSimpleRecipe();
@@ -74,6 +75,7 @@ private slots:
 
     void on_btnDeleteRecipe_clicked();
     void on_btnSaveAs_clicked();
+    void on_btnNew_clicked();
 };
 
 #endif // DIALOGSIMPLERECIPE_H

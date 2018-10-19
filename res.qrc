@@ -80,5 +80,6 @@
         <file>res/fast.png</file>
         <file>res/fast_unchecked.png</file>
         <file>res/copy.png</file>
+        <file>res/empty.png</file>
     </qresource>
 </RCC>

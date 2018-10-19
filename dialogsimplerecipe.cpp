@@ -24,6 +24,7 @@ DialogSimpleRecipe::DialogSimpleRecipe(QWidget *parent) :
     ui->btnSave->setIcon(QIcon(":/res/ok.png"));
     ui->btnSaveAs->setIcon(QIcon(":/res/copy.png"));
     ui->btnCancel->setIcon(QIcon(":/res/cancel.png"));
+    ui->btnNew->setIcon(QIcon(":/res/empty.png"));
 
     GuiTools::setPushIcons( ui->btnAdd, "plus.png", "plus.png", 50, 50 );
     GuiTools::setPushIcons( ui->btnRemove, "minus.png", "minus.png", 50, 50 );
@@ -38,8 +39,10 @@ DialogSimpleRecipe::DialogSimpleRecipe(QWidget *parent) :
     f.setPointSize(f.pointSize() * 1.2f);
     ui->tableSteps->verticalHeader()->setFont(f);
 
-    updateWidth();
+
     setStatus("Добре дошли в редактора на рецепти!", false);
+
+    updateWidth();
 }
 
 void DialogSimpleRecipe::updateWidth()
@@ -72,6 +75,29 @@ void DialogSimpleRecipe::loadRecipe(const QString &name)
     updateWidth();
 }
 
+bool DialogSimpleRecipe::promptName()
+{
+    DialogName dn("Въведете име на рецептата", this);
+    if( !dn.run())
+        return false;
+
+    QString name = dn.str();
+    if(name.isEmpty())
+    {
+        setStatus("Името на новата рецепта е празно!");
+        return false;
+    }
+
+    if( ui->comboRecepies->findText(name) >= 0 )
+    {
+        setStatus("Рецепта с това име вече съществува!");
+        return false;
+    }
+
+    mRecipe.create(name);
+    return true;
+}
+
 bool DialogSimpleRecipe::saveRecipe(bool isSaveAs)
 {
     if( ui->tableSteps->rowCount() == 0 )
@@ -80,28 +106,11 @@ bool DialogSimpleRecipe::saveRecipe(bool isSaveAs)
         return false;
     }
 
-    if( isSaveAs || (ui->comboRecepies->currentIndex() == 0) )
+    if( isSaveAs )
     {
-        DialogName dn("Въведете име на рецептата", this);
-        if( !dn.run())
+        if( !promptName() )
             return false;
-
-        QString name = dn.str();
-        if(name.isEmpty())
-        {
-            setStatus("Името на новата рецепта е празно!");
-            return false;
-        }
-
-        if( ui->comboRecepies->findText(name) >= 0 )
-        {
-            setStatus("Рецепта с това име вече съществува!");
-            return false;
-        }
-
-        mRecipe.create(name);
     }
-
 
     mRecipe.clear();
     for( int i = 0; i < ui->tableSteps->rowCount(); i ++)
@@ -142,9 +151,9 @@ bool DialogSimpleRecipe::saveRecipe(bool isSaveAs)
         setStatus(QString("Рецепта \"%1\" запазена успешно!").arg(mRecipe.name()), false);
         setChanged(false);
         ui->btnDeleteRecipe->setEnabled(true);
-
-        if( !ui->comboRecepies->currentIndex())
-            refreshRecipies();
+        refreshRecipies(!isSaveAs);
+        int index = ui->comboRecepies->findText(mRecipe.name());
+        ui->comboRecepies->setCurrentIndex(index);
     }
     else
         setStatus(QString("Грешка при запазването на рецепта \"%1\"!").arg(mRecipe.name()));
@@ -254,7 +263,9 @@ void DialogSimpleRecipe::on_btnRemove_clicked()
 
 void DialogSimpleRecipe::on_comboRecepies_currentIndexChanged(int index)
 {
-    if( mIsRefreshingRecipies )
+    ui->btnDeleteRecipe->setEnabled(index >= 0);
+
+    if( mIsRefreshingRecipies || index < 0)
         return;
 
     if( !promptSaving())
@@ -267,23 +278,9 @@ void DialogSimpleRecipe::on_comboRecepies_currentIndexChanged(int index)
 
     mLastRecipeIndex = index;
 
-    ui->btnDeleteRecipe->setDisabled(!index);
-
-    if( index >= 1)
-        loadRecipe(ui->comboRecepies->itemText(index));
-    else
-    if( index == 0)
-    {
-        ui->tableSteps->setRowCount(0);
-        mRecipe.clearName();
-    }
+    loadRecipe(ui->comboRecepies->itemText(index));
 
     setChanged(false);
-}
-
-void DialogSimpleRecipe::on_btnSave_clicked()
-{
-    saveRecipe();
 }
 
 void DialogSimpleRecipe::on_btnCancel_clicked()
@@ -298,6 +295,7 @@ void DialogSimpleRecipe::onUpdateStatus()
     {
         ui->editStatus->clear();
         mTimeStatus = 0;
+        updateWidth();
     }
 }
 
@@ -322,7 +320,7 @@ bool DialogSimpleRecipe::promptSaving()
     return true;
 }
 
-void DialogSimpleRecipe::refreshRecipies()
+void DialogSimpleRecipe::refreshRecipies(bool saveCurrentIndex)
 {
     if( mIsRefreshingRecipies )
         return;
@@ -331,7 +329,6 @@ void DialogSimpleRecipe::refreshRecipies()
 
     int currentIndex = ui->comboRecepies->currentIndex();
     ui->comboRecepies->clear();
-    ui->comboRecepies->addItem("<Нова рецепта>");
 
     // load all recepies
     QStringList all = Manifacture::files();
@@ -342,8 +339,9 @@ void DialogSimpleRecipe::refreshRecipies()
     if( currentIndex < 0 )
         currentIndex = 0;
 
-    ui->comboRecepies->setCurrentIndex(currentIndex);
     mIsRefreshingRecipies = false;
+    if( saveCurrentIndex )
+        ui->comboRecepies->setCurrentIndex(currentIndex);
 }
 
 void DialogSimpleRecipe::on_btnDeleteRecipe_clicked()
@@ -353,7 +351,7 @@ void DialogSimpleRecipe::on_btnDeleteRecipe_clicked()
     QString path = ManifSettingsPath + name + SETTINGS_EXT;
     QFile f(path);
 
-    if( !ui->comboRecepies->currentIndex() && !f.exists() )
+    if( !f.exists() )
     {
         setStatus(QString("Рецепта %1 още не е запазена!").arg(name));
         return;
@@ -376,9 +374,21 @@ void DialogSimpleRecipe::on_btnDeleteRecipe_clicked()
 
 void DialogSimpleRecipe::on_btnSaveAs_clicked()
 {
-    if( saveRecipe(true) )
-    {
-        refreshRecipies();
-        ui->comboRecepies->setCurrentText(mRecipe.name());
-    }
+    saveRecipe(true);
+}
+
+void DialogSimpleRecipe::on_btnSave_clicked()
+{
+    saveRecipe();
+}
+
+void DialogSimpleRecipe::on_btnNew_clicked()
+{
+    if( promptName())
+        ui->tableSteps->setRowCount(0);
+
+    ui->comboRecepies->addItem(mRecipe.name());
+    mIsRefreshingRecipies = true;
+    ui->comboRecepies->setCurrentIndex(ui->comboRecepies->findText(mRecipe.name()));
+    mIsRefreshingRecipies = false;
 }
