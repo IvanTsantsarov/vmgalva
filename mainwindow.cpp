@@ -32,7 +32,7 @@ MainWindow* gMainWindow = nullptr;
 
 #define WINDOW_SIZE_X 1366
 #define WINDOW_SIZE_Y 768
-#define APPLICATION_TAB_HEIGHT 300
+#define APPLICATION_TAB_HEIGHT 280
 
 
 // 1600x900
@@ -48,6 +48,7 @@ MainWindow* gMainWindow = nullptr;
 //#define SCENE_SCALE_FIT_H 1.8f
 
 
+#define APPLICATION_FONT_SIZE 10
 //1366x768
 #define SCENE_FONT_SIZE 200
 #define SCENE_SCALE_FIT_W 0.048
@@ -73,6 +74,7 @@ MainWindow::MainWindow(QWidget *parent) :
 	QFont font(family);
     font.setLetterSpacing(QFont::PercentageSpacing, 108.0);
     font.setStretch(80);
+    font.setPointSize(APPLICATION_FONT_SIZE);
 
 	// ui->viewScene->setFont(font);
 
@@ -246,10 +248,10 @@ MainWindow::MainWindow(QWidget *parent) :
 	QObject::connect(QApplication::instance(), SIGNAL(commitDataRequest(QSessionManager&)), this, SLOT(onShutdown(QSessionManager&)));
 
 
-	ui->tabWidget->setMinimumHeight(APPLICATION_TAB_HEIGHT);
+    ui->tabWidget->setMinimumHeight(APPLICATION_TAB_HEIGHT);
+    ui->tabWidget->setMaximumHeight(APPLICATION_TAB_HEIGHT);
 
 #ifndef QT_DEBUG
-    ui->tabWidget->setMaximumHeight(APPLICATION_TAB_HEIGHT);
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 #endif
     mIsLoaded = true;
@@ -459,8 +461,10 @@ void MainWindow::onCraneSelection()
 		ui->spinLineCraneStartVertMin->setValue( p.mAreaStart.top() );
 
 		ui->spinLineCraneVertLoad->setValue( p.mLoadV );
+        ui->spinLineCraneVertSqueez->setValue( p.mSqueezV );
 		ui->spinLineCraneVertEmpty->setValue( p.mEmptyV );
 		ui->spinLineCraneVertDrop->setValue( p.mDropV );
+
 		ui->spinLineCraneHorizApproach->setValue( p.mApprH );
 
 		ui->spinLineCranePoolMin->setValue( p.mPoolMin + 1 );
@@ -850,13 +854,4 @@ void MainWindow::on_tabWidget_currentChanged(int tab)
         return;
 
 	ui->btnConfigUnlock->setEnabled(true);
-	ui->widgetConfigMode->setEnabled(false);
-
-	ui->radioConfigModeLine->setChecked(false);
-	ui->radioConfigModeManif->setChecked(false);
-	ui->radioConfigModeSecurity->setChecked(false);
-
-	ui->groupBoxLine->setVisible(false);
-	ui->groupBoxManif->setVisible(false);
-	ui->groupBoxSecurity->setVisible(false);
 }

@@ -556,9 +556,23 @@ float Crane::len()
 
 
 
-void Crane::taskNew(Task::Type t, Pool* p, uint msec1, uint msec2)
+bool Crane::taskNew(Task::Type t, Pool* p, uint msec1, uint msec2)
 {
-	Task task(t, this, p, msec1, msec2);
+    bool isPackageBefore;
+
+    if( mTasks.count() )
+        isPackageBefore = mTasks.last().isPackageAfter();
+    else
+    if( mCurrentTask.isValid() )
+        isPackageBefore = mCurrentTask.isPackageAfter();
+    else
+        isPackageBefore = isFull();
+
+
+    if( !Task::isCompatible(t, isPackageBefore))
+        return false;
+
+    Task task(t, this, p, isPackageBefore, msec1, msec2);
 	mTasks.append(task);
 
 	// update tasks in ui
@@ -567,6 +581,8 @@ void Crane::taskNew(Task::Type t, Pool* p, uint msec1, uint msec2)
 	// start
 	if( 1 == mTasks.count() )
         mTasksIt = mTasks.begin();
+
+    return true;
 }
 
 QString Crane::formatDistance(float dist)
@@ -651,14 +667,19 @@ void Crane::taskCancelAll()
 	mTasksIt = mTasks.end();
 }
 
-void Crane::taskPick(Pool *p, uint msec)
+bool Crane::taskPick(Pool *p, uint msec)
 {
     return taskNew(Task::Type::Pick, p, msec);
 }
 
-void Crane::taskDrop(Pool *p)
+bool Crane::taskDrop(Pool *p)
 {
     return taskNew(Task::Type::Drop, p);
+}
+
+bool Crane::isFullAtLastTask()
+{
+    return mTasks.count() ? mTasks.last().isPackageAfter() : isFull();
 }
 
 bool Crane::tasksAvailable()
@@ -674,7 +695,7 @@ QVector<Task> Crane::tasksAll()
 	foreach (Task t, mTasks)
 		all.append(t);
 
-	return all;
+    return all;
 }
 
 bool Crane::isReachable(Pool* p)

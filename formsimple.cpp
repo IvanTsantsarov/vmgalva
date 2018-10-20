@@ -136,6 +136,7 @@ void FormSimple::checkAuto(bool checked)
     }
 }
 
+
 void FormSimple::on_radioSControlSemi_toggled(bool checked)
 {
     checkAuto(checked);
@@ -158,25 +159,33 @@ void FormSimple::on_btnSimpleLoad_clicked()
         gMainWindow->msgError("Моля първо заредете продукция!");
 }
 
+void FormSimple::operationNotAllowed()
+{
+    gMainWindow->msgError("Операцията не може да бъде изпълнена!");
+}
 
 void FormSimple::on_btnSimpleSink_clicked()
 {
-    mLine->craneDrop(gMainWindow->selectedCrane(), gMainWindow->selectedPool());
+    if( !mLine->craneDrop(gMainWindow->selectedCrane(), gMainWindow->selectedPool()))
+        operationNotAllowed();
 }
 
 void FormSimple::on_btnSimplePick_clicked()
 {
-    mLine->cranePick(gMainWindow->selectedCrane(), gMainWindow->selectedPool());
+    if( !mLine->cranePick(gMainWindow->selectedCrane(), gMainWindow->selectedPool()))
+        operationNotAllowed();
 }
 
 void FormSimple::on_btnSimpleDip_clicked()
 {
-    mLine->craneDropick(gMainWindow->selectedCrane(), gMainWindow->selectedPool(), 5, 6);
+    if( !mLine->craneDropick(gMainWindow->selectedCrane(), gMainWindow->selectedPool(), 5, 6) )
+        operationNotAllowed();
 }
 
 void FormSimple::on_btnSimpleReturn_clicked()
 {
-    mLine->craneDropret(gMainWindow->selectedCrane(), 0);
+    if( !mLine->craneDropret(gMainWindow->selectedCrane(), 0))
+        return;
 }
 
 void FormSimple::on_btnSimpleReadyOut_clicked()

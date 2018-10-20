@@ -14,19 +14,29 @@ QString Task::mTypeNames[(int)Task::Type::Last] =
 	"Отиване до"
 };
 
-Task::Task(Type t, Crane* c, Pool* p, uint msec1, uint msec2)
+Task::Task(Task::Type t, Crane *c, Pool *p, bool isPackage, uint msec1, uint msec2)
 {
-	Q_ASSERT(t != Type::None);
-	Q_ASSERT(c);
-	Q_ASSERT(p);
+    Q_ASSERT(t != Type::None);
+    Q_ASSERT(c);
+    Q_ASSERT(p);
+    Q_ASSERT(Task::isCompatible(t, isPackage));
 
-	mType = t;
-	mCrane = c;
-	mPool = p;
-	mMsec1 = msec1;
-	mMsec2 = msec2;
+    mType = t;
+    mCrane = c;
+    mPool = p;
+    mMsec1 = msec1;
+    mMsec2 = msec2;
+
+    mIsPackageBefore = isPackage;
+
+    if( Type::Drop == mType )
+        mIsPackageAfter = false;
+    else
+    if( Type::Pick == mType )
+        mIsPackageAfter = true;
+    else
+        mIsPackageAfter = mIsPackageBefore;
 }
-
 
 
 Task::Status Task::work(Task& lastTask)
@@ -64,7 +74,8 @@ Task::Status Task::work(Task& lastTask)
 				// if on the same pool - just move verticaly
 				if( lastTask.mPool == mPool)
 				{
-					mCrane->pathGotoV( p.mLoadV, mPool, true, mMsec1 );
+                    mCrane->pathGotoV( p.mSqueezV, mPool, true, mMsec1 );
+                    mCrane->pathGotoV( p.mLoadV );
 					break;
 				}
 
@@ -79,7 +90,8 @@ Task::Status Task::work(Task& lastTask)
 
 			mCrane->pathGotoV( p.mDropV );
 			mCrane->pathGotoH( d );
-			mCrane->pathGotoV( p.mLoadV, mPool, true, mMsec1 );
+            mCrane->pathGotoV( p.mSqueezV, mPool, true, mMsec1 );
+            mCrane->pathGotoV( p.mLoadV );
 		break;
 
 		case Type::Dropret:
@@ -87,10 +99,13 @@ Task::Status Task::work(Task& lastTask)
 		case Type::Drop:
 
 			mCrane->pathGotoH(d);
-			mCrane->pathGotoV(p.mDropV, mPool, false, mMsec2 );
+            mCrane->pathGotoV(p.mDropV, mPool, false, mMsec2 ); // mMsec2 is how long should stay in the pool
 
 			if( Type::Dropick == mType)
-				mCrane->pathGotoV( p.mLoadV, mPool, true, mMsec1 );
+            {
+                mCrane->pathGotoV( p.mSqueezV, mPool, true, mMsec1 );
+                mCrane->pathGotoV( p.mLoadV );
+            }
 			else
 			if( Type::Dropret == mType)
 			{
@@ -214,7 +229,13 @@ QString Task::makeInfo(bool newLines)
 	if( !isValid())
 		QString("Невалидна");
 
-	return QString("%1 %2%4(%3)").arg(mTypeNames[(int)mType]).arg(mPool->index() + 1).arg(mPool->operationName()).arg(newLines ? "\n" : " ");
+    return QString("%1 %2%4(%3)").arg(mTypeNames[(int)mType]).arg(mPool->index() + 1).arg(mPool->operationName()).arg(newLines ? "\n" : " ");
+}
+
+bool Task::isCompatible(Type t, bool isPackage)
+{
+    return  (isPackage && Type::Pick != t) ||
+            (!isPackage && Type::Drop != t);
 }
 
 

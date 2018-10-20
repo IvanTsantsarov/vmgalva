@@ -31,7 +31,7 @@ public:
 		QRectF mArea;
 
 		// vertical distance of the crane when loaded, emty and when it's dropping package
-		float mLoadV = 0.0f, mEmptyV = 0.0f, mDropV = 0.0f;
+        float mLoadV = 0.0f, mEmptyV = 0.0f, mDropV = 0.0f, mSqueezV = 0.0f;
 
 		// horisontal approach of the crane's tool (hook) when picking or droping the package
 		float mApprH = 0.0f;
@@ -138,7 +138,7 @@ private:
 	QLinkedList<Task>::Iterator mTasksIt;
 	Task mTaskLast;
 
-	void taskNew(Task::Type t, Pool* p, uint msec1 = 0, uint msec2 = 0);
+    bool taskNew(Task::Type t, Pool* p, uint msec1 = 0, uint msec2 = 0);
 
     bool mAreaStartBlink = true;
     uint mAreaStartBlinkTime = 0;
@@ -159,6 +159,7 @@ private:
     void decidePickDrop(bool isStartingNode);
 
     bool mShowInMM = false;
+
 public:
 
     Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene, EthernetPort* eth);
@@ -210,15 +211,15 @@ public:
     void taskCancelCurrent(bool isWarning = true);
     void taskCancelAll();
 
-
-    void taskPick(Pool* p, uint msec);
-    void taskDrop(Pool* p);
-	void taskDropick(Pool* p, uint msecDry, uint msecDown){ return taskNew(Task::Type::Dropick, p, msecDry, msecDown); }
-	void taskDropret(Pool* p){ return taskNew(Task::Type::Dropret, p); }
-	void taskGoto(Pool* p, uint msecDry = 0){ return taskNew(Task::Type::Goto, p, msecDry); }
+    bool taskPick(Pool* p, uint msec);
+    bool taskDrop(Pool* p);
+    bool taskDropick(Pool* p, uint msecDry, uint msecDown){ return taskNew(Task::Type::Dropick, p, msecDry, msecDown); }
+    bool taskDropret(Pool* p){ return taskNew(Task::Type::Dropret, p); }
+    bool taskGoto(Pool* p, uint msecDry = 0){ return taskNew(Task::Type::Goto, p, msecDry); }
 
 	bool isEmpty(){ return nullptr == package(); }
 	bool isFull(){ return nullptr != package(); }
+    bool isFullAtLastTask();
 
 	bool isReachable(Pool* p);
 	bool isOutOfArea(Pool* p);
@@ -232,6 +233,8 @@ public:
     void goFast(bool is = true);
     void setFast(bool is = true);
     void stop();
+
+    bool isFullAfterAllTasks();
 };
 
 #endif // Crane_H

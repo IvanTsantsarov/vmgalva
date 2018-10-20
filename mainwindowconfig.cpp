@@ -17,10 +17,6 @@ void MainWindow::setupConfigTab()
 {
 	mManif = new Manifacture;
 
-	ui->groupBoxLine->setVisible(false);
-	ui->groupBoxManif->setVisible(false);
-	ui->groupBoxSecurity->setVisible(false);
-
 	// load settings
     LineSettings(s);
 
@@ -46,6 +42,7 @@ void MainWindow::setupConfigTab()
 		p.mAreaStart.setTop( s.value( QString("crane%1/vmins").arg(i)).toFloat() );
 
 		p.mLoadV =  s.value(QString( "crane%1/vload").arg(i)).toFloat();
+        p.mSqueezV =  s.value(QString( "crane%1/vsqueez").arg(i)).toFloat();
 		p.mEmptyV = s.value(QString( "crane%1/vempty").arg(i)).toFloat();
 		p.mDropV = s.value(QString( "crane%1/vdrop").arg(i)).toFloat();
 		p.mApprH = s.value( QString( "crane%1/happr").arg(i)).toFloat();
@@ -93,6 +90,10 @@ void MainWindow::setupConfigTab()
 	ui->tableConfigManifSteps->setHorizontalHeaderItem(0, new QTableWidgetItem("Операция"));
 	ui->tableConfigManifSteps->setHorizontalHeaderItem(1, new QTableWidgetItem("Престой"));
 	ui->tableConfigManifSteps->horizontalHeader()->setStretchLastSection(true);
+
+    ui->btnConfigUnlock->setVisible(true);
+    ui->tabWidgetConfig->setVisible(false);
+
 }
 
 
@@ -102,45 +103,10 @@ void MainWindow::on_btnConfigUnlock_clicked()
 	DialogPin dpin("Въведи конфигураторски пин", mPinConfig, this);
 	if( mPinConfig.isEmpty() || dpin.check() )
 	{
-		ui->btnConfigUnlock->setEnabled(false);
-		ui->widgetConfigMode->setEnabled(true);
-	}else
+        ui->btnConfigUnlock->setVisible(false);
+        ui->tabWidgetConfig->setVisible(true);
+    }else
 		msgError("Невалиден пин!");
-}
-
-
-////////////////////////////// MODE
-
-void MainWindow::on_radioConfigModeManif_toggled(bool checked)
-{
-	if( checked )
-	{
-		ui->spinManifPoolIndex->setMaximum(mLine->poolsCount());
-
-		ui->groupBoxManif->setVisible(true);
-		ui->groupBoxLine->setVisible(false);
-		ui->groupBoxSecurity->setVisible(false);
-	}
-}
-
-void MainWindow::on_radioConfigModeLine_toggled(bool checked)
-{
-	if( checked )
-	{
-		ui->groupBoxManif->setVisible(false);
-		ui->groupBoxLine->setVisible(true);
-		ui->groupBoxSecurity->setVisible(false);
-	}
-}
-
-void MainWindow::on_radioConfigModeSecurity_toggled(bool checked)
-{
-	if( checked )
-	{
-		ui->groupBoxManif->setVisible(false);
-		ui->groupBoxLine->setVisible(false);
-		ui->groupBoxSecurity->setVisible(true);
-	}
 }
 
 
@@ -162,7 +128,9 @@ void MainWindow::on_btnLineCraneSave_clicked()
 	p.mAreaStart.setTop(ui->spinLineCraneStartVertMin->value());
 
 	p.mApprH = ui->spinLineCraneHorizApproach->value();
-	p.mLoadV = ui->spinLineCraneVertLoad->value();
+
+    p.mLoadV = ui->spinLineCraneVertLoad->value();
+    p.mSqueezV = ui->spinLineCraneVertSqueez->value();
 	p.mEmptyV = ui->spinLineCraneVertEmpty->value();
 	p.mDropV = ui->spinLineCraneVertDrop->value();
 
@@ -186,6 +154,8 @@ void MainWindow::on_btnLineCraneSave_clicked()
     p.mPinDriverSlow = ui->spinPinDriverSlow->value();
 
     mLine->crane(mSelectedCrane)->setParams(p);
+
+    setStatus("Manipulator is configured, but the line still not saved!");
 }
 
 
@@ -216,6 +186,7 @@ void MainWindow::on_btnLineSave_clicked()
 
         s.setValue( QString("crane%1/happr").arg(index), (int)p.mApprH);
         s.setValue( QString("crane%1/vload").arg(index), (int)p.mLoadV);
+        s.setValue( QString("crane%1/vsqueez").arg(index), (int)p.mSqueezV);
         s.setValue( QString("crane%1/vempty").arg(index),(int)p.mEmptyV);
         s.setValue( QString("crane%1/vdrop").arg(index), (int)p.mDropV);
 
@@ -249,6 +220,8 @@ void MainWindow::on_btnLineSave_clicked()
 	}
 	else
 		gMainWindow->msgError("Линията не може да бъде запазена!");
+
+    setStatus("Line saved!");
 }
 
 void MainWindow::on_btnLinePoolAdd_clicked()

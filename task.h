@@ -46,12 +46,15 @@ private:
 	uint mMsec1 = 0;
 	uint mMsec2 = 0;
 	Error mError = Error::OK;
+    bool mIsPackageBefore = false;
+    bool mIsPackageAfter = false;
 
 public:
 	static QString mTypeNames[(int)Type::Last];
 
 	Task(){}
-	Task(Type t, Crane* c, Pool* p, uint msec1 = 0, uint msec2 = 0);
+    Task(Type t, Crane* c, Pool* p, bool isPackage, uint msec1, uint msec2);
+
 	Type type(){ return mType; }
 	Pool *pool(){ return mPool; }
 	Status work(Task& lastTask);
@@ -63,5 +66,8 @@ public:
 	bool isValid();
 
 	QString makeInfo(bool newLines = false);
+    bool isPackageBefore(){ return mIsPackageBefore; }
+    bool isPackageAfter(){ return mIsPackageAfter; }
+    static bool isCompatible(Type t, bool isPackage);
 };
 #endif // TASK_H

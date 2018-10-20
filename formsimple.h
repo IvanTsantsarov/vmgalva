@@ -30,6 +30,7 @@ class FormSimple : public QWidget
     bool mIsPaused = false;
 
     void checkAuto(bool checked);
+    void operationNotAllowed();
 
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);

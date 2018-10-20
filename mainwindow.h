@@ -193,12 +193,6 @@ private slots:
 	//////////////////////////////////////////////////// Configuration
 	void on_btnClearMarkers_clicked();
 
-	void on_radioConfigModeManif_toggled(bool checked);
-
-	void on_radioConfigModeLine_toggled(bool checked);
-
-	void on_radioConfigModeSecurity_toggled(bool checked);
-
 	void on_btnLineSave_clicked();
 
 	void on_btnLinePoolAdd_clicked();
