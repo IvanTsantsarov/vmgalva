@@ -345,7 +345,6 @@ void Crane::updateVisuals()
         mAreaStartBlink = !mAreaStartBlink;
         mAreaStartBlinkTime = gLog.msec() + CRANE_AREA_START_BLINK_INTERVAL;
         showAreaStart(mAreaStartBlink, true);
-        qDebug() << "blink";
         if( gLog.msec() > mAreaStartBlinkDuration)
         {
             mAreaStartBlinkTime = 0;

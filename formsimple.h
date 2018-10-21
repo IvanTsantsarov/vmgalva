@@ -2,6 +2,10 @@
 #define FORMSIMPLE_H
 
 #include <QWidget>
+#include "Controller/Arduino/defines.h"
+
+class Task;
+class QListWidgetItem;
 
 namespace Ui {
 class FormSimple;
@@ -28,6 +32,7 @@ class FormSimple : public QWidget
     QWidget* mTabs[3];
     bool mModeCanceled = false;
     bool mIsPaused = false;
+    int mPickFromPool = -1;
 
     void checkAuto(bool checked);
     void operationNotAllowed();
@@ -40,6 +45,9 @@ public:
     bool isPaused(){ return mIsPaused; }
     bool isEnsureVisibleCrane();
     bool isMM();
+
+    void onNewTask(CraneIndex ci, Task* t);
+    void onNextTask(CraneIndex ci, Task* current);
 
 private slots:
     void on_btnStop_clicked();
@@ -88,6 +96,14 @@ private slots:
     void on_btnSimpleManualFast_released();
 
     void on_checkManualFast_toggled(bool checked);
+
+    void on_checkMovePackage_toggled(bool checked);
+
+    void on_listTasks_currentItemChanged(QListWidgetItem *current, QListWidgetItem *previous);
+
+    void on_btnAddPackage_clicked();
+
+    void on_btnRemovePackage_clicked();
 
 private:
 	Ui::FormSimple *ui;

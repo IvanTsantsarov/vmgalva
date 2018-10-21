@@ -29,7 +29,16 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setPushIcons(ui->btnCraneGotoInitialCancel, "crane_in_area_cancel.png", "crane_in_area_cancel.png", 50, 50);
     GuiTools::setPushIcons(ui->btnRecipe, "sequence.png", "sequence.png", 50, 50);
 
+    GuiTools::setPushIcons(ui->btnAddPackage, "drum.png", "drum.png", 50, 50);
+    GuiTools::setPushIcons(ui->btnRemovePackage, "drum_no.png", "drum_no.png", 50, 50);
+    GuiTools::setPushIcons(ui->btnReversePath, "reverse.png", "reverse.png", 50, 50);
+
     GuiTools::setCheckIcons(ui->checkManualFast, "fast.png", "fast_unchecked.png", 100, 100);
+    GuiTools::setCheckIcons(ui->checkMovePackage, "btn_move_checked.svg.png", "btn_move.svg.png", 100, 100);
+
+    GuiTools::setPushIcons(ui->btnRemoveTask, "remove_selected_task.png", "remove_selected_task.png", 50, 50);
+    GuiTools::setPushIcons(ui->btnRemoveCurrentTask, "remove_current_task.png", "remove_current_task.png", 50, 50);
+
 
     ui->checkManualFast->setVisible(!gMainWindow->isTouchscreen());
     ui->btnSimpleManualFast->setVisible(gMainWindow->isTouchscreen());
@@ -106,12 +115,22 @@ void FormSimple::onModeChanged()
         mLine->setMode(Line::Mode::Auto);
     }
 
+    mPickFromPool = -1;
+    ui->checkMovePackage->setChecked(false);
+    ui->listTasks->clear();
+
+    ui->btnAddPackage->setEnabled(mLine->mode() == Line::Mode::Manual);
+    ui->btnRemovePackage->setEnabled(mLine->mode() == Line::Mode::Manual);
+    ui->btnCraneGotoInitial->setEnabled(mLine->mode() == Line::Mode::Manual);
+    ui->btnCraneGotoInitialCancel->setEnabled(mLine->mode() == Line::Mode::Manual);
+    ui->btnReversePath->setEnabled(mLine->mode() == Line::Mode::Semi);
 }
 
 bool FormSimple::isEnsureVisibleCrane()
 {
     return ui->checkCraneEnsureVisible->isChecked();
 }
+
 
 void FormSimple::on_radioSControlManual_toggled(bool checked)
 {
@@ -257,4 +276,129 @@ void FormSimple::on_checkManualFast_toggled(bool checked)
         return;
 
     c->setFast(checked);
+}
+
+
+void FormSimple::onNewTask(CraneIndex ci, Task *t)
+{
+    QString name;
+
+    switch(t->type())
+    {
+    case Task::Type::Pick: name = "btn_pick.svg"; break; // pick production from pool
+    case Task::Type::Drop: name = "btn_sink.svg"; break; // drop production to pool
+    case Task::Type::Dropick: name = "btn_dip.svg"; break; // drop and pick
+    case Task::Type::Dropret: name = "btn_return.svg";break; // return to loading pool
+    case Task::Type::Goto: name = "crane_move.svg";break; // return to loading pool
+    default:
+        name = "";
+        break;
+
+    }
+
+    name = ":/res/" + name;
+
+    QIcon icon(name);
+    QListWidgetItem* item = new QListWidgetItem( icon, t->makeInfo());
+    ui->listTasks->addItem(item);
+    ui->listTasks->setCurrentRow(0);
+}
+
+void FormSimple::onNextTask(CraneIndex ci, Task *current)
+{
+    if( ci != gMainWindow->selectedCrane() )
+        return;
+
+    if( ui->listTasks->item(0) )
+        delete ui->listTasks->item(0);
+}
+
+void FormSimple::on_checkMovePackage_toggled(bool checked)
+{
+    if( checked )
+    {
+        if( mLine->pool(gMainWindow->selectedPool())->isEmpty() )
+        {
+            mPickFromPool = -1;
+            gMainWindow->msgError("Ваната източник е празна!");
+            ui->checkMovePackage->setChecked(false);
+            return;
+        }
+        mPickFromPool = gMainWindow->selectedPool();
+        gMainWindow->msgInfo("Сега изберете вана дестинация...");
+    }
+    else
+    {
+        if( mPickFromPool < 0 )
+            return;
+
+        if( gMainWindow->selectedPool() == mPickFromPool)
+            gMainWindow->msgError("Ваната източник и ваната дестинация съвпадат!");
+        else
+        if( !mLine->pool(gMainWindow->selectedPool())->isEmpty() )
+            gMainWindow->msgError("Ваната дестинация е пълна!");
+        else
+        {
+            if( !mLine->cranePick(gMainWindow->selectedCrane(), mPickFromPool))
+                operationNotAllowed();
+
+            if( !mLine->craneDrop(gMainWindow->selectedCrane(), gMainWindow->selectedPool()))
+                operationNotAllowed();
+        }
+
+        mPickFromPool = -1;
+    }
+}
+
+void FormSimple::on_listTasks_currentItemChanged(QListWidgetItem *current, QListWidgetItem *previous)
+{
+    ui->btnRemoveTask->setEnabled( nullptr != current );
+}
+
+void FormSimple::on_btnAddPackage_clicked()
+{
+    Pool* p = mLine->pool(gMainWindow->selectedPool());
+    Crane* c = mLine->crane(gMainWindow->selectedCrane());
+
+    if( p->isFull() && c->isFull() )
+    {
+        gMainWindow->msgError("И ваната и манипулатора са пълни");
+        return;
+    }
+
+    if( !p->isFull() && gMainWindow->msgQuestion("Добавяне на продукция към избраната вана?") )
+    {
+        mLine->addPackage(p->index());
+        return;
+    }
+
+    if( !c->isFull() && gMainWindow->msgQuestion("Добавяне на продукция към манипулатора?") )
+    {
+        mLine->addPackage((CraneIndex)c->index());
+        return;
+    }
+}
+
+void FormSimple::on_btnRemovePackage_clicked()
+{
+    Pool* p = mLine->pool(gMainWindow->selectedPool());
+    Crane* c = mLine->crane(gMainWindow->selectedCrane());
+
+    if( !p->isFull() && !c->isFull() )
+    {
+        gMainWindow->msgError("И ваната и манипулатора са празни");
+        return;
+    }
+
+    if( p->isFull() && gMainWindow->msgQuestion("Премахване на продукция от избраната вана?") )
+    {
+        mLine->removePackage(p->index());
+        return;
+    }
+
+    if( c->isFull() && gMainWindow->msgQuestion("Премахване на продукция от манипулатора?") )
+    {
+        mLine->removePackage((CraneIndex)c->index());
+        return;
+    }
 }

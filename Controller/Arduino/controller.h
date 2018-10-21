@@ -40,6 +40,7 @@ public:
     void setupEnd();
     void restart();
     void pause(bool is);
+    bool isPaused(){ return mIsPaused; }
     void setManualFast(bool is);
 
 };

@@ -81,5 +81,12 @@
         <file>res/fast_unchecked.png</file>
         <file>res/copy.png</file>
         <file>res/empty.png</file>
+        <file>res/reverse.png</file>
+        <file>res/drum_no.png</file>
+        <file>res/drum.png</file>
+        <file>res/remove_selected_task.png</file>
+        <file>res/remove_current_task.png</file>
+        <file>res/btn_move_checked.svg.png</file>
+        <file>res/crane_move.svg</file>
     </qresource>
 </RCC>

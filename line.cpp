@@ -59,8 +59,14 @@ bool Line::setMode(const Line::Mode m)
         mCranes[i]->showAreaStart(m == Mode::Manual);
 	}
 
+    // unlock all pools
     for(uchar i = 0; i < mPools.count(); i ++)
+    {
+        for(uchar j = 0; j < CRANES_COUNT; j ++)
+            pool(i)->unlock(mCranes[j]);
+
         pool(i)->hideAnim();
+    }
 
 	mMode = m;
     if( Mode::Manual == mMode )

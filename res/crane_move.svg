@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   width="1500"
+   height="1500"
+   viewBox="0 0 1500 1500"
+   version="1.1"
+   id="svg8">
+  <defs
+     id="defs2" />
+  <metadata
+     id="metadata5">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title></dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     id="layer1"
+     transform="matrix(7.3499122,0,0,7.3499122,380.76641,-869.65724)">
+    <path
+       style="fill:#cccccc;stroke:#000000;stroke-width:0.29040837px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       d="m 25.349405,170.31863 v 75.38957 l 12.068425,26.79107 v 18.70837 h 25.893169 v -19.26253 l 11.459983,-25.44036 v -76.18612 h -8.736287 l 0.02696,75.37919 -9.158548,12.31149 h -14.11317 l -9.241767,-12.31149 3e-6,-75.37919 z"
+       id="path829" />
+    <path
+       style="fill:none;stroke:#000000;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       d="m 38.854306,287.57875 c 0,0 0.688833,2.13816 2.83974,2.13816 h 17.238885 c 2.280617,0 2.906555,-2.13816 2.906555,-2.13816"
+       id="path815" />
+  </g>
+  <g
+     id="layer1-5"
+     transform="matrix(7.3499122,0,0,7.3499122,385.06957,-835.65364)">
+    <path
+       style="fill:#b3b3b3;stroke:#000000;stroke-width:0.29040837px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       d="m 2.0716214,149.8481 v 12.21166 h 9.5278576 v 119.2967 h 7.32912 v -119.2967 h 61.931064 v 119.2967 h 7.512346 v -119.2967 h 9.344625 V 149.8481 Z"
+       id="path825" />
+  </g>
+  <path
+     id="path58"
+     d="m 12.855191,763.46987 114.049059,194.3837 h 53.90382 L 69.733271,763.46987 180.80807,571.48997 h -53.90382 z m 99.949399,0 114.04907,194.3837 h 53.90378 L 169.67898,763.46987 280.75744,571.48997 h -53.90378 z m 105.36187,0 114.04922,194.3837 h 53.90748 L 275.04454,763.46987 386.12316,571.48997 h -53.90748 z"
+     style="fill:#ffaaaa;stroke:#ff8080;stroke-width:0.96375239px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+  <path
+     id="path58-3"
+     d="m 1483.238,758.7 -114.049,194.3837 h -53.9038 L 1426.3599,758.7 1315.2852,566.72 h 53.9038 z m -99.9493,0 -114.0491,194.3837 h -53.9037 L 1326.4143,758.7 1215.3359,566.72 h 53.9037 z m -105.3619,0 -114.0491,194.3837 h -53.9075 L 1221.0488,758.7 1109.9702,566.72 h 53.9075 z"
+     style="fill:#ffaaaa;stroke:#ff8080;stroke-width:0.96375239px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+</svg>

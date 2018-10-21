@@ -9,6 +9,7 @@
 #include "dialogpooltime.h"
 #include "dialogmanifacture.h"
 #include "ui_mainwindow.h"
+#include "formsimple.h"
 
 
 void MainWindow::setupControlTab()
@@ -199,6 +200,8 @@ void MainWindow::addTask(CraneIndex ci, Task* t)
 
 	ui->listTasks->addItem(t->makeInfo());
 	ui->listTasks->setCurrentRow(0);
+
+    mFormSimple->onNewTask(ci, t);
 }
 
 void MainWindow::onNextTask(CraneIndex ci, Task* current)
@@ -213,6 +216,8 @@ void MainWindow::onNextTask(CraneIndex ci, Task* current)
 
 	if( ui->listTasks->item(0) )
 		delete ui->listTasks->item(0);
+
+    mFormSimple->onNextTask(ci, current);
 }
 
 void MainWindow::on_btnTaskStopCurrent_clicked()

@@ -45,6 +45,7 @@ void Controller::processUSB()
         gLog.println(F("ip <new IP>: Set IP. If argument is missing - returns IP"));
         gLog.println(F("laser <on/off/get>: Start/Stop laser and get distance in mm"));
         gLog.println(F("mem: Get free memory"));
+        gLog.println(F("p: toggle pause"));
         gLog.println(F("r[0..15] <on/off>: Relay on/off"));
         gLog.println(F("rst: Reset"));
         gLog.println(F("sw[0..2] : Returns t-switch status"));
@@ -97,6 +98,10 @@ void Controller::processUSB()
     if( cmd.equals(F("mem")) )
     {
         gLog.println(String(F("Free mem:")) + String(memFree(), DEC));
+    }
+    else if( cmd.equals(F("p")) )
+    {
+        pause(!isPaused());
     }
     else if( cmd.equals(F("r0")) ) relay = 0;
     else if( cmd.equals(F("r1")) ) relay = 1;

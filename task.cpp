@@ -229,7 +229,7 @@ QString Task::makeInfo(bool newLines)
 	if( !isValid())
 		QString("Невалидна");
 
-    return QString("%1 %2%4(%3)").arg(mTypeNames[(int)mType]).arg(mPool->index() + 1).arg(mPool->operationName()).arg(newLines ? "\n" : " ");
+    return QString("%1 %2%4(%3)").arg(mTypeNames[(int)mType]).arg(mPool->index()).arg(mPool->operationName()).arg(newLines ? "\n" : " ");
 }
 
 bool Task::isCompatible(Type t, bool isPackage)
