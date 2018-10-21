@@ -267,6 +267,11 @@ bool Crane::Dim::updateSwitches()
     if( (0 > mSwitchIndex) || !mSwitchesCount || !mSwitches || !swFirst() || !swLast() || !!sw(mSwitchIndex) )
         return false;
 
+
+    // read all switches
+    for( int i = 0; i < mSwitchesCount; i++)
+        mSwitches[i]->update();
+
     // protect from exiting line
     // min max postition protection
     if( !mIsDestination && (swFirst()->triggered() || swLast()->triggered()) )
