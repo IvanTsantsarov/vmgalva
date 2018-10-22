@@ -168,22 +168,6 @@ bool Crane::Dim::moveDst(float p, bool isSimulation)
     // start fast
     slowdown(false);
 
-    // try to find closest t-switch
-    if( mSwitches && nullptr == mLaser)
-    {
-        float minDist = -1.0f;
-        mSwitchIndex = -1;
-        for( int i = 0; i < mSwitchesCount; i ++)
-        {
-            float dist = p - sw(i)->value();
-            if( dist < 0.0f) dist = -dist;
-            if( minDist > dist)
-            {
-                minDist = dist;
-                mSwitchIndex = i;
-            }
-        }
-    }
 
     return true;
 }
@@ -230,7 +214,6 @@ bool Crane::Dim::stop()
         mLaser->stopLater();
 
     mDir = 0;
-    mSwitchIndex = -1;
 
     updateDriver();
     return true;
@@ -262,27 +245,30 @@ bool Crane::Dim::updateLaser()
 }
 
 // returns true if the crane has arrived
-bool Crane::Dim::updateSwitches()
+bool Crane::Dim::updateSwitches( bool isRead )
 {
-    if( (0 > mSwitchIndex) || !mSwitchesCount || !mSwitches || !swFirst() || !swLast() || !!sw(mSwitchIndex) )
+    if( !mSwitchesCount || !mSwitches || !swFirst() || !swLast() )
         return false;
-
 
     // read all switches
     for( int i = 0; i < mSwitchesCount; i++)
-        mSwitches[i]->update();
+    {
+        TSwitch* s = mSwitches[i];
+        if( nullptr == s)
+            continue;
+
+        if( isRead )
+            s->read();
+
+        // if on switch is triggered - set it's value to position
+        if( s->triggered())
+            mP = s->value();
+    }
+
 
     // protect from exiting line
     // min max postition protection
     if( !mIsDestination && (swFirst()->triggered() || swLast()->triggered()) )
-    {
-        stop();
-        return true;
-    }
-
-    // if its working on T-Switches and the switch if off
-    // then it's arrived
-    if( mSwitchIndex >= 0 && sw(mSwitchIndex)->triggered())
     {
         stop();
         return true;
@@ -336,11 +322,13 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed)
 
         // update inverter
         updateDriver();
-
-        if( updateSwitches() )
-            return true;
     }
 
+    // do not read switches when simulating
+    // switches will be triggered from the simulation
+    // with TSwitch::setTriggered()
+    if( updateSwitches(!isSimulation) )
+        return true;
 
     if( mIsDestination )
         return updateDestination();
@@ -380,12 +368,16 @@ void Crane::Dim::simulate(float speed)
     if( mSwitches )
     {
         for( int i = 0; i < mSwitchesCount; i ++)
+            sw(i)->setTrigered(false);
+
+        for( int i = 0; i < mSwitchesCount; i ++)
         {
-            float dist = mSwitches[i]->value() - mPSim;
+            TSwitch* s = sw(i);
+            float dist = s->value() - mPSim;
             if( dist < 0.0f ) dist = -dist;
             if( dist < 1 )
             {
-                mP = mPSim;
+                s->setTrigered();
                 break;
             }
         }

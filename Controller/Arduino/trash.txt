@@ -412,3 +412,21 @@ bool Crane::Dim::move(uint16_t switchIndex)
     decideRelays();
     return true;
 }
+
+
+// try to find closest t-switch
+if( mSwitches && nullptr == mLaser)
+{
+    float minDist = -1.0f;
+    mSwitchIndex = -1;
+    for( int i = 0; i < mSwitchesCount; i ++)
+    {
+        float dist = p - sw(i)->value();
+        if( dist < 0.0f) dist = -dist;
+        if( minDist > dist)
+        {
+            minDist = dist;
+            mSwitchIndex = i;
+        }
+    }
+}

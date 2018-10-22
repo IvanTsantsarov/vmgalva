@@ -25,7 +25,6 @@ private:
 
 
 		int mDir = 0; // -1, 0, 1
-        int mSwitchIndex = -1;
         uint16_t mSwitchSetupIndex = 0;
         bool mIsDestination = false;
 		float mV = SIM_CRANE_V;
@@ -48,7 +47,7 @@ private:
         void notifyForDriverChange(Relay* r, bool isOn);
 
         bool updateLaser();
-        bool updateSwitches();
+        bool updateSwitches(bool isRead);
         bool updateDestination();
 
 	public:

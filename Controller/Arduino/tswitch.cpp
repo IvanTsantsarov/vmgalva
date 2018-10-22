@@ -9,10 +9,25 @@ TSwitch::TSwitch(uint8_t inputNum, bool normalOn, float value)
     mIsOn = digitalRead(mPin);
 }
 
-bool TSwitch::update()
+bool TSwitch::read()
 {
+    // not readable
+    if( 255 == mPin)
+        return true;
+
     bool isOn = digitalRead(mPin);
     bool result = isOn != mIsOn;
     mIsOn = isOn;
     return result;
+}
+
+void TSwitch::setTrigered(bool is)
+{
+    mIsOn = mIsNormalOn ? false : true;
+    if( !is)
+        mIsOn = !mIsOn;
+
+#ifdef __PC__
+    gSim->setPinValue(mPin, mIsOn ? HIGH : LOW);
+#endif
 }
