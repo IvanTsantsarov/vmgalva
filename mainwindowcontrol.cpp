@@ -30,7 +30,7 @@ bool MainWindow::checkAreaStart()
 		if( mLine->isReadyForAuto() )
 		{
 			ui->groupBoxControlManual->setVisible(false);
-			if( CRANES_COUNT > 1 )
+            if( mLine->cranesCount() > 1 )
 				msgInfo(QString("Всички манипулатори са позиционирани успешно за %1 режим!").arg(mLine->isSemiAuto() ? "полуавтоматичен" : "автоматичен") );
 			else
 				msgInfo("Манипулатора е позициониран успешно за (полу)автоматичен режим!");

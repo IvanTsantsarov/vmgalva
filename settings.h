@@ -27,4 +27,5 @@ public:
 #define LineSettings(__var_name__) QSettings __var_name__(LineSettingsPath, QSettings::IniFormat)
 #define ManifSettings(__var_name__, __mainf_name__) QSettings __var_name__(ManifSettingsPath + "/" + __mainf_name__ + SETTINGS_EXT, QSettings::IniFormat)
 
+
 #endif // SETTINGS_H

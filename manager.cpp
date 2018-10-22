@@ -139,7 +139,7 @@ bool Manager::nextStep(Package* p)
 	// the crane must reach both source and destination pools
 	// must be free and empty also
 	Crane* crane = nullptr;
-	for( uchar i = 0; i < CRANES_COUNT; i ++ )
+    for( uchar i = 0; i < mLine->cranesCount(); i ++ )
 	{
 		crane = mLine->crane((CraneIndex)i);
 
@@ -184,7 +184,7 @@ bool Manager::nextStep(Package* p)
 
 	// Now remove crane if it is in other's crane zone
 	// to the first pool out of the zone
-	for( uchar ci = 0; ci < CRANES_COUNT; ci ++)
+    for( uchar ci = 0; ci < mLine->cranesCount(); ci ++)
 	{
 		if( ci == crane->index())
 			continue;

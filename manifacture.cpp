@@ -1,7 +1,9 @@
 #include <QDir>
 
 #include "manifacture.h"
+#include "macros.h"
 
+#define MANIF_NAME_LEN 20
 
 Manifacture::Manifacture()
 {
@@ -12,11 +14,31 @@ Manifacture::Manifacture()
 
 void Manifacture::Step::save(QSettings& s, uint index)
 {
-	s.setValue(QString("%1/type").arg(index), (int)mType);
-	s.setValue(QString("%1/op").arg(index), (int)mOperation);
-	s.setValue(QString("%1/pool").arg(index), (int)mPool);
-	s.setValue(QString("%1/sec").arg(index), (int)mSeconds);
+    s.setValue(QString("%1/type").arg(index), static_cast<int>(mType) );
+    s.setValue(QString("%1/op").arg(index), static_cast<int>(mOperation) );
+    s.setValue(QString("%1/pool").arg(index), static_cast<int>(mPool) );
+    s.setValue(QString("%1/sec").arg(index), static_cast<int>(mSeconds) );
 }
+
+void Manifacture::Step::save(QByteArray& ba)
+{
+    BYTE_ARRAY_APPEND(ba, mType);
+    BYTE_ARRAY_APPEND(ba, mOperation);
+    BYTE_ARRAY_APPEND(ba, mPool);
+    BYTE_ARRAY_APPEND(ba, mSeconds);
+    BYTE_ARRAY_APPEND(ba, mElapsed);
+}
+
+
+void Manifacture::Step::load(QByteArray &ba, int& pos)
+{
+    BYTE_ARRAY_READ(ba, mType, pos);
+    BYTE_ARRAY_READ(ba, mOperation, pos);
+    BYTE_ARRAY_READ(ba, mPool, pos);
+    BYTE_ARRAY_READ(ba, mSeconds, pos);
+    BYTE_ARRAY_READ(ba, mElapsed, pos);
+}
+
 
 bool Manifacture::save()
 {
@@ -29,11 +51,45 @@ bool Manifacture::save()
     ManifSettings(s, mName);
 	s.setValue("count", mSteps.count());
 
-	for( uint i = 0; i < (uint)mSteps.count(); i ++ )
-		mSteps[i].save(s, i);
+    for( int i = 0; i < mSteps.count(); i ++ )
+        mSteps[i].save(s, static_cast<uint>(i) );
 
 	calcDuration();
-	return true;
+    return true;
+}
+
+void Manifacture::save(QByteArray& ba)
+{
+    BYTE_ARRAY_APPEND(ba, mDuration);
+    BYTE_ARRAY_APPEND(ba, mCurrentStep);
+
+    QByteArray utf8 = mName.toUtf8();
+    int sz = utf8.size();
+    BYTE_ARRAY_APPEND(ba, sz);
+    BYTE_ARRAY_APPEND(ba, utf8);
+
+    int c = mSteps.count();
+    BYTE_ARRAY_APPEND(ba, c);
+
+    for( int i = 0; i < c; i ++ )
+      mSteps[i].save(ba);
+}
+
+void Manifacture::load(QByteArray &ba, int& pos)
+{
+    BYTE_ARRAY_READ(ba, mDuration, pos);
+    BYTE_ARRAY_READ(ba, mCurrentStep, pos);
+
+    int sz;
+    BYTE_ARRAY_READ(ba, sz, pos);
+    QByteArray utf8 = ba.mid(pos, sz);
+    mName = QString::fromUtf8(utf8);
+    pos += utf8.count();
+
+    int c;
+    BYTE_ARRAY_READ(ba, c, pos);
+    for( int i = 0; i < c; i ++ )
+      mSteps[i].load(ba, pos);
 }
 
 
@@ -41,24 +97,24 @@ bool Manifacture::save()
 Manifacture::Step Manifacture::Step::load(QSettings& s, uint index)
 {
 	Step step(
-		(Step::Type)s.value(QString("%1/type").arg(index)).toInt(),
-		(Pool::Operation)s.value(QString("%1/op").arg(index)).toInt(),
-		(uchar)s.value(QString("%1/pool").arg(index)).toInt(),
-		(uint)s.value(QString("%1/sec").arg(index)).toInt() );
+        static_cast<Step::Type>(s.value(QString("%1/type").arg(index)).toInt()),
+        static_cast<Pool::Operation>(s.value(QString("%1/op").arg(index)).toInt()),
+        static_cast<uchar>(s.value(QString("%1/pool").arg(index)).toInt()),
+        static_cast<uint>(s.value(QString("%1/sec").arg(index)).toInt()));
 
 	return step;
 }
 
 uint Manifacture::Step::remaining()
 {
-	int rem = (int)mSeconds - (int)mElapsed;
-	return rem < 0 ? 0 : (uint)rem;
+    int rem = static_cast<int>(mSeconds) - static_cast<int>(mElapsed);
+    return rem < 0 ? 0 : static_cast<uint>(rem);
 }
 
 QTime Manifacture::Step::toTime()
 {
 	QTime t(0, 0, 0);
-	return t.addSecs(mSeconds);
+    return t.addSecs( static_cast<int>(mSeconds) );
 }
 
 // returns true if step elapsed and productoin is ready to move to another step
@@ -73,12 +129,12 @@ bool Manifacture::load(const QString& name)
 	mName = name;
 
     ManifSettings(s, name);
-	uint count = s.value("count").toInt();
+    uint count = s.value("count").toUInt();
 	if( !count)
 		return false;
 
 	mSteps.clear();
-	mSteps.reserve(count);
+    mSteps.reserve(static_cast<int>(count) );
 
 	for( uint i = 0; i < count; i ++ )
 		mSteps.append(Step::load(s, i));
@@ -127,16 +183,16 @@ void Manifacture::add(Manifacture::Step step, int before)
 
 bool Manifacture::removeAt(uint index)
 {
-	if( (uint) mSteps.count() <= index)
+    if( static_cast<uint>(mSteps.count()) <= index)
 		return false;
-	mSteps.removeAt(index);
+    mSteps.removeAt( static_cast<int>(index) );
 	return true;
 }
 
 Manifacture::Step& Manifacture::at(const uint index)
 {
-	Q_ASSERT(index < (uint)mSteps.count());
-	return mSteps[index];
+    Q_ASSERT(index < static_cast<uint>(mSteps.count()) );
+    return mSteps[static_cast<int>(index)];
 }
 
 QStringList Manifacture::files()
@@ -156,14 +212,11 @@ QStringList Manifacture::files()
 uint Manifacture::elapsed()
 {
 	Q_ASSERT(mCurrentStep >= 0);
-	uint seconds = 0;
-	for( uint i = 0; i <= (uint)mCurrentStep; i++ )
+    int seconds = 0;
+    for( int i = 0; i <= mCurrentStep; i++ )
 		seconds += mSteps[i].elapsed();
-	return seconds;
+    return static_cast<uint>(seconds);
 }
-
-
-
 
 void Manifacture::calcDuration()
 {

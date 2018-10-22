@@ -6,8 +6,12 @@
 #include "ethernet.h"
 #include "pool.h"
 #include "manifacture.h"
+#include "settings.h"
+#include "macros.h"
 #include "Controller/Arduino/device.h"
 
+
+#define LINE_STATE_PATH "state.bin"
 #define PRODUCTION_RPM 6
 
 #define CRANE_FRONT_COLOR QColor(183, 78, 78)
@@ -22,14 +26,12 @@ Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool)
     mEth = new EthernetPort();
     mEth->setup();
 
-    for( uint8_t i = 0; i < CRANES_COUNT; i ++)
+    mCranes.reserve(CRANES_COUNT);
+    for( uint8_t i = 0; i < mCranes.count(); i ++)
     {
         bool isOdd = i % 2;
         mCranes[i] = new Crane("Преден манип.", isOdd ? CRANE_FRONT_COLOR : CRANE_BACK_COLOR, i, QPointF(50, 0), scene, mEth);
     }
-
-//    mCranes[(uchar)CraneIndex::Front] = new Crane("Преден манип.", CRANE_FRONT_COLOR, (uchar)CraneIndex::Front, QPointF(50, 0), scene);
-//    mCranes[(uchar)CraneIndex::Back] = new Crane("Заден манип.", CRANE_BACK_COLOR, (uchar)CraneIndex::Back, QPointF(200, 0), scene);
 }
 
 Line::~Line()
@@ -53,7 +55,7 @@ bool Line::setMode(const Line::Mode m)
 	if( m == mMode)
 		return true;
 
-	for(uchar i = 0; i < CRANES_COUNT; i ++)
+    for(uchar i = 0; i < mCranes.count(); i ++)
 	{
         mCranes[i]->taskCancelAll();
         mCranes[i]->showAreaStart(m == Mode::Manual);
@@ -62,7 +64,7 @@ bool Line::setMode(const Line::Mode m)
     // unlock all pools
     for(uchar i = 0; i < mPools.count(); i ++)
     {
-        for(uchar j = 0; j < CRANES_COUNT; j ++)
+        for(uchar j = 0; j < mCranes.count(); j ++)
             pool(i)->unlock(mCranes[j]);
 
         pool(i)->hideAnim();
@@ -98,11 +100,16 @@ bool Line::addPackage(CraneIndex ci, const QString& manifacture, uint initialSec
 
 	Manifacture* manifactureObject = new Manifacture();
 	manifactureObject->load(manifacture);
+    return addPackage( ci, manifactureObject, initialSeconds);
+}
 
-	Package* package = new Package(c->pos(), mScene, manifactureObject);
-	c->attach(package);
-
-	return true;
+bool Line::addPackage(CraneIndex ci, Manifacture *manifacture, uint initialSeconds)
+{
+    Crane* c = crane(ci);
+    if( c->package())
+        return false;
+    Package* package = new Package(c->pos(), mScene, manifacture);
+    c->attach(package);
 }
 
 bool Line::addPackage(uint poolIndex, const QString& manifacture, uint initialSeconds)
@@ -124,6 +131,7 @@ bool Line::addPackage(uint poolIndex, Manifacture* manifacture, uint initialSeco
 	Package* package = new Package(p->center(), mScene, manifacture);
 	mPackages.append(package);
 	p->dropPackage(package, initialSeconds);
+
 	return true;
 }
 
@@ -153,6 +161,7 @@ bool Line::removePackage(uint poolIndex)
 
 	mPackages.removeOne(pack);
 	delete pack;
+
 	return true;
 }
 
@@ -211,12 +220,17 @@ bool Line::hoverPool(const uint index)
 	if( index >= (uint)mPools.size() )
 		return false;
 	mPools[index]->markSelected();
-	return true;
+    return true;
+}
+
+uint Line::cranesCount()
+{
+    return (uint)mCranes.count();
 }
 
 uint Line::poolsCount()
 {
-	return (uint) mPools.size();
+    return (uint) mPools.count();
 }
 
 int Line::packagesCount()
@@ -240,14 +254,14 @@ Package*Line::package(const uint index)
 
 Crane* Line::crane(CraneIndex index)
 {
-	Q_ASSERT( CRANES_COUNT > (uchar)index);
+    Q_ASSERT( mCranes.count() > (uchar)index);
 	return mCranes[(uchar) index];
 }
 
 void Line::sendParams()
 {
 	// send crane parameters
-	for( uchar i = 0; i < CRANES_COUNT; i ++)
+    for( uchar i = 0; i < mCranes.count(); i ++)
         mCranes[i]->sendParams();
 
     mEth->sendCmd(Cmd::SetupEnd);
@@ -324,7 +338,7 @@ bool Line::update(bool isConnectLocal)
 	if( !mEth->isOK())
         return false;
 
-	for( uchar i = 0; i < CRANES_COUNT; i ++ )
+    for( uchar i = 0; i < mCranes.count(); i ++ )
 	{
 		Crane* c = mCranes[i];
         c->pathUpdate(gLog.msec());
@@ -349,7 +363,7 @@ bool Line::update(bool isConnectLocal)
     if( Mode::Manual == mMode )
 	{
 		mIsReadyForAuto = true;
-		for(uchar i = 0; i < CRANES_COUNT; i ++)
+        for(uchar i = 0; i < mCranes.count(); i ++)
 		{
 			if( !mCranes[i]->checkAreaStart() )
 			{
@@ -480,6 +494,127 @@ bool Line::cranePool(CraneIndex ci, uint pi)
 
 void Line::showInMM(bool is)
 {
-    for( uchar i = 0; i < CRANES_COUNT; i ++ )
+    for( uchar i = 0; i < mCranes.count(); i ++ )
         mCranes[i]->showInMM(is);
+}
+
+bool Line::stateSave()
+{
+    if( mIsLoadingState )
+        return true;
+
+    QByteArray ba;
+    quint8 c;
+
+    c = static_cast<quint8>(cranesCount());
+    BYTE_ARRAY_APPEND(ba, c);
+    for( quint8 i = 0; i < c; i++ )
+        mCranes[i]->save(ba);
+
+    c = static_cast<quint8>(poolsCount());
+    BYTE_ARRAY_APPEND(ba, c);
+    for( quint8 i = 0; i < c; i++ )
+        mPools[i]->save(ba);
+
+    // calculate and append a checksum
+    c = 0;
+    for( int i = 0; i < ba.count(); i ++)
+        c ^= ba[i];
+    BYTE_ARRAY_APPEND(ba, c);
+
+    QFile f(LINE_STATE_PATH);
+    if( !f.open(QIODevice::ReadWrite))
+    {
+        gLog.error("Line state save file error opening");
+        return false;
+    }
+
+    if( f.write(ba) != ba.count() )
+    {
+        gLog.error("Line state save file error writing");
+        return false;
+    }
+
+    f.flush();
+
+    return true;
+}
+
+bool Line::stateLoad()
+{
+    QFile f(LINE_STATE_PATH);
+
+    if( !f.exists() )
+    {
+        gLog.info("Line state load file not existing. Skipping...");
+        return true;
+    }
+
+    if( !f.open(QIODevice::ReadOnly))
+    {
+        gLog.error("Line state load file opening");
+        return false;
+    }
+
+    int pos = 0;
+    QByteArray ba = f.readAll();
+    if( ba.count() != f.size() )
+    {
+        gLog.error("Line state load file error reading");
+        return false;
+    }
+
+    int minSz = mPools.count() * Pool::recordSizeMin() +
+                mCranes.count() * Crane::recordSizeMin() +
+                static_cast<int>(sizeof(quint8));
+
+    if( ba.count() < minSz )
+    {
+        gLog.error("Line state load file invalid size");
+        return false;
+    }
+
+    quint8 c = 0;
+    int count = ba.size() - 1;
+    for( int i = 0; i < count; i ++)
+        c ^= ba[i];
+
+    if( c != ba[count] )
+    {
+        gLog.error("Line state load file invalid checksum");
+        return false;
+    }
+
+    BYTE_ARRAY_READ(ba, c, pos);
+    if( c != cranesCount() )
+    {
+        gLog.error("Line state load file invalid cranes count");
+        return false;
+    }
+
+    mIsLoadingState = true;
+    for( quint8 i = 0; i < c; i++ )
+    {
+        Manifacture* m = mCranes[i]->load(ba, pos);
+        if( m )
+            addPackage( static_cast<CraneIndex>(mCranes[i]->index()), m );
+    }
+
+    BYTE_ARRAY_READ(ba, c, pos);
+    if( c != poolsCount() )
+    {
+        gLog.error("Line state load file invalid pools count");
+        mIsLoadingState = false;
+        return false;
+    }
+
+    for( quint8 i = 0; i < c; i++ )
+    {
+        Manifacture* m = mPools[i]->load(ba, pos);
+        if( m )
+            addPackage(i, m);
+    }
+
+    mIsLoadingState = false;
+    return true;
 }

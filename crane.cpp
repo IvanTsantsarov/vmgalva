@@ -1,15 +1,16 @@
 #include <QSettings>
 #include "crane.h"
+#include "package.h"
 #include "svg.h"
 #include "ethernet.h"
 #include "scenemarker.h"
 #include "logger.h"
 #include "pool.h"
-#include "package.h"
 #include "arrow.h"
 #include "label.h"
 #include "diranim.h"
 #include "Controller/Arduino/defines.h"
+#include "macros.h"
 
 
 #define VISUAL_PEN_PATH QPen(QColor(200, 50, 50, 50), 50, Qt::DotLine, Qt::RoundCap )
@@ -244,7 +245,7 @@ bool Crane::attach(Package* p)
 
 	updateVisuals();
 
-	return true;
+    return true;
 }
 
 bool Crane::detach()
@@ -647,6 +648,7 @@ void Crane::stop()
     mEth->sendCmd(Cmd::CraneStop, index());
 }
 
+
 void Crane::taskCancelCurrent(bool isWarning)
 {
 	pathClear();
@@ -747,3 +749,5 @@ void Crane::setFast(bool is)
 {
     mEth->sendBool(Cmd::CraneSetFast, is, index());
 }
+
+

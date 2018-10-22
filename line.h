@@ -39,7 +39,7 @@ private:
 	QGraphicsScene* mScene = nullptr;
 
 	void deselectAllPools();
-	Crane *mCranes[CRANES_COUNT];
+    QVector<Crane*> mCranes;
 
 	EthernetPort* mEth = nullptr;
 
@@ -52,6 +52,7 @@ private:
 
 	bool craneTaskCheck(Crane* c, int poolIndex);
     bool mIsPaused = false;
+    bool mIsLoadingState = false;
 
 public:
 
@@ -77,6 +78,8 @@ public:
 	bool addPackage(uint poolIndex, const QString& manifacture = "", uint initialSeconds = 0);
 	bool addPackage(uint poolIndex, Manifacture* manifacture, uint initialSeconds = 0);
 	bool addPackage(CraneIndex ci, const QString& manifacture = "", uint initialSeconds = 0);
+    bool addPackage(CraneIndex ci, Manifacture* manifacture, uint initialSeconds = 0);
+
 	bool removePackage(uint poolIndex);
 	bool removePackage(CraneIndex ci);
 
@@ -87,6 +90,7 @@ public:
 	int selectedPool();
 	bool hoverPool(const uint index);
 
+    uint cranesCount();
 	uint poolsCount();
 	int packagesCount();
 	Pool* pool(const uint index = 0);
@@ -129,6 +133,9 @@ public:
 	bool cranePool(CraneIndex ci, uint pi);
 
     void showInMM(bool is = true);
+
+    bool stateSave();
+    bool stateLoad();
 };
 
 #endif // PRODUCTIONLINE_H

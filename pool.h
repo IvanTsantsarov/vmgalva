@@ -7,6 +7,7 @@
 #include <QTime>
 
 #include "controlelement.h"
+#include "packageholder.h"
 
 class Package;
 class Svg;
@@ -17,7 +18,7 @@ class Clock;
 class Crane;
 class DirAnim;
 
-class Pool : public ControlElement
+class Pool : public ControlElement,  public PackageHolder
 {
 public:
 	enum struct Operation
@@ -41,7 +42,6 @@ private:
 	ulong mDowntime = 0; // in milliseconds
 	ulong mDowntimeAdd = 0; // additional downtime in milliseconds
 
-	Package* mPackage = nullptr;
     Svg *mPool = nullptr, *mGear = nullptr, *mLock = nullptr;
     DirAnim* mAnimDropPick = nullptr;
 	QGraphicsSimpleTextItem* mText = nullptr;
@@ -67,7 +67,7 @@ public:
 	void setOperation(Operation op);
 	void setDistance(float distance);
 
-	void dropPackage(Package* package, uint secInitial = 0);
+    void dropPackage(Package* package, uint secInitial = 0);
 	Package* pickPackage();
 	Package* package(){ return mPackage; }
 
@@ -82,15 +82,12 @@ public:
 
 	void update();
 
-	bool lock(Crane* byCrane);
+    bool lock(Crane* byCrane);
 	bool isLockedByCrane(Crane* byCrane);
-	bool isLocked(){ return nullptr != mCraneLock; }
-	bool unlock(Crane* byCrane);
+    bool isLocked(){ return nullptr != mCraneLock; }
+    bool unlock(Crane* byCrane);
 
-	bool isEmpty(){ return nullptr == package(); }
-	bool isFull(){ return nullptr != package(); }
-
-	bool isStepReady(){ return mIsStepReady; }
+    bool isStepReady(){ return mIsStepReady; }
 
     void showDropAnim();
     void showPickAnim();

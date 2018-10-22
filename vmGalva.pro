@@ -73,7 +73,8 @@ SOURCES += \
     guitools.cpp \
     formmeasure.cpp \
     dialogsimplerecipe.cpp \
-    dialogname.cpp
+    dialogname.cpp \
+    packageholder.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -106,7 +107,9 @@ HEADERS += \
     guitools.h \
     formmeasure.h \
     dialogsimplerecipe.h \
-    dialogname.h
+    dialogname.h \
+    macros.h \
+    packageholder.h
 
 FORMS += \
         mainwindow.ui \

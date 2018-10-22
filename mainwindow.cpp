@@ -262,6 +262,8 @@ MainWindow::MainWindow(QWidget *parent) :
 
 
     onUpdateSerialSetup();
+
+    mLine->stateLoad();
 }
 
 void MainWindow::onConnected()
@@ -651,6 +653,8 @@ void MainWindow::onUpdateSerialSetup()
 void MainWindow::onUpdateManager()
 {
 	mManager->update();
+    if( mLine )
+        mLine->stateSave();
 }
 
 
@@ -836,14 +840,14 @@ void MainWindow::on_tabWidget_currentChanged(int tab)
 {
     if( 0 == tab )
     {
-        for( uchar i = 0; i < CRANES_COUNT; i++)
+        for( uchar i = 0; i < mLine->cranesCount(); i++)
         {
             mLine->crane((CraneIndex)i)->showArea(false);
             mLine->crane((CraneIndex)i)->showAreaStart(false);
         }
     }else
     {
-        for( uchar i = 0; i < CRANES_COUNT; i++)
+        for( uchar i = 0; i < mLine->cranesCount(); i++)
         {
             mLine->crane((CraneIndex)i)->showArea(true);
             mLine->crane((CraneIndex)i)->showAreaStart(true);

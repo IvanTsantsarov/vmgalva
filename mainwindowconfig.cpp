@@ -26,7 +26,7 @@ void MainWindow::setupConfigTab()
 	ui->spinLineMinDistPool->setValue( s.value("line/mindistpool").toInt() );
 
 
-	for( uchar i = 0; i < CRANES_COUNT; i ++ )
+    for( uchar i = 0; i < mLine->cranesCount(); i ++ )
 	{
 		// load crane
 		Crane::Params p;
@@ -169,7 +169,7 @@ void MainWindow::on_btnLineSave_clicked()
 	s.setValue("line/mindistpool", ui->spinLineMinDistPool->value());
 
 	// save crane
-	for( uchar index = 0; index < CRANES_COUNT; index ++)
+    for( uchar index = 0; index < mLine->cranesCount(); index ++)
 	{
 		Crane* c = mLine->crane((CraneIndex)index);
 		Crane::Params p = c->params();

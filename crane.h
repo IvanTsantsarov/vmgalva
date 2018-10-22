@@ -6,6 +6,7 @@
 #include <QGraphicsLineItem>
 #include "controlelement.h"
 #include "task.h"
+#include "packageholder.h"
 #include "Controller/Arduino/device.h"
 #include "Controller/Arduino/commands.h"
 
@@ -22,7 +23,7 @@ class EthernetPort;
 class DirAnim;
 class QSettings;
 
-class Crane : public ControlElement
+class Crane : public ControlElement,  public PackageHolder
 {
 public:
 	struct Params
@@ -125,7 +126,6 @@ private:
 	bool mIsPathFinished = true;
 
 
-	Package* mPackage = nullptr;
 	QGraphicsScene* mScene = nullptr;
 
 	QPointF mLastGotoPt;
@@ -217,8 +217,6 @@ public:
     bool taskDropret(Pool* p){ return taskNew(Task::Type::Dropret, p); }
     bool taskGoto(Pool* p, uint msecDry = 0){ return taskNew(Task::Type::Goto, p, msecDry); }
 
-	bool isEmpty(){ return nullptr == package(); }
-	bool isFull(){ return nullptr != package(); }
     bool isFullAtLastTask();
 
 	bool isReachable(Pool* p);

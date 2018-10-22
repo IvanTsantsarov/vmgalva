@@ -36,7 +36,9 @@ public:
 		}
 
 		void save(QSettings& s, uint index);
+        void save(QByteArray& ba);
 		static Step load(QSettings& s, uint index);
+        void load(QByteArray& ba, int& pos);
 
 		bool isValid(){ return mType != Type::None; }
 
@@ -61,7 +63,9 @@ private:
 public:
 	Manifacture();
 	bool load(const QString& name);
+    void load(QByteArray& ba, int &pos);
 	bool save();
+    void save(QByteArray &ba);
 	void create(const QString& name){ mSteps.clear(); mName = name; }
     void clear(){ mSteps.clear(); }
     void clearName(){ mName.clear(); }
