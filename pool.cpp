@@ -113,7 +113,7 @@ Pool::~Pool()
 
 // drop package in this pool
 // secInitial is used in configuration mode only, not in real production
-void Pool::dropPackage(Package* package, uint secInitial)
+void Pool::dropPackage(Package* package, int secInitial)
 {
 	Q_ASSERT(package);
 	mPackage = package;

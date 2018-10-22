@@ -4,6 +4,7 @@
 #include "task.h"
 #include "label.h"
 #include "logger.h"
+#include "manifacture.h"
 #include "manager.h"
 #include "mainwindow.h"
 #include "dialogpooltime.h"
@@ -92,7 +93,7 @@ void MainWindow::on_btnInsertProduction_clicked()
 	{
 		if( !mDlgManifacture->select(false))
 			return;
-        mManager->addPackage(mDlgManifacture->object()->isValid() ? mDlgManifacture->object() : nullptr );
+        mManager->addPackage( mDlgManifacture->object()->isValid() ? mDlgManifacture->object() : nullptr );
 		return;
 	}
 

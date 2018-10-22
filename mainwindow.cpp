@@ -255,9 +255,9 @@ MainWindow::MainWindow(QWidget *parent) :
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 #endif
     mIsLoaded = true;
-    ui->checkBoxControlSim->setChecked(false);
+    ui->checkBoxControlSim->setChecked(true);
 #ifdef Q_DEBUG
-    mCheckConnectLocal->setChecked(false);
+    mCheckConnectLocal->setChecked(true);
 #endif
 
 

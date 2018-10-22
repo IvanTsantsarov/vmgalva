@@ -67,7 +67,7 @@ public:
 	void setOperation(Operation op);
 	void setDistance(float distance);
 
-    void dropPackage(Package* package, uint secInitial = 0);
+    void dropPackage(Package* package, int secInitial = 0);
 	Package* pickPackage();
 	Package* package(){ return mPackage; }
 

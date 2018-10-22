@@ -76,9 +76,9 @@ public:
 
 	int addPool(uint op, float distance = -1.0f);
 	bool addPackage(uint poolIndex, const QString& manifacture = "", uint initialSeconds = 0);
-    bool addPackage(uint poolIndex, Manifacture* manifacture = nullptr, uint initialSeconds = 0);
+    bool addPackage(uint poolIndex, Manifacture* manifacture, int initialSeconds = 0);
 	bool addPackage(CraneIndex ci, const QString& manifacture = "", uint initialSeconds = 0);
-    bool addPackage(CraneIndex ci, Manifacture* manifacture = nullptr, uint initialSeconds = 0);
+    bool addPackage(CraneIndex ci, Manifacture* manifacture, uint initialSeconds = 0);
 
 	bool removePackage(uint poolIndex);
 	bool removePackage(CraneIndex ci);

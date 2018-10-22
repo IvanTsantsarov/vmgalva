@@ -19,26 +19,26 @@ class Clock
 	QGraphicsSimpleTextItem* mTimeAdd = nullptr;	// added above required time
 
 	bool mIsActive = false;
-	uint mSecReq = 0;
+    int mSecReq = 0;
 	QPointF mPos;
 	float mLenght;
 
-    static QString sec2str(uint s, uint m, uint h, bool isPlus = false);
+    static QString sec2str(int s, int m, int h, bool isPlus = false);
 
-    static void rebuildFromSec(uint& sec, uint& minutes, uint& hours);
+    static void rebuildFromSec(int& sec, int& minutes, int& hours);
 
-	uint mMsecStarted = 0;
-	uint mSecInitial = 0;
-	uint mSec = 0;
-	uint mMin = 0;
-    uint mHours = 0;
+    qint64 mMsecStarted = 0;
+    int mSecInitial = 0;
+    int mSec = 0;
+    int mMin = 0;
+    int mHours = 0;
 
     QString mRequiredStr;
 
 public:
 	Clock(QGraphicsScene* scene, const QPointF& pos, float len);
 	~Clock();
-	void start(uint secReq = 0, uint secInitial = 0);
+    void start(int secReq = 0, int secInitial = 0);
 	uint elapsed(); // elapsed seconds
 	void stop();
 	void update();

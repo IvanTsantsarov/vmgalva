@@ -116,7 +116,7 @@ bool Line::addPackage(uint poolIndex, const QString& manifacture, uint initialSe
     return addPackage(poolIndex, Manifacture::createObject(manifacture), initialSeconds );
 }
 
-bool Line::addPackage(uint poolIndex, Manifacture* manifacture, uint initialSeconds )
+bool Line::addPackage(uint poolIndex, Manifacture* manifacture, int initialSeconds )
 {
 	if( poolIndex >= (uint)mPools.size() )
 		return false;
@@ -537,6 +537,8 @@ bool Line::stateSave()
     return true;
 }
 
+#include <QFileInfo>
+
 bool Line::stateLoad()
 {
     QFile f(LINE_STATE_PATH);
@@ -552,6 +554,11 @@ bool Line::stateLoad()
         gLog.error("Line state load file opening");
         return false;
     }
+
+    QFileInfo fi(f);
+    QDateTime lastSave = fi.lastModified();
+    gLog.info( QString("Line last saved: %1").arg(lastSave.toString()) );
+    qint64 secAgo = lastSave.secsTo( QDateTime::currentDateTime() );
 
     int pos = 0;
     QByteArray ba = f.readAll();
@@ -609,7 +616,7 @@ bool Line::stateLoad()
     {
         Manifacture* m = mPools[i]->load(ba, pos);
         if( m )
-            addPackage(i, m);
+            addPackage(i, m, -secAgo);// -1 means - do not restart the clock
     }
 
     mIsLoadingState = false;

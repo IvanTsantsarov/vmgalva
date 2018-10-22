@@ -12,7 +12,7 @@
 #define TIME_ADD_COL QColor(50, 100, 50, 200)
 #define CLOCK_FONT_SIZE 220
 
-QString Clock::sec2str(uint s, uint m, uint h, bool isPlus)
+QString Clock::sec2str(int s, int m, int h, bool isPlus)
 {
     return QString("%1%2:%3:%4")
             .arg(isPlus ? "+" : "")
@@ -21,14 +21,14 @@ QString Clock::sec2str(uint s, uint m, uint h, bool isPlus)
             .arg(s, 2, 10, QChar('0') );
 }
 
-void Clock::rebuildFromSec(uint& sec, uint& minutes, uint& hours)
+void Clock::rebuildFromSec(int &sec, int &minutes, int &hours)
 {
     hours = sec / 3600;
 
-    uint hs = hours * 3600;
+    int hs = hours * 3600;
     minutes = (sec - hs) / 60;
 
-    uint ms = minutes * 60;
+    int ms = minutes * 60;
     sec = sec - hs - ms;
 }
 
@@ -63,26 +63,36 @@ Clock::~Clock()
 	delete mTimeAdd;
 }
 
-void Clock::start(uint secReq, uint secInitial)
+void Clock::start(int secReq, int secInitial)
 {
-	mIsActive = true;
-	mSecReq = secReq;
-	mTime->show();
-
     if( secReq )
         mTimeReq->show();
     else
         mTimeReq->hide();
 
-	mMsecStarted = gLog.msec();
-	mSecInitial = secInitial;
+    mTime->show();
+
+    if( secInitial < 0)
+    {
+        mMsecStarted = static_cast<int>(gLog.msec()) - (mSec - secInitial) * 1000;
+        update();
+        return;
+    }
+
+
+	mIsActive = true;
+	mSecReq = secReq;
+    mMsecStarted = static_cast<int>(gLog.msec());
+
+    mSecInitial = secInitial;
 	mSec = 0;
 	mMin = 0;
     rebuildFromSec(mSec, mMin, mHours);
 
-    uint h = 0, m = 0, s = mSecReq;
+    int h = 0, m = 0, s = mSecReq;
     Clock::rebuildFromSec(s, m, h);
     mRequiredStr = sec2str(s, m, h);
+
 
 	update();
 }
@@ -108,13 +118,13 @@ void Clock::update()
 		return;
 
 	QFontMetricsF fm(mTime->font());
-	float h = fm.height();
+    qreal h = fm.height();
 
-    mSec = (gLog.msec() - mMsecStarted) / 1000;
+    mSec = (static_cast<int>(gLog.msec()) - mMsecStarted) / 1000;
     rebuildFromSec(mSec, mMin, mHours);
 
     QString str = toString();
-    uint w = fm.width(str);
+    qreal w = fm.width(str);
     mTime->setText(str);
     mTime->setPos(QPointF(mPos.x() + mLenght - w, mPos.y() - h));
 
@@ -157,6 +167,5 @@ void Clock::load(QByteArray &ba, int &pos)
     {
         BYTE_ARRAY_READ(ba, mSecReq, pos);
         BYTE_ARRAY_READ(ba, mSec, pos);
-        rebuildFromSec(mSec, mMin, mHours);
     }
 }
