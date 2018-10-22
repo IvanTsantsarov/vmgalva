@@ -66,7 +66,8 @@ void Manifacture::save(QByteArray& ba)
     QByteArray utf8 = mName.toUtf8();
     int sz = utf8.size();
     BYTE_ARRAY_APPEND(ba, sz);
-    BYTE_ARRAY_APPEND(ba, utf8);
+    if( sz )
+        ba += utf8;
 
     int c = mSteps.count();
     BYTE_ARRAY_APPEND(ba, c);
@@ -82,14 +83,21 @@ void Manifacture::load(QByteArray &ba, int& pos)
 
     int sz;
     BYTE_ARRAY_READ(ba, sz, pos);
-    QByteArray utf8 = ba.mid(pos, sz);
-    mName = QString::fromUtf8(utf8);
-    pos += utf8.count();
+    if( sz )
+    {
+        QByteArray utf8 = ba.mid(pos, sz);
+        mName = QString::fromUtf8(utf8);
+        pos += utf8.count();
+    }
 
     int c;
     BYTE_ARRAY_READ(ba, c, pos);
     for( int i = 0; i < c; i ++ )
-      mSteps[i].load(ba, pos);
+    {
+        Step s;
+        s.load(ba, pos);
+        mSteps.append(s);
+    }
 }
 
 
@@ -216,6 +224,19 @@ uint Manifacture::elapsed()
     for( int i = 0; i <= mCurrentStep; i++ )
 		seconds += mSteps[i].elapsed();
     return static_cast<uint>(seconds);
+}
+
+Manifacture *Manifacture::createObject(const QString &name)
+{
+    Manifacture* manifactureObject = new Manifacture();
+    manifactureObject->load(name);
+    if( !manifactureObject->isValid() )
+    {
+        delete manifactureObject;
+        return nullptr;
+    }
+
+    return manifactureObject;
 }
 
 void Manifacture::calcDuration()

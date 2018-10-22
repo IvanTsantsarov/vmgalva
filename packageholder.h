@@ -12,8 +12,11 @@ protected:
 
 public:
     PackageHolder();
-    void save(QByteArray& ba);
-    Manifacture *load(QByteArray& ba, int& pos);
+    virtual ~PackageHolder(){ }
+
+    virtual void save(QByteArray& ba);
+    virtual Manifacture *load(QByteArray& ba, int& pos);
+
     Package* package(){ return mPackage; }
     Manifacture* manifacture();
     bool isFull(){ return nullptr != mPackage; }

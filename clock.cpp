@@ -2,6 +2,7 @@
 #include <QGraphicsSimpleTextItem>
 #include <QFontMetricsF>
 #include "logger.h"
+#include "macros.h"
 
 #include "clock.h"
 
@@ -134,4 +135,28 @@ void Clock::setPos(QPointF pt)
 QString Clock::toString(bool isPlus)
 {
     return sec2str(mSec, mMin, mHours, isPlus);
+}
+
+void Clock::save(QByteArray &ba)
+{
+    BYTE_ARRAY_APPEND(ba, mIsActive);
+
+    if( mIsActive )
+    {
+        BYTE_ARRAY_APPEND(ba, mSecReq);
+        uint sec = toSec();
+        BYTE_ARRAY_APPEND(ba, sec);
+    }
+}
+
+void Clock::load(QByteArray &ba, int &pos)
+{
+    BYTE_ARRAY_READ(ba, mIsActive, pos);
+
+    if( mIsActive )
+    {
+        BYTE_ARRAY_READ(ba, mSecReq, pos);
+        BYTE_ARRAY_READ(ba, mSec, pos);
+        rebuildFromSec(mSec, mMin, mHours);
+    }
 }

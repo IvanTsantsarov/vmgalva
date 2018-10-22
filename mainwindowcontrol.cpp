@@ -92,11 +92,11 @@ void MainWindow::on_btnInsertProduction_clicked()
 	{
 		if( !mDlgManifacture->select(false))
 			return;
-		mManager->addPackage(mDlgManifacture->object());
+        mManager->addPackage(mDlgManifacture->object()->isValid() ? mDlgManifacture->object() : nullptr );
 		return;
 	}
 
-	if( !mLine->addPackage(0) )
+    if( !mLine->addPackage(0) )
 		msgError("Грешка при зареждане на продукция! Свободна ли е ваната за зареждане?", true);
 }
 

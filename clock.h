@@ -45,6 +45,11 @@ public:
     void setPos(QPointF pt);
     QPointF pos(){ return mPos; }
     QString toString(bool isPlus = false);
+    uint toSec(){ return mSec + mMin * 60 + mHours * (60*60); }
+
+    void save(QByteArray &ba);
+    void load(QByteArray &ba, int& pos);
+
 };
 
 #endif // CLOCK_H

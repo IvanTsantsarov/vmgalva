@@ -14,13 +14,13 @@ void PackageHolder::save(QByteArray &ba)
     is = static_cast<quint8>(isFull());
     BYTE_ARRAY_APPEND(ba, is);
 
-    if( is && mPackage->manifacture() )
+    if( is && manifacture() && manifacture()->isValid() )
         is = 1;
     else
         is = 0;
     BYTE_ARRAY_APPEND(ba, is);
 
-    if( manifacture() )
+    if( is )
         manifacture()->save(ba);
 }
 
@@ -38,7 +38,7 @@ Manifacture* PackageHolder::load(QByteArray &ba, int &pos)
 
     Manifacture* m = new Manifacture();
     m->load(ba, pos);
-    return nullptr;
+    return m;
 }
 
 Manifacture *PackageHolder::manifacture()

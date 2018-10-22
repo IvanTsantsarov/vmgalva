@@ -92,6 +92,8 @@ public:
 	uint remaining(){ return duration() - elapsed(); }
 
 	bool isFinished() { return mCurrentStep >= (mSteps.count() - 1);	}
+
+    static Manifacture* createObject(const QString& name);
 };
 
 #endif // MANIFACTURE_H

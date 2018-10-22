@@ -93,6 +93,8 @@ public:
     void showPickAnim();
     void hideAnim();
 
+    void save(QByteArray& ba);
+    Manifacture *load(QByteArray& ba, int& pos);
 };
 
 #endif // PRODUCTIONPOOL_H

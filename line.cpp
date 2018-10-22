@@ -27,10 +27,10 @@ Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool)
     mEth->setup();
 
     mCranes.reserve(CRANES_COUNT);
-    for( uint8_t i = 0; i < mCranes.count(); i ++)
+    for( uint8_t i = 0; i < CRANES_COUNT; i ++)
     {
         bool isOdd = i % 2;
-        mCranes[i] = new Crane("Преден манип.", isOdd ? CRANE_FRONT_COLOR : CRANE_BACK_COLOR, i, QPointF(50, 0), scene, mEth);
+        mCranes.append( new Crane("Преден манип.", isOdd ? CRANE_FRONT_COLOR : CRANE_BACK_COLOR, i, QPointF(50, 0), scene, mEth) );
     }
 }
 
@@ -92,15 +92,14 @@ int Line::addPool(uint op, float distance)
 	return mPools.size()-1;
 }
 
+
 bool Line::addPackage(CraneIndex ci, const QString& manifacture, uint initialSeconds)
 {
 	Crane* c = crane(ci);
 	if( c->package())
 		return false;
 
-	Manifacture* manifactureObject = new Manifacture();
-	manifactureObject->load(manifacture);
-    return addPackage( ci, manifactureObject, initialSeconds);
+    return addPackage( ci, Manifacture::createObject(manifacture), initialSeconds);
 }
 
 bool Line::addPackage(CraneIndex ci, Manifacture *manifacture, uint initialSeconds)
@@ -114,9 +113,7 @@ bool Line::addPackage(CraneIndex ci, Manifacture *manifacture, uint initialSecon
 
 bool Line::addPackage(uint poolIndex, const QString& manifacture, uint initialSeconds)
 {
-	Manifacture* manifactureObject = new Manifacture();
-	manifactureObject->load(manifacture);
-	return addPackage(poolIndex, manifactureObject, initialSeconds );
+    return addPackage(poolIndex, Manifacture::createObject(manifacture), initialSeconds );
 }
 
 bool Line::addPackage(uint poolIndex, Manifacture* manifacture, uint initialSeconds )
@@ -579,7 +576,7 @@ bool Line::stateLoad()
     for( int i = 0; i < count; i ++)
         c ^= ba[i];
 
-    if( c != ba[count] )
+    if( c != static_cast<quint8>(ba[count]) )
     {
         gLog.error("Line state load file invalid checksum");
         return false;

@@ -257,6 +257,7 @@ void Pool::hideAnim()
 }
 
 
+
 void Pool::updateVisuals()
 {
     QRectF r = mPool->rect();
@@ -284,4 +285,18 @@ void Pool::updateVisuals()
     float ypos = r.bottom() + 5;
     mText->setPos( mPool->pos().x() + xpos, mPool->pos().y() + ypos );
 
+}
+
+
+
+void Pool::save(QByteArray &ba)
+{
+    mClock->save(ba);
+    PackageHolder::save(ba);
+}
+
+Manifacture *Pool::load(QByteArray &ba, int &pos)
+{
+    mClock->load(ba, pos);
+    return PackageHolder::load(ba, pos);
 }
