@@ -17,8 +17,10 @@ public:
     bool isOn(){ return mIsOn; }
     bool isOff(){ return !mIsOn; }
     bool isNormalOn(){ return mIsNormalOn; }
-    bool triggered() { return mIsNormalOn ? (isOn() ? false : true) : (isOn() ? true : false); }
+    bool triggered();
     void setTrigered(bool is = true);
 };
+
+
 
 #endif // TSWITCH_H

@@ -118,6 +118,7 @@ class MainWindow : public QMainWindow
 
 #ifdef QT_DEBUG
     QCheckBox* mCheckConnectLocal = nullptr;
+    QCheckBox* mCheckSimulation = nullptr;
 #endif
 
     OS* mOs = nullptr;
@@ -346,6 +347,8 @@ private slots:
     void on_btnLinePoolCraneHPlus_pressed();
 
     void on_btnLinePoolCraneHPlus_released();
+
+    void on_checkSimulation(int state);
 
 private:
 	Ui::MainWindow *ui;

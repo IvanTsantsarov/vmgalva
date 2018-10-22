@@ -114,7 +114,7 @@ private:
 
         String printParams(int spaces = 0);
 
-        void startSimulation(){ mPSim = mP; }
+        void startSimulation();
     };
 
     uint8_t mIndex;

@@ -199,6 +199,7 @@ MainWindow::MainWindow(QWidget *parent) :
 	// create simple controls form
     mFormSimple = new FormSimple(mLine, this);
 	ui->horizontalLayoutControls->addWidget(mFormSimple);
+    mFormSimple->setDisabled(true);
 
 	// init message label
     font.setPixelSize(300);
@@ -222,6 +223,14 @@ MainWindow::MainWindow(QWidget *parent) :
     mCheckConnectLocal->setText("Local");
     mCheckConnectLocal->setToolTip("Connect to this PC, running emulation of controller.\nValid only in debug mode");
     statusBar()->addPermanentWidget(mCheckConnectLocal);
+
+
+    mCheckSimulation = new QCheckBox();
+    mCheckSimulation->setText("Simulation");
+    mCheckSimulation->setToolTip("Start/stop simulation mode");
+    statusBar()->addPermanentWidget(mCheckSimulation);
+    connect(mCheckSimulation, SIGNAL(stateChanged(int )), this, SLOT(on_checkSimulation(int)) );
+
 #endif
 
 
@@ -255,11 +264,6 @@ MainWindow::MainWindow(QWidget *parent) :
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 #endif
     mIsLoaded = true;
-    ui->checkBoxControlSim->setChecked(true);
-#ifdef Q_DEBUG
-    mCheckConnectLocal->setChecked(true);
-#endif
-
 
     onUpdateSerialSetup();
 
@@ -275,7 +279,6 @@ void MainWindow::onConnected()
 	selectControlElement(mLine->crane(CraneIndex::Front));
 
 	// send line params
-    mLine->simEnable(ui->checkBoxControlSim->isChecked());
 	mLine->sendParams();
 }
 
@@ -858,4 +861,10 @@ void MainWindow::on_tabWidget_currentChanged(int tab)
         return;
 
 	ui->btnConfigUnlock->setEnabled(true);
+}
+
+
+void MainWindow::on_checkSimulation(int state)
+{
+    mLine->simEnable(state);
 }

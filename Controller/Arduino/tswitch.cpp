@@ -31,3 +31,10 @@ void TSwitch::setTrigered(bool is)
     gSim->setPinValue(mPin, mIsOn ? HIGH : LOW);
 #endif
 }
+
+bool TSwitch::triggered()
+{
+    return mIsNormalOn ?
+                (isOn() ? false : true) :
+                (isOn() ? true : false);
+}

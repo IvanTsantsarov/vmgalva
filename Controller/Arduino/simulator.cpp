@@ -176,7 +176,7 @@ void checkPinReadWrite(byte pin, bool isRead)
     }
 }
 
-#define SIM_CHECK_PIN_RANGE(__pin__) Q_ASSERT( (__pin__ > 0) && (__pin__ < SIM_PINS_COUNT) )
+#define SIM_CHECK_PIN_RANGE(__pin__) Q_ASSERT( (__pin__ >= 0) && (__pin__ < SIM_PINS_COUNT) )
 
 
 bool digitalRead(byte pin)

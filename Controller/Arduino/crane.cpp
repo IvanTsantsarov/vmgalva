@@ -357,14 +357,21 @@ void Crane::Dim::simulate(float speed)
     if( mSwitches )
     {
         for( int i = 0; i < mSwitchesCount; i ++)
-            sw(i)->setTrigered(false);
+        {
+            if( sw(i) )
+                sw(i)->setTrigered(false);
+        }
 
+        float distMin = mV * speed * 2.0f;
         for( int i = 0; i < mSwitchesCount; i ++)
         {
             TSwitch* s = sw(i);
+            if( nullptr == s )
+                continue;
+
             float dist = s->value() - mPSim;
             if( dist < 0.0f ) dist = -dist;
-            if( dist < 1 )
+            if( dist < distMin )
             {
                 s->setTrigered();
                 break;
@@ -503,6 +510,17 @@ String Crane::Dim::printParams(int spaces)
     out += s + String(F("Distance to slowdown:")) + mDistSlow;
     out += s + String(F("Distance to stop:")) + mDistStop;
     return out;
+}
+
+void Crane::Dim::startSimulation()
+{
+    mPSim = mP;
+
+    for( int i = 0; i < mSwitchesCount; i ++)
+    {
+        if( sw(i) )
+            sw(i)->setTrigered(false);
+    }
 }
 
 void Crane::Dim::pause(bool is)
