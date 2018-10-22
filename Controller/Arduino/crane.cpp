@@ -245,10 +245,10 @@ bool Crane::Dim::updateLaser()
 }
 
 // returns true if the crane has arrived
-bool Crane::Dim::updateSwitches( bool isRead )
+void Crane::Dim::updateSwitches( bool isRead )
 {
     if( !mSwitchesCount || !mSwitches || !swFirst() || !swLast() )
-        return false;
+        return;
 
     // read all switches
     for( int i = 0; i < mSwitchesCount; i++)
@@ -265,16 +265,6 @@ bool Crane::Dim::updateSwitches( bool isRead )
             mP = s->value();
     }
 
-
-    // protect from exiting line
-    // min max postition protection
-    if( !mIsDestination && (swFirst()->triggered() || swLast()->triggered()) )
-    {
-        stop();
-        return true;
-    }
-
-    return false;
 }
 
 bool Crane::Dim::updateDestination()
@@ -327,8 +317,7 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed)
     // do not read switches when simulating
     // switches will be triggered from the simulation
     // with TSwitch::setTriggered()
-    if( updateSwitches(!isSimulation) )
-        return true;
+    updateSwitches(!isSimulation);
 
     if( mIsDestination )
         return updateDestination();

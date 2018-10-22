@@ -47,7 +47,7 @@ private:
         void notifyForDriverChange(Relay* r, bool isOn);
 
         bool updateLaser();
-        bool updateSwitches(bool isRead);
+        void updateSwitches(bool isRead);
         bool updateDestination();
 
 	public:
