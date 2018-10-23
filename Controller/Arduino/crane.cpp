@@ -134,12 +134,10 @@ void Crane::Dim::setupEnd()
     // try to find position
     for( int i = 0; i < mSwitchesCount; i ++ )
     {
-        if( mSwitches[i]->triggered() )
-        {
-            mPositionKnown = true;
-            mP = mSwitches[i]->value();
-            break;
-        }
+        if( mSwitches[i] )
+            mSwitches[i]->setTrigered(false);
+        else
+            gLog.error(String(F("Switch not setup!")) + String(i, DEC) );
     }
 }
 

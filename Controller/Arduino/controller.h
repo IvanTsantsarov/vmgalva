@@ -28,6 +28,7 @@ class Controller
 	bool mIsConnected = false;
     bool mIsPaused = false;
     bool mIsManualFast = false;
+    bool mIsSetupReady = false;
 
 
 public:

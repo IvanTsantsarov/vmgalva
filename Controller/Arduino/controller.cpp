@@ -113,6 +113,7 @@ void Controller::commandReady()
             }
 
             mEther->flush();
+            mIsSetupReady = false;
         }
         break;
 
@@ -152,13 +153,23 @@ void Controller::update()
 			commandReady();
 	}
 
+    processUSB();
+
+    if( millis() > mTimeEtherSilence )
+    {
+        mEther->sendCmd(Cmd::Alive);
+        mTimeEtherSilence = millis() + ETHERNET_SILENCE_TIMEOUT;
+    }
+
+    // do not update if setup is not ready
+    if( !mIsSetupReady )
+        return;
+
     // update cranes
     for( unsigned char i = 0; i < CRANES_COUNT; i ++)
     {
         mCrane[i]->update(mIsSim, mSimSpeed);
     }
-
-    processUSB();
 
 	if( !mIsHello )
 		return;
@@ -182,11 +193,6 @@ void Controller::update()
 		mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
 	}
 
-    if( millis() > mTimeEtherSilence )
-    {
-        mEther->sendCmd(Cmd::Alive);
-        mTimeEtherSilence = millis() + ETHERNET_SILENCE_TIMEOUT;
-    }
 }
 
 void Controller::simEnable(bool is)
@@ -242,6 +248,7 @@ void Controller::setupEnd()
     gLog.println( String(F("_________Setup end_______")) );
 
     mEther->sendPause(mIsPaused);
+    mIsSetupReady = true;
 }
 
 
