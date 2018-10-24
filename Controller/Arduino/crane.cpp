@@ -9,6 +9,8 @@
 #include "laserLase.h"
 #include "laserSim.h"
 
+#define LASER_STOP_AFTER_MSEK (2*60*60*1000)
+
 //////////////////////////////////////////////////////////////////////////////////////////
 /// Crane::Dim
 //////////////////////////////////////////////////////////////////////////////////////////
@@ -209,7 +211,7 @@ bool Crane::Dim::isSlowdown()
 bool Crane::Dim::stop()
 {
     if( mLaser )
-        mLaser->stopLater();
+        mLaser->stopLater(LASER_STOP_AFTER_MSEK);
 
     mDir = 0;
 
@@ -536,7 +538,7 @@ void Crane::Dim::pause(bool is)
             mDriverDirPlus->off();
 
         if( mLaser )
-            mLaser->stopLater();
+            mLaser->stopLater(LASER_STOP_AFTER_MSEK);
     }
 }
 

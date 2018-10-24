@@ -30,9 +30,9 @@ bool Laser::update()
             stop();
             mCmdTimeout = millis() + LASER_CMD_TIMEOUT;
             gLog.println("Laser stop timeout");// trash
+        }
 
-        }else
-            mIsStopping = false;
+        mIsStarting = false;
     }else
     {
         if( mIsStarting && millis() > mCmdTimeout )
@@ -40,8 +40,9 @@ bool Laser::update()
             start();
             mCmdTimeout = millis() + LASER_CMD_TIMEOUT;
             gLog.println("Laser start timeout");// trash
-        }else
-            mIsStarting = false;
+        }
+
+        mIsStopping = false;
     }
 
     if( !mStopingLaterTimeout)
