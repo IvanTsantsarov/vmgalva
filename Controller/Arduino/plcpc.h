@@ -21,11 +21,11 @@ class PlcPc : public SCom
 		void inc()
 		{
 			mCount ++;
-			mTime = millis();
+            mTime = static_cast<uint32_t>(millis());
 		}
 
 		uint32_t count(){ return mCount;}
-		uint32_t before(){ return millis() - mTime;}
+        uint32_t before(){ return static_cast<uint32_t>(millis()) - mTime;}
 	};
 
 	// ErrorLog mErrors[(uint8_t) Err::Last];
@@ -35,9 +35,9 @@ public:
 	PlcPc() : SCom(CMD_SIZE){}
     virtual ~PlcPc();
 
-	inline Cmd cmd(){ return (Cmd) toByte(0); }
-	inline int index(){ return (int) toByte(1); }
-	inline Err error(){ return(Err) toByte(2);}
+    inline Cmd cmd(){ return static_cast<Cmd>(toByte(0)); }
+    inline int index(){ return static_cast<int>(toByte(1)); }
+    inline Err error(){ return static_cast<Err>(toByte(2));}
 	inline uint8_t errorSub(){ return toByte(3);}
 
 	void sendCmd(Cmd cmd, uint8_t index = 0);
@@ -54,13 +54,13 @@ public:
 	uint8_t getVersionMinor();
 	float getVersion();
 
-    Device::Type device(){ return (Device::Type) SCom::toShort(PLC_PC_DEVICE_INDEX); }
+    Device::Type device(){ return static_cast<Device::Type>(SCom::toShort(PLC_PC_DEVICE_INDEX)); }
 
 
 	// overwrite SCom members
     FLOAT toFloat(int index = PLC_PC_VALUE_INDEX) { return SCom::toFloat(index);	}
     long toInt(int index = PLC_PC_VALUE_INDEX) { return SCom::toInt(index); }
-    bool toBool(int index = PLC_PC_VALUE_INDEX) { return (bool)SCom::toByte(index); }
+    bool toBool(int index = PLC_PC_VALUE_INDEX) { return static_cast<bool>(SCom::toByte(index)); }
 
 	void removeCommand(){ restartBuffer(); }
 };

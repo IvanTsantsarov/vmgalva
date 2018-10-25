@@ -4,7 +4,7 @@
 
 void PlcPc::fillCmd(Cmd cmd, uint8_t index)
 {
-	setByte(0, (char) cmd);
+    setByte(0, static_cast<uint8_t>(cmd));
     setByte(1, index);
 }
 
@@ -22,9 +22,9 @@ void PlcPc::sendCmd(Cmd cmd, uint8_t index)
 void PlcPc::sendError(Err err, uint8_t index, uint16_t subErr, Device::Type dev)
 {
 	fillCmd( Cmd::Error, index);
-    setByte(2, (uint8_t) err);
+    setByte(2, static_cast<uint8_t>(err));
     setShort(3, subErr);
-    setShort(PLC_PC_DEVICE_INDEX, (short)dev);
+    setShort(PLC_PC_DEVICE_INDEX, static_cast<uint16_t>(dev));
 	sendBuffer();
 }
 
@@ -71,8 +71,8 @@ bool PlcPc::isHello()
 void PlcPc::sendVersion(char major, char minor)
 {
 	fillCmd(Cmd::Version);
-	setByte(2, major);
-	setByte(3, minor);
+    setByte(2, static_cast<uint8_t>(major));
+    setByte(3, static_cast<uint8_t>(minor));
 }
 
 uint8_t PlcPc::getVersionMajor()
@@ -87,7 +87,7 @@ uint8_t PlcPc::getVersionMinor()
 
 float PlcPc::getVersion()
 {
-	uint8_t vm = getVersionMinor();
-	return (float)getVersionMajor() + (vm < 10 ? (float)vm/10.0f : (float)vm/100.0f);
+    float vm = static_cast<float>(getVersionMinor());
+    return static_cast<float>(getVersionMajor()) + (vm < 10 ? vm/10.0f : vm/100.0f);
 }
 

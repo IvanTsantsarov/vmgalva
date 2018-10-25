@@ -70,7 +70,7 @@ public:
 
     int available();
 	char recieveChar();
-	void sendBuffer() {}
+    virtual void sendBuffer();
 	void print(const String& str);
 	void println(const String& str);
 	void flush();

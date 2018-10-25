@@ -4,7 +4,7 @@
 #define NAME F("vmGalva")
 
 #define VERSION_MAJOR 0
-#define VERSION_MINOR 18
+#define VERSION_MINOR 19
 
 #define BAUDRATE 115200
 
@@ -40,5 +40,8 @@ enum CraneIndex
 
 #define CRANES_COUNT 1 // or 2
 
+#define SFS(__str__) String(F(#__str__))
+#define SF(__str__) String(F(__str__))
+#define SD(__int__) String(__int__, DEC)
 
 #endif // DEFINES_H

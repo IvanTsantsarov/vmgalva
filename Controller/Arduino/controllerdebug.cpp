@@ -38,10 +38,12 @@ void Controller::processUSB()
     int sw = -1;
 
     Crane* crane = mCrane[0];
+    bool mIsArgInvalid = false;
 
     if( cmd.equals(F("help")) )
     {
         gLog.println(F("=== COMMANDS ==="));
+        gLog.println(F("dbg <on/off>: on/off debug output"));
         gLog.println(F("ip <new IP>: Set IP. If argument is missing - returns IP"));
         gLog.println(F("laser <on/off/get>: Start/Stop laser and get distance in mm"));
         gLog.println(F("mem: Get free memory"));
@@ -50,6 +52,18 @@ void Controller::processUSB()
         gLog.println(F("rst: Reset"));
         gLog.println(F("sw[0..2] : Returns t-switch status"));
         gLog.println(F("======"));
+    }else
+    if( cmd.equals(F("dbg")) )
+    {
+        if( arg.equals("on"))
+        {
+            gLog.debug(true);
+        }else
+        if( arg.equals("off"))
+        {
+            gLog.debug(false);
+        }else
+            mIsArgInvalid = true;
     }else
     if( cmd.equals(F("ip")) )
     {
@@ -89,7 +103,7 @@ void Controller::processUSB()
                     gLog.error( String((int)crane->H().laser()->error(), DEC) );
                 }
             }else
-                gLog.error(String(F("Invalid argument:")) + arg);
+                mIsArgInvalid = true;
 
         }else
             gLog.error(F("Crane laser not available"));
@@ -145,5 +159,10 @@ void Controller::processUSB()
     {
         // gLog.println( String(F("Tswitch ")) + String(sw, DEC) + F(" is ") + (tsw.isOn() ? F("ON") : F("OFF")) );
         gLog.println( F("Not implemented. See PLC leds"));
+    }
+
+    if( mIsArgInvalid )
+    {
+        gLog.error(String(F("Invalid argument:")) + arg);
     }
 }

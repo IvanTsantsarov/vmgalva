@@ -38,7 +38,7 @@ public:
     void simEnable(bool is);
 	void simSetSpeed(float speed) { mSimSpeed = speed; }
 	int memFree(); // free memory
-    void setupEnd();
+    bool setupEnd();
     void restart();
     void pause(bool is);
     bool isPaused(){ return mIsPaused; }

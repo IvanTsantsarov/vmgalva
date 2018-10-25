@@ -47,7 +47,7 @@ private:
         void notifyForDriverChange(Relay* r, bool isOn);
 
         bool updateLaser();
-        void updateSwitches(bool isRead);
+        bool updateSwitches(bool isRead);
         bool updateDestination();
 
 	public:
@@ -67,7 +67,7 @@ private:
         bool setupLaser(Device::Type type);
 
         // called when setup is ended
-        void setupEnd();
+        bool setupEnd();
 
         float get(){ return mP; }
         void set(float pos){ mP = pos;}
@@ -133,11 +133,7 @@ public:
         mV.setupDriver(relayMinV, relayPlusV, relaySlow);
     }
 
-    void setupEnd()
-    {
-        mH.setupEnd();
-        mV.setupEnd();
-    }
+    bool setupEnd();
 
     uint8_t index(){ return mIndex; }
 

@@ -29,7 +29,7 @@ bool Laser::update()
         {
             stop();
             mCmdTimeout = millis() + LASER_CMD_TIMEOUT;
-            gLog.println("Laser stop timeout");// trash
+            gLog.println(SF("Laser stop timeout"));// trash
         }
 
         mIsStarting = false;
@@ -39,7 +39,7 @@ bool Laser::update()
         {
             start();
             mCmdTimeout = millis() + LASER_CMD_TIMEOUT;
-            gLog.println("Laser start timeout");// trash
+            gLog.println(SF("Laser start timeout"));// trash
         }
 
         mIsStopping = false;
@@ -68,7 +68,7 @@ void Laser::start()
     mIsStarting = true;
     mCmdTimeout = millis() + LASER_CMD_TIMEOUT;
 
-    gLog.println("Laser start");// trash
+    gLog.println(SF("Laser start"));// trash
 }
 
 void Laser::stop()
@@ -81,7 +81,7 @@ void Laser::stop()
     mIsStarting = false;
 
     mCmdTimeout = millis() + LASER_CMD_TIMEOUT;
-    gLog.println("Laser stop");// trash
+    gLog.println( SF("Laser stop"));// trash
 }
 
 void Laser::stopLater(unsigned long msec)
@@ -90,7 +90,7 @@ void Laser::stopLater(unsigned long msec)
         return;
 
     mStopingLaterTimeout = millis() + msec;
-    gLog.println("Laser stopLater");// trash
+    gLog.println( SF("Laser stopLater"));// trash
 
 }
 

@@ -23,25 +23,25 @@ Controller::Controller()
 void Controller::setup()
 {
     gLog.begin();
-    gLog.println
-    ("======================================================");
-    gLog.print(
+    gLog.println("");
+    SFS(======================================================);
+    gLog.print(SF(
     " ___  ___ _____  __  ____   __  __  _____  __  __  __\n "
     "\\  \\/  //     \\|  ||    \\ |  \\/  |/  _  \\|  ||  \\|  |\n"
     "  \\    / |  |  ||  ||  |  ||      ||  _  ||  ||      |\n"
-    "   \\__/  \\_____/|__||____/ |_|\\/|_|\\_/ \\_/|__||__|\\__|\n" );
-    gLog.println(F("© Ivan Tsantsarov 1.01.2018"));
+    "   \\__/  \\_____/|__||____/ |_|\\/|_|\\_/ \\_/|__||__|\\__|\n") );
+    gLog.println(SFS("© Ivan Tsantsarov 1.01.2018"));
     gLog.println
-    ("======================================================");
-    gLog.print(String(NAME) + " " + String(VERSION_MAJOR) + "." + String(VERSION_MINOR));
+    (SFS(======================================================));
+    gLog.print(SF(NAME) + SF(" ") + SD(VERSION_MAJOR) + SF(".") + SF(VERSION_MINOR));
 
 #ifdef IN_MANIFACTURE
-    gLog.println(String(F(" MANIFACTURING MODE")));
+    gLog.println(SF(" MANIFACTURING MODE"));
 #else
-    gLog.println(String(F(" TEST MODE")));
+    gLog.println(SF(" TEST MODE"));
 #endif
     gLog.println
-    ("------------------------------------------------------");
+    (SFS(------------------------------------------------------));
 
 
 
@@ -52,7 +52,8 @@ void Controller::setup()
 
 void Controller::commandReady()
 {
-	unsigned char index = mEther->index();
+
+    uint8_t index = static_cast<uint8_t>(mEther->index());
 
 	// Do not accept commands until handshake
 	if( !mIsHello && !mEther->isHello() )
@@ -64,10 +65,10 @@ void Controller::commandReady()
 	// gLog.info( String("Cmd=") + (int)mEther->cmd());
 	switch(mEther->cmd())
 	{
-        case Cmd::CraneGotoH: mCrane[index]->H().moveDst((float)mEther->toFloat(), mIsSim); break;
-        case Cmd::CraneGotoV: mCrane[index]->V().moveDst((float)mEther->toFloat(), mIsSim); break;
-        case Cmd::CraneMoveH: mCrane[index]->H().moveDir((int)mEther->toInt(), mIsManualFast); break;
-        case Cmd::CraneMoveV: mCrane[index]->V().moveDir((int)mEther->toInt(), mIsManualFast); break;
+        case Cmd::CraneGotoH: mCrane[index]->H().moveDst(static_cast<float>(mEther->toFloat()), mIsSim); break;
+        case Cmd::CraneGotoV: mCrane[index]->V().moveDst(static_cast<float>(mEther->toFloat()), mIsSim); break;
+        case Cmd::CraneMoveH: mCrane[index]->H().moveDir(static_cast<int>(mEther->toInt()), mIsManualFast); break;
+        case Cmd::CraneMoveV: mCrane[index]->V().moveDir(static_cast<int>(mEther->toInt()), mIsManualFast); break;
         case Cmd::CraneMoveFast: mCrane[index]->V().slowdown(!mEther->toBool()); break;
         case Cmd::CraneStop: mCrane[index]->stop(); break;
 
@@ -95,7 +96,7 @@ void Controller::commandReady()
         case Cmd::CraneSwitchH: mCrane[index]->H().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toFloat(4)); break;
         case Cmd::CraneSwitchesCountV: mCrane[index]->V().setupSwitches(mEther->toInt()); break;
         case Cmd::CraneSwitchV: mCrane[index]->V().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toFloat(4)); break;
-        case Cmd::SetupEnd: setupEnd(); break;
+        case Cmd::SetupEnd:  setupEnd(); break;
 
         // Handshake command
         case Cmd::Hello:
@@ -104,7 +105,7 @@ void Controller::commandReady()
 
             mIsHello = true;
             mEther->sendHello(); // send back hello
-            gLog.info("Hello command!");
+            gLog.info( F("Hello command!") );
 
             for( unsigned char i = 0; i < CRANES_COUNT; i ++)
             {
@@ -198,7 +199,7 @@ void Controller::update()
 void Controller::simEnable(bool is)
 {
     mIsSim = is;
-    gLog.println( String(F("Simulation ")) + (mIsSim ? String(F("Enabled")) : String(F("Disabled"))) );
+    gLog.println( SF("Simulation ") + (mIsSim ? SFS("Enabled") : SF("Disabled")) );
 
     if( !is)
         return;
@@ -226,29 +227,34 @@ int Controller::memFree()
 #endif
 }
 
-void Controller::setupEnd()
+bool Controller::setupEnd()
 {
-    gLog.println( String(F("_________________________")) );
-    gLog.println( String(F("__________Setup__________")) );
+    gLog.println( SFS(_________________________) );
+    gLog.println( SFS(__________Setup__________) );
 
 
     // Output all params to debug console
     for( int ci = 0; ci < CRANES_COUNT; ci ++)
     {
         Crane* c = mCrane[ci];
-        c->setupEnd();
+        if( !c->setupEnd())
+        {
+            gLog.error( SFS(Crane) + SD(c->index()) + SF(" setup failed!") );
+            return false;
+        }
 
-        gLog.println( String(F("Crane ")) + ci);
-        gLog.println( String(F("  Horizontal:")) + c->h() );
+        gLog.println( SFS(Crane) + ci);
+        gLog.println( SF("  Horizontal:") + c->h() );
         gLog.println(c->H().printParams(4));
-        gLog.println( String(F("  Vertical:")) + c->v() );
+        gLog.println( SF("  Vertical:") + c->v() );
         gLog.println(c->V().printParams(4));
     }
 
-    gLog.println( String(F("_________Setup end_______")) );
+    gLog.println( SFS(_________Setup end_______) );
 
     mEther->sendPause(mIsPaused);
     mIsSetupReady = true;
+    return true;
 }
 
 
@@ -262,7 +268,7 @@ void Controller::simStart()
 
 void Controller::restart()
 {
-    gLog.println("Restarting...");
+    gLog.println( SFS(Restarting...));
     delay(200);
 #ifndef __PC__
     asm volatile( "jmp 0" );
@@ -275,14 +281,14 @@ void Controller::pause(bool is)
     for( int i = 0; i < CRANES_COUNT; i ++)
         mCrane[i]->pause(is);
 
-    gLog.println( mIsPaused ? String(F("Paused")) : String(F("Resumed")) );
+    gLog.println( mIsPaused ? SFS(Paused) : SFS(Resumed) );
     mEther->sendPause(is);
 }
 
 
 void Controller::setManualFast(bool is)
 {
-    gLog.println( String(F("Cranes are starting ")) +
-                  (is ? String(F(" fast")) : String(F(" slow"))) ); // trash
+    gLog.println( SFS(Cranes are starting) +
+                  (is ? SF(" fast") : SF(" slow")) ); // trash
     mIsManualFast = is;
 }

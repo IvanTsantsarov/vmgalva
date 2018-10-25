@@ -47,7 +47,7 @@ bool LaserDimetix::update()
     {
         print( String("dg") + LaserDimetix_FOOTER );
         mIdTimeout = LaserDimetix_ID_Timeout + millis();
-        gLog.println(F("Waiting for Dimetix lazer..."));
+        gLog.println(SFS(Waiting for Dimetix lazer));
     }
 
 	if( !SerialPort::update())
@@ -185,7 +185,7 @@ void LaserDimetix::start()
     Laser::start();
 	sendCmd("h");
 
-    gLog.println("Dimetix start");// trash
+    gLog.println(SFS(Dimetix start));// trash
 
 }
 
@@ -198,7 +198,7 @@ void LaserDimetix::stop()
     }
     Laser::stop();
 	sendCmd("c");
-    gLog.println("Dimetix stop");// trash
+    gLog.println(SF("Dimetix stop"));// trash
 }
 
 String LaserDimetix::errorStringSub()

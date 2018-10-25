@@ -97,6 +97,11 @@ char SerialPort::recieveChar()
 	return 0;
 }
 
+void SerialPort::sendBuffer()
+{
+
+}
+
 void SerialPort::print(const String& str)
 {
     if( mIs485 )

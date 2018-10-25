@@ -64,7 +64,7 @@ Simulator::Simulator()
 
 ulong Simulator::millis()
 {
-     return mStartTime.msecsTo(QTime::currentTime());
+     return static_cast<ulong>(mStartTime.msecsTo(QTime::currentTime()));
 }
 
 ulong Simulator::micros()
@@ -75,7 +75,7 @@ ulong Simulator::micros()
 void Simulator::setup()
 {
     QString str = QString("Current dir: %1\n").arg(QDir::currentPath()) ;
-    printf(str.toLocal8Bit().data(), "%s");
+    printf("%s", str.toLocal8Bit().data());
     ::setup();
 }
 
@@ -176,7 +176,7 @@ void checkPinReadWrite(byte pin, bool isRead)
     }
 }
 
-#define SIM_CHECK_PIN_RANGE(__pin__) Q_ASSERT( (__pin__ >= 0) && (__pin__ < SIM_PINS_COUNT) )
+#define SIM_CHECK_PIN_RANGE(__pin__) Q_ASSERT( __pin__ < SIM_PINS_COUNT)
 
 
 bool digitalRead(byte pin)

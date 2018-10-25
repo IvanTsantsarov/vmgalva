@@ -131,16 +131,20 @@ bool Crane::Dim::setupLaser(Device::Type type)
     return true;
 }
 
-void Crane::Dim::setupEnd()
+bool Crane::Dim::setupEnd()
 {
-    // try to find position
+    // check all switches
     for( int i = 0; i < mSwitchesCount; i ++ )
     {
-        if( mSwitches[i] )
-            mSwitches[i]->setTrigered(false);
-        else
+        if( nullptr == mSwitches[i] )
+        {
             gLog.error(String(F("Switch not setup!")) + String(i, DEC) );
+            return false;
+        }
+        mSwitches[i]->setTrigered(false);
     }
+
+    return true;
 }
 
 
@@ -245,26 +249,48 @@ bool Crane::Dim::updateLaser()
 }
 
 // returns true if the crane has arrived
-void Crane::Dim::updateSwitches( bool isRead )
+bool Crane::Dim::updateSwitches( bool isRead )
 {
-    if( !mSwitchesCount || !mSwitches || !swFirst() || !swLast() )
-        return;
+    if( !mSwitchesCount || !mSwitches )
+        return true;
+
+    if( !swFirst() || !swLast() )
+        return false;
 
     // read all switches
+    int countTriggered = 0;
     for( int i = 0; i < mSwitchesCount; i++)
     {
         TSwitch* s = mSwitches[i];
-        if( nullptr == s)
-            continue;
-
         if( isRead )
             s->read();
 
         // if on switch is triggered - set it's value to position
         if( s->triggered())
+        {
+            countTriggered ++;
             mP = s->value();
+        }
     }
 
+    if( countTriggered > 1 )
+    {
+        gLog.error(F("Multiple switches trigered:"));
+        for( int i = 0; i < mSwitchesCount; i++)
+        {
+            if( !sw(i)->triggered())
+                continue;
+            gLog.print(i);
+            if( --countTriggered )
+                gLog.print(F(","));
+        }
+        gLog.println("");
+
+        return false;
+    }
+
+
+    return true;
 }
 
 bool Crane::Dim::updateDestination()
@@ -556,6 +582,14 @@ Crane::Crane(EtherPort* ether, uint8_t index, float h, float v) :
     mEther = ether;
 }
 
+bool Crane::setupEnd()
+{
+    if( mH.setupEnd() && mV.setupEnd() )
+            return true;
+    mEther->sendError(Err::SetupError, index());
+    return false;
+}
+
 
 void Crane::stop()
 {
@@ -564,7 +598,7 @@ void Crane::stop()
         mEther->sendCmd(Cmd::CraneArrivedH, mIndex);
     }
 
-	if( mV.stop() && !mV.isManual() )
+    if( mV.stop() && !mV.isManual() )
     {
           mEther->sendCmd(Cmd::CraneArrivedV, mIndex);
     }
