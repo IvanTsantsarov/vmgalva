@@ -91,10 +91,10 @@ private:
 		inline bool isMoving(){ return (0 != mDir); }
 
 		// returns true if destination is reached
-        bool update(bool isSimulation, float simSpeed);
+        bool update(bool isSimulation, float simStep);
         void goFast(bool is = true);
 
-        void simulate(float k);
+        void simulate(float simStep);
 
 		void setMin(float m){ mMin = m; }
 		void setMax(float m){ mMax = m; }
@@ -121,10 +121,9 @@ private:
     };
 
 
-    Dim mH, mV;
-
     Controller* mPlc = nullptr;
-    uint8_t mIndex = 255;
+    uint8_t mIndex;
+    Dim mH, mV;
 
 public:
 
@@ -152,7 +151,7 @@ public:
 
 	bool isMoving(){ return mH.isMoving() && mV.isMoving(); }
 
-    void update(bool isSimulation, float simSpeed = 0.0f);
+    void update(bool isSimulation, float simStep);
 
     float measureH();
 

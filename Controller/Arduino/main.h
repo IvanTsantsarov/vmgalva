@@ -17,7 +17,7 @@ void loop()
 {
 	gController.update();
 if( LOOP_TIMEOUT )
-	delay(LOOP_TIMEOUT);
+    delay(LOOP_TIMEOUT);
 }
 
 #endif // MAIN_H

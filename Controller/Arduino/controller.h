@@ -38,8 +38,8 @@ public:
 	void setup();
 	void update();
     void simEnable(bool is);
-	void simSetSpeed(float speed) { mSimSpeed = speed; }
-	int memFree(); // free memory
+    void simSetSpeed(float speed);
+    long int memFree(); // free memory
     bool setupEnd();
     void restart();
     void pause(bool is);

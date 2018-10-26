@@ -46,6 +46,7 @@ private:
 	void commandReady();
 	void handleError();
 
+    bool mIsSimulation = false;
 	float mSimSpeed = 1.0f;
 
 	bool mIsReadyForAuto = false;

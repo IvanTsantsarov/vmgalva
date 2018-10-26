@@ -33,7 +33,7 @@ void Controller::setup()
     gLog.println(F("© Ivan Tsantsarov 1.01.2018"));
     gLog.println(F(
     "======================================================"));
-    gLog.print( SF(NAME) + F(" ") + SD(VERSION_MAJOR) + F(".") + SD(VERSION_MINOR));
+    gLog.print( String(F(APP_NAME)) + F(" ") + SD(VERSION_MAJOR) + F(".") + SD(VERSION_MINOR));
 
 #ifdef NETWORK_DIRECT_CONNECTION
     gLog.println(F(" DIRECT connection (Network class A)"));
@@ -71,7 +71,7 @@ void Controller::commandReady()
         case Cmd::CraneMoveFast: mCrane[index]->V().slowdown(!mEther->toBool()); break;
         case Cmd::CraneStop: mCrane[index]->stop(); break;
 
-		case Cmd::Simulation: simEnable((bool)mEther->toInt()); break;
+        case Cmd::Simulation: simEnable(mEther->toBool()); break;
 		case Cmd::SimulationSpeed: simSetSpeed(mEther->toFloat()); break;
 
         // Crane params (setup)
@@ -198,7 +198,7 @@ void Controller::update()
 void Controller::simEnable(bool is)
 {
     mIsSim = is;
-    gLog.println( SF(Simulation ) + (mIsSim ? F("Enabled") : F("Disabled")) );
+    gLog.debug( SF(Simulation) + (mIsSim ? F(" ENABLED!") : F(" DISABLED!")) );
 
     if( !is)
         return;
@@ -207,7 +207,13 @@ void Controller::simEnable(bool is)
         mCrane[i]->startSimulation();
 }
 
-int Controller::memFree()
+void Controller::simSetSpeed(float speed)
+{
+    mSimSpeed = speed;
+    gLog.debug( SF(Simulation speed=) + speed );
+}
+
+long int Controller::memFree()
 {
     /*
  *   This is mem free for arduino due
@@ -220,9 +226,9 @@ int Controller::memFree()
 #ifndef __PC__
   extern int __heap_start, *__brkval;
   int v;
-  return (int) &v - (__brkval == 0 ? (int) &__heap_start : (int) __brkval);
+  return (long int) &v - (__brkval == 0 ? (long int) &__heap_start : (long int) __brkval);
 #else
-	return 8000000;
+    return 8000000l;
 #endif
 }
 
@@ -287,8 +293,8 @@ void Controller::pause(bool is)
 
 void Controller::setManualFast(bool is)
 {
-    gLog.println( SF(Cranes are starting) +
-                  (is ? F(" fast") : F(" slow")) ); // trash
+    gLog.debug( SF(Cranes are starting) +
+                  (is ? F(" fast") : F(" slow")) );
     mIsManualFast = is;
 }
 

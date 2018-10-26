@@ -170,6 +170,12 @@ bool Crane::Dim::moveDst(float p, bool isSimulation)
     if( mLaser && mDir )
         mLaser->start();
 
+
+    gLog.debug( String(F("Crane GOTO ")) +
+                SD(mCrane->index()) +
+                (mIsHoriz ? F(" H ") : F(" V ")) +
+                SD(static_cast<int>(p)) );
+
     // start fast
     slowdown(false);
 
@@ -191,6 +197,12 @@ bool Crane::Dim::moveDir(int dir, bool isFast)
     if( mLaser && mDir )
         mLaser->start();
 
+    if( dir )
+        gLog.debug( String(F("Crane MOVE ") )+
+                    SD(mCrane->index()) +
+                    (mIsHoriz ? F(" H ") : F(" V ")) +
+                    ( dir > 0 ? F(" +") : F(" -")) );
+
     return true;
 }
 
@@ -198,11 +210,10 @@ void Crane::Dim::slowdown(bool is)
 {    
     mDriverDirSlow->off(is);
 
-    if( is )
-        gLog.println("slowdown");// trash
-  else
-        gLog.println("fast");// trash
-
+    gLog.debug( String(F("Crane ") )+
+                SD(mCrane->index()) +
+                (mIsHoriz ? F(" H ") : F(" V ")) +
+                ( is > 0 ? F(" SLOW") : F(" FAST")) );
 }
 
 bool Crane::Dim::isSlowdown()
@@ -219,6 +230,8 @@ bool Crane::Dim::stop()
         mLaser->stopLater(LASER_STOP_AFTER_MSEK);
 
     mDir = 0;
+
+    gLog.debug( String(F("Crane STOP ")) + SD(mCrane->index()) );
 
     updateDriver();
     return true;
@@ -271,6 +284,7 @@ bool Crane::Dim::updateSwitches( bool isRead )
         {
             countTriggered ++;
             mP = s->value();
+            // gLog.print(SF(Pos=) + SPACE + SD(static_cast<int>(mP))); // trash
         }
     }
 
@@ -325,7 +339,7 @@ bool Crane::Dim::updateDestination()
     return false;
 }
 
-bool Crane::Dim::update(bool isSimulation, float simSpeed)
+bool Crane::Dim::update(bool isSimulation, float simStep)
 {
     // do not update if paused
     if( mIsPaused )
@@ -334,7 +348,7 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed)
     // update position
     if( isSimulation )
     {
-        simulate(simSpeed);
+        simulate(simStep);
     }else
     {
         if( !updateLaser())
@@ -356,12 +370,10 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed)
     return false;
 }
 
-void Crane::Dim::simulate(float speed)
+void Crane::Dim::simulate(float simStep)
 {
-    speed *= 0.01f;
-
     if( isSlowdown() )
-        speed *= 0.5;
+        simStep *= 0.5;
 
     if( !mDir )
         return;
@@ -369,17 +381,21 @@ void Crane::Dim::simulate(float speed)
     if( mDir > 0)
     {
         if( mPSim < mMax )
-            mPSim += mV * speed;
+            mPSim += simStep;
 
         if( mPSim > mMax )
             mPSim = mMax;
+
+        // gLog.print(SD(static_cast<int>(mPSim)) + F(",")); // trash
     }else
     {
         if( mPSim > mMin )
-            mPSim -= mV * speed;
+            mPSim -= simStep;
 
         if( mPSim < mMin )
             mPSim = mMin;
+
+        // gLog.print(SD(static_cast<int>(mPSim)) + F(",")); // trash
     }
 
     if( mLaser )
@@ -387,14 +403,18 @@ void Crane::Dim::simulate(float speed)
     else
     if( mSwitches )
     {
-        for( int i = 0; i < mSwitchesCount; i ++)
+        for( uint16_t i = 0; i < mSwitchesCount; i ++)
         {
-            if( sw(i) )
-                sw(i)->setTrigered(false);
+            TSwitch* s = sw(i);
+            if( !s )
+                continue;
+
+            if( s->triggered() )
+                s->setTrigered(false);
         }
 
-        float distMin = mV * speed * 2.0f;
-        for( int i = 0; i < mSwitchesCount; i ++)
+        float distMin = simStep;
+        for( uint16_t i = 0; i < mSwitchesCount; i ++)
         {
             TSwitch* s = sw(i);
             if( nullptr == s )
@@ -617,11 +637,11 @@ void Crane::pause(bool is)
 }
 
 
-void Crane::update(bool isSimulation, float simSpeed)
+void Crane::update(bool isSimulation, float simStep)
 {
-    if( mH.update(isSimulation, simSpeed) )
+    if( mH.update(isSimulation, simStep) )
         mPlc->eth()->sendCmd(Cmd::CraneArrivedH, mIndex);
-    if( mV.update(isSimulation, simSpeed) )
+    if( mV.update(isSimulation, simStep) )
         mPlc->eth()->sendCmd(Cmd::CraneArrivedV, mIndex);
 }
 

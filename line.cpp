@@ -41,13 +41,14 @@ Line::~Line()
 
 void Line::simEnable(bool is)
 {
-	mEth->sendInt(Cmd::Simulation, (int)is);
+    mIsSimulation = is;
+    mEth->sendBool(Cmd::Simulation, mIsSimulation );
 }
 
 void Line::simSetSpeed(float k)
 {
 	mSimSpeed = k;
-	mEth->sendFloat(Cmd::SimulationSpeed, k);
+    mEth->sendFloat(Cmd::SimulationSpeed, k);
 }
 
 bool Line::setMode(const Line::Mode m)
@@ -261,6 +262,8 @@ void Line::sendParams()
     for( uchar i = 0; i < mCranes.count(); i ++)
         mCranes[i]->sendParams();
 
+    simSetSpeed(mSimSpeed);
+    simEnable(mIsSimulation);
     mEth->sendCmd(Cmd::SetupEnd);
     qDebug() << "Params sent to controller";
 }
@@ -294,11 +297,11 @@ void Line::commandReady()
 		break;
 
         case Cmd::CraneDriverH:
-            c->showDirAnim(true, mEth->toInt());
+            c->showDirAnim(true, mEth->toInt() != 0);
         break;
 
         case Cmd::CraneDriverV:
-            c->showDirAnim(false, mEth->toInt());
+            c->showDirAnim(false, mEth->toInt() != 0);
         break;
 
 		case Cmd::MemFree:

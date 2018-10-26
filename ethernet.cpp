@@ -90,6 +90,8 @@ EthernetPort::~EthernetPort()
 
 bool EthernetPort::connectToController(bool isConnectLocal)
 {
+    mIsLocal = isConnectLocal;
+
     QString ipStr = isConnectLocal ?
             QString("%1.%2.%3.%4").arg((int)PLCL_IP[0]).arg((int)PLCL_IP[1]).arg((int)PLCL_IP[2]).arg((int)PLCL_IP[3]) :
             QString("%1.%2.%3.%4").arg((int)PLC_IP[0]).arg((int)PLC_IP[1]).arg((int)PLC_IP[2]).arg((int)PLC_IP[3]);

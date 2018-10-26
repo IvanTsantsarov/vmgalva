@@ -105,7 +105,9 @@ void SerialPort::sendBuffer()
 void SerialPort::print(const String& str)
 {
     if( mIs485 )
+    {
         setReadMode485(false);
+    }
 
 	switch(mIndex)
 	{
@@ -123,7 +125,9 @@ void SerialPort::print(const String& str)
 void SerialPort::println(const String& str)
 {
     if( mIs485 )
+    {
         setReadMode485(false);
+    }
 
 	switch(mIndex)
 	{

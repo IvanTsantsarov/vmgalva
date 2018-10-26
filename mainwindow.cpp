@@ -630,7 +630,9 @@ void MainWindow::onUpdateSerialSetup()
 		{
 			onConnected();
 			mIsConnected = true;
-            setStatus("Свързан с контролера!");
+            QString str = QString("Свързан с контролера %1!").arg(mLine->eth()->isLocal() ? "локално" : "отдалечено");
+            setStatus(str);
+            msgInfo(str);
         }else
             setStatus("");
 	}else

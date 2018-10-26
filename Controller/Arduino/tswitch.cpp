@@ -1,4 +1,5 @@
 #include "tswitch.h"
+#include "logger.h"
 
 TSwitch::TSwitch(uint8_t inputNum, bool normalOn, float value)
     : mPin(inputNum + CONTROLLINO_A0), mIsNormalOn(normalOn), mValue(value)
@@ -23,10 +24,11 @@ bool TSwitch::read()
 
 void TSwitch::setTrigered(bool is)
 {
-    mIsOn = mIsNormalOn ? false : true;
-    if( !is)
-        mIsOn = !mIsOn;
+    mIsOn = mIsNormalOn ?
+                ( is  ? false : true) :
+                ( is  ? true : false);
 
+    gLog.debug( SF(TSwitch triggered) + SPACE + SD(static_cast<int>(mPin)) + SPACE + (mIsOn ? F(" ON") : F(" OFF")) );
 #ifdef __PC__
     gSim->setPinValue(mPin, mIsOn ? HIGH : LOW);
 #endif

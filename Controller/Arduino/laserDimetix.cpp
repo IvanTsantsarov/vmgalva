@@ -185,7 +185,7 @@ void LaserDimetix::start()
     Laser::start();
 	sendCmd("h");
 
-    gLog.println(F("Dimetix start"));// trash
+    gLog.debug(F("Dimetix start"));
 
 }
 
@@ -198,7 +198,7 @@ void LaserDimetix::stop()
     }
     Laser::stop();
 	sendCmd("c");
-    gLog.println(F("Dimetix stop"));// trash
+    gLog.debug(F("Dimetix stop"));// trash
 }
 
 String LaserDimetix::errorStringSub()

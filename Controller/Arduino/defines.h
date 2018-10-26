@@ -1,7 +1,7 @@
 #ifndef DEFINES_H
 #define DEFINES_H
 
-#define NAME "vmGalva"
+#define APP_NAME "vmGalva"
 
 #define VERSION_MAJOR 0
 #define VERSION_MINOR 20
@@ -48,6 +48,7 @@ enum CraneIndex
 #define SD(__int__) String(__int__, DEC)
 #endif
 
+#define SPACE F(" ")
 
 #endif // DEFINES_H
 

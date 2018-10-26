@@ -1,6 +1,6 @@
 #ifdef __PC__
 
-#define SIM_NO_DELAYS 1
+// #define SIM_NO_DELAYS 1
 #define DISPLAY_ROUND_RECT_RADIUS 2
 #define DELAY_DISPLAY_PIXEL 1
 
@@ -160,6 +160,8 @@ void delay(uint milisec)
 {
 #ifndef SIM_NO_DELAYS
     QThread::msleep(milisec);
+//    Serial.print("Delay="); // trash
+//    Serial.println(milisec); // trash
 #endif
 }
 
