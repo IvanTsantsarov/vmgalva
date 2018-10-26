@@ -223,6 +223,7 @@ MainWindow::MainWindow(QWidget *parent) :
     mCheckConnectLocal->setText("Local");
     mCheckConnectLocal->setToolTip("Connect to this PC, running emulation of controller.\nValid only in debug mode");
     statusBar()->addPermanentWidget(mCheckConnectLocal);
+    connect(mCheckConnectLocal, SIGNAL(stateChanged(int )), this, SLOT(on_checkConnectionLocal(int)) );
 
 
     mCheckSimulation = new QCheckBox();
@@ -867,4 +868,9 @@ void MainWindow::on_tabWidget_currentChanged(int tab)
 void MainWindow::on_checkSimulation(int state)
 {
     mLine->simEnable(state);
+}
+
+void MainWindow::on_checkConnectionLocal(int state)
+{
+    mLine->eth()->close();
 }

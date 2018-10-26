@@ -349,6 +349,7 @@ private slots:
     void on_btnLinePoolCraneHPlus_released();
 
     void on_checkSimulation(int state);
+    void on_checkConnectionLocal(int state);
 
 private:
 	Ui::MainWindow *ui;

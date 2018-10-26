@@ -54,7 +54,12 @@ void EtherPort::printInfo()
     IPAddress ipA = Ethernet.localIP();
     String ipStr = String(ipA[0]) + "." + String(ipA[1]) + "." + String(ipA[2]) + "." + String(ipA[3]);
     gLog.info( (isServer() ?  String(F("Server listening on:")) : String(F("Client connecting to:")))
-            + ipStr + "@" + ETH_PORT );
+               + ipStr + "@" + ETH_PORT );
+}
+
+bool EtherPort::isConnected()
+{
+    return isServer() ? hasClient() : client().available();
 }
 
 

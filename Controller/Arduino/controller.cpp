@@ -23,16 +23,16 @@ Controller::Controller()
 void Controller::setup()
 {
     gLog.begin();
-    gLog.println(
-    F("======================================================") );
+    gLog.println(F(
+    "======================================================"));
     gLog.print(F(
     "___  ___ _____  __  ____   __  __  _____  __  __  __\n"
     "\\  \\/  //     \\|  ||    \\ |  \\/  |/  _  \\|  ||  \\|  |\n"
     " \\    / |  |  ||  ||  |  ||      ||  _  ||  ||      |\n"
     "  \\__/  \\_____/|__||____/ |_|\\/|_|\\_/ \\_/|__||__|\\__|\n") );
     gLog.println(F("© Ivan Tsantsarov 1.01.2018"));
-    gLog.println
-    (F("======================================================"));
+    gLog.println(F(
+    "======================================================"));
     gLog.print( SF(NAME) + F(" ") + SD(VERSION_MAJOR) + F(".") + SD(VERSION_MINOR));
 
 #ifdef NETWORK_DIRECT_CONNECTION
@@ -40,8 +40,8 @@ void Controller::setup()
 #else
     gLog.println(F(" ROUTER connection (Network class C)"));
 #endif
-    gLog.println
-    (F("------------------------------------------------------"));
+    gLog.println(F(
+    "------------------------------------------------------"));
 
 
     mEther->setup(IS_SERVER);
@@ -147,19 +147,19 @@ void Controller::commandReady()
 void Controller::update()
 {
     // update ethernet first
-    if( mEther->isServer() ? mEther->hasClient() : mEther->client().available() )
+    if( mEther->isConnected() )
 	{
 		if( mEther->update() )
 			commandReady();
+
+        if( millis() > mTimeEtherSilence )
+        {
+            mEther->sendCmd(Cmd::Alive);
+            mTimeEtherSilence = millis() + ETHERNET_SILENCE_TIMEOUT;
+        }
 	}
 
     processUSB();
-
-    if( millis() > mTimeEtherSilence )
-    {
-        mEther->sendCmd(Cmd::Alive);
-        mTimeEtherSilence = millis() + ETHERNET_SILENCE_TIMEOUT;
-    }
 
     // do not update if setup is not ready
     if( !mIsSetupReady )

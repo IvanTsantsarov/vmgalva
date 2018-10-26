@@ -27,6 +27,8 @@ public:
     void printInfo();
 
 	bool isServer(){ return mIsServer; }
+
+    bool isConnected();
 };
 
 
