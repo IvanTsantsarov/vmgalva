@@ -26,6 +26,7 @@ enum struct Err
     LaserNoSignal, // no signal from laser
     LaserTimeout, // trying to read from laser , but timeout expired
     SwitchNull, // requested switch doesnt exist
+    SwitchMultiple, // multiple switches triggered
     SetupError, // error during setup
 
 	Last // save count of errors

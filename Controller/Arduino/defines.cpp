@@ -45,3 +45,5 @@ unsigned char ETH_MASK[4] = { 255, 0, 0, 0 };
 //    broadcast 10.0.0.255
 //    gateway 10.0.0.0
 
+// or just use Network manager GUI (Ubuntu >= 18.10) and then:
+// $sudo /etc/init.d/network-manager restart

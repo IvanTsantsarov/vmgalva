@@ -17,7 +17,7 @@ Controller::Controller()
 
     // create cranes
     for( uint8_t i = 0; i < CRANES_COUNT; i ++)
-        mCrane[i] = new Crane(mEther, i, SIM_CRANE1_X, 0);
+        mCrane[i] = new Crane(this, i, SIM_CRANE1_X, 0);
 }
 
 void Controller::setup()

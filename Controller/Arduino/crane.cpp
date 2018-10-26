@@ -1,6 +1,7 @@
 #include "crane.h"
 #include "logger.h"
 #include "relay.h"
+#include "controller.h"
 #include "tswitch.h"
 #include "sensorproximity.h"
 
@@ -275,7 +276,10 @@ bool Crane::Dim::updateSwitches( bool isRead )
 
     if( countTriggered > 1 )
     {
+        mCrane->emergencyStop();
+        mEther->sendError(Err::SwitchMultiple, mCrane->index(), 0, Device::Type::TSwitch);
         gLog.error(F("Multiple switches trigered:"));
+
         for( uint16_t i = 0; i < mSwitchesCount; i++)
         {
             if( !sw(i)->triggered())
@@ -344,6 +348,7 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed)
     // switches will be triggered from the simulation
     // with TSwitch::setTriggered()
     updateSwitches(!isSimulation);
+
 
     if( mIsDestination )
         return updateDestination();
@@ -468,21 +473,21 @@ TSwitch *Crane::Dim::sw(uint16_t index)
     if( nullptr == mSwitches )
     {
         gLog.warning( F("Switches array not created! ") );
-        mEther->sendError(Err::SwitchNull, mCraneIndex, index, Device::Type::TSwitch);
+        mEther->sendError(Err::SwitchNull, mCrane->index(), index, Device::Type::TSwitch);
         return nullptr;
     }
 
     if( index >= mSwitchesCount )
     {
         gLog.warning( String(F("Requested index of switch outside of the bounds! ")) + String(index, DEC) );
-        mEther->sendError(Err::SwitchNull, mCraneIndex, index, Device::Type::TSwitch);
+        mEther->sendError(Err::SwitchNull, mCrane->index(), index, Device::Type::TSwitch);
         return nullptr;
     }
 
     if( nullptr == mSwitches[index])
     {
         gLog.warning( String(F("Requested index of switch not created!! ")) + String(index, DEC) );
-        mEther->sendError(Err::SwitchNull, mCraneIndex, index, Device::Type::TSwitch);
+        mEther->sendError(Err::SwitchNull, mCrane->index(), index, Device::Type::TSwitch);
         return nullptr;
     }
 
@@ -574,19 +579,20 @@ void Crane::Dim::pause(bool is)
 //////////////////////////////////////////////////////////////////////////////////////////
 
 
-Crane::Crane(EtherPort* ether, uint8_t index, float h, float v) :
+Crane::Crane(Controller *plc, uint8_t index, float h, float v) :
+    mPlc(plc),
     mIndex(index),
-    mH(ether, index, true, h),
-    mV(ether, index, false, v)
+    mH(plc->eth(), this, true, h),
+    mV(plc->eth(), this, false, v)
 {
-    mEther = ether;
+
 }
 
 bool Crane::setupEnd()
 {
     if( mH.setupEnd() && mV.setupEnd() )
             return true;
-    mEther->sendError(Err::SetupError, index());
+    mPlc->eth()->sendError(Err::SetupError, index());
     return false;
 }
 
@@ -595,12 +601,12 @@ void Crane::stop()
 {
     if( mH.stop() && !mH.isManual() )
     {
-        mEther->sendCmd(Cmd::CraneArrivedH, mIndex);
+        mPlc->eth()->sendCmd(Cmd::CraneArrivedH, mIndex);
     }
 
     if( mV.stop() && !mV.isManual() )
     {
-          mEther->sendCmd(Cmd::CraneArrivedV, mIndex);
+          mPlc->eth()->sendCmd(Cmd::CraneArrivedV, mIndex);
     }
 }
 
@@ -614,9 +620,9 @@ void Crane::pause(bool is)
 void Crane::update(bool isSimulation, float simSpeed)
 {
     if( mH.update(isSimulation, simSpeed) )
-        mEther->sendCmd(Cmd::CraneArrivedH, mIndex);
+        mPlc->eth()->sendCmd(Cmd::CraneArrivedH, mIndex);
     if( mV.update(isSimulation, simSpeed) )
-        mEther->sendCmd(Cmd::CraneArrivedV, mIndex);
+        mPlc->eth()->sendCmd(Cmd::CraneArrivedV, mIndex);
 }
 
 float Crane::measureH()
@@ -628,6 +634,15 @@ void Crane::startSimulation()
 {
     mH.startSimulation();
     mV.startSimulation();
+}
+
+void Crane::emergencyStop()
+{
+    if( !mPlc->isPaused())
+    {
+        gLog.error(SF("Crane ") + SD(index()) + F(" emergency stop!"));
+        mPlc->pause(true);
+    }
 }
 
 

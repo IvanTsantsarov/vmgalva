@@ -33,6 +33,7 @@ const char gErrStrings[(uint8_t)Err::Last][50] PROGMEM = { \
 "Laser no signal",\
 "Laser timeout",\
 "T-Switch doesn't exist",\
+"Multiple T-Switches",\
 "Setup wrong"
 };
 
@@ -60,6 +61,7 @@ const char gErrStringsBG[(uint8_t)Err::Last][80] PROGMEM = { \
 "Няма сигнал от лазера",\
 "Изтече времето за комуникация с лазера",\
 "Крайният изкл. не съществува",\
+"Едновреммено задействани крайни изкл.",\
 "При инициализацията"
 };
 

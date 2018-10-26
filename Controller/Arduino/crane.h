@@ -8,6 +8,8 @@ class Laser;
 class SensorProximity;
 class Relay;
 class TSwitch;
+class Controller;
+class EtherPort;
 
 #define CRANE_RELAYS_COUNT 5
 
@@ -28,7 +30,8 @@ private:
         uint16_t mSwitchSetupIndex = 0;
         bool mIsDestination = false;
 		float mV = SIM_CRANE_V;
-        uint8_t mCraneIndex = 0;
+        Crane* mCrane = nullptr;
+
 
         uint16_t mSwitchesCount = 0;
         TSwitch** mSwitches = nullptr;
@@ -51,8 +54,8 @@ private:
         bool updateDestination();
 
 	public:
-        Dim(EtherPort* ether, uint8_t craneIndex, bool isHoriz, float p = 0.0f )
-            : mP(p), mCraneIndex(craneIndex), mEther(ether), mIsHoriz(isHoriz) { }
+        Dim(EtherPort* ether, Crane* crane, bool isHoriz, float p = 0.0f )
+            : mP(p), mCrane(crane), mEther(ether), mIsHoriz(isHoriz) { }
 
         // setup inverted pin relays
         void setupDriver(uint8_t relayDirMin, uint8_t relayDirPlus, uint8_t relayDirSlow);
@@ -117,14 +120,15 @@ private:
         void startSimulation();
     };
 
-    uint8_t mIndex;
+
     Dim mH, mV;
 
-    EtherPort* mEther = nullptr;
+    Controller* mPlc = nullptr;
+    uint8_t mIndex = 255;
 
 public:
 
-    Crane(EtherPort* ether, uint8_t index, float h, float v );
+    Crane(Controller* plc, uint8_t index, float h, float v );
 
     void setupDrivers(uint8_t relayMinH, uint8_t relayPlusH,
                uint8_t relayMinV, uint8_t relayPlusV, uint8_t relaySlow)
@@ -154,6 +158,7 @@ public:
 
     void startSimulation();
 
+    void emergencyStop();
 };
 
 #endif // CRANE_H

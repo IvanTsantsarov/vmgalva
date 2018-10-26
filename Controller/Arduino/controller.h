@@ -45,7 +45,7 @@ public:
     void pause(bool is);
     bool isPaused(){ return mIsPaused; }
     void setManualFast(bool is);
-
+    EtherPort* eth(){return mEther; }
 };
 
 #endif // CONTROLLER_H
