@@ -24,3 +24,4 @@ void Relay::allOff()
     for( int i = 0; i < RELAYS_COUNT; i ++ )
        digitalWrite(i + CONTROLLINO_R0, LOW);
 }
+

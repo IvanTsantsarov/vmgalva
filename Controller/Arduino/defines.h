@@ -1,7 +1,7 @@
 #ifndef DEFINES_H
 #define DEFINES_H
 
-#define NAME F("vmGalva")
+#define NAME "vmGalva"
 
 #define VERSION_MAJOR 0
 #define VERSION_MINOR 20
@@ -40,8 +40,14 @@ enum CraneIndex
 
 #define CRANES_COUNT 1 // or 2
 
-#define SFS(__str__) String(F(#__str__))
-#define SF(__str__) String(F(__str__))
+#ifndef __PC__
+#define SF(__str__) String(F(#__str__))
 #define SD(__int__) String(__int__, DEC)
+#else
+#define SF(__str__) String(#__str__)
+#define SD(__int__) String(__int__, DEC)
+#endif
+
 
 #endif // DEFINES_H
+

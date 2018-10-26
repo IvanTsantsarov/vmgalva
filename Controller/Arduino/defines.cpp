@@ -9,11 +9,12 @@ unsigned char PLC_MAC[6] = { 00, 78, 12, 16, 47, 01 };
 unsigned char PLCL_IP[4] = { 127, 0, 0, 1 };
 
 #ifndef NETWORK_DIRECT_CONNECTION
+#pragma message("Building in ROUTER connection mode")
 unsigned char PLC_IP[4] = { 192, 168, 0, 100 };
 unsigned char CP_IP[4] = { 192, 168, 0, 101 };
 unsigned char ETH_GW[4] = { 192, 168, 0, 1 };
 #else
-#pragma message("Warning! Building in Release will change IP for direct connection to controller!")
+#pragma message("Building in DIRECT connection mode")
 unsigned char CP_IP[4] = { 10, 0, 0, 2 };
 unsigned char PLC_IP[4] = { 10, 0, 0, 1 };
 unsigned char ETH_GW[4] = { 10, 0, 0, 0 };
@@ -43,3 +44,4 @@ unsigned char ETH_MASK[4] = { 255, 0, 0, 0 };
 //    network 10.0.0.0
 //    broadcast 10.0.0.255
 //    gateway 10.0.0.0
+

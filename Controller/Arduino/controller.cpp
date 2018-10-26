@@ -23,25 +23,25 @@ Controller::Controller()
 void Controller::setup()
 {
     gLog.begin();
-    gLog.println("");
-    SFS(======================================================);
-    gLog.print(SF(
-    " ___  ___ _____  __  ____   __  __  _____  __  __  __\n "
+    gLog.println(
+    F("======================================================") );
+    gLog.print(F(
+    "___  ___ _____  __  ____   __  __  _____  __  __  __\n"
     "\\  \\/  //     \\|  ||    \\ |  \\/  |/  _  \\|  ||  \\|  |\n"
-    "  \\    / |  |  ||  ||  |  ||      ||  _  ||  ||      |\n"
-    "   \\__/  \\_____/|__||____/ |_|\\/|_|\\_/ \\_/|__||__|\\__|\n") );
-    gLog.println(SFS("© Ivan Tsantsarov 1.01.2018"));
+    " \\    / |  |  ||  ||  |  ||      ||  _  ||  ||      |\n"
+    "  \\__/  \\_____/|__||____/ |_|\\/|_|\\_/ \\_/|__||__|\\__|\n") );
+    gLog.println(F("© Ivan Tsantsarov 1.01.2018"));
     gLog.println
-    (SFS(======================================================));
-    gLog.print(SF(NAME) + SF(" ") + SD(VERSION_MAJOR) + SF(".") + SF(VERSION_MINOR));
+    (F("======================================================"));
+    gLog.print( SF(NAME) + F(" ") + SD(VERSION_MAJOR) + F(".") + SD(VERSION_MINOR));
 
 #ifdef NETWORK_DIRECT_CONNECTION
-    gLog.println(SF(" DIRECT connection (Network class A)"));
+    gLog.println(F(" DIRECT connection (Network class A)"));
 #else
-    gLog.println(SF(" ROUTER connection (Network class C)"));
+    gLog.println(F(" ROUTER connection (Network class C)"));
 #endif
     gLog.println
-    (SFS(------------------------------------------------------));
+    (F("------------------------------------------------------"));
 
 
     mEther->setup(IS_SERVER);
@@ -198,7 +198,7 @@ void Controller::update()
 void Controller::simEnable(bool is)
 {
     mIsSim = is;
-    gLog.println( SF("Simulation ") + (mIsSim ? SFS("Enabled") : SF("Disabled")) );
+    gLog.println( SF(Simulation ) + (mIsSim ? F("Enabled") : F("Disabled")) );
 
     if( !is)
         return;
@@ -228,8 +228,8 @@ int Controller::memFree()
 
 bool Controller::setupEnd()
 {
-    gLog.println( SFS(_________________________) );
-    gLog.println( SFS(__________Setup__________) );
+    gLog.println( F("_________________________") );
+    gLog.println( F("__________Setup__________") );
 
 
     // Output all params to debug console
@@ -238,18 +238,18 @@ bool Controller::setupEnd()
         Crane* c = mCrane[ci];
         if( !c->setupEnd())
         {
-            gLog.error( SFS(Crane) + SD(c->index()) + SF(" setup failed!") );
+            gLog.error( SF(Crane) + SD(c->index()) + F(" setup failed!") );
             return false;
         }
 
-        gLog.println( SFS(Crane) + ci);
-        gLog.println( SF("  Horizontal:") + c->h() );
+        gLog.println( SF(Crane) + ci);
+        gLog.println( SF(  Horizontal:) + c->h() );
         gLog.println(c->H().printParams(4));
-        gLog.println( SF("  Vertical:") + c->v() );
+        gLog.println( SF(  Vertical:) + c->v() );
         gLog.println(c->V().printParams(4));
     }
 
-    gLog.println( SFS(_________Setup end_______) );
+    gLog.println( F("_________Setup end_______") );
 
     mEther->sendPause(mIsPaused);
     mIsSetupReady = true;
@@ -267,7 +267,7 @@ void Controller::simStart()
 
 void Controller::restart()
 {
-    gLog.println( SFS(Restarting...));
+    gLog.println( F("Restarting..."));
     delay(200);
 #ifndef __PC__
     asm volatile( "jmp 0" );
@@ -280,14 +280,15 @@ void Controller::pause(bool is)
     for( int i = 0; i < CRANES_COUNT; i ++)
         mCrane[i]->pause(is);
 
-    gLog.println( mIsPaused ? SFS(Paused) : SFS(Resumed) );
+    gLog.println( mIsPaused ? F("Paused") : F("Resumed") );
     mEther->sendPause(is);
 }
 
 
 void Controller::setManualFast(bool is)
 {
-    gLog.println( SFS(Cranes are starting) +
-                  (is ? SF(" fast") : SF(" slow")) ); // trash
+    gLog.println( SF(Cranes are starting) +
+                  (is ? F(" fast") : F(" slow")) ); // trash
     mIsManualFast = is;
 }
+

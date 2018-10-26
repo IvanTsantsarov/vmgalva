@@ -91,3 +91,4 @@ float PlcPc::getVersion()
     return static_cast<float>(getVersionMajor()) + (vm < 10 ? vm/10.0f : vm/100.0f);
 }
 
+

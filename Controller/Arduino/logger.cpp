@@ -6,3 +6,4 @@ void Logger::sendBuffer()
 {
 
 }
+

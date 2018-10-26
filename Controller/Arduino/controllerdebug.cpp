@@ -91,7 +91,7 @@ void Controller::processUSB()
                 }else
                 if( '0' < ch || '9' > ch)
                 {
-                    gLog.error(SF("ip4 address must contain only numbers!"));
+                    gLog.error(F("ip4 address must contain only numbers!"));
                     return;
                 }else
                     ipStr[ipIndex] += ch;
@@ -99,7 +99,7 @@ void Controller::processUSB()
 
             if( ipIndex != 3 )
             {
-                gLog.error(SF("Invalid ip4 address"));
+                gLog.error(F("Invalid ip4 address"));
                 return;
             }
 
@@ -108,7 +108,7 @@ void Controller::processUSB()
                 int l = ipStr[i].length();
                 if( !l && l > 3 )
                 {
-                    gLog.error(SF("Invalid ip4 address cell ") + SD(i));
+                    gLog.error(SF(Invalid ip4 address cell ) + SD(i));
                     return;
                 }
                 ip[i] = static_cast<uint8_t>(ipStr[i].toInt());
@@ -211,3 +211,4 @@ void Controller::processUSB()
         gLog.error(String(F("Invalid argument:")) + arg);
     }
 }
+

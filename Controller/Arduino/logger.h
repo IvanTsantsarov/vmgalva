@@ -32,3 +32,4 @@ public:
 extern Logger gLog;
 
 #endif // LOGGER_H
+

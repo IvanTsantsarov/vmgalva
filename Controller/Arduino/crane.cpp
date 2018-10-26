@@ -276,15 +276,15 @@ bool Crane::Dim::updateSwitches( bool isRead )
     if( countTriggered > 1 )
     {
         gLog.error(F("Multiple switches trigered:"));
-        for( int i = 0; i < mSwitchesCount; i++)
+        for( uint16_t i = 0; i < mSwitchesCount; i++)
         {
             if( !sw(i)->triggered())
                 continue;
-            gLog.print(i);
+            gLog.print(SD(i));
             if( --countTriggered )
                 gLog.print(F(","));
         }
-        gLog.println("");
+        gLog.println(" ");
 
         return false;
     }
@@ -629,4 +629,5 @@ void Crane::startSimulation()
     mH.startSimulation();
     mV.startSimulation();
 }
+
 

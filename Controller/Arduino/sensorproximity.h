@@ -11,3 +11,4 @@ public:
 };
 
 #endif // SENSORPROXIMITY_H
+

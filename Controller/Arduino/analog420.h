@@ -17,3 +17,4 @@ public:
 };
 
 #endif // ANALOG420_H
+

@@ -41,3 +41,4 @@ void LaserLase::stop()
 {
     print("S");
 }
+

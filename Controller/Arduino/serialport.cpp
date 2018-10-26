@@ -200,3 +200,4 @@ bool SerialPort::waitForRead(unsigned long msec, unsigned long msecStep)
 
     return false;
 }
+

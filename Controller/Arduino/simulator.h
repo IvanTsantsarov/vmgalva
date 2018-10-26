@@ -496,3 +496,4 @@ inline void Controllino_RS485Init(){ }
 
 #endif // #ifdef SIMULATOR
 #endif // SIMULATOR_H
+

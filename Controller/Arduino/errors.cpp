@@ -71,3 +71,4 @@ const char* errString(Err e, bool isBg)
 
 	return (isBg ? gErrStringsBG[(uint8_t)e] : gErrStrings[(uint8_t)e]);
 }
+

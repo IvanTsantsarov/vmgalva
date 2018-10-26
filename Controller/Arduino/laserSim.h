@@ -24,3 +24,4 @@ public:
 };
 
 #endif // LASERSIM_H
+
