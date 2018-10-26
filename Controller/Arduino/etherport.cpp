@@ -7,24 +7,24 @@ EtherPort::EtherPort() :
 
 }
 
-bool EtherPort::setup(bool isServer)
+bool EtherPort::setup(bool isServer, uint8_t* _ip)
 {
     mIsServer = isServer;
 
-    uint8_t* ip =
+    uint8_t* ip =  _ip ? _ip :
 #ifdef __PC__
-    CONL_IP;
+    PLCL_IP;
 #else
-    CON_IP;
+    PLC_IP;
 #endif
 
-    Ethernet.begin( CON_MAC, ip, ETH_DNS, ETH_GW, ETH_MASK );
+    Ethernet.begin( PLC_MAC, ip, ETH_DNS, ETH_GW, ETH_MASK );
 
     bool result = true;
     if( isServer )
         mServer.begin();
     else
-        result = mClient.connect(SRV_IP, ETH_PORT);
+        result = mClient.connect(CP_IP, ETH_PORT);
 
     // show log
     printInfo();

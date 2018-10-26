@@ -1,14 +1,25 @@
 #include <QDebug>
 #include <QHostAddress>
+#include <QNetworkInterface>
 
 #include "ethernet.h"
 #include "logger.h"
 #include "Controller/Arduino/defines.h"
- #include "os.h"
+#include "os.h"
 
 
 EthernetPort::EthernetPort()
 {
+    qDebug() << "Network interfaces:";
+    QList<QNetworkInterface> ifList = QNetworkInterface::allInterfaces();
+    foreach(QNetworkInterface iface, ifList)
+    {
+        qDebug() << "  " << iface.humanReadableName() << iface.hardwareAddress();
+
+        QList<QNetworkAddressEntry> addrList = iface.addressEntries();
+        foreach(QNetworkAddressEntry entry, addrList)
+            qDebug() << "    " << entry.ip().toString();
+    }
 }
 
 void EthernetPort::setup()

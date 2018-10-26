@@ -1,21 +1,45 @@
 #include "defines.h"
 
-// CON = CONTROLER on arduino PLC
-// CONL = CONTROLER on local pc with emulator, where server is started
-// SRV = SERVER station
+// PLC = CONTROLER on arduino PLC
+// PLCL = CONTROLER on local pc with emulator, where server is started
+// CP = Control pannel
 // ETH = Common for both
-unsigned char CON_MAC[6] = { 0xDE, 0xAD, 0xBE, 0xEF, 0xFE, 0xED };
-unsigned char ETH_MASK[4] = { 255, 255, 255, 0 };
-unsigned char ETH_DNS[4] = { 8, 8, 8, 8 };
-unsigned char CONL_IP[4] = { 127, 0, 0, 1 };
 
-#ifndef IN_MANIFACTURE
-unsigned char CON_IP[4] = { 192, 168, 0, 100 };
-unsigned char SRV_IP[4] = { 192, 168, 0, 254 };
+unsigned char PLC_MAC[6] = { 00, 78, 12, 16, 47, 01 };
+unsigned char PLCL_IP[4] = { 127, 0, 0, 1 };
+
+#ifndef NETWORK_DIRECT_CONNECTION
+unsigned char PLC_IP[4] = { 192, 168, 0, 100 };
+unsigned char CP_IP[4] = { 192, 168, 0, 101 };
 unsigned char ETH_GW[4] = { 192, 168, 0, 1 };
 #else
 #pragma message("Warning! Building in Release will change IP for direct connection to controller!")
-unsigned char CON_IP[4] = { 192, 168, 1, 100 };
-unsigned char SRV_IP[4] = { 192, 168, 1, 254 };
-unsigned char ETH_GW[4] = { 192, 168, 1, 1 };
+unsigned char CP_IP[4] = { 10, 0, 0, 2 };
+unsigned char PLC_IP[4] = { 10, 0, 0, 1 };
+unsigned char ETH_GW[4] = { 10, 0, 0, 0 };
+unsigned char ETH_DNS[4] = { 10, 0, 0, 0 };
+unsigned char ETH_MASK[4] = { 255, 0, 0, 0 };
 #endif
+
+
+// for using direct connection in Control panel (PC)
+// on Linux must be added to "etc/network/interfaces"
+// these lines:
+
+//auto <interface name>
+//iface <interface name> inet static
+//    address <CP_IP>
+//    netmask <ETH_MASK>
+//    network <network addres>
+//    broadcast <broad cast>
+//    gateway <ETH_GW>
+
+// for example:
+
+//auto eth0
+//iface eth0 inet static
+//    address 10.0.0.2
+//    netmask 255.0.0.0
+//    network 10.0.0.0
+//    broadcast 10.0.0.255
+//    gateway 10.0.0.0

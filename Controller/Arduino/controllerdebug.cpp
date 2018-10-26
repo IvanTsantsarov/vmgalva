@@ -33,6 +33,7 @@ void Controller::processUSB()
 
     String arg = serialStr.substring(i, len);
     arg.trim();
+    const int argLen = arg.length();
 
     int relay = -1;
     int sw = -1;
@@ -44,7 +45,7 @@ void Controller::processUSB()
     {
         gLog.println(F("=== COMMANDS ==="));
         gLog.println(F("dbg <on/off>: on/off debug output"));
-        gLog.println(F("ip <new IP>: Set IP. If argument is missing - returns IP"));
+        gLog.println(F("ip <new IP>: Set IP4. If argument is missing - returns IP4"));
         gLog.println(F("laser <on/off/get>: Start/Stop laser and get distance in mm"));
         gLog.println(F("mem: Get free memory"));
         gLog.println(F("p: toggle pause"));
@@ -72,6 +73,50 @@ void Controller::processUSB()
             mEther->printInfo();
             return;
         }
+
+        uint8_t ip[4] = {0};
+        // this bew body is for avoid fragmentation
+        // and to destroy "String ipStr[4];"
+        {
+            int ipIndex = 0;
+            String ipStr[4];
+            for( int i = 0; i < argLen; i ++ )
+            {
+                const char ch = arg[static_cast<uint8_t>(i)];
+                if( '.' == ch )
+                {
+                    ipIndex ++;
+                    if( ipIndex > 3)
+                        break;
+                }else
+                if( '0' < ch || '9' > ch)
+                {
+                    gLog.error(SF("ip4 address must contain only numbers!"));
+                    return;
+                }else
+                    ipStr[ipIndex] += ch;
+            }
+
+            if( ipIndex != 3 )
+            {
+                gLog.error(SF("Invalid ip4 address"));
+                return;
+            }
+
+            for( int i = 0; i < 4; i ++ )
+            {
+                int l = ipStr[i].length();
+                if( !l && l > 3 )
+                {
+                    gLog.error(SF("Invalid ip4 address cell ") + SD(i));
+                    return;
+                }
+                ip[i] = static_cast<uint8_t>(ipStr[i].toInt());
+            }
+        }
+
+        mEther->setup(IS_SERVER, ip);
+
     }else
     if( cmd.equals(F("laser")) )
     {

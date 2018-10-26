@@ -1,6 +1,8 @@
 #ifndef CONTROLLER_H
 #define CONTROLLER_H
 
+#define IS_SERVER 1
+
 class Crane;
 class EtherPort;
 

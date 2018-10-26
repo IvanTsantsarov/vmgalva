@@ -35,17 +35,16 @@ void Controller::setup()
     (SFS(======================================================));
     gLog.print(SF(NAME) + SF(" ") + SD(VERSION_MAJOR) + SF(".") + SF(VERSION_MINOR));
 
-#ifdef IN_MANIFACTURE
-    gLog.println(SF(" MANIFACTURING MODE"));
+#ifdef NETWORK_DIRECT_CONNECTION
+    gLog.println(SF(" DIRECT connection (Network class A)"));
 #else
-    gLog.println(SF(" TEST MODE"));
+    gLog.println(SF(" ROUTER connection (Network class C)"));
 #endif
     gLog.println
     (SFS(------------------------------------------------------));
 
 
-
-	mEther->setup(true);
+    mEther->setup(IS_SERVER);
 
 	mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
 }

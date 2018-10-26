@@ -13,7 +13,7 @@ class EtherPort : public PlcPc
 public:
     EtherPort();
 
-	bool setup(bool isServer);
+    bool setup(bool isServer, uint8_t *_ip = nullptr);
 
     bool hasClient();
 	EthernetClient client(){ return mClient; }
