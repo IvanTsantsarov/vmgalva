@@ -47,6 +47,7 @@ public:
             uint8_t mPin = 255;
             float mPos = -1.0f;
             bool mIsNormalOn = false;
+            Svg* mVisual = nullptr;
         };
 
 

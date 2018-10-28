@@ -23,9 +23,9 @@ void Crane::Dim::notifyForDriverChange(Relay* r, bool isOn)
         return;
 
     if( mIsHoriz )
-        mEther->sendInt(Cmd::CraneDriverH, mDir);
+        mCrane->eth()->sendInt(Cmd::CraneDriverH, mDir);
     else
-        mEther->sendInt(Cmd::CraneDriverV, mDir);
+        mCrane->eth()->sendInt(Cmd::CraneDriverV, mDir);
 }
 
 void Crane::Dim::updateDriver()
@@ -127,7 +127,7 @@ bool Crane::Dim::setupLaser(Device::Type type)
     }
 
     if( !mLaser->setup() )
-        mEther->sendError(Err::LaserNoSignal, mLaser->id(), 0, mLaser->type() );
+        mCrane->eth()->sendError(Err::LaserNoSignal, mLaser->id(), 0, mLaser->type() );
 
     return true;
 }
@@ -276,9 +276,16 @@ bool Crane::Dim::updateSwitches( bool isRead )
     for( int i = 0; i < mSwitchesCount; i++)
     {
         TSwitch* s = mSwitches[i];
-        if( isRead )
-            s->read();
 
+        // send notification to control panel if switch's state is changed
+        if( isRead && s->read() )
+        {
+            Cmd cmd = mIsHoriz ?
+                      (s->isOn() ? Cmd::SwitchHOn : Cmd::SwitchHOff) :
+                      (s->isOn() ? Cmd::SwitchVOn : Cmd::SwitchVOff);
+            mCrane->eth()->sendInt( cmd, mCrane->index(), s->index() );
+        }
+        
         // if on switch is triggered - set it's value to position
         if( s->triggered())
         {
@@ -291,7 +298,7 @@ bool Crane::Dim::updateSwitches( bool isRead )
     if( countTriggered > 1 )
     {
         mCrane->emergencyStop();
-        mEther->sendError(Err::SwitchMultiple, mCrane->index(), 0, Device::Type::TSwitch);
+        mCrane->eth()->sendError(Err::SwitchMultiple, mCrane->index(), 0, Device::Type::TSwitch);
         gLog.error(F("Multiple switches trigered:"));
 
         for( uint16_t i = 0; i < mSwitchesCount; i++)
@@ -493,21 +500,21 @@ TSwitch *Crane::Dim::sw(uint16_t index)
     if( nullptr == mSwitches )
     {
         gLog.warning( F("Switches array not created! ") );
-        mEther->sendError(Err::SwitchNull, mCrane->index(), index, Device::Type::TSwitch);
+        mCrane->eth()->sendError(Err::SwitchNull, mCrane->index(), index, Device::Type::TSwitch);
         return nullptr;
     }
 
     if( index >= mSwitchesCount )
     {
         gLog.warning( String(F("Requested index of switch outside of the bounds! ")) + String(index, DEC) );
-        mEther->sendError(Err::SwitchNull, mCrane->index(), index, Device::Type::TSwitch);
+        mCrane->eth()->sendError(Err::SwitchNull, mCrane->index(), index, Device::Type::TSwitch);
         return nullptr;
     }
 
     if( nullptr == mSwitches[index])
     {
         gLog.warning( String(F("Requested index of switch not created!! ")) + String(index, DEC) );
-        mEther->sendError(Err::SwitchNull, mCrane->index(), index, Device::Type::TSwitch);
+        mCrane->eth()->sendError(Err::SwitchNull, mCrane->index(), index, Device::Type::TSwitch);
         return nullptr;
     }
 
@@ -602,8 +609,8 @@ void Crane::Dim::pause(bool is)
 Crane::Crane(Controller *plc, uint8_t index, float h, float v) :
     mPlc(plc),
     mIndex(index),
-    mH(plc->eth(), this, true, h),
-    mV(plc->eth(), this, false, v)
+    mH(this, true, h),
+    mV(this, false, v)
 {
 
 }
@@ -663,6 +670,13 @@ void Crane::emergencyStop()
         gLog.error(SF("Crane ") + SD(index()) + F(" emergency stop!"));
         mPlc->pause(true);
     }
+}
+
+EtherPort *Crane::eth()
+{
+    if( mPlc )
+        return mPlc->eth();
+    return nullptr;
 }
 
 

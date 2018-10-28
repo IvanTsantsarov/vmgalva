@@ -1,8 +1,8 @@
 #include "tswitch.h"
 #include "logger.h"
 
-TSwitch::TSwitch(uint8_t inputNum, bool normalOn, float value)
-    : mPin(inputNum + CONTROLLINO_A0), mIsNormalOn(normalOn), mValue(value)
+TSwitch::TSwitch(uint8_t inputNum, uint8_t indexVal, bool normalOn, float value)
+    : mPin(inputNum + CONTROLLINO_A0), mIndex(indexVal), mIsNormalOn(normalOn), mValue(value)
 {
 
     pinMode(mPin, INPUT);
@@ -17,9 +17,9 @@ bool TSwitch::read()
         return true;
 
     bool isOn = digitalRead(mPin);
-    bool result = isOn != mIsOn;
+    bool stateChanged = isOn != mIsOn;
     mIsOn = isOn;
-    return result;
+    return stateChanged;
 }
 
 void TSwitch::setTrigered(bool is)

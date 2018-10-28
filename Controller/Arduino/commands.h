@@ -94,6 +94,11 @@ enum struct Cmd
     CraneDriverH, // returns horizorntal driver (inverter) state
     CraneDriverV, // returns vertical driver (inverter) state
 
+    SwitchVOn,  // vert switch on, sub arg is switch index
+    SwitchVOff,  // vert switch off, sub arg is switch index
+    SwitchHOn,  // horiz switch on, sub arg is switch index
+    SwitchHOff,  // horiz switch off, sub arg is switch index
+
     /// Pools
     Pool, // returns PoolStatus enum
 

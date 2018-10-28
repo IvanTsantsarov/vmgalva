@@ -30,17 +30,15 @@ private:
         uint16_t mSwitchSetupIndex = 0;
         bool mIsDestination = false;
 		float mV = SIM_CRANE_V;
-        Crane* mCrane = nullptr;
-
 
         uint16_t mSwitchesCount = 0;
         TSwitch** mSwitches = nullptr;
 
+        Crane* mCrane = nullptr;
         Relay* mDriverDirMin = nullptr;
         Relay* mDriverDirPlus = nullptr;
         Relay* mDriverDirSlow = nullptr;
         Laser* mLaser = nullptr;
-        EtherPort *mEther = nullptr;
 
         void updateDriver();
         bool mPositionKnown = false;
@@ -54,8 +52,8 @@ private:
         bool updateDestination();
 
 	public:
-        Dim(EtherPort* ether, Crane* crane, bool isHoriz, float p = 0.0f )
-            : mP(p), mCrane(crane), mEther(ether), mIsHoriz(isHoriz) { }
+        Dim(Crane* crane, bool isHoriz, float p = 0.0f )
+            : mP(p), mCrane(crane), mIsHoriz(isHoriz) { }
 
         // setup inverted pin relays
         void setupDriver(uint8_t relayDirMin, uint8_t relayDirPlus, uint8_t relayDirSlow);
@@ -158,6 +156,7 @@ public:
     void startSimulation();
 
     void emergencyStop();
+    EtherPort* eth();
 };
 
 #endif // CRANE_H
