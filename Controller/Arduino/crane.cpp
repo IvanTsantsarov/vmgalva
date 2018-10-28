@@ -107,7 +107,8 @@ void Crane::Dim::setupSwitches(uint16_t count)
 
 void Crane::Dim::setupSwitch(uint8_t inputPin, bool normalOn, float value)
 {
-    mSwitches[mSwitchSetupIndex++] = new TSwitch(inputPin, normalOn, value);
+    mSwitches[mSwitchSetupIndex] = new TSwitch(inputPin, mSwitchSetupIndex, normalOn, value);
+    mSwitchSetupIndex++;
 }
 
 bool Crane::Dim::setupLaser(Device::Type type)
@@ -283,7 +284,7 @@ bool Crane::Dim::updateSwitches( bool isRead )
             Cmd cmd = mIsHoriz ?
                       (s->isOn() ? Cmd::SwitchHOn : Cmd::SwitchHOff) :
                       (s->isOn() ? Cmd::SwitchVOn : Cmd::SwitchVOff);
-            mCrane->eth()->sendInt( cmd, mCrane->index(), s->index() );
+            mCrane->eth()->sendInt( cmd, s->index(), mCrane->index());
         }
         
         // if on switch is triggered - set it's value to position
@@ -550,7 +551,7 @@ String Crane::Dim::printParams(int spaces)
                         (mDriverDirPlus ? String(mDriverDirPlus->index(), DEC) : X) + sc +
                         (mDriverDirSlow ? String(mDriverDirSlow->index(), DEC) : X ) + nl;
     if( mLaser )
-        out += s + String(F("Laser:")) + Device::name(mLaser->type());
+        out += s + String(F("Laser:")) + Device::name(mLaser->type()) + nl;
 
     if( mSwitches )
     {
@@ -559,7 +560,8 @@ String Crane::Dim::printParams(int spaces)
         for( int i = 0; i < mSwitchesCount; i ++)
         {
             if( mSwitches[i] )
-                out += ss + mSwitches[i]->pin() + sc + mSwitches[i]->value() + nl;
+                out += ss + mSwitches[i]->pin() + sc + mSwitches[i]->value() + sp
+                        + (mSwitches[i]->isNormalOn() ? F("normal ON") : F("normal OFF")) + nl;
             else
                 out += ss + String(F("NULL")) + nl;
         }

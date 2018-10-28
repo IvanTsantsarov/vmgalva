@@ -42,6 +42,13 @@ void PlcPc::sendInt(Cmd cmd, long i, uint8_t index)
     sendBuffer();
 }
 
+void PlcPc::sendShort(Cmd cmd, uint16_t s, uint8_t index)
+{
+    fillCmd(cmd, index);
+    setShort(PLC_PC_VALUE_INDEX, s);
+    sendBuffer();
+}
+
 void PlcPc::sendBool(Cmd cmd, bool b, uint8_t index)
 {
     fillCmd(cmd, index);

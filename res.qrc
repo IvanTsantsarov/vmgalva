@@ -88,5 +88,6 @@
         <file>res/remove_current_task.png</file>
         <file>res/btn_move_checked.svg.png</file>
         <file>res/crane_move.svg</file>
+        <file>res/tswitch_on.svg</file>
     </qresource>
 </RCC>

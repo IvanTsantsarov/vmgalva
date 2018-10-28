@@ -91,10 +91,10 @@ void Controller::commandReady()
         break;
         case Cmd::CraneLaserH: mCrane[index]->H().setupLaser((Device::Type)mEther->toInt()); break;
         case Cmd::CraneLaserV: mCrane[index]->V().setupLaser((Device::Type)mEther->toInt()); break;
-        case Cmd::CraneSwitchesCountH: mCrane[index]->H().setupSwitches(mEther->toInt()); break;
-        case Cmd::CraneSwitchH: mCrane[index]->H().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toFloat(4)); break;
-        case Cmd::CraneSwitchesCountV: mCrane[index]->V().setupSwitches(mEther->toInt()); break;
-        case Cmd::CraneSwitchV: mCrane[index]->V().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toFloat(4)); break;
+        case Cmd::CraneSwitchesCountH: mCrane[index]->H().setupSwitches(mEther->toShort()); break;
+        case Cmd::CraneSwitchH: mCrane[index]->H().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toShort(4)); break;
+        case Cmd::CraneSwitchesCountV: mCrane[index]->V().setupSwitches(mEther->toShort()); break;
+        case Cmd::CraneSwitchV: mCrane[index]->V().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toShort(4)); break;
         case Cmd::SetupEnd:  setupEnd(); break;
 
         // Handshake command
@@ -198,7 +198,7 @@ void Controller::update()
 void Controller::simEnable(bool is)
 {
     mIsSim = is;
-    gLog.debug( SF(Simulation) + (mIsSim ? F(" ENABLED!") : F(" DISABLED!")) );
+    gLog.debug( SF("Simulation") + SPACE + (mIsSim ? F(" ENABLED!") : F(" DISABLED!")) );
 
     if( !is)
         return;

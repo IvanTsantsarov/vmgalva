@@ -49,7 +49,7 @@ void FormMeasure::on_radioCraneDiscretMeasure_toggled(bool checked)
 
 void FormMeasure::on_btnCraneSwAdd_clicked()
 {
-    Crane::Params::SwitchParams* swp = new Crane::Params::SwitchParams;
+    Crane::Params::SwitchParams* swp = new Crane::Params::SwitchParams(mScene);
     swp->mIsNormalOn = ui->checkCraneSwNormOn->isChecked();
     swp->mPos = ui->spinCraneSwPos->value();
     swp->mPin = ui->spinCraneSwPin->value();

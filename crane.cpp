@@ -145,7 +145,7 @@ void Crane::Params::Dimension::save(QSettings *s, const QString &section)
     s->setValue( QString( "%1/dist_slow").arg(section), mDistSlow);
 }
 
-void Crane::Params::Dimension::load(QSettings *s, const QString &section)
+void Crane::Params::Dimension::load(QSettings *s, const QString &section, QGraphicsScene* scene)
 {
     mIsSmoothMeasure = s->value( QString( "%1/is_smooth").arg(section)).toBool();
     mDevice = (Device::Type) s->value( QString( "%1/device").arg(section)).toInt();
@@ -153,7 +153,7 @@ void Crane::Params::Dimension::load(QSettings *s, const QString &section)
 
     for( int i = 0 ; i < swCount; i ++)
     {
-        Crane::Params::SwitchParams* swp = new Crane::Params::SwitchParams;
+        Crane::Params::SwitchParams* swp = new Crane::Params::SwitchParams(scene);
         swp->mIsNormalOn = s->value( QString( "%1/sw_count/sw%2/normal_on").arg(section).arg(i)).toBool();
         swp->mPin = s->value( QString( "%1/sw_count/sw%2/pin").arg(section).arg(i)).toInt();
         swp->mPos = (float)s->value( QString( "%1/sw_count/sw%2/pos").arg(section).arg(i)).toInt();
@@ -175,16 +175,15 @@ void Crane::Params::Dimension::send( EthernetPort* eth, uint8_t craneIndex, Cmd 
         return;
     }
 
-    eth->sendInt(cmdSwitchesCount, mSwitches.count(), craneIndex );
-
-    eth->sendInt(cmdSwitchesCount, mSwitches.count(), craneIndex );
+    eth->sendShort(cmdSwitchesCount, mSwitches.count(), craneIndex );
+    eth->sendShort(cmdSwitchesCount, mSwitches.count(), craneIndex );
     foreach( SwitchParams* sw, mSwitches )
     {
         eth->setByte(0, (uint8_t)cmdSwitch );
         eth->setByte(1, craneIndex);
         eth->setByte(2, sw->mPin);
         eth->setByte(3, sw->mIsNormalOn);
-        eth->setFloat(4, sw->mPos);
+        eth->setShort(4, sw->mPos);
         eth->sendBuffer();
     }
 }
@@ -750,4 +749,13 @@ void Crane::setFast(bool is)
     mEth->sendBool(Cmd::CraneSetFast, is, index());
 }
 
+Crane::Params::SwitchParams::SwitchParams(QGraphicsScene* scene)
+{
+    mVisualOn = new Svg(":/res/tswitch_on.svg", scene );
+}
 
+Crane::Params::SwitchParams::~SwitchParams()
+{
+    if( mVisualOn )
+        delete mVisualOn;
+}

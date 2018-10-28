@@ -1,7 +1,7 @@
 #include "tswitch.h"
 #include "logger.h"
 
-TSwitch::TSwitch(uint8_t inputNum, uint8_t indexVal, bool normalOn, float value)
+TSwitch::TSwitch(uint8_t inputNum, uint16_t indexVal, bool normalOn, float value)
     : mPin(inputNum + CONTROLLINO_A0), mIndex(indexVal), mIsNormalOn(normalOn), mValue(value)
 {
 

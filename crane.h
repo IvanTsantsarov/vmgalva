@@ -44,10 +44,12 @@ public:
 
         struct SwitchParams
         {
-            uint8_t mPin = 255;
             float mPos = -1.0f;
+            uint8_t mPin = 255;
             bool mIsNormalOn = false;
-            Svg* mVisual = nullptr;
+            Svg* mVisualOn = nullptr;
+            SwitchParams(QGraphicsScene *scene);
+            ~SwitchParams();
         };
 
 
@@ -78,7 +80,7 @@ public:
 
             void send(EthernetPort* eth , uint8_t index, Cmd cmdSwitchesCount, Cmd cmdSwitch, Cmd cmdDistSlow, Cmd cmdDistStop);
             void save(QSettings* s, const QString& section );
-            void load(QSettings* s, const QString& section );
+            void load(QSettings* s, const QString& section , QGraphicsScene *scene);
 
         };
 

@@ -16,6 +16,9 @@
 void MainWindow::setupConfigTab()
 {
 	mManif = new Manifacture;
+    ui->widgetCraneMeasureH->setScene(&mScene);
+    ui->widgetCraneMeasureV->setScene(&mScene);
+
 
 	// load settings
     LineSettings(s);
@@ -50,8 +53,8 @@ void MainWindow::setupConfigTab()
 		p.mPoolMin = s.value( QString( "crane%1/pmin").arg(i)).toFloat();
 		p.mPoolMax = s.value( QString( "crane%1/pmax").arg(i)).toFloat();
 
-        p.mHoriz.load( &s, QString( "crane%1/horiz").arg(i) );
-        p.mVert.load( &s, QString( "crane%1/vert").arg(i) );
+        p.mHoriz.load( &s, QString( "crane%1/horiz").arg(i), &mScene );
+        p.mVert.load( &s, QString( "crane%1/vert").arg(i), &mScene );
 
         p.mPinDriverMinusH =   (uint8_t)s.value( QString("crane%1/pinminh").arg( i)).toInt();
         p.mPinDriverPlusH =    (uint8_t)s.value( QString("crane%1/pinplush").arg(i)).toInt();

@@ -14,9 +14,11 @@ class FormMeasure : public QWidget
 {
     Q_OBJECT
 
+    QGraphicsScene *mScene;
     QListWidgetItem *addSwitch(Crane::Params::SwitchParams *swp);
 public:
     explicit FormMeasure(QWidget *parent = nullptr);
+    void setScene(QGraphicsScene *scene){ mScene = scene; }
     ~FormMeasure();
 
     void save(Crane::Params::Dimension& dim);

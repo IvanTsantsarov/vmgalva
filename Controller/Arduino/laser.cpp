@@ -81,16 +81,18 @@ void Laser::stop()
     mIsStarting = false;
 
     mCmdTimeout = millis() + LASER_CMD_TIMEOUT;
-    gLog.debug( F("Laser stop"));
+    gLog.debug( SF("Laser stop"));
 }
 
 void Laser::stopLater(unsigned long msec)
 {
+    return; // trash comment
+
     if( mStopingLaterTimeout )
         return;
 
     mStopingLaterTimeout = millis() + msec;
-    gLog.debug( F("Laser stopLater"));
+    gLog.debug( SF("Laser stopLater"));
 
 }
 
