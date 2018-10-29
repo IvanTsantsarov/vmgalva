@@ -1,4 +1,5 @@
 #include <QSettings>
+#include <QGraphicsLineItem>
 #include "crane.h"
 #include "package.h"
 #include "svg.h"
@@ -156,7 +157,7 @@ void Crane::Params::Dimension::load(QSettings *s, const QString &section, QGraph
 
     for( int i = 0 ; i < swCount; i ++)
     {
-        Crane::Params::SwitchParams* swp = new Crane::Params::SwitchParams(scene);
+        Crane::Params::SwitchParams* swp = new Crane::Params::SwitchParams;
         swp->mIsNormalOn = s->value( QString( "%1/sw_count/sw%2/normal_on").arg(section).arg(i)).toBool();
         swp->mPin = s->value( QString( "%1/sw_count/sw%2/pin").arg(section).arg(i)).toInt();
         swp->mPos = (float)s->value( QString( "%1/sw_count/sw%2/pos").arg(section).arg(i)).toInt();
@@ -753,15 +754,4 @@ void Crane::goFast(bool is)
 void Crane::setFast(bool is)
 {
     mEth->sendBool(Cmd::CraneSetFast, is, index());
-}
-
-Crane::Params::SwitchParams::SwitchParams(QGraphicsScene* scene)
-{
-    mVisualOn = new Svg(":/res/tswitch_on.svg", scene );
-}
-
-Crane::Params::SwitchParams::~SwitchParams()
-{
-    if( mVisualOn )
-        delete mVisualOn;
 }

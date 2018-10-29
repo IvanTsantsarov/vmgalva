@@ -523,7 +523,7 @@ bool Line::stateSave()
     BYTE_ARRAY_APPEND(ba, c);
 
     QFile f(LINE_STATE_PATH);
-    if( !f.open(QIODevice::ReadWrite))
+    if( !f.open(QIODevice::WriteOnly))
     {
         gLog.error("Line state save file error opening");
         return false;

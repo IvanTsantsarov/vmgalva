@@ -586,6 +586,10 @@ String Crane::Dim::printParams(int spaces)
                         (mDriverDirMin ?  String(mDriverDirMin->index(), DEC) : X) + sc +
                         (mDriverDirPlus ? String(mDriverDirPlus->index(), DEC) : X) + sc +
                         (mDriverDirSlow ? String(mDriverDirSlow->index(), DEC) : X ) + nl;
+
+    out += s + String(F("Distance to slowdown:")) + mDistSlow;
+    out += s + String(F("Distance to stop:")) + mDistStop + nl;
+
     if( mLaser )
         out += s + String(F("Laser:")) + Device::name(mLaser->type()) + nl;
 
@@ -609,8 +613,6 @@ String Crane::Dim::printParams(int spaces)
         }
     }
 
-    out += s + String(F("Distance to slowdown:")) + mDistSlow;
-    out += s + String(F("Distance to stop:")) + mDistStop;
     return out;
 }
 

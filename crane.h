@@ -3,7 +3,7 @@
 
 #include <QPointF>
 #include <QLinkedList>
-#include <QGraphicsLineItem>
+#include <QColor>
 #include "controlelement.h"
 #include "task.h"
 #include "packageholder.h"
@@ -22,6 +22,9 @@ class Label;
 class EthernetPort;
 class DirAnim;
 class QSettings;
+class QGraphicsLineItem;
+class QGraphicsEllipseItem;
+class QGraphicsSimpleTextItem;
 
 class Crane : public ControlElement,  public PackageHolder
 {
@@ -47,9 +50,6 @@ public:
             float mPos = -1.0f;
             uint8_t mPin = 255;
             bool mIsNormalOn = false;
-            Svg* mVisualOn = nullptr;
-            SwitchParams(QGraphicsScene *scene);
-            ~SwitchParams();
         };
 
 
