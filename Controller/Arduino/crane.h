@@ -21,10 +21,10 @@ class Crane
 private:
 	class Dim
 	{
-        float mP = 0.0f, mPSim = 0.0f, mDP = 0.0f, mDPSlow = 0.0f;
+        float mP = 0.0f, mPSim = 0.0f, mDP = 0.0f, mDPReal = 0.0f, mDPSlow = 0.0f;
         float mMin = 0.0f, mMax = 0.0f;
-        float mDistSlow = 0.0f, mDistStop = 0.0f;
-
+        float mDistSlow = 0.0f, mDistStop = 0.0f, mDistAdapt = 0.0f;
+        bool mIsAdapt = false;
 
 		int mDir = 0; // -1, 0, 1
         uint16_t mSwitchSetupIndex = 0;
@@ -49,7 +49,7 @@ private:
 
         bool updateLaser();
         bool updateSwitches(bool isRead);
-        bool updateDestination();
+        bool updateDestination(bool isSimulation);
 
 	public:
         Dim(Crane* crane, bool isHoriz, float p = 0.0f )
@@ -98,6 +98,8 @@ private:
 		void setMax(float m){ mMax = m; }
         void setDistSlow(float d);
         void setDistStop(float d);
+        void setAdaptive(bool is, uint16_t dist);
+
         int dir(){ return mDir; }
 
         float getMax(){ return mMax; }
@@ -116,6 +118,9 @@ private:
         String printParams(int spaces = 0);
 
         void startSimulation();
+
+        bool isAdaptive(){ return mIsAdapt; }
+        float distAdapt(){ return mDistAdapt; }
     };
 
 

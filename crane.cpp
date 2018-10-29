@@ -141,6 +141,9 @@ void Crane::Params::Dimension::save(QSettings *s, const QString &section)
         i ++;
     }
 
+    s->setValue( QString( "%1/is_adapt").arg(section), mIsAdaptive);
+    s->setValue( QString( "%1/dist_adapt").arg(section), mDistAdaptive);
+
     s->setValue( QString( "%1/dist_stop").arg(section), mDistStop);
     s->setValue( QString( "%1/dist_slow").arg(section), mDistSlow);
 }
@@ -159,6 +162,9 @@ void Crane::Params::Dimension::load(QSettings *s, const QString &section, QGraph
         swp->mPos = (float)s->value( QString( "%1/sw_count/sw%2/pos").arg(section).arg(i)).toInt();
         mSwitches.append(swp);
     }
+
+    mIsAdaptive = s->value( QString( "%1/is_adapt").arg(section)).toBool();
+    mDistAdaptive = s->value( QString( "%1/dist_adapt").arg(section)).toUInt();
 
     mDistSlow = s->value(QString( "%1/dist_slow").arg(section)).toUInt();
     mDistStop = s->value(QString( "%1/dist_stop").arg(section)).toUInt();

@@ -58,6 +58,11 @@ enum struct Cmd
     CraneDistSlowV, // sets crane vertical distance to slowdown
     CraneDistStopV, // sets crane vertical distance to stop
 
+    // set adaptive stop on/off and min distance for adaptation
+    // first argument is boolean, and second is uint16 distance in mm
+    CraneAdaptiveH,
+    CraneAdaptiveV,
+
     CraneSetFast, // set crane initial fast/slow movement in manual mode (boolean arg)
 
     CraneLaserH, // contains device id of the laser

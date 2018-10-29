@@ -25,16 +25,15 @@ FormMeasure::~FormMeasure()
 
 void FormMeasure::on_radioCraneSmoothMeasure_toggled(bool checked)
 {
-    ui->widgetMeasureDiscrette->setEnabled(!checked);
-    ui->labelCraneMeasureDevice->setEnabled(checked);
-    ui->comboBoxCraneMeasureDevice->setEnabled(checked);
+    ui->widgetDiscrette->setVisible(!checked);
+    ui->labelCraneMeasureDevice->setVisible(checked);
+    ui->comboBoxCraneMeasureDevice->setVisible(checked);
 }
 
 void FormMeasure::on_radioCraneDiscretMeasure_toggled(bool checked)
 {
-    ui->widgetMeasureDiscrette->setEnabled(checked);
-    ui->labelCraneMeasureDevice->setEnabled(!checked);
-    ui->comboBoxCraneMeasureDevice->setEnabled(!checked);
+    ui->widgetDiscrette->setVisible(checked);
+    ui->widgetSmooth->setVisible(!checked);
 }
 
  QListWidgetItem* FormMeasure::addSwitch(Crane::Params::SwitchParams* swp)
@@ -110,6 +109,9 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
         dim.mSwitches.append(swp);
     }
 
+    dim.mIsAdaptive = ui->checkAdaptiwe->isChecked();
+    dim.mDistAdaptive = ui->spinAdaptiveDistance->value();
+
     dim.mDistSlow = ui->spinCranDistSlow->value();
     dim.mDistStop = ui->spinCranDistStop->value();
 
@@ -132,5 +134,14 @@ void FormMeasure::load(Crane::Params::Dimension &dim)
         ui->radioCraneSmoothMeasure->setChecked(true);
     else
         ui->radioCraneDiscretMeasure->setChecked(true);
+
+    ui->checkAdaptiwe->setChecked(dim.mIsAdaptive);
+    ui->spinAdaptiveDistance->setValue(dim.mDistAdaptive);
+
 }
 
+
+void FormMeasure::on_checkAdaptiwe_toggled(bool checked)
+{
+    ui->spinAdaptiveDistance->setEnabled(checked);
+}

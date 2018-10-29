@@ -59,6 +59,8 @@ public:
             // Smooth = false: t-switches
             bool mIsSmoothMeasure = false; //
             QList<SwitchParams*> mSwitches;
+            bool mIsAdaptive = false;
+            uint mDistAdaptive = 0;
             uint mDistSlow = 0;
             uint mDistStop = 0;
 
