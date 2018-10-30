@@ -294,11 +294,11 @@ void Line::commandReady()
 		break;
 
         case Cmd::CraneDriverH:
-            c->showDirAnim(true, mEth->toInt() != 0);
+            c->showDirAnim(true, mEth->toInt());
         break;
 
         case Cmd::CraneDriverV:
-            c->showDirAnim(false, mEth->toInt() != 0);
+            c->showDirAnim(false, mEth->toInt());
         break;
 
 		case Cmd::MemFree:

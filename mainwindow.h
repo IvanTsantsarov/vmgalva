@@ -273,6 +273,8 @@ private slots:
     void on_checkConnectionLocal(int state);
 
 
+    void on_sliderSimSpeed_valueChanged(int value);
+
 private:
 	Ui::MainWindow *ui;
 

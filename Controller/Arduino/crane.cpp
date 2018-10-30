@@ -357,7 +357,7 @@ bool Crane::Dim::updateDestination(bool isSimulation)
             // check if deviatio from real destination point is bigger
             // then deistance for adaptation
             // and move forward/backward to correct position
-            float dev = mDPReal - mDP;
+            float dev = mDPReal - mP;
 
             // get absolute value of deviation
             if( dev < 0.0f ) dev = -dev;
@@ -392,9 +392,11 @@ bool Crane::Dim::update(bool isSimulation, float simStep)
         if( !updateLaser())
             return false;
 
-        // update inverter
+        // update inverter if not simulation only!
         updateDriver();
     }
+
+
 
     // do not read switches when simulating
     // switches will be triggered from the simulation

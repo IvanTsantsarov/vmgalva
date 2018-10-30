@@ -866,3 +866,9 @@ void MainWindow::addTask(CraneIndex ci, Task* t)
 
     mFormSimple->onNewTask(ci, t);
 }
+
+void MainWindow::on_sliderSimSpeed_valueChanged(int value)
+{
+    float simSpeed = 1.0f + (float)ui->sliderSimSpeed->value() * 0.01f * 4.0f;
+    mLine->simSetSpeed(simSpeed);
+}
