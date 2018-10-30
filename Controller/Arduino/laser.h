@@ -5,7 +5,7 @@
 #include "errors.h"
 #include "device.h"
 
-#define LASER_STOP_LATER_TIMEOUT 5000
+#define LASER_STOP_LATER_TIMEOUT (1000 * 60 * 60 * 4)
 #define LASER_CMD_TIMEOUT 1000
 
 class Laser : public Device, public SerialPort

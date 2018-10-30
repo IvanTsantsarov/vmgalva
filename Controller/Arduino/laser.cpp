@@ -86,8 +86,6 @@ void Laser::stop()
 
 void Laser::stopLater(unsigned long msec)
 {
-    return; // trash comment
-
     if( mStopingLaterTimeout )
         return;
 
