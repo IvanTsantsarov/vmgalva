@@ -235,7 +235,7 @@ void DialogSimpleRecipe::setStatus(const QString &txt, bool isError)
                                        "border:0px" );
 
 
-    mTimeStatus = gLog.msec() + STATUS_TIMEOUT;
+    mTimeStatus = gLog.msecReal() + STATUS_TIMEOUT;
     ui->editStatus->setText(txt);
 }
 
@@ -303,7 +303,7 @@ void DialogSimpleRecipe::resizeEvent(QResizeEvent *e)
 
 void DialogSimpleRecipe::onUpdateStatus()
 {
-    if( mTimeStatus && gLog.msec() > mTimeStatus)
+    if( mTimeStatus && gLog.msecReal() > mTimeStatus)
     {
         ui->editStatus->clear();
         mTimeStatus = 0;

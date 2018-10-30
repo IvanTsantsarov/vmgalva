@@ -28,7 +28,12 @@ void Logger::info(const QString& txt, bool isScreenMsg)
 
 unsigned int Logger::msec()
 {
-	return gMainWindow->msec();
+    return gMainWindow->msec();
+}
+
+unsigned int Logger::msecReal()
+{
+    return gMainWindow->msecReal();
 }
 
 void Logger::ensureVisible(const QRectF& r)

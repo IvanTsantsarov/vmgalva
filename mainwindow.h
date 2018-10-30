@@ -34,6 +34,7 @@ class Manifacture;
 class Manager;
 class DialogManifacture;
 class FormSimple;
+class QComboBox;
 class OS;
 
 class SceneView : public QGraphicsView
@@ -84,10 +85,8 @@ class MainWindow : public QMainWindow
 	QPoint pointToWindow(const QPointF& fromScene);
 
 	void setupConfigTab();
-	void setupControlTab();
 	void setupDebugTab();
 
-	bool checkAreaStart();
 
 	uint mSelectedPool = 0;
 	CraneIndex mSelectedCrane = CraneIndex::Front;
@@ -121,6 +120,8 @@ class MainWindow : public QMainWindow
     QCheckBox* mCheckSimulation = nullptr;
 #endif
 
+    QComboBox* mComboOutput = nullptr;
+
     OS* mOs = nullptr;
 
     bool mIsSimpleControlMode = true;
@@ -153,9 +154,10 @@ public:
 	void msgError(const QString& msg, bool isScreenMsg = true);
 	void msgWarning(const QString& msg, bool isScreenMsg = true);
 	bool msgQuestion(const QString& msg);
-	uint msec(); // miliseconds since start of the software
+    uint msec(); // miliseconds since start of the software (connected to simulation speed)
+    uint msecReal(); // miliseconds since start of the software (NOT connected to simulation speed)
 
-	void output(const QString& str, QColor c = QColor(0, 0, 0));
+    void output(const QString& str, QIcon icon);
 	void outputError(const QString& str);
 	void outputInfo(const QString& str);
 	void outputWarning(const QString& str);
@@ -170,7 +172,6 @@ public:
 	void onDisconnected();
 
 
-	bool isReadyForAutoAndSemi(bool checkMode = true);
 	void updateLabels();
 
     bool isLoaded(){ return mIsLoaded; }
@@ -206,30 +207,6 @@ private slots:
 
 	//////////////////////////////////////////////////////// Manifacturing
 
-	void on_btnManualCraneUp_pressed();
-
-	void on_btnManualCraneUp_released();
-
-	void on_btnManualCraneLeft_pressed();
-
-	void on_btnManualCraneLeft_released();
-
-	void on_btnManualCraneRight_pressed();
-
-	void on_btnManualCraneRight_released();
-
-	void on_btnManualCraneDown_pressed();
-
-	void on_btnManualCraneDown_released();
-
-
-
-	void on_btnManualCranePick_clicked();
-
-	void on_btnManualCraneDrop_clicked();
-
-	void on_btnInsertProduction_clicked();
-
 
 	void onShortcutF1();
 	void onShortcutF2();
@@ -245,14 +222,6 @@ private slots:
 	void onShortcutF12();
 
 
-	void on_btnTaskStopCurrent_clicked();
-
-	void on_radioControlModeManual_toggled(bool checked);
-
-	void on_radioControlModeSemiAuto_toggled(bool checked);
-
-	void on_radioControlModeAuto_toggled(bool checked);
-
 	void on_radioZoomH_toggled(bool checked);
 
 	void on_readioZoomW_toggled(bool checked);
@@ -263,24 +232,6 @@ private slots:
 
 	void on_sliderZoom_sliderMoved(int position);
 
-	void on_checkBoxControlSim_toggled(bool checked);
-
-	void on_sliderControlSimSpeed_valueChanged(int value);
-
-	void on_btnManualCranePick0_clicked();
-
-	void on_btnManualCraneDrop0_clicked();
-
-	void on_btnManualAddPackage_clicked();
-
-	void on_btnManualRemovePackage_clicked();
-
-	void on_btnManualFreeCrane_clicked();
-
-	void on_btnManualLoadCrane_clicked();
-
-	void on_btnLockMode_clicked();
-
 	void on_btnConfigUnlock_clicked();
 
 	void on_btnPinUnlockSave_clicked();
@@ -289,42 +240,12 @@ private slots:
 
 	void on_tabWidget_currentChanged(int tab);
 
-	void on_btnManualCraneDropick_clicked();
 
 	void on_btnLineCraneSave_clicked();
 
-	void on_btnShowCraneFront_clicked();
-
-	void on_btnShowCraneBack_clicked();
-
-	void on_btnManifSelect_clicked();
-
-	void on_radioConfigMainExactPool_toggled(bool checked);
-
-	void on_radioConfigMainNextFreePool_toggled(bool checked);
-
-	void on_radioConfigMainPrevFreePool_toggled(bool checked);
-
-	void on_btnConfigStepAdd_clicked();
-
-	void on_btnConfigStepRemove_clicked();
-
-	void on_btnManifStepSave_clicked();
-
-	void on_btnManifSave_clicked();
-
-	void on_tableConfigManifSteps_itemSelectionChanged();
-
-	void on_btnConfigStepInsert_clicked();
-
-	void on_btnDebugControllerFreeMem_clicked();
+    void on_btnDebugControllerFreeMem_clicked();
 
 	void on_btnDebugControllerReconect_clicked();
-
-
-	void on_btnControlAutoRemove_clicked();
-
-	void on_btnControlSemiRemove_clicked();
 
 	void on_treeDebugConfigFiles_activated(const QModelIndex &index);
 
@@ -350,6 +271,7 @@ private slots:
 
     void on_checkSimulation(int state);
     void on_checkConnectionLocal(int state);
+
 
 private:
 	Ui::MainWindow *ui;

@@ -165,7 +165,6 @@ MainWindow::MainWindow(QWidget *parent) :
 
 	// setup tabs
 	setupConfigTab();
-	setupControlTab();
 	setupDebugTab();
 
 
@@ -210,6 +209,9 @@ MainWindow::MainWindow(QWidget *parent) :
 
 
     /////////////////////// Add items to status bar
+    ///
+    mComboOutput = new QComboBox(this);
+    statusBar()->addPermanentWidget(mComboOutput);
 
     QWidget* logoWidget = new QWidget(this);
     GuiTools::setWidgetImage(logoWidget, "logo_small.png");
@@ -258,8 +260,8 @@ MainWindow::MainWindow(QWidget *parent) :
 	QObject::connect(QApplication::instance(), SIGNAL(commitDataRequest(QSessionManager&)), this, SLOT(onShutdown(QSessionManager&)));
 
 
-    ui->tabWidget->setMinimumHeight(APPLICATION_TAB_HEIGHT);
-    ui->tabWidget->setMaximumHeight(APPLICATION_TAB_HEIGHT);
+    ui->widgetConfig->setMinimumHeight(APPLICATION_TAB_HEIGHT);
+    ui->widgetConfig->setMaximumHeight(APPLICATION_TAB_HEIGHT);
 
 #ifndef QT_DEBUG
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
@@ -324,7 +326,7 @@ void MainWindow::setMarker(QPoint p, bool stayOnScreen)
 
 void MainWindow::msgInternal(const QString& msg, QColor textColor, const QString& icon, bool isScreenMsg)
 {
-	output(msg, textColor);
+    output(msg, QIcon(icon));
 
 	if( !isScreenMsg)
 		return;
@@ -375,25 +377,37 @@ uint MainWindow::msec()
     return static_cast<uint>( qRound( mTime.elapsed() * mLine->simSpeed()) );
 }
 
-void MainWindow::output(const QString& str, QColor c)
+uint MainWindow::msecReal()
 {
-	ui->editLog->setTextColor(c);
-	ui->editLog->append(str);
+    if( nullptr == mLine )
+        return 0;
+    return static_cast<uint>( mTime.elapsed() );
+}
+
+void MainWindow::output(const QString& str, QIcon icon)
+{
+    if( !icon.isNull() )
+        mComboOutput->addItem(icon, str);
+    else
+        mComboOutput->addItem(str);
+
+    mComboOutput->setCurrentIndex(mComboOutput->count() - 1);
+
 }
 
 void MainWindow::outputError(const QString& str)
 {
-	output(str, COLOR_ERROR);
+    output(str, QIcon(":/res/icon_error.svg"));
 }
 
 void MainWindow::outputInfo(const QString& str)
 {
-	output(str, COLOR_INFO);
+    output(str, QIcon(":/res/icon_info.svg"));
 }
 
 void MainWindow::outputWarning(const QString& str)
 {
-	output(str, COLOR_WARNING);
+    output(str, QIcon(":/res/icon_warning.svg"));
 }
 
 void MainWindow::ensureVisible(QRectF r)
@@ -403,7 +417,7 @@ void MainWindow::ensureVisible(QRectF r)
 
 void MainWindow::ensureVisible(CraneIndex ci)
 {
-    if( mSelectedCrane == ci && (ui->checkControlCraneEnsureVisible->isChecked() || mFormSimple->isEnsureVisibleCrane()) )
+    if( mSelectedCrane == ci && mFormSimple->isEnsureVisibleCrane() )
         ui->viewScene->ensureVisible(mLine->crane(ci)->rect());
 }
 
@@ -416,10 +430,9 @@ void MainWindow::updateScene()
 
 void MainWindow::onPoolSelection()
 {
-	if( ui->tabWidget->currentWidget() == ui->tabControl )
+    if( mFormSimple->isVisible() )
 	{
 		// control mode
-
 	}else
 	{
 		// config mode
@@ -427,9 +440,6 @@ void MainWindow::onPoolSelection()
         ui->spinLinePoolDist->setValue( qRound(p->distance()) );
 		ui->comboLinePoolOp->setCurrentIndex( (int)p->operation() );
 		ui->groupBoxLinePool->setTitle( QString("Вана %1").arg(p->index() + 1) );
-		ui->spinManifPoolIndex->setValue(p->index() + 1);
-		ui->comboManifPoolOperation->setCurrentIndex((uint)p->operation());
-		ui->radioConfigMainExactPool->setChecked(true);
 	}
 }
 
@@ -437,18 +447,12 @@ void MainWindow::onCraneSelection()
 {
 	Crane* c = mLine->crane(mSelectedCrane);
 
-	if( ui->tabWidget->currentWidget() == ui->tabControl )
+    if( mFormSimple->isVisible() )
 	{
-		// control mode
-
 		// fill tasks
-
 		QVector<Task> tasks = c->tasksAll();
-		ui->listTasks->clear();
 		for( int i = 0; i < tasks.length(); i ++)
 			onNextTask(mSelectedCrane, &tasks[i]);
-
-		ui->groupBoxTasks->setTitle(c->name());
 	}else
 	{
 		// config mode
@@ -677,9 +681,9 @@ void MainWindow::onSimple(bool is)
 {
     mIsSimpleControlMode = is;
 
-    mFormSimple->setMaximumHeight(ui->tabWidget->height());
+    mFormSimple->setMaximumHeight(ui->widgetConfig->height());
 
-	ui->tabWidget->setVisible(!is);
+    ui->widgetConfig->setVisible(!is);
 	ui->groupBoxScene->setVisible(!is);
 	mFormSimple->setVisible(is);
 }
@@ -792,21 +796,6 @@ void MainWindow::on_sliderZoom_sliderMoved(int position)
     ui->viewScene->scale(s, s);
 }
 
-void MainWindow::on_checkBoxControlSim_toggled(bool checked)
-{
-	mLine->simEnable(checked);
-	if( checked)
-		on_sliderControlSimSpeed_valueChanged(ui->sliderControlSimSpeed->value());
-}
-
-void MainWindow::on_sliderControlSimSpeed_valueChanged(int value)
-{
-    float max = ((float)ui->sliderControlSimSpeed->maximum());
-    float k = 1.0f + 4.0f * (float)value / max;
-    mLine->simSetSpeed(value);
-	setStatus( QString("Simulation speed:%1").arg(k, 1, 'g', 2) );
-}
-
 
 void MainWindow::updateLabels()
 {
@@ -824,22 +813,6 @@ void MainWindow::closeEvent(QCloseEvent * event)
 	msgWarning("Не може да спирате софтуера!");
 	event->ignore();
 #endif
-}
-
-
-
-void MainWindow::on_btnShowCraneFront_clicked()
-{
-	Crane* c = mLine->crane(CraneIndex::Front);
-	selectControlElement(c);
-	ensureVisible(CraneIndex::Front);
-}
-
-void MainWindow::on_btnShowCraneBack_clicked()
-{
-	Crane* c = mLine->crane(CraneIndex::Back);
-	selectControlElement(c);
-	ensureVisible(CraneIndex::Back);
 }
 
 void MainWindow::on_tabWidget_currentChanged(int tab)
@@ -875,4 +848,21 @@ void MainWindow::on_checkSimulation(int state)
 void MainWindow::on_checkConnectionLocal(int state)
 {
     mLine->eth()->close();
+}
+
+
+void MainWindow::onNextTask(CraneIndex ci, Task* current)
+{
+    if( ci != mSelectedCrane )
+        return;
+
+    mFormSimple->onNextTask(ci, current);
+}
+
+void MainWindow::addTask(CraneIndex ci, Task* t)
+{
+    if( ci != mSelectedCrane )
+        return;
+
+    mFormSimple->onNewTask(ci, t);
 }

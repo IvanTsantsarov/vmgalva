@@ -17,6 +17,7 @@ public:
 	void warning(const QString& txt, bool isScreenMsg = false);
 	void info(const QString& txt, bool isScreenMsg = false);
 	unsigned int msec();
+    unsigned int msecReal();
 	void ensureVisible(const QRectF& r);
 	void ensureVisible(CraneIndex ci);
 	void status(const QString& txt, int msec = 3000);

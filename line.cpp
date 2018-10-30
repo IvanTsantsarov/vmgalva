@@ -97,9 +97,6 @@ int Line::addPool(uint op, float distance)
 bool Line::addPackage(CraneIndex ci, const QString& manifacture, uint initialSeconds)
 {
 	Crane* c = crane(ci);
-	if( c->package())
-		return false;
-
     return addPackage( ci, Manifacture::createObject(manifacture), initialSeconds);
 }
 
@@ -138,14 +135,14 @@ bool Line::removePackage(CraneIndex ci)
 {
 	Crane* c = crane(ci);
 
-	if( !c->detach())
-		return false;
-
 	Package* pack = c->package();
+    if( !pack)
+        return false;
+
 	mPackages.removeOne(pack);
 	delete pack;
 
-	return true;
+    return c->detach();
 }
 
 bool Line::removePackage(uint poolIndex)

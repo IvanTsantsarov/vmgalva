@@ -347,12 +347,12 @@ void Crane::updateVisuals()
 
 
     // update area blinkin
-    if( mAreaStartBlinkTime && gLog.msec() > mAreaStartBlinkTime)
+    if( mAreaStartBlinkTime && gLog.msecReal() > mAreaStartBlinkTime)
     {
         mAreaStartBlink = !mAreaStartBlink;
-        mAreaStartBlinkTime = gLog.msec() + CRANE_AREA_START_BLINK_INTERVAL;
+        mAreaStartBlinkTime = gLog.msecReal() + CRANE_AREA_START_BLINK_INTERVAL;
         showAreaStart(mAreaStartBlink, true);
-        if( gLog.msec() > mAreaStartBlinkDuration)
+        if( gLog.msecReal() > mAreaStartBlinkDuration)
         {
             mAreaStartBlinkTime = 0;
             showAreaStart(true);
@@ -737,8 +737,8 @@ void Crane::blinkAreaStart(uint msec)
         return;
     }
 
-    mAreaStartBlinkTime = gLog.msec() + CRANE_AREA_START_BLINK_INTERVAL;
-    mAreaStartBlinkDuration = gLog.msec() + msec;
+    mAreaStartBlinkTime = gLog.msecReal() + CRANE_AREA_START_BLINK_INTERVAL;
+    mAreaStartBlinkDuration = gLog.msecReal() + msec;
 }
 
 void Crane::showInMM(bool is)

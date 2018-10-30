@@ -114,7 +114,7 @@ bool EthernetPort::connectToController(bool isConnectLocal)
 
 			if( mIsOK )
 			{
-				qDebug() << QString("Controller %1 FINDED!").arg(addr);
+                qDebug() << QString("Controller %1 connected!").arg(addr);
 				return true;
 			}else
 			{
@@ -147,10 +147,10 @@ int EthernetPort::available()
 
     int bytesCount = mSocket->bytesAvailable();
     if( bytesCount )
-        mSilenceTime = gLog.msec() + ETHERNET_SILENCE_TIMEOUT;
+        mSilenceTime = gLog.msecReal() + ETHERNET_SILENCE_TIMEOUT;
     else
     {
-        if( gLog.msec() > mSilenceTime && isOK() )
+        if( gLog.msecReal() > mSilenceTime && isOK() )
         {
             close();
             gLog.error("Връзката с контролера е прекъсната!");

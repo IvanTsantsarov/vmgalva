@@ -672,15 +672,8 @@ bool Crane::setupEnd()
 
 void Crane::stop()
 {
-    if( mH.stop() && !mH.isManual() )
-    {
-        mPlc->eth()->sendCmd(Cmd::CraneArrivedH, mIndex);
-    }
-
-    if( mV.stop() && !mV.isManual() )
-    {
-          mPlc->eth()->sendCmd(Cmd::CraneArrivedV, mIndex);
-    }
+    mH.stop();
+    mV.stop();
 }
 
 void Crane::pause(bool is)
@@ -705,6 +698,7 @@ float Crane::measureH()
 
 void Crane::startSimulation()
 {
+    stop();
     mH.startSimulation();
     mV.startSimulation();
 }
