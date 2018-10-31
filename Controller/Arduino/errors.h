@@ -36,3 +36,4 @@ enum struct Err
 const char* errString(Err e, bool isBg = true);
 #endif // ERRORS_H
 
+

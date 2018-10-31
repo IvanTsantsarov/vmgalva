@@ -19,3 +19,4 @@ int Analog420::read420Scaled()
     return mMin + mDelta * val / 0xFFFF;
 }
 
+

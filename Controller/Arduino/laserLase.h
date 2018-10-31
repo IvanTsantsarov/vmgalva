@@ -26,3 +26,4 @@ public:
 
 #endif // LASERLASE_H
 
+

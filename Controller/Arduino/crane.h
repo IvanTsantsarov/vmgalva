@@ -21,10 +21,12 @@ class Crane
 private:
 	class Dim
 	{
-        float mP = 0.0f, mPSim = 0.0f, mDP = 0.0f, mDPReal = 0.0f, mDPSlow = 0.0f;
+        float mP = 0.0f, mPPrev = 0.0f, mPSim = 0.0f, mDP = 0.0f, mDPReal = 0.0f, mDPSlow = 0.0f;
         float mMin = 0.0f, mMax = 0.0f;
         float mDistSlow = 0.0f, mDistStop = 0.0f, mDistAdapt = 0.0f;
         bool mIsAdapt = false;
+        bool mIsAdaptCurrent = false;
+        bool mIsCalm = false;
 
 		int mDir = 0; // -1, 0, 1
         uint16_t mSwitchSetupIndex = 0;
@@ -50,6 +52,7 @@ private:
         bool updateLaser();
         bool updateSwitches(bool isRead);
         bool updateDestination(bool isSimulation);
+        bool updateAdapt(bool isSimulation);
 
 	public:
         Dim(Crane* crane, bool isHoriz, float p = 0.0f )
@@ -71,7 +74,7 @@ private:
         bool setupEnd();
 
         float get(){ return mP; }
-        void set(float pos){ mP = pos;}
+        void set(float p);
 
         bool isManual(){ return mIsDestination; }
 
@@ -165,4 +168,5 @@ public:
 };
 
 #endif // CRANE_H
+
 

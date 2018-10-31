@@ -10,7 +10,7 @@
 #include "laserLase.h"
 #include "laserSim.h"
 
-#define LASER_STOP_AFTER_MSEK (2*60*60*1000)
+#define LASER_STOP_AFTER_MSEK (2ul*60ul*60ul*1000ul)
 
 //////////////////////////////////////////////////////////////////////////////////////////
 /// Crane::Dim
@@ -149,6 +149,22 @@ bool Crane::Dim::setupEnd()
     return true;
 }
 
+void Crane::Dim::set(float p)
+{
+    mP = p;
+    float delta = mP - mPPrev;
+    if( delta < 0)
+        delta = -delta;
+
+    // TODO: this is not a fixed value
+    bool is = 5 > delta;
+    if( is != mIsCalm)
+        gLog.debug(SF(Crane is) + (is ? F(" calm") : F(" not calm")) );
+
+    mIsCalm = is;
+    mPPrev = mP;
+}
+
 
 
 bool Crane::Dim::moveDst(float p, bool isSimulation)
@@ -178,7 +194,8 @@ bool Crane::Dim::moveDst(float p, bool isSimulation)
     gLog.debug( String(F("Crane GOTO ")) +
                 SD(mCrane->index()) +
                 (mIsHoriz ? F(" H ") : F(" V ")) +
-                SD(static_cast<int>(p)) );
+                mDir + SPACE +
+                SD(static_cast<int>(mDP)) );
 
     return true;
 }
@@ -230,6 +247,7 @@ bool Crane::Dim::stop()
         mLaser->stopLater(LASER_STOP_AFTER_MSEK);
 
     mDir = 0;
+    mIsAdaptCurrent = false;
 
     gLog.debug( String(F("Crane STOP ")) + SD(mCrane->index()) );
 
@@ -253,10 +271,11 @@ bool Crane::Dim::updateLaser()
             measure();
     }
 
-    if( mLaser->isRuning() )
+    if( mLaser->isRuning() && !mLaser->isKnown() )
     {
         mPositionKnown = true;
-        mP = mLaser->distance();
+        set( mLaser->distance() );
+        mLaser->setKnown();
     }
 
     return true;
@@ -290,7 +309,7 @@ bool Crane::Dim::updateSwitches( bool isRead )
         if( s->triggered())
         {
             countTriggered ++;
-            mP = s->value();
+            set( s->value() );
             // gLog.print(SF(Pos=) + SPACE + SD(static_cast<int>(mP))); // trash
         }
     }
@@ -318,10 +337,49 @@ bool Crane::Dim::updateSwitches( bool isRead )
     return true;
 }
 
+bool Crane::Dim::updateAdapt(bool isSimulation)
+{
+    // check if deviatio from real destination point is bigger
+    // then deistance for adaptation
+    // and move forward/backward to correct position
+    float dev = mDPReal - mP;
+
+    // get absolute value of deviation
+    if( dev < 0.0f ) dev = -dev;
+
+    if( dev > mDistAdapt )
+    {
+        mIsAdaptCurrent = true;
+        gLog.debug( (mIsHoriz ? SF(H) : SF(V)) + F(", dist=") + mP + F(", adapt=") + dev );
+        moveDst(mDPReal, isSimulation);
+        return false;
+    }
+
+    gLog.debug( (mIsHoriz ? SF(H) : SF(V)) + F(", dist=") + mP + F(", no adapt on") + dev );
+    return true;
+}
+
+
 bool Crane::Dim::updateDestination(bool isSimulation)
 {
     if( !mDir)
+    {
+        // no need for adaptation if there is no destination
+        if( !mIsDestination )
+            return false;
+
+        // adaptation is only posible, when the crane is calm!!
+        if( mIsCalm )
+        {
+            if( !updateAdapt(isSimulation))
+                return false;
+
+            mIsDestination = false;
+            return true;
+        }
+
         return false;
+    }
 
     bool isStop = false;
     bool isSlow = false;
@@ -341,38 +399,31 @@ bool Crane::Dim::updateDestination(bool isSimulation)
         if( mP <= mDPSlow ) isSlow = true;
     }
 
+    // check for destination reached
+    if( isStop )
+    {
+       gLog.debug(SF(Crane) + SPACE + mCrane->index() + SPACE + (mIsHoriz ? F("H") : F("V")) + SPACE + F(" stopping at ") + mP );
+       stop();
+
+       // if not adaptation - return true;
+       // else the adaptation will be done in the begining of this function
+       // and after crane is calm
+       if( !mIsAdapt )
+       {
+           mIsDestination = false;
+           return true;
+       }
+
+       // still not sure if crane is stop moving
+       return false;
+    }
+
     // correct speed
-    if( isSlow && !isSlowdown() )
+    if( (isSlow || mIsAdaptCurrent) && !isSlowdown() )
         slowdown(true);
     else
     if( !isSlow && isSlowdown() )
         slowdown(false);
-
-    // check for destination reached
-    if( isStop )
-    {
-        // if adaptive stop is enabled
-        if( mIsAdapt )
-        {
-            // check if deviatio from real destination point is bigger
-            // then deistance for adaptation
-            // and move forward/backward to correct position
-            float dev = mDPReal - mP;
-
-            // get absolute value of deviation
-            if( dev < 0.0f ) dev = -dev;
-
-            if( dev > mDistAdapt )
-            {
-                gLog.debug( (mIsHoriz ? SF(H) : SF(V)) + F(" adapt = ") + dev );
-                moveDst(mDPReal, isSimulation);
-                return false;
-            }
-        }
-
-        stop();
-        return true;
-    }
 
     return false;
 }
@@ -439,7 +490,7 @@ void Crane::Dim::simulate(float simStep)
     }
 
     if( mLaser )
-        mP = mPSim;
+        set( mPSim );
     else
     if( mSwitches )
     {
@@ -514,7 +565,7 @@ float Crane::Dim::measure()
     if( mLaser && mLaser->measure())
     {
         mPositionKnown = true;
-        mP = mLaser->distance();
+        set( mLaser->distance() );
         gLog.println( String(F("Laser dist:")) + String(laser()->distance()) + String(F(" mm")) );
         return mLaser->distance();
     }
@@ -720,5 +771,6 @@ EtherPort *Crane::eth()
         return mPlc->eth();
     return nullptr;
 }
+
 
 

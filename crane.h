@@ -80,7 +80,7 @@ public:
 
             Device::Type mDevice = Device::Type::None;
 
-            void send(EthernetPort* eth , uint8_t index, Cmd cmdSwitchesCount, Cmd cmdSwitch, Cmd cmdDistSlow, Cmd cmdDistStop);
+            void send(EthernetPort* eth , uint8_t index, Cmd cmdSwitchesCount, Cmd cmdSwitch, Cmd cmdDistSlow, Cmd cmdDistStop, Cmd cmdAdaptive);
             void save(QSettings* s, const QString& section );
             void load(QSettings* s, const QString& section , QGraphicsScene *scene);
 

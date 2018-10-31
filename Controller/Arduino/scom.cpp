@@ -162,3 +162,4 @@ void SCom::clear()
     mBufferLen = mBufferIndex = mHeaderLen = mHeaderIndex = mFooterLen = mFooterIndex = 0;
 }
 
+

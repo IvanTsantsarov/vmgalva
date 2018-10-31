@@ -304,3 +304,4 @@ void Controller::setManualFast(bool is)
     mIsManualFast = is;
 }
 
+

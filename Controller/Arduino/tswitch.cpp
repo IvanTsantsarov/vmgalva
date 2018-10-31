@@ -41,3 +41,4 @@ bool TSwitch::triggered()
                 (isOn() ? true : false);
 }
 
+

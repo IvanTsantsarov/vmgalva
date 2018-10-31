@@ -75,10 +75,6 @@ void Laser::start()
 
 void Laser::stop()
 {
-#ifdef LASER_NEVER_STOP
-    return;
-#endif
-
     if( mIsStopping )
         return;
 
@@ -87,7 +83,7 @@ void Laser::stop()
     mIsStarting = false;
 
     mCmdTimeout = millis() + LASER_CMD_TIMEOUT;
-    gLog.debug( SF("Laser stop"));
+    gLog.debug( SF(Laser stop));
 }
 
 void Laser::stopLater(unsigned long msec)
@@ -96,9 +92,10 @@ void Laser::stopLater(unsigned long msec)
         return;
 
     mStopingLaterTimeout = millis() + msec;
-    gLog.debug( SF("Laser stopLater"));
+    gLog.debug( String(F("Laser stopLater ")) + msec);
 
 }
+
 
 
 

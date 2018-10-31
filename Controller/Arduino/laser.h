@@ -5,7 +5,7 @@
 #include "errors.h"
 #include "device.h"
 
-#define LASER_STOP_LATER_TIMEOUT (1000 * 60 * 60 * 4)
+#define LASER_STOP_LATER_TIMEOUT (1000ul * 60ul * 60ul * 4ul)
 #define LASER_CMD_TIMEOUT 1000
 
 class Laser : public Device, public SerialPort
@@ -25,6 +25,7 @@ protected:
 
     bool mIsRunning = false;
     bool mIsSetup = false;
+    bool mIsKnown = false;
 
 public:
     Laser(Device::Type type, int deviceID, uint8_t index, int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0);
@@ -49,7 +50,11 @@ public:
 	Err error(){ return mError; }
 	bool isOk(){ return Err::Ok == mError; }
 	uint16_t subError(){ return mSubError; }
+
+    void setKnown(){ mIsKnown = true;}
+    bool isKnown(){ return mIsKnown; }
 };
 
 #endif // LASER_H
+
 

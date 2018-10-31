@@ -4,7 +4,7 @@
 #define APP_NAME "vmGalva"
 
 #define VERSION_MAJOR 0
-#define VERSION_MINOR 23
+#define VERSION_MINOR 24
 
 #define BAUDRATE 115200
 
@@ -51,4 +51,5 @@ enum CraneIndex
 #define SPACE F(" ")
 
 #endif // DEFINES_H
+
 
