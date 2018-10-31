@@ -271,6 +271,10 @@ void Line::commandReady()
 	Crane* c = crane(ci);
 	switch(mEth->cmd())
 	{
+        case Cmd::Log:
+            mEth->freeBufferInit(mEth->toShort());
+        break;
+
 		case Cmd::Error:
 			handleError();
 		break;
@@ -374,7 +378,14 @@ bool Line::update(bool isConnectLocal)
 	}
 
 	while( mEth->update() )
-		commandReady();
+    {
+        if( mEth->freeBuffer() )
+        {
+            QString plcMsg = QString::fromLatin1(reinterpret_cast<const char*>(mEth->freeBuffer()), mEth->freeBufferLen());
+            gLog.ctrl(plcMsg);
+        }else
+            commandReady();
+    }
 
 	foreach (Pool* p, mPools)
 		p->update();

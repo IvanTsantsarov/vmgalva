@@ -24,6 +24,7 @@ SCom::SCom(uint8_t *footer, uint8_t footerLen, int bufferSize) :
     mFooterLen = footerLen;
 }
 
+
 SCom::~SCom()
 {
     delete [] mBuffer;
@@ -32,9 +33,25 @@ SCom::~SCom()
 
 bool SCom::update()
 {
+
     while(available() )
     {
         const char ch = recieveChar();
+
+        // handle free buffer
+        if(mFreeBuffer)
+        {
+            if( mFreeBufferIndex >= mFreeBufferLen )
+                freeBufferRelease();
+            else
+            {
+                mFreeBuffer[mFreeBufferIndex++] = ch;
+                if(mFreeBufferIndex >= mFreeBufferLen)
+                    return true;
+                continue;
+            }
+        }
+
 
         // if header available
         if( mHeader && (mHeaderIndex < mHeaderLen) )
@@ -111,6 +128,29 @@ uint32_t SCom::parseNumber(int byteIndex, int len)
     }
 
     return result;
+}
+
+void SCom::freeBufferRelease()
+{
+    if( nullptr != mFreeBuffer )
+    {
+        delete [] mFreeBuffer;
+        mFreeBuffer = nullptr;
+        mFreeBufferLen = 0;
+        mFreeBufferIndex = 0;
+    }
+}
+
+
+void SCom::freeBufferInit(uint16_t len)
+{
+    freeBufferRelease();
+
+    mFreeBufferIndex = 0;
+    mFreeBufferLen = len;
+    mFreeBuffer = new uint8_t[mFreeBufferLen];
+    for( int i = 0; i < mFreeBufferLen; i ++ )
+        mFreeBuffer[0] = 0;
 }
 
 

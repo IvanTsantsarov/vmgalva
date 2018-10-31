@@ -18,6 +18,13 @@ class SCom
     int mFooterLen = 0;
     int mFooterIndex = 0;
 
+    // WARNING!FREE BUFFER MUST NOT BE USED ON PLC!!!
+    // it will create mass fragmentation of the memory
+    // and will cause crash!
+    uint8_t* mFreeBuffer = nullptr;
+    uint16_t mFreeBufferLen = 0;
+    uint16_t mFreeBufferIndex = 0;
+
 
     // get value from buffer at specified index
     template<typename T>
@@ -36,6 +43,8 @@ class SCom
         for( int iv = 0; iv < (int)sizeof(T); iv ++)
             mBuffer[iv + index] = ((uint8_t*)&v)[iv];
     }
+
+
 
 public:
     char operator [](uint8_t index){ return mBuffer[index]; }
@@ -74,6 +83,12 @@ public:
 
 
     uint32_t parseNumber(int byteIndex, int len);
+
+    void freeBufferInit(uint16_t len);
+    uint8_t* freeBuffer(){ return mFreeBuffer; }
+    uint16_t freeBufferLen(){ return mFreeBufferLen; }
+    bool freeBufferReady(){ return mFreeBufferLen < mFreeBufferLen; }
+    void freeBufferRelease();
 };
 
 

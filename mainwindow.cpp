@@ -271,6 +271,8 @@ MainWindow::MainWindow(QWidget *parent) :
     onUpdateSerialSetup();
 
     mLine->stateLoad();
+
+    setWindowTitle( QString("%1 %2.%3").arg(APPLICATION_NAME).arg(VERSION_MAJOR).arg(VERSION_MINOR) );
 }
 
 void MainWindow::onConnected()

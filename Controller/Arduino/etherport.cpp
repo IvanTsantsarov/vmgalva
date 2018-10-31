@@ -49,6 +49,21 @@ void EtherPort::sendBuffer()
     mClient.write((char*)buffer(), CMD_SIZE);
 }
 
+void EtherPort::sendLog(const String &str, uint8_t index)
+{
+    int len = str.length();
+    if( len >= UINT16_MAX )
+        len = UINT16_MAX;
+    sendShort(Cmd::Log, static_cast<uint16_t>(len), index);
+
+    // WARNING!! MEMORY FRAGMENTATION HAZARD!
+    char* buff = new char[len];
+    str.getBytes(buff, len);
+    mClient.write(buff, len);
+    delete [] buff;
+}
+
+
 void EtherPort::printInfo()
 {
     IPAddress ipA = Ethernet.localIP();

@@ -29,6 +29,9 @@ public:
 	bool isServer(){ return mIsServer; }
 
     bool isConnected();
+
+    // send null terminated log from PLC to PC
+    void sendLog(const String& str, uint8_t index = 0);
 };
 
 

@@ -153,7 +153,7 @@ int EthernetPort::available()
         if( gLog.msecReal() > mSilenceTime && isOK() )
         {
             close();
-            gLog.error("Връзката с контролера е прекъсната!");
+            qDebug() << "Ether port connection timeout!";
         }
     }
 

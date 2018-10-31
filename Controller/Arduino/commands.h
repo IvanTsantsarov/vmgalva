@@ -41,6 +41,9 @@ enum struct Cmd
     Pause, // pause line - argument is boolean
     Alive, // just to show it's alive
 
+    // send text messages (logs) from PLC to PC
+    Log, // begin of text message, argument is log length (uint16)
+
     /// Requesting
     Version, // returns current version of the controller software
     MemFree, // returns free memory

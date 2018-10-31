@@ -1,29 +1,86 @@
 #include "logger.h"
 #include "mainwindow.h"
 #include <QDebug>
+#include <QDir>
+#include <QFile>
 
+#define LOG_DIR "log"
 
 Logger gLog;
 
+void Logger::appendToFile(const QString &str, Type type)
+{
+    if( !mFile->isOpen() )
+        return;
+
+    QString typeStr;
+    switch(type)
+    {
+    case NONE: typeStr = "N:"; break;
+    case INFO: typeStr = "I:"; break;
+    case WARN: typeStr = "W:"; break;
+    case ERRO: typeStr = "E:"; break;
+    case ASSE: typeStr = "A:"; break;
+    case DEBG: typeStr = "D:"; break;
+    case CTRL: typeStr = "C:"; break;
+    default:
+        typeStr = "?:"; break;
+        break;
+    }
+
+    QString head = QString("[%1]").arg(QDateTime::currentDateTime().toString("HH:mm:ss"));
+    QString all = QString("%1%2%3\n").arg(head).arg(typeStr).arg(str);
+    if( !mFile->write(all.toUtf8()) )
+        qDebug() << "Error writing into log file:" << mFile->fileName();
+    else
+        mFile->flush();
+}
+
 Logger::Logger()
 {
+    QDir dir(QDir::current());
+    if( !dir.exists(LOG_DIR))
+        dir.mkdir(LOG_DIR);
 
+    QString fileName = QString("%1/%2.txt").arg(LOG_DIR).arg(QDateTime::currentDateTime().toString("yyyy_MM_dd_HH_mm_ss"));
+    mFile = new QFile(fileName);
+    if( !mFile->open(QIODevice::WriteOnly))
+        qDebug() << "Error opening log file:" << fileName;
+}
+
+Logger::~Logger()
+{
+    mFile->close();
 }
 
 bool Logger::error(const QString& txt, bool isScreenMsg)
 {
+    appendToFile(txt, Type::ERRO);
 	gMainWindow->msgError(txt, isScreenMsg);
 	return false;
 }
 
 void Logger::warning(const QString& txt, bool isScreenMsg)
 {
+    appendToFile(txt, Type::WARN);
 	gMainWindow->msgWarning(txt, isScreenMsg);
 }
 
 void Logger::info(const QString& txt, bool isScreenMsg)
 {
-	gMainWindow->msgInfo(txt, isScreenMsg);
+    appendToFile(txt, Type::INFO);
+    gMainWindow->msgInfo(txt, isScreenMsg);
+}
+
+void Logger::debug(const QString &txt, bool isScreenMsg)
+{
+    appendToFile(txt, Type::DEBG);
+    gMainWindow->msgInfo(txt, isScreenMsg);
+}
+
+void Logger::ctrl(const QString &txt)
+{
+    appendToFile(txt, Type::CTRL);
 }
 
 unsigned int Logger::msec()

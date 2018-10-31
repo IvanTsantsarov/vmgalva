@@ -49,7 +49,7 @@ public:
 	void sendHello();
     void sendPause(bool is);
 	bool isHello();
-	bool isError() { return Cmd::Error == cmd();	}
+    bool isError() { return Cmd::Error == cmd();	}
 	void sendVersion(char major, char minor);
 	uint8_t getVersionMajor();
 	uint8_t getVersionMinor();

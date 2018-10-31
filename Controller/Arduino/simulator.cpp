@@ -117,6 +117,17 @@ void String::trim()
     mString = mString.trimmed();
 }
 
+void String::getBytes(char *buf, int len) const
+{
+    int lenMax = mString.length();
+    for( int i = 0; i < len; i ++)
+    {
+        if( i >= lenMax)
+            return;
+        buf[i] = mString[i].toLatin1();
+    }
+}
+
 
 
 bool String::equals(const String &str, bool isCaseSensitive)

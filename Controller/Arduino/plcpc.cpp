@@ -72,7 +72,7 @@ void PlcPc::sendPause(bool is)
 
 bool PlcPc::isHello()
 {
-	return (cmd() == Cmd::Hello) && (toInt() == HELLO);
+    return (cmd() == Cmd::Hello) && (toInt() == HELLO);
 }
 
 void PlcPc::sendVersion(char major, char minor)

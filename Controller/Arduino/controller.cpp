@@ -23,6 +23,8 @@ Controller::Controller()
 void Controller::setup()
 {
     gLog.begin();
+    gLog.setEther(mEther);
+
     gLog.println(F(
     "======================================================"));
     gLog.print(F(
@@ -42,7 +44,6 @@ void Controller::setup()
 #endif
     gLog.println(F(
     "------------------------------------------------------"));
-
 
     mEther->setup(IS_SERVER);
 
@@ -262,6 +263,8 @@ bool Controller::setupEnd()
 
     mEther->sendPause(mIsPaused);
     mIsSetupReady = true;
+
+    gLog.warning("testing");// trash
     return true;
 }
 

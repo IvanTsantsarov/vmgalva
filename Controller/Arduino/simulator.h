@@ -120,6 +120,7 @@ public:
     String substring(uint left, uint right) const;
     int indexOf(char ch) const;
     void trim(void);
+    void getBytes(char *buf, int len) const;
 };
 
 String operator+(const char str[], const String& strObj);
