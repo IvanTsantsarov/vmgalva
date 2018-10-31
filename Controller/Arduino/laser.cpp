@@ -2,6 +2,8 @@
 #include "laser.h"
 #include "logger.h"
 
+#define LASER_NEVER_STOP 1
+
 Laser::Laser(Device::Type type, int deviceID, uint8_t index, int bufferSize, uint8_t *header, int headerLen) :
     Device(type, deviceID),
     SerialPort( index, bufferSize, header, headerLen )
@@ -73,6 +75,10 @@ void Laser::start()
 
 void Laser::stop()
 {
+#ifdef LASER_NEVER_STOP
+    return;
+#endif
+
     if( mIsStopping )
         return;
 
