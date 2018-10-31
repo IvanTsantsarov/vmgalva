@@ -64,6 +64,7 @@ public:
 	void simEnable(bool is);
 	void simSetSpeed(float k);
 	float simSpeed(){ return mSimSpeed; }
+    bool simIsEnabled(){ return mIsSimulation; }
 
 	bool setMode(const Mode m);
 	Mode mode(){ return mMode; }

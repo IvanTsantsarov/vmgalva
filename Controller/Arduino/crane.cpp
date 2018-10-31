@@ -163,10 +163,10 @@ bool Crane::Dim::moveDst(float p, bool isSimulation)
     if( isSimulation )
         mDP = p;
     else
-        mDP = p + (mDir < 0 ? mDistStop : -mDistStop);
+        mDP = p + (0 > mDir? mDistStop : -mDistStop);
 
     // calculates distance to slowdown
-    mDPSlow = p + (mDir < 0 ? mDistSlow : -mDistSlow);
+    mDPSlow = p + (0 > mDir ? mDistSlow : -mDistSlow);
 
     mIsDestination = true;
 

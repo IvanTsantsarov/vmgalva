@@ -374,7 +374,10 @@ uint MainWindow::msec()
 {
     if( nullptr == mLine )
         return 0;
-    return static_cast<uint>( qRound( mTime.elapsed() * mLine->simSpeed()) );
+    if( mLine->simIsEnabled() )
+        return static_cast<uint>( qRound( mTime.elapsed() * mLine->simSpeed()) );
+
+    return mTime.elapsed();
 }
 
 uint MainWindow::msecReal()
