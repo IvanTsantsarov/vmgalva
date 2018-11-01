@@ -101,7 +101,9 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
 {
     dim.mIsSmoothMeasure = ui->radioCraneSmoothMeasure->isChecked();
     dim.mDevice = (Device::Type) ui->comboBoxCraneMeasureDevice->currentData().toInt();
+    dim.mSpeed = ui->spinSpeed->value();
     int swCount = ui->listCraneSwitches->count();
+
     dim.clearSwitches();
     for( int row = 0; row < swCount; row ++)
     {
@@ -121,6 +123,7 @@ void FormMeasure::load(Crane::Params::Dimension &dim)
 {
     ui->comboBoxCraneMeasureDevice->setCurrentIndex(ui->comboBoxCraneMeasureDevice->findData((int)dim.mDevice));
 
+    ui->spinSpeed->setValue(dim.mSpeed);
     ui->spinCranDistSlow->setValue(dim.mDistSlow);
     ui->spinCranDistStop->setValue(dim.mDistStop);
 

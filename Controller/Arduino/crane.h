@@ -27,6 +27,7 @@ private:
         bool mIsAdapt = false;
         bool mIsAdaptCurrent = false;
         bool mIsCalm = false;
+        float mSpeed = 1.0f; // in mm/second
 
 		int mDir = 0; // -1, 0, 1
         uint16_t mSwitchSetupIndex = 0;
@@ -53,6 +54,8 @@ private:
         bool updateSwitches(bool isRead);
         bool updateDestination(bool isSimulation);
         bool updateAdapt(bool isSimulation);
+
+        String dbgStr();
 
 	public:
         Dim(Crane* crane, bool isHoriz, float p = 0.0f )
@@ -92,7 +95,7 @@ private:
 		inline bool isMoving(){ return (0 != mDir); }
 
 		// returns true if destination is reached
-        bool update(bool isSimulation, float simStep);
+        bool update(bool isSimulation, float simSpeed, float frameSeconds);
         void goFast(bool is = true);
 
         void simulate(float simStep);
@@ -102,6 +105,7 @@ private:
         void setDistSlow(float d);
         void setDistStop(float d);
         void setAdaptive(bool is, uint16_t dist);
+        void setSpeed(uint16_t mmSec){ mSpeed = static_cast<float>(mmSec); }
 
         int dir(){ return mDir; }
 
@@ -157,7 +161,7 @@ public:
 
 	bool isMoving(){ return mH.isMoving() && mV.isMoving(); }
 
-    void update(bool isSimulation, float simStep);
+    void update(bool isSimulation, float simSpeed, float frameSeconds);
 
     float measureH();
 

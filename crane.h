@@ -63,6 +63,7 @@ public:
             uint mDistAdaptive = 0;
             uint mDistSlow = 0;
             uint mDistStop = 0;
+            uint mSpeed = 0; // used for simulation mm/second
 
             void clearSwitches()
             {
@@ -80,7 +81,7 @@ public:
 
             Device::Type mDevice = Device::Type::None;
 
-            void send(EthernetPort* eth , uint8_t index, Cmd cmdSwitchesCount, Cmd cmdSwitch, Cmd cmdDistSlow, Cmd cmdDistStop, Cmd cmdAdaptive);
+            void send(EthernetPort* eth , uint8_t index, Cmd cmdSwitchesCount, Cmd cmdSwitch, Cmd cmdDistSlow, Cmd cmdDistStop, Cmd cmdAdaptive, Cmd cmdSpeed);
             void save(QSettings* s, const QString& section );
             void load(QSettings* s, const QString& section , QGraphicsScene *scene);
 

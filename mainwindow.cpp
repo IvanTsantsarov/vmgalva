@@ -520,28 +520,32 @@ void MainWindow::selectControlElement(ControlElement* e)
 void MainWindow::onSceneMousePress(QMouseEvent* mouseEvent)
 {
 	QPoint p = mouseEvent->pos();
+
+#ifdef Q_DEBUG
 	if( mouseEvent->button() == Qt::MiddleButton )
 		setMarker(p, true);
+#endif
 
 	if( mouseEvent->button() == Qt::LeftButton )
 	{
 		ControlElement* e = ControlElement::onMousePress( pointToScene(mouseEvent->pos()) );
-		selectControlElement(e);
+        selectControlElement(e);
+        return;
 	}
 
-	if( mouseEvent->button() == Qt::RightButton )
+    if( mouseEvent->button() == Qt::RightButton )
 	{
 		mIsScrolling  = true;
 		mScrollStart = p;
 		mScrollVaueStart = ui->viewScene->horizontalScrollBar()->value();
-	}
+    }
 
 
 }
 
 void MainWindow::onSceneMouseRelease(QMouseEvent* mouseEvent)
 {
-	if( mouseEvent->button() == Qt::RightButton )
+    if( mouseEvent->button() == Qt::RightButton )
 		mIsScrolling = false;
 }
 

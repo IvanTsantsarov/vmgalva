@@ -10,6 +10,7 @@ TSwitch::TSwitch(uint8_t inputNum, uint16_t indexVal, bool normalOn, float value
     mIsOn = digitalRead(mPin);
 }
 
+// returns true if state is changed
 bool TSwitch::read()
 {
     // not readable

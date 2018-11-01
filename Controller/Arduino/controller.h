@@ -25,12 +25,15 @@ class Controller
 	void simStart();
 
 	bool mIsSim = false;
-	float mSimSpeed = 1.0f;
+    float mSimSpeed = 1.0f; // measured in mm/sec
 
 	bool mIsConnected = false;
     bool mIsPaused = false;
     bool mIsManualFast = false;
     bool mIsSetupReady = false;
+
+    unsigned long mFrameMicrosPrev = 0;
+    unsigned long mFrameDuration = 0; // in microseconds
 
 
 public:
@@ -46,6 +49,8 @@ public:
     bool isPaused(){ return mIsPaused; }
     void setManualFast(bool is);
     EtherPort* eth(){return mEther; }
+
+    unsigned long frameMicros();
 };
 
 #endif // CONTROLLER_H

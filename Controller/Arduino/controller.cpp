@@ -81,6 +81,9 @@ void Controller::commandReady()
         case Cmd::CraneMinV: mCrane[index]->V().setMin(mEther->toFloat()); break;
         case Cmd::CraneMaxV: mCrane[index]->V().setMax(mEther->toFloat()); break;
 
+        case Cmd::CraneSpeedH: mCrane[index]->H().setSpeed(mEther->toShort()); break;
+        case Cmd::CraneSpeedV: mCrane[index]->V().setSpeed(mEther->toShort()); break;
+
         case Cmd::CraneAdaptiveH: mCrane[index]->H().setAdaptive( mEther->toBool(), mEther->toShort(PLC_PC_VALUE_INDEX + 1)); break;
         case Cmd::CraneAdaptiveV: mCrane[index]->V().setAdaptive( mEther->toBool(), mEther->toShort(PLC_PC_VALUE_INDEX + 1)); break;
 
@@ -150,6 +153,10 @@ void Controller::commandReady()
 
 void Controller::update()
 {
+    unsigned long frameMicros = micros();
+    mFrameDuration = frameMicros - mFrameMicrosPrev;
+    mFrameMicrosPrev = frameMicros;
+
     // update ethernet first
     if( mEther->isConnected() )
 	{
@@ -170,9 +177,10 @@ void Controller::update()
         return;
 
     // update cranes
+    float frameSeconds = (float)mFrameDuration * 0.000001f;
     for( unsigned char i = 0; i < CRANES_COUNT; i ++)
     {
-        mCrane[i]->update(mIsSim, mSimSpeed);
+        mCrane[i]->update(mIsSim, mSimSpeed, frameSeconds);
     }
 
 	if( !mIsHello )
@@ -264,7 +272,6 @@ bool Controller::setupEnd()
     mEther->sendPause(mIsPaused);
     mIsSetupReady = true;
 
-    gLog.warning("testing");// trash
     return true;
 }
 

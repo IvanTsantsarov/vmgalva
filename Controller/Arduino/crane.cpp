@@ -152,14 +152,19 @@ bool Crane::Dim::setupEnd()
 void Crane::Dim::set(float p)
 {
     mP = p;
+
+    // calculate delta of movement from previous position
+    // and decide whether crane is calm or not
     float delta = mP - mPPrev;
     if( delta < 0)
         delta = -delta;
 
     // TODO: this is not a fixed value
     bool is = 5 > delta;
+
+    // print out only when calm is changed
     if( is != mIsCalm)
-        gLog.debug(SF(Crane is) + (is ? F(" calm") : F(" not calm")) );
+        gLog.debug(dbgStr() + (is ? F(" is CALM") : F(" is NOT CALM")) );
 
     mIsCalm = is;
     mPPrev = mP;
@@ -179,11 +184,20 @@ bool Crane::Dim::moveDst(float p, bool isSimulation)
     if( isSimulation )
         mDP = p;
     else
-        mDP = p + (0 > mDir? mDistStop : -mDistStop);
+    {
+        // if crane is arrived, but currently adapting
+        // than set destination point closer to the real position
+        // (minus mDistAdapt), not like minus mDistStop
+        if( mIsAdaptCurrent )
+            mDP = p + (0 > mDir? mDistAdapt: -mDistAdapt);
+        else
+            mDP = p + (0 > mDir? mDistStop : -mDistStop);
+    }
 
     // calculates distance to slowdown
     mDPSlow = p + (0 > mDir ? mDistSlow : -mDistSlow);
 
+    // rise destination flag
     mIsDestination = true;
 
     // start laser
@@ -191,11 +205,7 @@ bool Crane::Dim::moveDst(float p, bool isSimulation)
         mLaser->start();
 
 
-    gLog.debug( String(F("Crane GOTO ")) +
-                SD(mCrane->index()) +
-                (mIsHoriz ? F(" H ") : F(" V ")) +
-                mDir + SPACE +
-                SD(static_cast<int>(mDP)) );
+    gLog.debug( dbgStr() + F("GOTO ") + SD(static_cast<int>(mDP)) );
 
     return true;
 }
@@ -215,10 +225,7 @@ bool Crane::Dim::moveDir(int dir, bool isFast)
         mLaser->start();
 
     if( dir )
-        gLog.debug( String(F("Crane MOVE ") )+
-                    SD(mCrane->index()) +
-                    (mIsHoriz ? F(" H ") : F(" V ")) +
-                    ( dir > 0 ? F(" +") : F(" -")) );
+        gLog.debug( dbgStr() + F("MOVE") );
 
     return true;
 }
@@ -226,11 +233,7 @@ bool Crane::Dim::moveDir(int dir, bool isFast)
 void Crane::Dim::slowdown(bool is)
 {    
     mDriverDirSlow->off(is);
-
-    gLog.debug( String(F("Crane ") )+
-                SD(mCrane->index()) +
-                (mIsHoriz ? F(" H ") : F(" V ")) +
-                ( is > 0 ? F(" SLOW") : F(" FAST")) );
+    gLog.debug( dbgStr() +( is > 0 ? F(" SLOW") : F(" FAST")) );
 }
 
 bool Crane::Dim::isSlowdown()
@@ -249,7 +252,7 @@ bool Crane::Dim::stop()
     mDir = 0;
     mIsAdaptCurrent = false;
 
-    gLog.debug( String(F("Crane STOP ")) + SD(mCrane->index()) );
+    gLog.debug( dbgStr() + F("STOP") );
 
     updateDriver();
     return true;
@@ -267,10 +270,18 @@ bool Crane::Dim::updateLaser()
     // initialize position if setup
     if( !mPositionKnown )
     {
-        if( mLaser->isSetup() )
+        // if setup is finished and laser is not running
+        // measure one time to get the position
+        if( mLaser->isSetup() && !mLaser->isRuning() )
             measure();
     }
 
+    // if the laser is running, but position is not read
+    // read the position from the laser and set flag
+    // for known position in the laser, so the laser
+    // will put this flag down when new measure arrived
+    // This will guarantie, that we wll use only updated
+    // measurement, but not old data
     if( mLaser->isRuning() && !mLaser->isKnown() )
     {
         mPositionKnown = true;
@@ -310,25 +321,27 @@ bool Crane::Dim::updateSwitches( bool isRead )
         {
             countTriggered ++;
             set( s->value() );
-            // gLog.print(SF(Pos=) + SPACE + SD(static_cast<int>(mP))); // trash
+            gLog.debug( dbgStr() + F("TRIGGER ON ") + SD(s->index()) );
         }
     }
 
+    // Multiple triggers CANNOT be triggered at the same time!
+    // print error message
     if( countTriggered > 1 )
     {
         mCrane->emergencyStop();
         mCrane->eth()->sendError(Err::SwitchMultiple, mCrane->index(), 0, Device::Type::TSwitch);
-        gLog.error(F("Multiple switches trigered:"));
+        String errStr(F("Multiple SW:"));
 
         for( uint16_t i = 0; i < mSwitchesCount; i++)
         {
             if( !sw(i)->triggered())
                 continue;
-            gLog.print(SD(i));
+            errStr += SD(i);
             if( --countTriggered )
-                gLog.print(F(","));
+                errStr += F(",");
         }
-        gLog.println(" ");
+        gLog.error( errStr );
 
         return false;
     }
@@ -350,18 +363,30 @@ bool Crane::Dim::updateAdapt(bool isSimulation)
     if( dev > mDistAdapt )
     {
         mIsAdaptCurrent = true;
-        gLog.debug( (mIsHoriz ? SF(H) : SF(V)) + F(", dist=") + mP + F(", adapt=") + dev );
+        gLog.debug( dbgStr() + F("ADAPT DIV=") + dev );
         moveDst(mDPReal, isSimulation);
         return false;
     }
 
-    gLog.debug( (mIsHoriz ? SF(H) : SF(V)) + F(", dist=") + mP + F(", no adapt on") + dev );
+    gLog.debug( dbgStr() + F("NO ADAPT DIV=") + dev );
     return true;
+}
+
+
+// build initial debug string
+String Crane::Dim::dbgStr()
+{
+    return String(F("Crane ")) +
+                SD(mCrane->index()) + SPACE +
+                (mIsHoriz ? F(" H ") : F(" V ")) +
+                mDir + SPACE +
+                SD(static_cast<int>(mP)) + SPACE;
 }
 
 
 bool Crane::Dim::updateDestination(bool isSimulation)
 {
+    // if there is no direction (crane must be stopped)
     if( !mDir)
     {
         // no need for adaptation if there is no destination
@@ -371,9 +396,13 @@ bool Crane::Dim::updateDestination(bool isSimulation)
         // adaptation is only posible, when the crane is calm!!
         if( mIsCalm )
         {
+            // if there is a deviation from target position
+            // retur false
             if( !updateAdapt(isSimulation))
                 return false;
 
+            // Destination reached!
+            // return true and set mIsDestination flag false
             mIsDestination = false;
             return true;
         }
@@ -402,7 +431,7 @@ bool Crane::Dim::updateDestination(bool isSimulation)
     // check for destination reached
     if( isStop )
     {
-       gLog.debug(SF(Crane) + SPACE + mCrane->index() + SPACE + (mIsHoriz ? F("H") : F("V")) + SPACE + F(" stopping at ") + mP );
+       gLog.debug( dbgStr() + F("STOP") );
        stop();
 
        // if not adaptation - return true;
@@ -428,22 +457,29 @@ bool Crane::Dim::updateDestination(bool isSimulation)
     return false;
 }
 
-bool Crane::Dim::update(bool isSimulation, float simStep)
+
+// Returns true if the crane has arrived
+// in current dimention (horizontal or vertical
+bool Crane::Dim::update(bool isSimulation, float simSpeed, float frameSeconds)
 {
     // do not update if paused
     if( mIsPaused )
         return false;
 
+
     // update position
     if( isSimulation )
     {
-        simulate(simStep);
+        simulate(mSpeed * frameSeconds);
     }else
     {
+        // if there is an error updating laser
+        // do not proceed
         if( !updateLaser())
             return false;
 
         // update inverter if not simulation only!
+        // this will switch on/off motors
         updateDriver();
     }
 
@@ -455,6 +491,9 @@ bool Crane::Dim::update(bool isSimulation, float simStep)
     updateSwitches(!isSimulation);
 
 
+    // if destination flag is up
+    // and updateDestination returns true
+    // it means that the crane has arrived
     if( mIsDestination )
         return updateDestination(isSimulation);
 
@@ -527,12 +566,7 @@ void Crane::Dim::setDistSlow(float d)
 {
     if( d < mDistStop )
     {
-        if( mIsHoriz)
-            gLog.error(F("Horzontal dimension:"));
-        else
-            gLog.error(F("Vertical dimension:"));
-
-        gLog.error(F("Slow distance cannot be less then stop distance!"));
+        gLog.error(dbgStr() + F("SLOW dist ") + d + " < STOP dist " + mDistStop );
         return;
     }
 
@@ -543,11 +577,7 @@ void Crane::Dim::setDistStop(float d)
 {
     if( d > mDistSlow )
     {
-        if( mIsHoriz)
-            gLog.error(F("Horzontal dimension:"));
-        else
-            gLog.error(F("Vertical dimension:"));
-        gLog.error(F("Stop distance cannot be less then stop distance!"));
+        gLog.error(dbgStr() + F("STOP dist ") + d + " > SLOW dist " + mDistSlow );
         return;
     }
 
@@ -566,7 +596,7 @@ float Crane::Dim::measure()
     {
         mPositionKnown = true;
         set( mLaser->distance() );
-        gLog.println( String(F("Laser dist:")) + String(laser()->distance()) + String(F(" mm")) );
+        gLog.println( SF(Laser dist:) + String(laser()->distance()) + String(F(" mm")) );
         return mLaser->distance();
     }
 
@@ -589,7 +619,7 @@ TSwitch *Crane::Dim::sw(uint16_t index)
 {
     if( nullptr == mSwitches )
     {
-        gLog.warning( F("Switches array not created! ") );
+        gLog.warning( F("Switches not created! ") );
         mCrane->eth()->sendError(Err::SwitchNull, mCrane->index(), index, Device::Type::TSwitch);
         return nullptr;
     }
@@ -642,6 +672,7 @@ String Crane::Dim::printParams(int spaces)
 
     out += s + String(F("Distance to slowdown:")) + mDistSlow;
     out += s + String(F("Distance to stop:")) + mDistStop + nl;
+    out += s + String(F("Speed: ")) + mSpeed + F(" mm/sec") + nl;
 
     if( mLaser )
         out += s + String(F("Laser:")) + Device::name(mLaser->type()) + nl;
@@ -736,11 +767,11 @@ void Crane::pause(bool is)
 }
 
 
-void Crane::update(bool isSimulation, float simStep)
+void Crane::update(bool isSimulation, float simSpeed, float frameSeconds)
 {
-    if( mH.update(isSimulation, simStep) )
+    if( mH.update(isSimulation, simSpeed, frameSeconds) )
         mPlc->eth()->sendCmd(Cmd::CraneArrivedH, mIndex);
-    if( mV.update(isSimulation, simStep) )
+    if( mV.update(isSimulation, simSpeed, frameSeconds) )
         mPlc->eth()->sendCmd(Cmd::CraneArrivedV, mIndex);
 }
 
@@ -760,7 +791,7 @@ void Crane::emergencyStop()
 {
     if( !mPlc->isPaused())
     {
-        gLog.error(SF("Crane ") + SD(index()) + F(" emergency stop!"));
+        gLog.error( String(F("Crane ")) + SD(index()) + SPACE + F(" EMERGENCY STOP!"));
         mPlc->pause(true);
     }
 }
