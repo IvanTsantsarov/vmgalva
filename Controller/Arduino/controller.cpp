@@ -107,10 +107,10 @@ void Controller::commandReady()
         // Handshake command
         case Cmd::Hello:
         {
-            mEther->client().flush();
-
             mIsHello = true;
             mEther->sendHello(); // send back hello
+            mEther->client().flush();
+
             gLog.info( F("Hello command!") );
 
             for( unsigned char i = 0; i < CRANES_COUNT; i ++)

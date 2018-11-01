@@ -272,6 +272,7 @@ void Line::commandReady()
 	switch(mEth->cmd())
 	{
         case Cmd::Log:
+            // text is comming with specieid size
             mEth->freeBufferInit(mEth->toShort());
         break;
 

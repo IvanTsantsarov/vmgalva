@@ -21,6 +21,7 @@ class MainWindow;
 
 class QLabel;
 class QCheckBox;
+class QPushButton;
 class QTableWidgetItem;
 class Crane;
 class Line;
@@ -121,6 +122,7 @@ class MainWindow : public QMainWindow
 #endif
 
     QComboBox* mComboOutput = nullptr;
+    QPushButton* mBtnClearOutput = nullptr;
 
     OS* mOs = nullptr;
 
@@ -193,8 +195,6 @@ private slots:
 
 	// CONFIG
 	//////////////////////////////////////////////////// Configuration
-	void on_btnClearMarkers_clicked();
-
 	void on_btnLineSave_clicked();
 
 	void on_btnLinePoolAdd_clicked();
@@ -238,9 +238,6 @@ private slots:
 
 	void on_btnPinConfigSave_clicked();
 
-	void on_tabWidget_currentChanged(int tab);
-
-
 	void on_btnLineCraneSave_clicked();
 
     void on_btnDebugControllerFreeMem_clicked();
@@ -274,6 +271,9 @@ private slots:
 
 
     void on_sliderSimSpeed_valueChanged(int value);
+    void on_btnClearOutput(bool checked);
+
+    void on_tabWidgetConfig_currentChanged(int index);
 
 private:
 	Ui::MainWindow *ui;

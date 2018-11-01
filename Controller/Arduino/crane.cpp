@@ -543,7 +543,7 @@ void Crane::Dim::simulate(float simStep)
                 s->setTrigered(false);
         }
 
-        float distMin = simStep;
+        float distMin = mSpeed;
         for( uint16_t i = 0; i < mSwitchesCount; i ++)
         {
             TSwitch* s = sw(i);

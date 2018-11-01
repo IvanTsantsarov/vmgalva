@@ -213,6 +213,14 @@ MainWindow::MainWindow(QWidget *parent) :
     mComboOutput = new QComboBox(this);
     statusBar()->addPermanentWidget(mComboOutput);
 
+    mBtnClearOutput = new QPushButton(this);
+    GuiTools::setPushIcons(mBtnClearOutput, "cancel.png", "cancel.png", mComboOutput->height(), mComboOutput->height());
+    mBtnClearOutput->setToolTip("Изтриване на историята");
+    connect(mBtnClearOutput, SIGNAL(clicked(bool)), this, SLOT(on_btnClearOutput(bool)) );
+    statusBar()->addPermanentWidget(mBtnClearOutput);
+    mBtnClearOutput->setEnabled(false);
+
+
     QWidget* logoWidget = new QWidget(this);
     GuiTools::setWidgetImage(logoWidget, "logo_small.png");
     statusBar()->addPermanentWidget(logoWidget);
@@ -397,7 +405,7 @@ void MainWindow::output(const QString& str, QIcon icon)
         mComboOutput->addItem(str);
 
     mComboOutput->setCurrentIndex(mComboOutput->count() - 1);
-
+    mBtnClearOutput->setEnabled(true);
 }
 
 void MainWindow::outputError(const QString& str)
@@ -679,6 +687,12 @@ void MainWindow::onUpdateManager()
 
 void MainWindow::onPower()
 {
+    if( mLine->mode() != Line::Mode::Manual )
+    {
+        msgError("Пулта не може да бъде изключен, докато не се премине в ръчно управление!");
+        return;
+    }
+
 	if( !msgQuestion("Изключване на пулта за управление?"))
 		return;
 
@@ -707,14 +721,6 @@ void MainWindow::onShutdown(QSessionManager& manager)
 MainWindow::~MainWindow()
 {
 	delete ui;
-}
-
-void MainWindow::on_btnClearMarkers_clicked()
-{
-	foreach (SceneMarker* marker, mMarkers) {
-		delete marker;
-	}
-	mMarkers.clear();
 }
 
 
@@ -824,30 +830,6 @@ void MainWindow::closeEvent(QCloseEvent * event)
 #endif
 }
 
-void MainWindow::on_tabWidget_currentChanged(int tab)
-{
-    if( 0 == tab )
-    {
-        for( uchar i = 0; i < mLine->cranesCount(); i++)
-        {
-            mLine->crane((CraneIndex)i)->showArea(false);
-            mLine->crane((CraneIndex)i)->showAreaStart(false);
-        }
-    }else
-    {
-        for( uchar i = 0; i < mLine->cranesCount(); i++)
-        {
-            mLine->crane((CraneIndex)i)->showArea(true);
-            mLine->crane((CraneIndex)i)->showAreaStart(true);
-        }
-    }
-
-    if( mPinConfig.isEmpty() )
-        return;
-
-	ui->btnConfigUnlock->setEnabled(true);
-}
-
 
 void MainWindow::on_checkSimulation(int state)
 {
@@ -880,4 +862,32 @@ void MainWindow::on_sliderSimSpeed_valueChanged(int value)
 {
     float simSpeed = 1.0f + (float)ui->sliderSimSpeed->value() * 0.01f * 4.0f;
     mLine->simSetSpeed(simSpeed);
+}
+
+void MainWindow::on_btnClearOutput(bool checked)
+{
+    if( msgQuestion("Изтриване на историята?"))
+    {
+        mBtnClearOutput->setEnabled(false);
+        mComboOutput->clear();
+    }
+}
+
+void MainWindow::on_tabWidgetConfig_currentChanged(int index)
+{
+    if( 1 == index )
+    {
+        for( uchar i = 0; i < mLine->cranesCount(); i++)
+        {
+            mLine->crane((CraneIndex)i)->showArea(true);
+            mLine->crane((CraneIndex)i)->showAreaStart(true);
+        }
+    }else
+    {
+        for( uchar i = 0; i < mLine->cranesCount(); i++)
+        {
+            mLine->crane((CraneIndex)i)->showArea(false);
+            mLine->crane((CraneIndex)i)->showAreaStart(false);
+        }
+    }
 }
