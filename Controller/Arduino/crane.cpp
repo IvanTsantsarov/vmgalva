@@ -156,8 +156,7 @@ void Crane::Dim::set(float p)
     // calculate delta of movement from previous position
     // and decide whether crane is calm or not
     float delta = mP - mPPrev;
-    if( delta < 0)
-        delta = -delta;
+    ABSF(delta);
 
     // TODO: this is not a fixed value
     bool is = 5 > delta;
@@ -184,15 +183,24 @@ bool Crane::Dim::moveDst(float p, bool isSimulation)
     if( isSimulation )
         mDP = p;
     else
+    // if crane is arrived, but currently adapting
+    // than set destination point closer to the real position
+    // (minus mDistAdapt), not like minus mDistStop
+    if( mIsAdaptCurrent )
     {
-        // if crane is arrived, but currently adapting
-        // than set destination point closer to the real position
-        // (minus mDistAdapt), not like minus mDistStop
-        if( mIsAdaptCurrent )
-            mDP = p + (0 > mDir? mDistAdapt: -mDistAdapt);
+        float offset = mP - p;
+        ABSF(offset);
+        if( offset > mDistStop )
+            offset = mDistStop;
         else
-            mDP = p + (0 > mDir? mDistStop : -mDistStop);
+            offset -= mDistAdapt;
+
+
+        mDP = p + (0 > mDir? offset: -offset);
     }
+    else
+        mDP = p + (0 > mDir? mDistStop : -mDistStop);
+
 
     // calculates distance to slowdown
     mDPSlow = p + (0 > mDir ? mDistSlow : -mDistSlow);

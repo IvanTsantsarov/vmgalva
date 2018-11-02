@@ -430,3 +430,26 @@ if( mSwitches && nullptr == mLaser)
         }
     }
 }
+
+// calculates destination distance
+if( isSimulation )
+    mDP = p;
+else
+{
+    // if crane is arrived, but currently adapting
+    // than set destination point closer to the real position
+    // (minus mDistAdapt), not like minus mDistStop
+    if( mIsAdaptCurrent )
+    {
+        float offset = mP - p;
+        ABSF(offset);
+        if( offset > mDistStop )
+            offset = mDistStop;
+        else
+            offset *= offset / mDistStop;
+
+        mDP = p + (0 > mDir? offset: -offset);
+    }
+    else
+        mDP = p + (0 > mDir? mDistStop : -mDistStop);
+}

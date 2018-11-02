@@ -48,6 +48,9 @@ enum CraneIndex
 #define SD(__int__) String(__int__, DEC)
 #endif
 
+#define ABSF(__arg__) if( __arg__ < 0.0f ) __arg__ = -__arg__;
+#define ABS(__arg__) if( __arg__ < 0 ) __arg__ = -__arg__;
+
 #define SPACE F(" ")
 
 #endif // DEFINES_H

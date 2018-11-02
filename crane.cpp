@@ -408,6 +408,8 @@ void Crane::pathClear()
 	mIsPathFinished = true;
 
 	mVisualProgress->hide();
+
+    stop();
 }
 
 void Crane::pathGotoH(float p, uint msec)
