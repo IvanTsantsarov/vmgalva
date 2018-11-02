@@ -1,5 +1,5 @@
 #include "device.h"
-
+#include "includes.h"
 
 #ifdef __PC__
 const char *Device::subErr(Device::Type type, unsigned short suberror)
@@ -52,13 +52,14 @@ const char *Device::name(Device::Type type)
 {
     switch(type)
     {
-    case Device::Type::None: return "None";
-    case Device::Type::Proximity: return "Proximity";
-    case Device::Type::LaserSim: return "Sim. laser";
-    case Device::Type::TSwitch: return "T-Switch";
-    case Device::Type::LidarTF: return "Lidar TF";
-    case Device::Type::DimetixDLS: return "Dimetix DLS";
-    case Device::Type::LaseELD_P: return "Lase ELD P";
+    case Device::Type::None: return F("None");
+    case Device::Type::Proximity: return F("Proximity");
+    case Device::Type::LaserSim: return F("Sim. laser");
+    case Device::Type::TSwitch: return F("T-Switch");
+    case Device::Type::LidarTF: return F("Lidar TF");
+    case Device::Type::DimetixDLS: return F("Dimetix DLS");
+    case Device::Type::LaseELD_P: return F("Lase ELD P");
+    case Device::Type::Unknown: return F("Unknown");
     }
 
     return "";
