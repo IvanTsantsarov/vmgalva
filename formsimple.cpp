@@ -322,6 +322,12 @@ void FormSimple::onNextTask(CraneIndex ci, Task *current)
 
 void FormSimple::on_checkMovePackage_toggled(bool checked)
 {
+    ui->btnSimpleLoad->setEnabled(!checked);
+    ui->btnSimplePick->setEnabled(!checked);
+    ui->btnSimpleDip->setEnabled(!checked);
+    ui->btnSimpleSink->setEnabled(!checked);
+    ui->btnSimpleReturn->setEnabled(!checked);
+
     if( checked )
     {
         if( mLine->pool(gMainWindow->selectedPool())->isEmpty() )
