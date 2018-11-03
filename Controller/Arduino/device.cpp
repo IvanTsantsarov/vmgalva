@@ -48,18 +48,30 @@ const char *Device::subErrorString(unsigned short suberror)
 
 #endif
 
+const char gDeviceNames[][30] PROGMEM =
+{
+    "None",
+    "Proximity",
+    "Sim. laser",
+    "T-Switch",
+    "Lidar TF",
+    "Dimetix DLS",
+    "Lase ELD P",
+    "Unknown"
+};
+
 const char *Device::name(Device::Type type)
 {
     switch(type)
     {
-    case Device::Type::None: return F("None");
-    case Device::Type::Proximity: return F("Proximity");
-    case Device::Type::LaserSim: return F("Sim. laser");
-    case Device::Type::TSwitch: return F("T-Switch");
-    case Device::Type::LidarTF: return F("Lidar TF");
-    case Device::Type::DimetixDLS: return F("Dimetix DLS");
-    case Device::Type::LaseELD_P: return F("Lase ELD P");
-    case Device::Type::Unknown: return F("Unknown");
+    case Device::Type::None: return "None";
+    case Device::Type::Proximity: return "Proximity";
+    case Device::Type::LaserSim: return "Sim. laser";
+    case Device::Type::TSwitch: return "T-Switch";
+    case Device::Type::LidarTF: return "Lidar TF";
+    case Device::Type::DimetixDLS: return "Dimetix DLS";
+    case Device::Type::LaseELD_P: return "Lase ELD P";
+    case Device::Type::Unknown: return "Unknown";
     }
 
     return "";

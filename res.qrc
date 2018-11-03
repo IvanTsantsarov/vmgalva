@@ -89,5 +89,6 @@
         <file>res/btn_move_checked.svg.png</file>
         <file>res/crane_move.svg</file>
         <file>res/tswitch_on.svg</file>
+        <file>res/icon_question.svg</file>
     </qresource>
 </RCC>

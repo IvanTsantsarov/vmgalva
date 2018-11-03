@@ -375,9 +375,36 @@ void MainWindow::msgWarning(const QString& msg, bool isScreenMsg)
 	// QMessageBox::warning(this, title.isEmpty() ? "Внимание!" : title, msg, "Разбрах" );
 }
 
-bool MainWindow::msgQuestion(const QString& msg)
+bool MainWindow::msgQuestion(const QString& msg, const QString& msgInfo)
 {
-	return 0 == QMessageBox::question(this, "Въпрос:", msg, "Потвърждавам", "Отказ" );;
+    QMessageBox msgBox(this);
+
+    QFont f = font();
+    f.setPointSize(20);
+    msgBox.setFont(f);
+    f.setPointSize(16);
+
+    msgBox.setWindowTitle("Въпрос");
+    // msgBox.setIcon(QMessageBox::Question);
+    QIcon icon(":/res/icon_question.svg");
+    msgBox.setIconPixmap(QPixmap(icon.pixmap(QSize(80, 80))));
+    msgBox.setText(msg);
+    msgBox.setInformativeText(msgInfo);
+
+    QPushButton btnNo(&msgBox);
+    btnNo.setFont(f);
+    GuiTools::setPushIcons(&btnNo, "icon_error.svg", "icon_error.svg", 50, 50);
+    btnNo.setText("НЕ");
+    msgBox.addButton(&btnNo, QMessageBox::NoRole);
+
+
+    QPushButton btnYes(&msgBox);
+    btnYes.setFont(f);
+    GuiTools::setPushIcons(&btnYes, "icon_info.svg", "icon_info.svg", 50, 50);
+    btnYes.setText("ДА");
+    msgBox.addButton(&btnYes, QMessageBox::YesRole);
+    // "Потвърждавам", "Отказ"
+    return  msgBox.exec();
 }
 
 uint MainWindow::msec()

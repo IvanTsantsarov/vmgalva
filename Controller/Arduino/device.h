@@ -15,7 +15,7 @@ public:
         LidarTF,
         DimetixDLS,
         LaseELD_P,
-        Unknown
+        Unknown,
     };
 private:
     Type mType = Type::None;
@@ -33,6 +33,8 @@ public:
     const char* getName();
     static const char* name(Device::Type type);
 };
+
+extern const char gDeviceNames[][30];
 
 #endif // DEVICE_H
 

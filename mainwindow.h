@@ -155,7 +155,7 @@ public:
 	void msgInfo(const QString& msg, bool isScreenMsg = true);
 	void msgError(const QString& msg, bool isScreenMsg = true);
 	void msgWarning(const QString& msg, bool isScreenMsg = true);
-	bool msgQuestion(const QString& msg);
+    bool msgQuestion(const QString& msg, const QString &msgInfo = QString());
     uint msec(); // miliseconds since start of the software (connected to simulation speed)
     uint msecReal(); // miliseconds since start of the software (NOT connected to simulation speed)
 
