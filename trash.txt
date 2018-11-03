@@ -1421,3 +1421,25 @@ void MainWindow::on_btnShowCraneBack_clicked()
         selectControlElement(c);
         ensureVisible(CraneIndex::Back);
 }
+
+
+/*
+    if( Type::Goto == mType )
+    {
+            if( mCrane->isEmpty() && mPool->isFull() )
+                    mType = Type::Pick;
+            else
+            if( mCrane->isFull() && mPool->isEmpty())
+            {
+                    mMsec1 = 0;
+                    mType = Type::Drop;
+            }else
+                    mMsec1 = 0;
+            // else just stay same type
+    }
+*/
+if( mCrane->isFull() && mPool->isFull() )
+{
+        gLog.error("Манип е пълен и ваната е пълна!");
+        return false;
+}

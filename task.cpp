@@ -47,21 +47,6 @@ Task::Status Task::work(Task& lastTask)
 	if( !check() )
 		return Status::Error;
 
-	if( Type::Goto == mType )
-	{
-		if( mCrane->isEmpty() && mPool->isFull() )
-			mType = Type::Pick;
-		else
-		if( mCrane->isFull() && mPool->isEmpty())
-		{
-			mMsec1 = 0;
-			mType = Type::Drop;
-		}else
-			mMsec1 = 0;
-		// else just stay same type
-	}
-
-
 	switch(mType)
 	{
 		case Type::Goto:
@@ -80,7 +65,12 @@ Task::Status Task::work(Task& lastTask)
 				}
 
 				mCrane->pathGotoH( d > cx ? cx + p.mApprH : cx - p.mApprH );
-				mCrane->pathGotoV( p.mEmptyV );
+
+                // do not go up if package must be picked from neighbour pool
+                int dev = static_cast<int>(lastTask.pool()->index()) - static_cast<int>(mPool->index());
+                ABS(dev);
+                if( dev > 1 )
+                    mCrane->pathGotoV( p.mEmptyV );
 			}
 
 			mCrane->pathGotoH( d > mCrane->pos().x() ? d - p.mApprH : d + p.mApprH );
@@ -88,6 +78,7 @@ Task::Status Task::work(Task& lastTask)
 			if( Type::Goto == mType )
 				break;
 
+            // here is only Pick
 			mCrane->pathGotoV( p.mDropV );
 			mCrane->pathGotoH( d );
             mCrane->pathGotoV( p.mSqueezV, mPool, true, mMsec1 );
@@ -140,13 +131,7 @@ bool Task::check()
 	switch(mType)
 	{
 		case Type::Goto:
-			if( mCrane->isFull() && mPool->isFull() )
-			{
-				gLog.error("Манип е пълен и ваната е пълна!");
-				return false;
-			}
 		break;
-
 
 		case Type::Pick:
 			if( mCrane->package() )

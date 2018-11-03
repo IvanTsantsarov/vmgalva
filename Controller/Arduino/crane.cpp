@@ -141,9 +141,9 @@ bool Crane::Dim::setupEnd()
         if( nullptr == mSwitches[i] )
         {
             gLog.error(String(F("Switch not setup!")) + String(i, DEC) );
-            return false;
+            continue;
         }
-        mSwitches[i]->setTrigered(false);
+        mSwitches[i]->read();
     }
 
     return true;
@@ -541,17 +541,10 @@ void Crane::Dim::simulate(float simStep)
     else
     if( mSwitches )
     {
-        for( uint16_t i = 0; i < mSwitchesCount; i ++)
-        {
-            TSwitch* s = sw(i);
-            if( !s )
-                continue;
-
-            if( s->triggered() )
-                s->setTrigered(false);
-        }
-
-        float distMin = mSpeed;
+        // TODO: not accurate!! 100 is choosen because
+        // sensor object is ~100 mm width
+        float distMin = 100;
+        int index = -1;
         for( uint16_t i = 0; i < mSwitchesCount; i ++)
         {
             TSwitch* s = sw(i);
@@ -562,10 +555,21 @@ void Crane::Dim::simulate(float simStep)
             if( dist < 0.0f ) dist = -dist;
             if( dist < distMin )
             {
-                s->setTrigered();
+                index = i;
                 break;
             }
         }
+
+
+        for( uint16_t i = 0; i < mSwitchesCount; i ++)
+        {
+            TSwitch* s = sw(i);
+            if( !s )
+                continue;
+
+            s->setTrigered(index >= 0 && i == index);
+        }
+
     }
 
 }

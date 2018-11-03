@@ -430,7 +430,7 @@ void MainWindow::ensureVisible(QRectF r)
 
 void MainWindow::ensureVisible(CraneIndex ci)
 {
-    if( mSelectedCrane == ci && mFormSimple->isEnsureVisibleCrane() )
+    if( !mIsScrolling && mSelectedCrane == ci && mFormSimple->isEnsureVisibleCrane() )
         ui->viewScene->ensureVisible(mLine->crane(ci)->rect());
 }
 
