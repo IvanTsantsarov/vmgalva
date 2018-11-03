@@ -14,18 +14,20 @@
 
 #define DIALOG_RECIPE_NAME "Рецепта"
 
-DialogSimpleRecipe::DialogSimpleRecipe(QWidget *parent) :
+DialogSimpleRecipe::DialogSimpleRecipe(bool isChoice, QWidget *parent) :
     QDialog(parent),
+    mIsChoice(isChoice),
     ui(new Ui::DialogSimpleRecipe)
 {
     ui->setupUi(this);
-
 
     ui->btnSave->setIcon(QIcon(":/res/ok.png"));
     ui->btnSaveAs->setIcon(QIcon(":/res/copy.png"));
     ui->btnCancel->setIcon(QIcon(":/res/cancel.png"));
     ui->btnNew->setIcon(QIcon(":/res/empty.png"));
 
+
+    GuiTools::setPushIcons( ui->btnStart, "start_flag.png", "start_flag.png", 50, 50 );
     GuiTools::setPushIcons( ui->btnAdd, "plus.png", "plus.png", 50, 50 );
     GuiTools::setPushIcons( ui->btnRemove, "minus.png", "minus.png", 50, 50 );
 
@@ -50,6 +52,17 @@ DialogSimpleRecipe::DialogSimpleRecipe(QWidget *parent) :
         ui->comboRecepies->setCurrentIndex(0);
         updateWidth();
     }
+
+    ui->btnRemove->setVisible(!mIsChoice);
+    ui->btnAdd->setVisible(!mIsChoice);
+    ui->btnNew->setVisible(!mIsChoice);
+    ui->btnSave->setVisible(!mIsChoice);
+    ui->btnSaveAs->setVisible(!mIsChoice);
+    ui->btnDeleteRecipe->setVisible(!mIsChoice);
+    ui->btnStart->setVisible(mIsChoice);
+
+    if(!mIsChoice)
+        ui->horizontalLayoutMenu->removeItem(ui->horizontalSpacerMenu);
 }
 
 void DialogSimpleRecipe::updateWidth()
@@ -204,6 +217,7 @@ int DialogSimpleRecipe::addStep(Manifacture* m)
     {
         Pool::Operation op = (Pool::Operation)i;
         combo->addItem(QIcon(Pool::svgName(op)), Pool::opName(op), i);
+        combo->setEnabled(!mIsChoice);
     }
     ui->tableSteps->setCellWidget(row, 0, combo );
     connect(combo, SIGNAL(currentIndexChanged(int)), this, SLOT(onOperationChanged(int)) );
@@ -213,6 +227,7 @@ int DialogSimpleRecipe::addStep(Manifacture* m)
     te->setDisplayFormat("mm:ss");
     ui->tableSteps->setCellWidget(row, 1, te );
     connect(te, SIGNAL(timeChanged(const QTime)), this, SLOT(onTimeChanged(const QTime)) );
+    te->setEnabled(!mIsChoice);
 
     if( m )
     {

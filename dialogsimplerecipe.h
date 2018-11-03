@@ -40,6 +40,8 @@ class DialogSimpleRecipe : public QDialog
     bool mIsRefreshingRecipies = false;
     unsigned int mTimeStatus = 0;
     int mLastRecipeIndex = 0;
+
+    bool mIsChoice = false;
     Manifacture mRecipe;
 
     void setStatus(const QString& txt = "", bool isError = true);
@@ -48,7 +50,7 @@ class DialogSimpleRecipe : public QDialog
     bool promptName();
     void refreshRecipies(bool saveCurrentIndex = true);
 public:
-    explicit DialogSimpleRecipe(QWidget *parent = nullptr);
+    explicit DialogSimpleRecipe(bool isChoice, QWidget *parent = nullptr);
     ~DialogSimpleRecipe();
 
     void loadRecipe(const QString& name);

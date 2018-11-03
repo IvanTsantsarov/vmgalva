@@ -185,6 +185,13 @@ void FormSimple::operationNotAllowed()
 
 void FormSimple::on_btnSimpleSink_clicked()
 {
+    // if loading pool selected
+    if( mLine->pool(gMainWindow->selectedPool())->operation() == Pool::Operation::Loading )
+    {
+        on_btnSimpleReturn_clicked();
+        return;
+    }
+
     if( !mLine->craneDrop(gMainWindow->selectedCrane(), gMainWindow->selectedPool()))
         operationNotAllowed();
 }
@@ -247,7 +254,7 @@ void FormSimple::on_checkCraneM_toggled(bool checked)
 
 void FormSimple::on_btnRecipe_clicked()
 {
-    DialogSimpleRecipe dlg(gMainWindow);
+    DialogSimpleRecipe dlg(false, gMainWindow);
     dlg.exec();
 }
 
@@ -333,7 +340,7 @@ void FormSimple::on_checkMovePackage_toggled(bool checked)
             return;
 
         if( gMainWindow->selectedPool() == mPickFromPool)
-            gMainWindow->msgError("Ваната източник и ваната дестинация съвпадат!");
+            gMainWindow->msgInfo("Преместването отменено.");
         else
         if( !mLine->pool(gMainWindow->selectedPool())->isEmpty() )
             gMainWindow->msgError("Ваната дестинация е пълна!");
@@ -341,6 +348,13 @@ void FormSimple::on_checkMovePackage_toggled(bool checked)
         {
             if( !mLine->cranePick(gMainWindow->selectedCrane(), mPickFromPool))
                 operationNotAllowed();
+
+            // if loading pool selected
+            if( mLine->pool(gMainWindow->selectedPool())->operation() == Pool::Operation::Loading )
+            {
+                on_btnSimpleReturn_clicked();
+                return;
+            }
 
             if( !mLine->craneDrop(gMainWindow->selectedCrane(), gMainWindow->selectedPool()))
                 operationNotAllowed();

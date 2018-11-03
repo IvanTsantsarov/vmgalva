@@ -90,5 +90,6 @@
         <file>res/crane_move.svg</file>
         <file>res/tswitch_on.svg</file>
         <file>res/icon_question.svg</file>
+        <file>res/start_flag.png</file>
     </qresource>
 </RCC>
