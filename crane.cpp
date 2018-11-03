@@ -36,7 +36,9 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 	mName = name;
 	mColor = color;
 	mCrane = new Svg(":/res/crane.svg", scene);
+    mCrane->setZValue(1);
 	mCraneHook = new Svg(":/res/crane_hook.svg", scene);
+    mCraneHook->setZValue(1);
 	mScene = scene;
 	mPathIt = mPath.end();
 	mTasksIt = mTasks.end();
@@ -307,8 +309,22 @@ void Crane::updateVisuals()
 	if( isPath() && mPathIt != mPath.end() )
 	{
 		QLineF line = mPathIt->line->line();
-		mPathIt->line->setLine( QLineF(mMarkerPos, line.p2()) );
-		mPathIt->line->setPen( VISUAL_PEN_PATH );
+        QPointF pt = line.p2();
+
+        // update position of the second point
+        // depending on is horizontal or verical line
+        if( mPathIt->isH)
+            pt.setY(mMarkerPos.y());
+        else
+            pt.setX(mMarkerPos.x());
+
+        mPathIt->line->setLine( QLineF(mMarkerPos, pt) );
+        mPathIt->line->setPen( VISUAL_PEN_PATH );
+
+        QLinkedList<PathNode>::iterator nextIt = mPathIt + 1;
+
+        if( nextIt != mPath.end())
+            nextIt->line->setLine( QLineF(pt, nextIt->line->line().p2()) );
 	}
 
 
@@ -419,14 +435,19 @@ void Crane::pathGotoH(float p, uint msec)
 	node.msec = msec;
 	node.pos = p;
 
-	if( !isPath() )
-		mLastGotoPt = mMarkerPos;
+    if( !isPath() )
+    {
+        qDebug() << "GotoH ===> ";
+        mLastGotoPt = mMarkerPos;
+    }
 
 	node.line = mScene->addLine( QLineF(mLastGotoPt, QPointF(p, mLastGotoPt.y())), VISUAL_PEN_PATH );
 	node.line->setZValue(5);
 	mPath.append(node);
 
     mLastGotoPt.setX(p);
+
+    qDebug() << "GotoH " << mLastGotoPt.x() << "," << mLastGotoPt.y();
 }
 
 void Crane::pathGotoV(float p, Pool* pool, bool isPick, uint msec)
@@ -438,8 +459,11 @@ void Crane::pathGotoV(float p, Pool* pool, bool isPick, uint msec)
 	node.pool = pool;
 	node.isPick = isPick;
 
-	if( !isPath() )
-		mLastGotoPt = mMarkerPos;
+    if( !isPath() )
+    {
+        qDebug() << "GotoV ===> ";
+        mLastGotoPt = mMarkerPos;
+    }
 
 	float pathY = len() + p;
 	node.line = mScene->addLine( QLineF(mLastGotoPt, QPointF(mLastGotoPt.x(), pathY)), VISUAL_PEN_PATH );
@@ -447,6 +471,8 @@ void Crane::pathGotoV(float p, Pool* pool, bool isPick, uint msec)
 	mPath.append(node);
 
     mLastGotoPt.setY(pathY);
+
+    qDebug() << "GotoV " << mLastGotoPt.x() << "," << mLastGotoPt.y();
 }
 
 // called when when crane arrived on destination (horizontal or vertical) position

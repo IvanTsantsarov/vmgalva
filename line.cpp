@@ -340,6 +340,19 @@ bool Line::update(bool isConnectLocal)
 	if( !mEth->isOK())
         return false;
 
+    // update first commands
+    while( mEth->update() )
+    {
+        if( mEth->freeBuffer() )
+        {
+            QString plcMsg = QString::fromLatin1(reinterpret_cast<const char*>(mEth->freeBuffer()), mEth->freeBufferLen());
+            gLog.ctrl(plcMsg);
+        }else
+            commandReady();
+    }
+
+
+    // then update cranes
     for( uchar i = 0; i < mCranes.count(); i ++ )
 	{
 		Crane* c = mCranes[i];
@@ -361,6 +374,11 @@ bool Line::update(bool isConnectLocal)
 			}
 	}
 
+    // update pools
+    foreach (Pool* p, mPools)
+        p->update();
+
+
 	// manage start rects
     if( Mode::Manual == mMode )
 	{
@@ -378,18 +396,7 @@ bool Line::update(bool isConnectLocal)
 		}
 	}
 
-	while( mEth->update() )
-    {
-        if( mEth->freeBuffer() )
-        {
-            QString plcMsg = QString::fromLatin1(reinterpret_cast<const char*>(mEth->freeBuffer()), mEth->freeBufferLen());
-            gLog.ctrl(plcMsg);
-        }else
-            commandReady();
-    }
 
-	foreach (Pool* p, mPools)
-		p->update();
 
     return true;
 }

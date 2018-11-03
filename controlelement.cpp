@@ -199,14 +199,18 @@ ControlElement* ControlElement::onMouseMove(const QPointF& pt)
 
 ControlElement* ControlElement::onMousePress(const QPointF& pt)
 {
+    ControlElement* prev = nullptr;
 	foreach(ControlElement* e, ControlElement::mElements)
 	{
 		if( e->isPointInside(pt) )
 		{
-			e->markSelected(true);
-			return e;
+            if( e->type() == Type::Crane )
+                prev = e;
+            else
+            if( e->type() == Type::Pool )
+                return e;
 		}
 	}
 
-	return nullptr;
+    return prev;
 }
