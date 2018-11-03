@@ -120,7 +120,7 @@ bool Line::addPackage(uint poolIndex, Manifacture* manifacture, int initialSecon
 		return false;
 
 	Pool* p = pool(poolIndex);
-	if(p->package())
+    if(p->isFull() || p->isLocked())
 		return false;
 
 	Package* package = new Package(p->center(), mScene, manifacture);
