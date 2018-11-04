@@ -505,11 +505,6 @@ void MainWindow::onCraneSelection()
 		ui->spinLineCraneVertMax->setValue( p.mArea.bottom() );
 		ui->spinLineCraneVertMin->setValue( p.mArea.top() );
 
-		ui->spinLineCraneStartHorizMin->setValue( p.mAreaStart.left() );
-		ui->spinLineCraneStartHorizMax->setValue( p.mAreaStart.right() );
-		ui->spinLineCraneStartVertMax->setValue( p.mAreaStart.bottom() );
-		ui->spinLineCraneStartVertMin->setValue( p.mAreaStart.top() );
-
 		ui->spinLineCraneVertLoad->setValue( p.mLoadV );
         ui->spinLineCraneVertSqueez->setValue( p.mSqueezV );
 		ui->spinLineCraneVertEmpty->setValue( p.mEmptyV );

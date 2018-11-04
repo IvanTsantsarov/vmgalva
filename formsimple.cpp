@@ -31,7 +31,6 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
 
     GuiTools::setPushIcons(ui->btnAddPackage, "drum.png", "drum.png", 50, 50);
     GuiTools::setPushIcons(ui->btnRemovePackage, "drum_no.png", "drum_no.png", 50, 50);
-    GuiTools::setPushIcons(ui->btnReversePath, "reverse.png", "reverse.png", 50, 50);
 
     GuiTools::setCheckIcons(ui->checkManualFast, "fast.png", "fast_unchecked.png", 100, 100);
     GuiTools::setCheckIcons(ui->checkMovePackage, "btn_move_checked.svg.png", "btn_move.svg.png", 100, 100);
@@ -121,9 +120,8 @@ void FormSimple::onModeChanged()
 
     ui->btnAddPackage->setEnabled(mLine->mode() == Line::Mode::Manual);
     ui->btnRemovePackage->setEnabled(mLine->mode() == Line::Mode::Manual);
-    ui->btnCraneGotoInitial->setEnabled(mLine->mode() == Line::Mode::Manual);
+    ui->btnCraneGotoInitial->setEnabled(mLine->mode() != Line::Mode::Auto);
     ui->btnCraneGotoInitialCancel->setEnabled(mLine->mode() == Line::Mode::Manual);
-    ui->btnReversePath->setEnabled(mLine->mode() == Line::Mode::Semi);
 }
 
 bool FormSimple::isEnsureVisibleCrane()
@@ -235,8 +233,23 @@ void FormSimple::on_btnCraneGotoInitial_clicked()
     if( !gMainWindow->msgQuestion("Сигурни ли сте, че искате манипулатора да отиде в инициална позиция сам?"))
         return;
 
-    c->pathGotoV(0);
-    c->pathGotoH(c->params().mAreaStart.center().x());
+
+    if( c->isEmpty())
+    {
+        if( c->pos().y() > c->params().mEmptyV)
+        {
+            Pool* p = mLine->nearbyPool((CraneIndex)c->index());
+            if( c->pos().x() > p->pos().x() )
+                c->pathGotoH(p->pos().x() + c->params().mApprH);
+            else
+                c->pathGotoH(p->pos().x() - c->params().mApprH);
+        }
+
+        c->pathGotoV(c->params().mEmptyV - 1);
+    }else
+    {
+        c->pathGotoV(c->params().mLoadV - 1);
+    }
 }
 
 void FormSimple::on_btnCraneGotoInitialCancel_clicked()
@@ -422,3 +435,4 @@ void FormSimple::on_btnRemovePackage_clicked()
         return;
     }
 }
+

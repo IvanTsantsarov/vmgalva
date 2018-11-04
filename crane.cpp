@@ -91,12 +91,12 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 	cRectIn.setAlpha(50);
 	cRectOut.setAlpha(100);
 	cName.setAlpha(150);
-    mAreaStart = mScene->addRect(mParams.mAreaStart, cRectOut, cRectIn);
-    //mAreaStart->setZValue(100);
+    mAreaStart = mScene->addRect( mParams.areaStart(), cRectOut, cRectIn ) ;
+    mAreaStart->setZValue(2);
 
 
 	mAreaStartText = mScene->addSimpleText(mName);
-	mAreaStartText->setPen(Qt::NoPen);
+    mAreaStartText->setPen(Qt::NoPen);
     mAreaStartText->setBrush(cName);
     mAreaStartText->setFont(f);
     //mAreaStartText->setZValue(101);
@@ -113,10 +113,9 @@ void Crane::setParams(const Crane::Params& p)
 	// update area
 	mArea->setRect(mParams.mArea);
 
-	// update start rect
-	mAreaStart->setRect(mParams.mAreaStart);
-
-	QRectF r = mParams.mAreaStart;
+    QRectF r = mParams.areaStart();
+    r.moveTo(0, mCrane->rect().height() - 300);
+    mAreaStart->setRect(r);
 	QRectF rt = mAreaStartText->boundingRect();
 	mAreaStartText->setPos(r.topLeft().x() + (r.width() - rt.width()) * 0.5f, r.bottom() - rt.height());
 }
@@ -254,7 +253,8 @@ void Crane::showAreaStart(bool is, bool isBlinking )
 
 bool Crane::checkAreaStart()
 {
-    return mAreaStart->rect().contains(rect());
+    return isEmpty() ? mPosition.y() <= mParams.mEmptyV :
+                      mPosition.y() <= mParams.mLoadV;
 }
 
 
@@ -579,7 +579,7 @@ bool Crane::nextNode()
 	// remove visual path line
 	delete mPathIt->line;
 
-	mPathIt = mPath.erase(mPathIt);
+    mPathIt = mPath.erase(mPathIt);
 
 	// if there is no path nodes left - clear the path
 	if(mPathIt == mPath.end())
@@ -697,7 +697,6 @@ void Crane::stop()
     mEth->sendCmd(Cmd::CraneStop, index());
 }
 
-
 void Crane::taskCancelCurrent(bool isWarning)
 {
 	pathClear();
@@ -798,3 +797,15 @@ void Crane::setFast(bool is)
 {
     mEth->sendBool(Cmd::CraneSetFast, is, index());
 }
+
+QRectF Crane::Params::areaStart()
+{
+    // return QRectF(0, 0, 23000, 1000);
+    float left = mArea.left();
+    float top = mLoadV;
+    float w = mArea.right()-mArea.left();
+    float h = mEmptyV - mLoadV;
+    return QRectF( left, top, w, h );
+    // return QRectF( 400, 0, 23600, 1100 );
+}
+

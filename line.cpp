@@ -250,7 +250,26 @@ Package*Line::package(const uint index)
 Crane* Line::crane(CraneIndex index)
 {
     Q_ASSERT( mCranes.count() > (uchar)index);
-	return mCranes[(uchar) index];
+    return mCranes[(uchar) index];
+}
+
+Pool *Line::nearbyPool(CraneIndex ci)
+{
+    QPointF pt = crane(ci)->pos();
+
+    float minDist = mSize.width();
+    int index = 0;
+    for( int i = 0; i < mPools.count(); i ++)
+    {
+        float dist = qAbs(pt.x() - pool(i)->pos().x());
+        if( dist < minDist)
+        {
+            minDist = dist;
+            index = i;
+        }
+    }
+
+    return pool(index);
 }
 
 void Line::sendParams()

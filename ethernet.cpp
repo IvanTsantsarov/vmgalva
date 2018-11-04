@@ -136,7 +136,9 @@ void EthernetPort::close()
 {
 	if( mSocket )
 		mSocket->close();
-	mIsOK = false;
+    mIsOK = false;
+
+    qDebug() << QString("Socket closed external!");
 }
 
 

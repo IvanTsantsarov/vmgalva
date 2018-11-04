@@ -40,9 +40,6 @@ public:
 		// horisontal approach of the crane's tool (hook) when picking or droping the package
 		float mApprH = 0.0f;
 
-		// from where automatic mode should start
-		QRectF mAreaStart;
-
 		uchar mPoolMin = 0, mPoolMax = 0;
 
         struct SwitchParams
@@ -85,6 +82,8 @@ public:
             void save(QSettings* s, const QString& section );
             void load(QSettings* s, const QString& section , QGraphicsScene *scene);
         };
+
+        QRectF areaStart();
 
         Dimension mHoriz, mVert;
         uint8_t mPinDriverMinusH, mPinDriverPlusH, mPinDriverMinusV, mPinDriverPlusV, mPinDriverSlow;
@@ -148,8 +147,8 @@ private:
     bool mAreaStartBlink = true;
     uint mAreaStartBlinkTime = 0;
     uint mAreaStartBlinkDuration = 0;
-	QGraphicsRectItem* mAreaStart = nullptr;
-	QGraphicsSimpleTextItem* mAreaStartText = nullptr;
+    QGraphicsRectItem* mAreaStart = nullptr;
+    QGraphicsSimpleTextItem* mAreaStartText = nullptr;
 	QGraphicsSimpleTextItem* mNameText = nullptr;
 
 	QGraphicsRectItem* mArea = nullptr;
@@ -238,6 +237,7 @@ public:
     void stop();
 
     bool isFullAfterAllTasks();
+
 };
 
 #endif // Crane_H

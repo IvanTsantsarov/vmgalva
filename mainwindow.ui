@@ -460,16 +460,6 @@
                     <property name="spacing">
                      <number>0</number>
                     </property>
-                    <item row="6" column="1">
-                     <widget class="QSpinBox" name="spinLineCraneStartVertMin">
-                      <property name="maximum">
-                       <number>100000</number>
-                      </property>
-                      <property name="value">
-                       <number>0</number>
-                      </property>
-                     </widget>
-                    </item>
                     <item row="1" column="1">
                      <widget class="QSpinBox" name="spinLineCraneHorizMin">
                       <property name="toolTip">
@@ -499,36 +489,6 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="6" column="2">
-                     <widget class="QSpinBox" name="spinLineCraneStartVertMax">
-                      <property name="maximum">
-                       <number>100000</number>
-                      </property>
-                      <property name="value">
-                       <number>0</number>
-                      </property>
-                     </widget>
-                    </item>
-                    <item row="5" column="2">
-                     <widget class="QSpinBox" name="spinLineCraneStartHorizMax">
-                      <property name="maximum">
-                       <number>100000</number>
-                      </property>
-                      <property name="value">
-                       <number>0</number>
-                      </property>
-                     </widget>
-                    </item>
-                    <item row="6" column="0">
-                     <widget class="QLabel" name="label_24">
-                      <property name="text">
-                       <string>Зона V</string>
-                      </property>
-                      <property name="alignment">
-                       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                      </property>
-                     </widget>
-                    </item>
                     <item row="6" column="5">
                      <widget class="QLabel" name="label_22">
                       <property name="text">
@@ -542,40 +502,7 @@
                     <item row="1" column="0">
                      <widget class="QLabel" name="label_13">
                       <property name="text">
-                       <string>H:</string>
-                      </property>
-                      <property name="alignment">
-                       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                      </property>
-                     </widget>
-                    </item>
-                    <item row="3" column="2">
-                     <widget class="QSpinBox" name="spinLineCraneVertMax">
-                      <property name="toolTip">
-                       <string>Зона на опериране на крана верт. макс.</string>
-                      </property>
-                      <property name="maximum">
-                       <number>100000</number>
-                      </property>
-                      <property name="value">
-                       <number>0</number>
-                      </property>
-                     </widget>
-                    </item>
-                    <item row="5" column="1">
-                     <widget class="QSpinBox" name="spinLineCraneStartHorizMin">
-                      <property name="maximum">
-                       <number>100000</number>
-                      </property>
-                      <property name="value">
-                       <number>0</number>
-                      </property>
-                     </widget>
-                    </item>
-                    <item row="5" column="0">
-                     <widget class="QLabel" name="label_23">
-                      <property name="text">
-                       <string>Зона H.</string>
+                       <string>H min</string>
                       </property>
                       <property name="alignment">
                        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -598,29 +525,6 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="3" column="1">
-                     <widget class="QSpinBox" name="spinLineCraneVertMin">
-                      <property name="toolTip">
-                       <string>Зона на опериране на крана верт. мин</string>
-                      </property>
-                      <property name="maximum">
-                       <number>100000</number>
-                      </property>
-                      <property name="value">
-                       <number>0</number>
-                      </property>
-                     </widget>
-                    </item>
-                    <item row="3" column="0">
-                     <widget class="QLabel" name="label_14">
-                      <property name="text">
-                       <string>V:</string>
-                      </property>
-                      <property name="alignment">
-                       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                      </property>
-                     </widget>
-                    </item>
                     <item row="5" column="5">
                      <widget class="QLabel" name="label_21">
                       <property name="text">
@@ -628,19 +532,6 @@
                       </property>
                       <property name="alignment">
                        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                      </property>
-                     </widget>
-                    </item>
-                    <item row="1" column="2">
-                     <widget class="QSpinBox" name="spinLineCraneHorizMax">
-                      <property name="enabled">
-                       <bool>true</bool>
-                      </property>
-                      <property name="toolTip">
-                       <string>Зона на опериране на крана хориз. макс.</string>
-                      </property>
-                      <property name="maximum">
-                       <number>100000</number>
                       </property>
                      </widget>
                     </item>
@@ -782,6 +673,75 @@
                      <widget class="QLabel" name="label_20">
                       <property name="text">
                        <string>Широч.</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="5" column="1">
+                     <widget class="QSpinBox" name="spinLineCraneVertMin">
+                      <property name="toolTip">
+                       <string>Зона на опериране на крана верт. мин</string>
+                      </property>
+                      <property name="maximum">
+                       <number>100000</number>
+                      </property>
+                      <property name="value">
+                       <number>0</number>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="3" column="1">
+                     <widget class="QSpinBox" name="spinLineCraneHorizMax">
+                      <property name="enabled">
+                       <bool>true</bool>
+                      </property>
+                      <property name="toolTip">
+                       <string>Зона на опериране на крана хориз. макс.</string>
+                      </property>
+                      <property name="maximum">
+                       <number>100000</number>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="5" column="0">
+                     <widget class="QLabel" name="label_14">
+                      <property name="text">
+                       <string>V min</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="6" column="1">
+                     <widget class="QSpinBox" name="spinLineCraneVertMax">
+                      <property name="toolTip">
+                       <string>Зона на опериране на крана верт. макс.</string>
+                      </property>
+                      <property name="maximum">
+                       <number>100000</number>
+                      </property>
+                      <property name="value">
+                       <number>0</number>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="6" column="0">
+                     <widget class="QLabel" name="label_15">
+                      <property name="text">
+                       <string>V max</string>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="3" column="0">
+                     <widget class="QLabel" name="label_23">
+                      <property name="text">
+                       <string>H max</string>
                       </property>
                       <property name="alignment">
                        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>

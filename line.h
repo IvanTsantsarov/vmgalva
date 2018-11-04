@@ -100,6 +100,8 @@ public:
 	Crane* crane(CraneIndex index);
 	EthernetPort* eth(){ return mEth; }
 
+    Pool* nearbyPool(CraneIndex ci);
+
 	void sendParams();
 
     bool update(bool isConnectLocal = false);
