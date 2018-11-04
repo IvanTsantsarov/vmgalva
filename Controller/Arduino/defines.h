@@ -11,7 +11,7 @@
 // uncomennt IN_MANIFACTURE to enable direct connection with ethernet
 // cable without using a router
 // Before that configure control panel pc to manual ip4
- #define NETWORK_DIRECT_CONNECTION 1
+// #define NETWORK_DIRECT_CONNECTION 1
 
 #define ETH_PORT 7812
 extern unsigned char PLC_MAC[6];

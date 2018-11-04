@@ -47,6 +47,7 @@ void Controller::processUSB()
         gLog.println(F("dbg <on/off>: on/off debug output"));
         gLog.println(F("ip <new IP>: Set IP4. If argument is missing - returns IP4"));
         gLog.println(F("laser <on/off/get>: Start/Stop laser and get distance in mm"));
+        gLog.println(F("mac: Print MAC address"));
         gLog.println(F("mem: Get free memory"));
         gLog.println(F("p: toggle pause"));
         gLog.println(F("r[0..15] <on/off>: Relay on/off"));
@@ -154,6 +155,12 @@ void Controller::processUSB()
             gLog.error(F("Crane laser not available"));
 
     }else
+    if( cmd.equals(F("mac")) )
+    {
+
+        gLog.println(String(F("Free mem:")) + String(memFree(), DEC));
+    }
+    else
     if( cmd.equals(F("mem")) )
     {
         gLog.println(String(F("Free mem:")) + String(memFree(), DEC));

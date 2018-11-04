@@ -13,6 +13,8 @@ unsigned char PLCL_IP[4] = { 127, 0, 0, 1 };
 unsigned char PLC_IP[4] = { 192, 168, 0, 100 };
 unsigned char CP_IP[4] = { 192, 168, 0, 101 };
 unsigned char ETH_GW[4] = { 192, 168, 0, 1 };
+unsigned char ETH_DNS[4] = { 8, 8, 8, 8 };
+unsigned char ETH_MASK[4] = { 255, 255, 255, 0 };
 #else
 #pragma message("Building in DIRECT connection mode")
 unsigned char CP_IP[4] = { 10, 0, 0, 2 };
