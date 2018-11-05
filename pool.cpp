@@ -63,11 +63,9 @@ QString Pool::svgName(Pool::Operation op, bool* isGear)
     return  QString(":/res/%1.svg").arg(opSvg);
 }
 
-Pool::Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene) :
+Pool::Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene, float offV ) :
 	ControlElement(scene, ControlElement::Type::Pool, index)
 {
-
-
     bool isGear;
     QString poolSvgName = svgName(op, &isGear);
 
@@ -102,6 +100,8 @@ Pool::Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene) :
 
     mPos.setY( pos.y() );
     setDistance( pos.x() );
+    setOffsetV(offV );
+
 }
 
 Pool::~Pool()
@@ -119,7 +119,7 @@ void Pool::dropPackage(Package* package, int secInitial)
 	mPackage = package;
 	if( mGear )
 		mPackage->setRotation(mRPM);
-	mPackage->setPos(center());
+    mPackage->setPos(center(true));
 
 	// set current pool index for using it in Manager
 	mPackage->setPool(index());
@@ -174,9 +174,9 @@ void Pool::setRotation(int rpm)
 		mGear->stopRotation();
 }
 
-QPointF Pool::center()
+QPointF Pool::center(bool isOffsetV)
 {
-	return QPointF( mPos.x(), mPos.y() - mPool->rect().center().y());
+    return QPointF( mPos.x(), mPos.y() - mPool->rect().center().y() + (isOffsetV ? offsetV() : 0.0f) );
 }
 
 QRectF Pool::rect()
@@ -202,6 +202,12 @@ void Pool::setOperation(Pool::Operation op)
 void Pool::setDistance(float distance)
 {
 	mPos.setX(distance);
+    updateVisuals();
+}
+
+void Pool::setOffsetV(float v)
+{
+    mOffsetV = v;
     updateVisuals();
 }
 
@@ -261,19 +267,18 @@ void Pool::hideAnim()
 void Pool::updateVisuals()
 {
     QRectF r = mPool->rect();
-    QPointF posPool = QPointF(mPos.x() - r.width() * 0.5f,  mPos.y() - r.height());
+    QPointF posPool = QPointF(mPos.x() - r.width() * 0.5f,  mPos.y() - r.height() + mOffsetV);
     mPool->setPos( posPool );
     mLock->setPos( posPool );
     if( mGear )
     {
-        mGear->setPos( QPointF(mPos.x(), mPos.y() - r.height() * 0.5f) );
+        mGear->setPos( QPointF(mPos.x(), mPos.y() - r.height() * 0.5f + mOffsetV) );
         mGear->rotate(0);
     }
 
     // udpate animation
     // mAnimDropPick->setPos(center().x(), mPos.y() - r.height() - mAnimDropPick->height());
-    mAnimDropPick->setPos(center().x(), mPos.y() - r.height() - mAnimDropPick->height());
-
+    mAnimDropPick->setPos(center().x(), mPos.y() - r.height() - mAnimDropPick->height() + mOffsetV);
 
     r.moveTo(posPool);
     updateSelectionRect(r);
@@ -284,7 +289,6 @@ void Pool::updateVisuals()
     float xpos = r.left() + (r.width() - fm.width(mText->text())) * 0.5f;
     float ypos = r.bottom() + 5;
     mText->setPos( mPool->pos().x() + xpos, mPool->pos().y() + ypos );
-
 }
 
 

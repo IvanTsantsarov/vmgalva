@@ -35,7 +35,7 @@ public:
 		QRectF mArea;
 
 		// vertical distance of the crane when loaded, emty and when it's dropping package
-        float mLoadV = 0.0f, mEmptyV = 0.0f, mDropV = 0.0f, mSqueezV = 0.0f;
+        float mLoadV = 0.0f, mSqueezV = 0.0f, mEmptyV = 0.0f, mDropV = 0.0f;
 
 		// horisontal approach of the crane's tool (hook) when picking or droping the package
 		float mApprH = 0.0f;

@@ -143,7 +143,7 @@ MainWindow::MainWindow(QWidget *parent) :
 	for( int i = 0; i < count; i ++ )
 	{
 		QString path = QString("pool%1/").arg(i);
-        mLine->addPool( s.value(path + "operation").toUInt(), s.value(path + "dist").toFloat() );
+        mLine->addPool( s.value(path + "operation").toUInt(), s.value(path + "dist").toFloat(), s.value(path + "offs_v").toFloat() );
 	}
 
 	// create line manager
@@ -478,6 +478,7 @@ void MainWindow::onPoolSelection()
 		// config mode
 		Pool *p = mLine->pool(mSelectedPool);
         ui->spinLinePoolDist->setValue( qRound(p->distance()) );
+        ui->spinLinePoolOffsetV->setValue( qRound(p->offsetV()) );
 		ui->comboLinePoolOp->setCurrentIndex( (int)p->operation() );
 		ui->groupBoxLinePool->setTitle( QString("Вана %1").arg(p->index() + 1) );
 	}

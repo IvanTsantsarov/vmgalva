@@ -39,6 +39,7 @@ private:
 
 	Operation mOperation = Operation::None;
 	QPoint mPos;
+    float mOffsetV =  0.0f;
 	ulong mDowntime = 0; // in milliseconds
 	ulong mDowntimeAdd = 0; // additional downtime in milliseconds
 
@@ -55,7 +56,7 @@ private:
 	bool mIsStepReady = false; // is production ready for moving into new pool
     void updateVisuals();
 public:
-	Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene);
+    Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene, float offV);
 	~Pool();
 
 	static QString mOperationNames[(int)Operation::Last];
@@ -66,18 +67,20 @@ public:
 
 	void setOperation(Operation op);
 	void setDistance(float distance);
+    void setOffsetV(float v);
 
     void dropPackage(Package* package, int secInitial = 0);
 	Package* pickPackage();
 	Package* package(){ return mPackage; }
 
 	float distance(){ return mPos.x(); }
+    float offsetV(){ return mOffsetV; }
 	Operation operation(){ return mOperation; }
 	void setRotation(int rpm);
 	static QString operationString(Operation op){ return mOperationNames[(int)op]; }
 
 	QPointF pos(){ return mPos; }
-	QPointF center();
+    QPointF center(bool isOffsetV = false);
 	QRectF rect();
 
 	void update();

@@ -189,6 +189,7 @@ void MainWindow::on_btnLineSave_clicked()
 		QString path = QString("pool%1/").arg(i);
         s.setValue( path + "dist", (int)mLine->pool(i)->distance());
 		s.setValue( path + "operation", (int)mLine->pool(i)->operation());
+        s.setValue( path + "offs_v", (int)mLine->pool(i)->offsetV());
 	}
 
 	if( s.isWritable() )
@@ -204,7 +205,7 @@ void MainWindow::on_btnLineSave_clicked()
 
 void MainWindow::on_btnLinePoolAdd_clicked()
 {
-	mLine->selectPool(mLine->addPool(ui->comboLinePoolOp->currentIndex(), ui->spinLinePoolDist->value()));
+    mLine->selectPool(mLine->addPool(ui->comboLinePoolOp->currentIndex(), ui->spinLinePoolDist->value(), ui->spinLinePoolOffsetV->value()) );
 }
 
 void MainWindow::on_btnLinePoolRemove_clicked()
@@ -229,7 +230,9 @@ void MainWindow::on_btnLinePoolRemove_clicked()
 
 void MainWindow::on_btnLinePoolDistCurrent_clicked()
 {
-	ui->spinLinePoolDist->setValue( (int) mLine->cranePos(mSelectedCrane).x() );
+    Crane* c = mLine->crane(mSelectedCrane);
+    ui->spinLinePoolDist->setValue( (int) c->pos().x() );
+    ui->spinLinePoolOffsetV->setValue(  (int) c->pos().y() - (int) c->params().mDropV );
 }
 
 void MainWindow::on_btnLinePoolStore_clicked()
@@ -237,6 +240,7 @@ void MainWindow::on_btnLinePoolStore_clicked()
 	Pool* p = mLine->pool(mSelectedPool);
 	p->setOperation( (Pool::Operation) ui->comboLinePoolOp->currentIndex() );
 	p->setDistance( ui->spinLinePoolDist->value() );
+    p->setOffsetV( ui->spinLinePoolOffsetV->value() );
 }
 
 ////////////////////////////////// SECURITY

@@ -78,7 +78,7 @@ bool Line::setMode(const Line::Mode m)
     return true;
 }
 
-int Line::addPool(uint op, float distance)
+int Line::addPool(uint op, float distance, float offV)
 {
 	int minDist = mPools.size() ? mPools.last()->distance() + mMinDistPool : mMinDistPool;
 	if( distance < minDist )
@@ -87,7 +87,7 @@ int Line::addPool(uint op, float distance)
 		return -1;
 	}
 
-	Pool* pool = new Pool( mPools.size(), (Pool::Operation)op, QPointF(distance, mSize.height()), mScene );
+    Pool* pool = new Pool( mPools.size(), (Pool::Operation)op, QPointF(distance, mSize.height()), mScene, offV );
 	mPools.append(pool);
 
 	return mPools.size()-1;

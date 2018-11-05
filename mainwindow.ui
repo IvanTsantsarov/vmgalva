@@ -76,7 +76,7 @@
              <item>
               <widget class="QTabWidget" name="tabWidgetConfig">
                <property name="currentIndex">
-                <number>1</number>
+                <number>2</number>
                </property>
                <widget class="QWidget" name="tabConfigLine">
                 <attribute name="title">
@@ -973,8 +973,40 @@
                             <verstretch>0</verstretch>
                            </sizepolicy>
                           </property>
+                          <property name="toolTip">
+                           <string>Вземи дистанцията от манип.</string>
+                          </property>
                           <property name="text">
                            <string>От крана</string>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QLabel" name="label_24">
+                          <property name="text">
+                           <string>Верт. отм.</string>
+                          </property>
+                          <property name="alignment">
+                           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QSpinBox" name="spinLinePoolOffsetV">
+                          <property name="sizePolicy">
+                           <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                            <horstretch>0</horstretch>
+                            <verstretch>0</verstretch>
+                           </sizepolicy>
+                          </property>
+                          <property name="toolTip">
+                           <string>Вертикално отместване</string>
+                          </property>
+                          <property name="minimum">
+                           <number>-1000</number>
+                          </property>
+                          <property name="maximum">
+                           <number>1000</number>
                           </property>
                          </widget>
                         </item>
@@ -990,6 +1022,9 @@
                             <verstretch>0</verstretch>
                            </sizepolicy>
                           </property>
+                          <property name="toolTip">
+                           <string>Вдигни манип. най-горе</string>
+                          </property>
                           <property name="text">
                            <string>Най-горе</string>
                           </property>
@@ -1003,6 +1038,9 @@
                             <verstretch>0</verstretch>
                            </sizepolicy>
                           </property>
+                          <property name="toolTip">
+                           <string>Премести манип +</string>
+                          </property>
                           <property name="text">
                            <string>Х-</string>
                           </property>
@@ -1015,6 +1053,9 @@
                             <horstretch>0</horstretch>
                             <verstretch>0</verstretch>
                            </sizepolicy>
+                          </property>
+                          <property name="toolTip">
+                           <string>Премести манип -</string>
                           </property>
                           <property name="text">
                            <string>Х+</string>

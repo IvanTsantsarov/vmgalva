@@ -79,7 +79,7 @@ Task::Status Task::work(Task& lastTask)
 				break;
 
             // here is only Pick
-			mCrane->pathGotoV( p.mDropV );
+            mCrane->pathGotoV( p.mDropV + mPool->offsetV() );
 			mCrane->pathGotoH( d );
             mCrane->pathGotoV( p.mSqueezV, mPool, true, mMsec1 );
             mCrane->pathGotoV( p.mLoadV );
@@ -90,7 +90,7 @@ Task::Status Task::work(Task& lastTask)
 		case Type::Drop:
 
 			mCrane->pathGotoH(d);
-            mCrane->pathGotoV(p.mDropV, mPool, false, mMsec2 ); // mMsec2 is how long should stay in the pool
+            mCrane->pathGotoV(p.mDropV + mPool->offsetV(), mPool, false, mMsec2 ); // mMsec2 is how long should stay in the pool
 
 			if( Type::Dropick == mType)
             {
@@ -101,7 +101,7 @@ Task::Status Task::work(Task& lastTask)
 			if( Type::Dropret == mType)
 			{
 				mCrane->pathGotoH(d > mCrane->pos().x() ? d - p.mApprH : d + p.mApprH);
-				mCrane->pathGotoV( p.mEmptyV );
+                mCrane->pathGotoV( p.mEmptyV );
 			}
 		break;
 
