@@ -63,14 +63,29 @@ void EtherPort::sendLog(const String &str, uint8_t index)
     delete [] buff;
 }
 
+String EtherPort::mac()
+{
+    String str;
+    for( int i = 0; i < 6; i ++)
+    {
+        if( i )
+            str += SF(:);
+
+        str += String(PLC_MAC[i],HEX);
+    }
+
+    return str;
+}
+
 
 void EtherPort::printInfo()
 {
     IPAddress ipA = Ethernet.localIP();
     String ipStr = String(ipA[0]) + "." + String(ipA[1]) + "." + String(ipA[2]) + "." + String(ipA[3]);
     gLog.info( (isServer() ?  String(F("Server listening on:")) : String(F("Client connecting to:")))
-               + ipStr + "@" + ETH_PORT );
+               + ipStr + "@" + ETH_PORT + SPACE + SF(MAC:) + mac() );
 }
+
 
 bool EtherPort::isConnected()
 {

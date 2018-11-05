@@ -32,6 +32,9 @@ public:
 
     // send null terminated log from PLC to PC
     void sendLog(const String& str, uint8_t index = 0);
+
+    String mac(); // returns MAC
+
 };
 
 
