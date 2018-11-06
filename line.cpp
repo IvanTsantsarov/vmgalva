@@ -107,6 +107,7 @@ bool Line::addPackage(CraneIndex ci, Manifacture *manifacture, uint initialSecon
         return false;
     Package* package = new Package(c->pos(), mScene, manifacture);
     c->attach(package);
+    return true;
 }
 
 bool Line::addPackage(uint poolIndex, const QString& manifacture, uint initialSeconds)

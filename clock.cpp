@@ -53,6 +53,11 @@ Clock::Clock(QGraphicsScene* scene, const QPointF& pos, float len)
     mTimeAdd = scene->addSimpleText("");
 	mTimeAdd->setBrush(TIME_ADD_COL);
     mTimeAdd->setFont(f);
+
+    mTime->setZValue(10);
+    mTimeUp->setZValue(10);
+    mTimeReq->setZValue(10);
+    mTimeAdd->setZValue(10);
 }
 
 Clock::~Clock()

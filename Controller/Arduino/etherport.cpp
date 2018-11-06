@@ -65,16 +65,30 @@ void EtherPort::sendLog(const String &str, uint8_t index)
 
 String EtherPort::mac()
 {
+
     String str;
+    char m[18] = {0};
+    int j = 0;
     for( int i = 0; i < 6; i ++)
     {
         if( i )
-            str += SF(:);
+            m[j++] = ':';
 
-        str += String(PLC_MAC[i],HEX);
+        uint8_t d = PLC_MAC[i];
+        char l = d & 0xF;
+        char h = (d >> 4) & 0xF;
+
+        if( l >= 0 && l<= 9) l += 48;
+        else l += 55;
+
+        if( h >= 0 && h <= 9) h += 48;
+        else h += 55;
+
+        m[j++] = h;
+        m[j++] = l;
     }
 
-    return str;
+    return String(m);
 }
 
 
