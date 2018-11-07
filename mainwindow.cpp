@@ -32,16 +32,16 @@ MainWindow* gMainWindow = nullptr;
 
 #define APPLICATION_TAB_HEIGHT 280
 
-#define WINDOW_SIZE_X 1366
-#define WINDOW_SIZE_Y 768
-#define SCENE_SCALE_FIT_W 0.048
-#define SCENE_SCALE_FIT_H 0.125
+//#define WINDOW_SIZE_X 1366
+//#define WINDOW_SIZE_Y 768
+//#define SCENE_SCALE_FIT_W 0.048
+//#define SCENE_SCALE_FIT_H 0.125
 
 
-//#define WINDOW_SIZE_X 1920
-//#define WINDOW_SIZE_Y 1080
-//#define SCENE_SCALE_FIT_W 0.95
-//#define SCENE_SCALE_FIT_H 0.22
+#define WINDOW_SIZE_X 1920
+#define WINDOW_SIZE_Y 1080
+#define SCENE_SCALE_FIT_W 0.95
+#define SCENE_SCALE_FIT_H 0.22
 
 
 
