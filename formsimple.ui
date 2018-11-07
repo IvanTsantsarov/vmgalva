@@ -503,7 +503,7 @@
              </property>
              <property name="icon">
               <iconset>
-               <normalon>:/res/btn_sink.svg</normalon>
+               <normalon>:/res/btn_sink.svg.png</normalon>
               </iconset>
              </property>
              <property name="iconSize">

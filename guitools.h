@@ -19,6 +19,8 @@ class GuiTools
                          int sx = 64, int sy = 64);
 public:
     GuiTools();
+    static bool convertSvgPng(const QString &svgPath, const QString& pngPath, int cx, int cy);
+
     static void setRadioIcons(QRadioButton* radio, const QString& imageOn, const QString& imageOff,
                               int sx = 64, int sy = 64);
     static void setCheckIcons(QCheckBox* check, const QString& imageOn, const QString& imageOff,

@@ -6,10 +6,28 @@
 #include <QCheckBox>
 #include <QPushButton>
 #include <QListWidget>
+#include <QSvgRenderer>
 
 GuiTools::GuiTools()
 {
 
+}
+
+bool GuiTools::convertSvgPng(const QString &svgPath, const QString &pngPath, int cx, int cy)
+{
+    // Load your SVG
+    QSvgRenderer renderer(svgPath);
+
+    // Prepare a QImage with desired characteritisc
+    QImage image(cx, cy, QImage::Format_ARGB32);
+    image.fill(0x00000000);  // make transparent
+
+    // Get QPainter that paints to the image
+    QPainter painter(&image);
+    renderer.render(&painter);
+
+    // Save, image format based on file extension
+    return image.save(pngPath);
 }
 
 void GuiTools::setIcons(QAbstractButton *btn, const QString &className,
@@ -18,6 +36,37 @@ void GuiTools::setIcons(QAbstractButton *btn, const QString &className,
 {
     Q_ASSERT(btn);
 
+    QString imageOnPath, imageOffPath;
+
+    imageOnPath = QString("%1%2").arg(":/res/").arg(imageOn);
+    imageOffPath = QString("%1%2").arg(":/res/").arg(imageOff);
+
+
+    // TODO: WHen someday svg file support on Windows is done
+    // remove this code
+#ifndef __linux__
+    if( imageOn.right(3) == "svg" )
+    {
+
+        QString imageOnPng = imageOn + ".png";
+        QFile f(imageOnPng);
+        if( !f.exists() )
+            GuiTools::convertSvgPng(imageOnPath, imageOnPng, sx, sy);
+        imageOnPath = imageOnPng;
+    }
+
+    if( imageOff.right(3) == "svg" )
+    {
+        QString imageOffPng = imageOff + ".png";
+        QFile f(imageOffPng);
+        if( !f.exists() )
+            GuiTools::convertSvgPng(imageOffPath, imageOffPng, sx, sy);
+        imageOffPath = imageOffPng;
+    }
+
+#endif
+
+
     QString styleStr = QString("\
                %1::indicator\
                {\
@@ -25,12 +74,12 @@ void GuiTools::setIcons(QAbstractButton *btn, const QString &className,
                    height: %3px;\
                }\
                %1::indicator:checked {\
-               image: url(:/res/%4);\
+               image: url(%4);\
                }\
                \
                %1::indicator:unchecked {\
-               image: url(:/res/%5);\
-               };").arg(className).arg(sx).arg(sy).arg(imageOn).arg(imageOff);
+               image: url(%5);\
+               };").arg(className).arg(sx).arg(sy).arg(imageOnPath).arg(imageOffPath);
 
     btn->setStyleSheet(styleStr);
 }
