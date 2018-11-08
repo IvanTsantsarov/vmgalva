@@ -38,10 +38,10 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setPushIcons(ui->btnRemoveTask, "remove_selected_task.png", "remove_selected_task.png", 50, 50);
     GuiTools::setPushIcons(ui->btnRemoveCurrentTask, "remove_current_task.png", "remove_current_task.png", 50, 50);
 
-    GuiTools::setPushIcons( ui->btnSimpleManualUp, "simple_arrow_up_on.svg",  "simple_arrow_up_off.svg", 80, 80);
-    GuiTools::setPushIcons( ui->btnSimpleManualDown, "simple_arrow_down_on.svg",  "simple_arrow_down_off.svg", 80, 80);
-    GuiTools::setPushIcons( ui->btnSimpleManualLeft, "simple_arrow_left_on.svg",  "simple_arrow_left_off.svg", 80, 80);
-    GuiTools::setPushIcons( ui->btnSimpleManualRight, "simple_arrow_right_on.svg",  "simple_arrow_right_off.svg", 80, 80);
+    GuiTools::setPushIcons( ui->btnSimpleManualUp, "simpe_arrow_up_on.svg",  "simpe_arrow_up_off.svg", 80, 80);
+    GuiTools::setPushIcons( ui->btnSimpleManualDown, "simpe_arrow_down_on.svg",  "simpe_arrow_down_off.svg", 80, 80);
+    GuiTools::setPushIcons( ui->btnSimpleManualLeft, "simpe_arrow_left_on.svg",  "simpe_arrow_left_off.svg", 80, 80);
+    GuiTools::setPushIcons( ui->btnSimpleManualRight, "simpe_arrow_right_on.svg",  "simpe_arrow_right_off.svg", 80, 80);
 
 
     ui->checkManualFast->setVisible(!gMainWindow->isTouchscreen());
