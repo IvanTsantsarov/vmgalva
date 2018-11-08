@@ -15,6 +15,7 @@ class EthernetPort : public QObject, public PlcPc
 	bool mIsQuit = false;
     unsigned long mSilenceTime = 0;
     bool mIsLocal = true;
+    QString mAddr;
 public:
 	EthernetPort();
 	void setup();
@@ -29,6 +30,8 @@ public:
 	void sendBuffer();
 	void flush();
     bool isLocal(){ return mIsLocal; }
+
+    QString addr(){ return mAddr;}
 };
 
 #endif // ETHERNETPORT_H

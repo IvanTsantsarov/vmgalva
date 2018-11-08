@@ -96,38 +96,38 @@ bool EthernetPort::connectToController(bool isConnectLocal)
             QString("%1.%2.%3.%4").arg((int)PLCL_IP[0]).arg((int)PLCL_IP[1]).arg((int)PLCL_IP[2]).arg((int)PLCL_IP[3]) :
             QString("%1.%2.%3.%4").arg((int)PLC_IP[0]).arg((int)PLC_IP[1]).arg((int)PLC_IP[2]).arg((int)PLC_IP[3]);
 
-    QString addr = QString("%1@%2").arg(ipStr).arg(ETH_PORT);
-	mSocket->connectToHost(QHostAddress(ipStr), ETH_PORT);
+    mAddr = QString("%1@%2").arg(ipStr).arg(ETH_PORT);
+    mSocket->connectToHost(QHostAddress(ipStr), ETH_PORT);
 
-	qDebug() << QString("Conecting to controller %1...").arg(addr);
+    qDebug() << QString("Conecting to controller %1...").arg(mAddr);
     if( mSocket->waitForConnected(100) )
 	{
-        qDebug() << QString("Conected to controller %1!").arg(addr);
+        qDebug() << QString("Conected to controller %1!").arg(mAddr);
 		sendHello();
 
         if( mSocket->waitForReadyRead(500) )
 		{
             mIsOK = isHello();
 
-			qDebug() << QString("Controller %1 answer %2!").arg(addr).arg((ushort)cmd());
+            qDebug() << QString("Controller %1 answer %2!").arg(mAddr).arg((ushort)cmd());
 
 			if( mIsOK )
 			{
-                qDebug() << QString("Controller %1 connected!").arg(addr);
+                qDebug() << QString("Controller %1 connected!").arg(mAddr);
 				return true;
 			}else
 			{
-				qDebug() << QString("Controller %1 wrong answer!").arg(addr);
+                qDebug() << QString("Controller %1 wrong answer!").arg(mAddr);
 				mSocket->close();
 			}
 		}
 		else
 		{
-			qDebug() << QString("Controller %1 read timeout!").arg(addr);
+            qDebug() << QString("Controller %1 read timeout!").arg(mAddr);
 			mSocket->close();
 		}
 	}else
-		qDebug() << QString("Cannot connect to Controller %1!").arg(addr);
+        qDebug() << QString("Cannot connect to Controller %1!").arg(mAddr);
 
 	return false;
 }
@@ -179,5 +179,5 @@ void EthernetPort::sendBuffer()
 void EthernetPort::flush()
 {
 	Q_ASSERT(mSocket);
-	mSocket->flush();
+    mSocket->flush();
 }

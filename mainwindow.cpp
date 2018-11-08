@@ -697,7 +697,7 @@ void MainWindow::onUpdateSerialSetup()
             setStatus("Прекъсната връзка!");
         }else
         {
-            setStatus("Свързване с контролера...");
+            setStatus(QString("Свързване с контролера: %1").arg(mLine->eth()->addr()));
 #ifdef Q_DEBUG
             // connect to local PLC, running on emulation
             mLine->eth()->connectToController(mCheckConnectLocal->isChecked());
