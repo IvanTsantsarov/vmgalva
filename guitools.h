@@ -20,6 +20,7 @@ class GuiTools
 public:
     GuiTools();
     static bool convertSvgPng(const QString &svgPath, const QString& pngPath, int cx, int cy);
+    static QString convertSvgPng(const QString &svgPath, int cx, int cy);
 
     static void setRadioIcons(QRadioButton* radio, const QString& imageOn, const QString& imageOff,
                               int sx = 64, int sy = 64);

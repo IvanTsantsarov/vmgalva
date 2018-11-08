@@ -30,6 +30,20 @@ bool GuiTools::convertSvgPng(const QString &svgPath, const QString &pngPath, int
     return image.save(pngPath);
 }
 
+QString GuiTools::convertSvgPng(const QString &svgPath, int cx, int cy)
+{
+    if( !svgPath.right(3).compare("svg", Qt::CaseInsensitive))
+        return svgPath;
+
+    QString path = svgPath;
+    QString pngPath = svgPath + ".png";
+        QFile f(pngPath);
+        if( !f.exists() )
+            GuiTools::convertSvgPng(pngPath, pngPath, cx, cy);
+
+    return pngPath;
+}
+
 void GuiTools::setIcons(QAbstractButton *btn, const QString &className,
                         const QString &imageOn, const QString &imageOff,
                         int sx, int sy)
@@ -45,25 +59,8 @@ void GuiTools::setIcons(QAbstractButton *btn, const QString &className,
     // TODO: WHen someday svg file support on Windows is done
     // remove this code
 #ifndef __linux__
-    if( imageOn.right(3) == "svg" )
-    {
-
-        QString imageOnPng = imageOn + ".png";
-        QFile f(imageOnPng);
-        if( !f.exists() )
-            GuiTools::convertSvgPng(imageOnPath, imageOnPng, sx, sy);
-        imageOnPath = imageOnPng;
-    }
-
-    if( imageOff.right(3) == "svg" )
-    {
-        QString imageOffPng = imageOff + ".png";
-        QFile f(imageOffPng);
-        if( !f.exists() )
-            GuiTools::convertSvgPng(imageOffPath, imageOffPng, sx, sy);
-        imageOffPath = imageOffPng;
-    }
-
+    imageOnPath = convertSvgPng(imageOnPath, sx, sy);
+    imageOffPath = convertSvgPng(imageOffPath, sx, sy);
 #endif
 
 
