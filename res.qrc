@@ -36,14 +36,6 @@
         <file>res/simple_control_manual_on.svg</file>
         <file>res/simple_control_semi_off.svg</file>
         <file>res/simple_control_semi_on.svg</file>
-        <file>res/simpe_arrow_down_off.svg</file>
-        <file>res/simpe_arrow_down_on.svg</file>
-        <file>res/simpe_arrow_left_off.svg</file>
-        <file>res/simpe_arrow_left_on.svg</file>
-        <file>res/simpe_arrow_right_off.svg</file>
-        <file>res/simpe_arrow_right_on.svg</file>
-        <file>res/simpe_arrow_up_off.svg</file>
-        <file>res/simpe_arrow_up_on.svg</file>
         <file>res/stop.png</file>
         <file>res/start.png</file>
         <file>res/emergency.png</file>
