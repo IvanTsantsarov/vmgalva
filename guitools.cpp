@@ -2,11 +2,16 @@
 #include "mainwindow.h"
 
 #include <QRadioButton>
+#include <QDebug>
 #include <QGroupBox>
 #include <QCheckBox>
 #include <QPushButton>
 #include <QListWidget>
 #include <QSvgRenderer>
+
+#ifndef __linux__
+    #define CONVERT_SVG 1
+#endif
 
 GuiTools::GuiTools()
 {
@@ -17,6 +22,12 @@ bool GuiTools::convertSvgPng(const QString &svgPath, const QString &pngPath, int
 {
     // Load your SVG
     QSvgRenderer renderer(svgPath);
+
+    if( !renderer.isValid())
+    {
+        qDebug() << "GuiTools::convertSvgPng invalid SVG file:" << svgPath;
+        return false;
+    }
 
     // Prepare a QImage with desired characteritisc
     QImage image(cx, cy, QImage::Format_ARGB32);
@@ -30,16 +41,16 @@ bool GuiTools::convertSvgPng(const QString &svgPath, const QString &pngPath, int
     return image.save(pngPath);
 }
 
-QString GuiTools::convertSvgPng(const QString &svgPath, int cx, int cy)
+QString GuiTools::convertSvgPngRes(const QString &svgName, int cx, int cy)
 {
-    if( !svgPath.right(3).compare("svg", Qt::CaseInsensitive))
-        return svgPath;
+    QString svgPathRes = QString("%1%2").arg(":/res/").arg(svgName);
+    if( svgName.right(3).compare("svg", Qt::CaseInsensitive))
+        return svgPathRes;
 
-    QString path = svgPath;
-    QString pngPath = svgPath + ".png";
-        QFile f(pngPath);
-        if( !f.exists() )
-            GuiTools::convertSvgPng(pngPath, pngPath, cx, cy);
+    QString pngPath = svgName + ".png";
+    QFile f(pngPath);
+    if( !f.exists() )
+        GuiTools::convertSvgPng(svgPathRes, pngPath, cx, cy);
 
     return pngPath;
 }
@@ -52,17 +63,15 @@ void GuiTools::setIcons(QAbstractButton *btn, const QString &className,
 
     QString imageOnPath, imageOffPath;
 
-    imageOnPath = QString("%1%2").arg(":/res/").arg(imageOn);
-    imageOffPath = QString("%1%2").arg(":/res/").arg(imageOff);
-
-
     // TODO: WHen someday svg file support on Windows is done
     // remove this code
-#ifndef __linux__
-    imageOnPath = convertSvgPng(imageOnPath, sx, sy);
-    imageOffPath = convertSvgPng(imageOffPath, sx, sy);
+#ifdef CONVERT_SVG
+    imageOnPath = convertSvgPngRes(imageOn, sx, sy);
+    imageOffPath = convertSvgPngRes(imageOff, sx, sy);
+#else
+    imageOnPath = QString("%1%2").arg(":/res/").arg(imageOn);
+    imageOffPath = QString("%1%2").arg(":/res/").arg(imageOff);
 #endif
-
 
     QString styleStr = QString("\
                %1::indicator\
@@ -101,18 +110,29 @@ void GuiTools::setPushIcons(QPushButton *btn,
 {
     Q_ASSERT(btn);
 
+    QString imagePressPath, imageReleasePath;
+
+#ifdef CONVERT_SVG
+    imagePressPath = convertSvgPngRes(imagePressed, sx, sy);
+    imageReleasePath = convertSvgPngRes(imageReleased, sx, sy);
+#else
+    imagePressPath = QString("%1%2").arg(":/res/").arg(imagePressed);
+    imageReleasePath = QString("%1%2").arg(":/res/").arg(imageReleased);
+#endif
+
+
     QString styleStr = QString("\
                QPushButton\
                {\
                    width: %1px;\
                    height: %2px;\
                    qproperty-iconSize: %1px %2px;\
-                   qproperty-icon: url(:/res/%3) on, url(:/res/%4) off;\
+                   qproperty-icon: url(%3) on, url(%4) off;\
                 }\
                  QPushButton:pressed{\
-                 qproperty-icon: url(:/res/%3) on;\
+                 qproperty-icon: url(%3) on;\
                  border:0px;\
-               };").arg(sx).arg(sy).arg(imagePressed).arg(imageReleased);
+               };").arg(sx).arg(sy).arg(imagePressPath).arg(imageReleasePath);
 
             btn->setStyleSheet(styleStr);
 }

@@ -11,6 +11,7 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 TARGET = vmgalva
 TEMPLATE = app
 CONFIG += warn_on
+RC_ICONS = res/icon.ico
 
 CONFIG(debug,debug|release) {
         #DESTDIR = ../debug

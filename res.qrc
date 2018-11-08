@@ -91,5 +91,6 @@
         <file>res/tswitch_on.svg</file>
         <file>res/icon_question.svg</file>
         <file>res/start_flag.png</file>
+        <file>res/icon.ico</file>
     </qresource>
 </RCC>
