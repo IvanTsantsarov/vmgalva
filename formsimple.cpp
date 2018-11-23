@@ -338,6 +338,14 @@ void FormSimple::onNextTask(CraneIndex ci, Task *current)
         delete ui->listTasks->item(0);
 }
 
+void FormSimple::onPoolDoubleClick()
+{
+    if( !ui->checkMovePackage->isChecked())
+        ui->checkMovePackage->setChecked(true);
+    else
+        ui->checkMovePackage->setChecked(false);
+}
+
 void FormSimple::on_checkMovePackage_toggled(bool checked)
 {
     ui->btnSimpleLoad->setEnabled(!checked);

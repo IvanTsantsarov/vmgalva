@@ -76,7 +76,7 @@
              <item>
               <widget class="QTabWidget" name="tabWidgetConfig">
                <property name="currentIndex">
-                <number>2</number>
+                <number>0</number>
                </property>
                <widget class="QWidget" name="tabConfigLine">
                 <attribute name="title">
@@ -146,7 +146,7 @@
                             </widget>
                            </item>
                            <item>
-                            <widget class="QRadioButton" name="readioZoomW">
+                            <widget class="QRadioButton" name="radioZoomW">
                              <property name="text">
                               <string>По дължина</string>
                              </property>
@@ -1368,6 +1368,9 @@
                            <string>Rest/Recon</string>
                           </property>
                          </widget>
+                        </item>
+                        <item>
+                         <widget class="QComboBox" name="comboDebugResolution"/>
                         </item>
                         <item>
                          <spacer name="verticalSpacer_2">

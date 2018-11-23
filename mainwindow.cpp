@@ -32,32 +32,14 @@ MainWindow* gMainWindow = nullptr;
 
 #define APPLICATION_TAB_HEIGHT 280
 
-//#define WINDOW_SIZE_X 1366
-//#define WINDOW_SIZE_Y 768
-//#define SCENE_SCALE_FIT_W 0.048
-//#define SCENE_SCALE_FIT_H 0.125
-
-
-#define WINDOW_SIZE_X 1920
-#define WINDOW_SIZE_Y 1080
-#define SCENE_SCALE_FIT_W 0.95
-#define SCENE_SCALE_FIT_H 0.22
-
-
-
-
-// 1600x900
-//#define SCENE_SCALE_FIT_W 0.6f
-//#define SCENE_SCALE_FIT_H 1.6f
-
-// 1920x1080
-//#define SCENE_SCALE_FIT_W 0.8f
-//#define SCENE_SCALE_FIT_H 2.2f
-
-// 1280x1024
-//#define SCENE_SCALE_FIT_W 0.48f
-//#define SCENE_SCALE_FIT_H 1.8f
-
+ScreenRes gScreenRes[SCREEN_RES_MAX] =
+{
+    ScreenRes( 1024, 768, 0.0f, 0.0f ),
+    ScreenRes( 1366, 768, 0.0f, 0.0f ),
+    ScreenRes( 1280, 1024, 0.0f, 0.0f ),
+    ScreenRes( 1600, 900, 0.0f, 0.0f ),
+    ScreenRes( 1920, 1080, 0.0f, 0.0f )
+};
 
 #define APPLICATION_FONT_SIZE 10
 //1366x768
@@ -70,6 +52,7 @@ MainWindow* gMainWindow = nullptr;
 #define COLOR_ERROR QColor(215, 90, 74)
 #define COLOR_WARNING QColor(239, 206, 74)
 
+#define SCALE_SCENE(__mode__) gScreenRes[mResolutionIndex].scale(ui->viewScene, __mode__)
 
 MainWindow::MainWindow(QWidget *parent) :
 	QMainWindow(parent),
@@ -92,23 +75,13 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->setupUi(this);
 	gMainWindow = this;
 
+
+    mSceneWidthInitial = ui->viewScene->width();
     font.setPixelSize(SCENE_FONT_SIZE);
     ui->viewScene->setFont(font);
     mScene.setFont(font);
 
 	// set font
-
-
-	// showFullScreen();
-	setGeometry(0, 0, WINDOW_SIZE_X, WINDOW_SIZE_Y);
-    setMinimumSize( QSize(WINDOW_SIZE_X, WINDOW_SIZE_Y) );
-
-#ifdef Q_DEBUG
-    QSize sz = QApplication::desktop()->screenGeometry().size();
-    setMaximumSize( sz );
-#else
-    setMaximumSize( QSize(WINDOW_SIZE_X, WINDOW_SIZE_Y) );
-#endif;
 
     gOS.init();
 
@@ -129,7 +102,6 @@ MainWindow::MainWindow(QWidget *parent) :
 	// setup scene
 	ui->viewScene->setScene(&mScene);
 
-    ui->viewScene->scale(SCENE_SCALE_FIT_H, SCENE_SCALE_FIT_H);
 	ui->viewScene->setAlignment(Qt::AlignLeft | Qt::AlignTop);
 	mScene.setSceneRect(0, 0, w, h);
 	mBackground = mScene.addRect(0, 0, w, h);
@@ -292,6 +264,41 @@ MainWindow::MainWindow(QWidget *parent) :
     setWindowTitle( QString("%1 %2.%3").arg(APPLICATION_NAME).arg(VERSION_MAJOR).arg(VERSION_MINOR) );
 }
 
+void MainWindow::setupWindowSize(int screenResIndex)
+{
+    QSize sz = QApplication::desktop()->screenGeometry().size();
+    ScreenRes sr = gScreenRes[screenResIndex];
+    // showFullScreen();
+    setMinimumSize( sr.sz() );
+
+#ifdef Q_DEBUG
+    setMaximumSize( sz );
+#else
+    setMaximumSize( sr.sz() );
+#endif;
+
+    QPoint p = pos();
+    if( p.x() < 0 )
+        p.setX(0);
+    else
+    if( p.x() > (sz.width() - 20) )
+        p.setX(sz.width() - 20);
+
+    if( p.y() < 0 )
+        p.setY(0);
+    else
+    if( p.y() > (sz.height() - 20) )
+        p.setX(sz.height() - 20);
+
+
+    setGeometry(p.x(), p.y(), sr.x, sr.y);
+
+    mResolutionIndex = screenResIndex;
+
+    updateSceneScale();
+}
+
+
 void MainWindow::onConnected()
 {
     mFormSimple->setEnabled(true);
@@ -310,10 +317,53 @@ void MainWindow::onDisconnected()
 	msgError("Прекъна връзката с контролера!");
 }
 
+void MainWindow::updateScaleCoef()
+{
+    if( ui->viewScene->width() == mSceneWidthInitial )
+        return;
+
+    mIsSceneScaleUpdated = true;
+
+
+    float w = ui->spinLineLength->value();
+    float h = ui->spinLineHeight->value();
+
+    // fill resolutions combo
+    // w, h - line size
+    float fontH = ui->viewScene->mapFromScene(QPoint(0, SCENE_FONT_SIZE)).y();
+    float rw = ui->viewScene->width();
+    float rh = ui->viewScene->height() - 1.5f* fontH;
+    for( int i = 0; i < SCREEN_RES_MAX; i ++)
+    {
+        ScreenRes& r= gScreenRes[i];
+        r.sx = rw / w;
+        r.sy = rh / h;
+    }
+
+    updateSceneScale();
+}
+
+void MainWindow::updateSceneScale()
+{
+
+    ui->viewScene->resetTransform();
+
+    if( ui->radioZoomW->isChecked() )
+        SCALE_SCENE(0);
+    else
+    if( ui->radioZoomH->isChecked() )
+        SCALE_SCENE(1);
+    else
+        SCALE_SCENE(2);
+}
+
+
 void MainWindow::resizeEvent(QResizeEvent* event)
 {
 	QMainWindow::resizeEvent(event);
     onSimple(mIsSimpleControlMode);
+
+    updateScaleCoef();
 }
 
 
@@ -603,6 +653,9 @@ void MainWindow::onSceneMouseDoubleClick(QMouseEvent* mouseEvent)
 	ControlElement* e = ControlElement::onMousePress( pointToScene(mouseEvent->pos()) );
 	if( mSelectedCrane && e->type() == ControlElement::Type::Pool )
 		mLine->cranePool( mSelectedCrane, e->index() );
+    else
+    if( e->isPool() )
+        mFormSimple->onPoolDoubleClick();
 }
 
 
@@ -707,6 +760,10 @@ void MainWindow::onUpdateSerialSetup()
         }
 
 	}
+
+    // update scene scale here if not updated
+    if( !mIsSceneScaleUpdated )
+        updateScaleCoef();
 }
 
 void MainWindow::onUpdateManager()
@@ -793,7 +850,15 @@ void SceneView::wheelEvent(QWheelEvent* event)
 
 }
 
+void MainWindow::on_radioZoomW_toggled(bool checked)
+{
+    if( !checked)
+        return;
 
+    ui->sliderZoom->setEnabled(false);
+    ui->viewScene->resetTransform();
+    SCALE_SCENE(0);
+}
 
 void MainWindow::on_radioZoomH_toggled(bool checked)
 {
@@ -802,18 +867,9 @@ void MainWindow::on_radioZoomH_toggled(bool checked)
 
     ui->sliderZoom->setEnabled(false);
 	ui->viewScene->resetTransform();
-    ui->viewScene->scale(SCENE_SCALE_FIT_H, SCENE_SCALE_FIT_H);
+    SCALE_SCENE(1);
 }
 
-void MainWindow::on_readioZoomW_toggled(bool checked)
-{
-	if( !checked)
-		return;
-
-	ui->sliderZoom->setEnabled(false);
-	ui->viewScene->resetTransform();
-    ui->viewScene->scale(SCENE_SCALE_FIT_W, SCENE_SCALE_FIT_W);
-}
 
 void MainWindow::on_radioZoomBoth_toggled(bool checked)
 {
@@ -822,7 +878,16 @@ void MainWindow::on_radioZoomBoth_toggled(bool checked)
 
 	ui->sliderZoom->setEnabled(false);
 	ui->viewScene->resetTransform();
-    ui->viewScene->scale(SCENE_SCALE_FIT_W, SCENE_SCALE_FIT_H);
+    SCALE_SCENE(2);
+}
+
+
+void MainWindow::updateFreeZoom()
+{
+    ui->viewScene->resetTransform();
+    ScreenRes sr = gScreenRes[mResolutionIndex];
+    float s = sr.x + (float)ui->sliderZoom->value() / ui->sliderZoom->maximum() * (sr.y - sr.x);
+    ui->viewScene->scale(s, s);
 }
 
 void MainWindow::on_radioZoomFree_toggled(bool checked)
@@ -830,17 +895,13 @@ void MainWindow::on_radioZoomFree_toggled(bool checked)
 	if( !checked)
 		return;
 
+    updateFreeZoom();
 	ui->sliderZoom->setEnabled(true);
-	ui->viewScene->resetTransform();
-	float s = SCENE_SCALE_FIT_W + (float)ui->sliderZoom->value() / ui->sliderZoom->maximum() * (SCENE_SCALE_FIT_H - SCENE_SCALE_FIT_W);
-    ui->viewScene->scale(s, s);
 }
 
 void MainWindow::on_sliderZoom_sliderMoved(int position)
 {
-	ui->viewScene->resetTransform();
-	float s = SCENE_SCALE_FIT_W + (float)position / ui->sliderZoom->maximum() * (SCENE_SCALE_FIT_H - SCENE_SCALE_FIT_W);
-    ui->viewScene->scale(s, s);
+    updateFreeZoom();
 }
 
 
@@ -849,7 +910,7 @@ void MainWindow::updateLabels()
 	foreach (Label* label, mLabels)
 	{
 		label->updateScreenPos();
-	}
+    }
 }
 
 
@@ -921,5 +982,20 @@ void MainWindow::on_tabWidgetConfig_currentChanged(int index)
             mLine->crane((CraneIndex)i)->showArea(false);
             mLine->crane((CraneIndex)i)->showAreaStart(false);
         }
+    }
+}
+
+
+// Scale mode:
+// 0: horizontal
+// 1:vertical
+// 2:both
+void ScreenRes::scale(SceneView *view, int mode)
+{
+    switch(mode)
+    {
+    case 0: view->scale(sx, sx);break;
+    case 1: view->scale(sy, sy);break;
+    default: view->scale(sx, sy);break;
     }
 }

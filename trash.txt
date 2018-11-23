@@ -1443,3 +1443,14 @@ if( mCrane->isFull() && mPool->isFull() )
         gLog.error("Манип е пълен и ваната е пълна!");
         return false;
 }
+
+
+ScreenRes gScreenRes[SCREEN_RES_MAX] =
+{
+    ScreenRes( 1024, 768, 0.043f, 0.125f ),
+    ScreenRes( 1366, 768, 0.048f, 0.125f ),
+    ScreenRes( 1280, 1024, 0.048f, 0.18f ),
+    ScreenRes( 1600, 900, 0.06f, 0.16f ),
+    ScreenRes( 1920, 1080, 0.95f, 0.22f )
+};
+

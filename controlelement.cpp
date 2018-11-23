@@ -157,7 +157,7 @@ bool ControlElement::isPointInside(const QPointF& pt)
 			return true;
 	}
 
-	return false;
+    return false;
 }
 
 void ControlElement::addSvg(Svg* svg)

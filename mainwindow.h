@@ -53,6 +53,17 @@ protected:
 	void wheelEvent(QWheelEvent *event);
 };
 
+struct ScreenRes
+{
+    int x, y; // Resolution
+    float sx, sy; // Scene scale
+    ScreenRes( int cx, int cy, float ssx, float ssy){ x = cx; y = cy; sx = ssx; sy = ssy; }
+    QSize sz(){ return QSize(x, y); }
+    void scale(SceneView* view, int mode = 2);
+};
+
+#define SCREEN_RES_MAX 5
+extern ScreenRes gScreenRes[SCREEN_RES_MAX];
 
 class MainWindow : public QMainWindow
 {
@@ -128,6 +139,13 @@ class MainWindow : public QMainWindow
 
     bool mIsSimpleControlMode = true;
     bool mIsTouchscreen = false;
+    int mResolutionIndex = 0;
+
+    void updateFreeZoom();
+    void updateScaleCoef();
+    void updateSceneScale();
+    bool mIsSceneScaleUpdated = false;
+    int mSceneWidthInitial = 0;
 
 protected:
 	bool event(QEvent *e);
@@ -184,6 +202,8 @@ public:
 
     bool isTouchscreen(){ return mIsTouchscreen; }
 
+    void setupWindowSize(int screenResIndex = 0);
+
 private slots:
 	void onUpdate();
 	void onUpdateSerialSetup();
@@ -222,12 +242,9 @@ private slots:
 	void onShortcutF12();
 
 
+    void on_radioZoomW_toggled(bool checked);
 	void on_radioZoomH_toggled(bool checked);
-
-	void on_readioZoomW_toggled(bool checked);
-
-	void on_radioZoomBoth_toggled(bool checked);
-
+    void on_radioZoomBoth_toggled(bool checked);
 	void on_radioZoomFree_toggled(bool checked);
 
 	void on_sliderZoom_sliderMoved(int position);
@@ -274,6 +291,8 @@ private slots:
     void on_btnClearOutput(bool checked);
 
     void on_tabWidgetConfig_currentChanged(int index);
+
+    void on_comboDebugResolution_currentIndexChanged(int index);
 
 private:
 	Ui::MainWindow *ui;

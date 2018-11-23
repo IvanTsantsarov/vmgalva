@@ -1,5 +1,10 @@
 #include "defines.h"
 
+// uncomennt NETWORK_DIRECT_CONNECTION to enable direct connection with ethernet
+// cable without using a router on the static ip
+// Before that configure control panel pc to manual ip4
+// #define NETWORK_DIRECT_CONNECTION 1
+
 // PLC = CONTROLER on arduino PLC
 // PLCL = CONTROLER on local pc with emulator, where server is started
 // CP = Control pannel

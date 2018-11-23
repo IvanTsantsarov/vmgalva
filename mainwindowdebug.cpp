@@ -34,7 +34,15 @@ void MainWindow::setupDebugTab()
 
 	for (int i = 1; i < model->columnCount(); ++i)
 		ui->treeDebugConfigFiles->hideColumn(i);
+
+    // fill resolutions combo
+    for( int i = 0; i < SCREEN_RES_MAX; i ++)
+    {
+        ScreenRes& r= gScreenRes[i];
+        ui->comboDebugResolution->addItem(QString("%1x%2").arg(r.x).arg(r.y));
+    }
 }
+
 
 void MainWindow::on_btnDebugControllerFreeMem_clicked()
 {
@@ -114,4 +122,9 @@ void MainWindow::on_editTerminalCmd_returnPressed()
 void MainWindow::on_btnTerminalClear_clicked()
 {
     ui->editTerminal->clear();
+}
+
+void MainWindow::on_comboDebugResolution_currentIndexChanged(int index)
+{
+    setupWindowSize(index);
 }

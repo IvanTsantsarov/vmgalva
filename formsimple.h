@@ -48,6 +48,7 @@ public:
 
     void onNewTask(CraneIndex ci, Task* t);
     void onNextTask(CraneIndex ci, Task* current);
+    void onPoolDoubleClick();
 
 private slots:
     void on_btnStop_clicked();
