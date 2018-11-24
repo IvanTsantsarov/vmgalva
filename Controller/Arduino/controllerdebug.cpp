@@ -63,7 +63,7 @@ void Controller::processUSB()
     {
         if( !arg.length() )
         {
-            gLog.println( gLog.isColor() ? F("Color is ON") : F("Color is OFF)") );
+            gLog.println( gLog.isColor() ? F("Color is ON") : F("Color is OFF") );
         }else
         if( arg.equals(F("on")))
         {
