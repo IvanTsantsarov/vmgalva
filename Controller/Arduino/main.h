@@ -5,8 +5,6 @@
 #include "defines.h"
 #include "includes.h"
 
-// use fixed buffer to avoid memory fragmentation
-Controller gController;
 
 void setup()
 {
@@ -15,7 +13,10 @@ void setup()
 
 void loop()
 {
-	gController.update();
+    // update if no exit
+    if( !gController.isExit() )
+        gController.update();
+
 if( LOOP_TIMEOUT )
     delay(LOOP_TIMEOUT);
 }

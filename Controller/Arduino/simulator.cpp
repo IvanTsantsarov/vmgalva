@@ -60,6 +60,15 @@ Simulator::Simulator()
 {
     mStartTime = QTime::currentTime();
     QLocale::setDefault(QLocale::c());
+
+    mStdOut = new QFile();
+    mStdOut->open(stdout, QIODevice::ReadOnly);
+}
+
+Simulator::~Simulator()
+{
+    mStdOut->close();
+    delete mStdOut;
 }
 
 ulong Simulator::millis()
@@ -82,6 +91,11 @@ void Simulator::setup()
 void Simulator::update()
 {
 	::loop();
+
+    // read stdin and inject it in Serial0
+    QByteArray ba = mStdOut->readAll();
+    if( ba.size() )
+        mSerials[0].inject(ba);
 }
 
 

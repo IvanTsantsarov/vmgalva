@@ -375,13 +375,16 @@ struct SimPin
 
 
 class DisplayWidget;
+class QFile;
 class Simulator
 {
     QTime mStartTime;
+    QFile* mStdOut = nullptr;
 
 public:
 
 	Simulator();
+    ~Simulator();
 
     ulong millis();
     ulong micros();

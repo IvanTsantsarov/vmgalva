@@ -11,6 +11,8 @@
 
 extern "C" char *sbrk(int i); // black magic
 
+Controller gController;
+
 Controller::Controller()
 {
 	mEther = new EtherPort;

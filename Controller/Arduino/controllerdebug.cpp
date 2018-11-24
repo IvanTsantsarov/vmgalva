@@ -44,7 +44,8 @@ void Controller::processUSB()
     if( cmd.equals(F("help")) )
     {
         gLog.println(F("=== COMMANDS ==="));
-        gLog.println(F("dbg <on/off>: on/off debug output"));
+        gLog.println(F("dbg <on/off>: On/off debug output"));
+        gLog.println(F("exit: Quit program for PC, or handgs on PLC"));
         gLog.println(F("ip <new IP>: Set IP4. If argument is missing - returns IP4"));
         gLog.println(F("laser <on/off/get>: Start/Stop laser and get distance in mm"));
         gLog.println(F("mac: Print MAC address"));
@@ -57,15 +58,22 @@ void Controller::processUSB()
     }else
     if( cmd.equals(F("dbg")) )
     {
-        if( arg.equals("on"))
+        if( arg.equals(F("on")))
         {
             gLog.debug(true);
         }else
-        if( arg.equals("off"))
+        if( arg.equals(F("off")))
         {
             gLog.debug(false);
         }else
             mIsArgInvalid = true;
+    }else
+    if( cmd.equals(F("exit")))
+    {
+#ifndef __PC__
+    gLog.println(F("Now you are ready to restart controller..."));
+#endif
+        mIsExit = true;
     }else
     if( cmd.equals(F("ip")) )
     {
@@ -157,8 +165,7 @@ void Controller::processUSB()
     }else
     if( cmd.equals(F("mac")) )
     {
-
-        gLog.println(String(F("Free mem:")) + String(memFree(), DEC));
+        gLog.println(mEther->mac());
     }
     else
     if( cmd.equals(F("mem")) )

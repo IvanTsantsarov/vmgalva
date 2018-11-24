@@ -35,6 +35,7 @@ class Controller
     unsigned long mFrameMicrosPrev = 0;
     unsigned long mFrameDuration = 0; // in microseconds
 
+    bool mIsExit = false; // in exit mode controller doesn't work
 
 public:
 	Controller();
@@ -49,9 +50,13 @@ public:
     bool isPaused(){ return mIsPaused; }
     void setManualFast(bool is);
     EtherPort* eth(){return mEther; }
+    void exit(){ mIsExit = true; };
+    bool isExit(){ return mIsExit; }
 
     unsigned long frameMicros();
 };
+
+extern Controller gController;
 
 #endif // CONTROLLER_H
 

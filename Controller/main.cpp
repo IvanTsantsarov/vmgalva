@@ -1,5 +1,6 @@
 #include <QCoreApplication>
 #include "Arduino/simulator.h"
+#include "Arduino/controller.h"
 
 
 int main(int argc, char *argv[])
@@ -9,7 +10,7 @@ int main(int argc, char *argv[])
     gSim = new Simulator;
     gSim->setup();
 
-    while(!a.closingDown())
+    while(!a.closingDown() && !gController.isExit())
 	{
 		a.processEvents();
         gSim->update();
@@ -17,7 +18,7 @@ int main(int argc, char *argv[])
 
     delete gSim;
 
-	printf("Bye!");
+    printf("Bye!\n");
 
 	// return a.exec();
 }
