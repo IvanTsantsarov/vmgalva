@@ -27,25 +27,26 @@ void Controller::setup()
     gLog.begin();
     gLog.setEther(mEther);
 
-    gLog.println(F(
-    "======================================================"));
-    gLog.print(F(
+    gLog.printColor(F(
+    "======================================================") ,false, Logger::Color::FG_BLUE);
+    gLog.printColor(F(
     "___  ___ _____  __  ____   __  __  _____  __  __  __\n"
     "\\  \\/  //     \\|  ||    \\ |  \\/  |/  _  \\|  ||  \\|  |\n"
     " \\    / |  |  ||  ||  |  ||      ||  _  ||  ||      |\n"
-    "  \\__/  \\_____/|__||____/ |_|\\/|_|\\_/ \\_/|__||__|\\__|\n") );
-    gLog.println(F("© Ivan Tsantsarov 1.01.2018"));
-    gLog.println(F(
-    "======================================================"));
-    gLog.print( String(F(APP_NAME)) + F(" ") + SD(VERSION_MAJOR) + F(".") + SD(VERSION_MINOR));
+    "  \\__/  \\_____/|__||____/ |_|\\/|_|\\_/ \\_/|__||__|\\__|\n"), false, Logger::Color::FG_BLUE );
+    gLog.printColor(F("© Ivan Tsantsarov 1.01.2018"), false, Logger::Color::FG_MAGENTA);
+    gLog.printColor(F(
+    "======================================================") ,false, Logger::Color::FG_BLUE);
+    gLog.printColor( String(F(APP_NAME)) + F(" ") + SD(VERSION_MAJOR) + F(".") + SD(VERSION_MINOR), false, Logger::Color::FG_GREEN);
 
 #ifdef NETWORK_DIRECT_CONNECTION
-    gLog.println(F(" DIRECT connection (Network class A)"));
+    gLog.printColor(F("DIRECT connection (Network class A)"), false, Logger::Color::FG_GREEN);
 #else
-    gLog.println(F(" ROUTER connection (Network class C)"));
+    gLog.printColor(F("ROUTER connection (Network class C)"), false, Logger::Color::FG_GREEN);
 #endif
-    gLog.println(F(
-    "------------------------------------------------------"));
+    gLog.printColor(F("Type \"help\" to see available commands..."), false, Logger::Color::FG_MAGENTA);
+    gLog.printColor(F(
+    "------------------------------------------------------"), false, Logger::Color::FG_BLUE);
 
     mEther->setup(IS_SERVER);
 

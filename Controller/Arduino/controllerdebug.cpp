@@ -15,7 +15,7 @@ void Controller::processUSB()
         serialStr += gLog.recieveChar();
 
     serialStr.trim();
-    gLog.println( String(">") + serialStr );
+    gLog.printColor( String(">") + serialStr, false, Logger::Color::FG_CYAN );
 
     String cmd;
     int len = serialStr.length();
@@ -43,18 +43,35 @@ void Controller::processUSB()
 
     if( cmd.equals(F("help")) )
     {
-        gLog.println(F("=== COMMANDS ==="));
-        gLog.println(F("dbg <on/off>: On/off debug output"));
-        gLog.println(F("exit: Quit program for PC, or handgs on PLC"));
-        gLog.println(F("ip <new IP>: Set IP4. If argument is missing - returns IP4"));
-        gLog.println(F("laser <on/off/get>: Start/Stop laser and get distance in mm"));
-        gLog.println(F("mac: Print MAC address"));
-        gLog.println(F("mem: Get free memory"));
-        gLog.println(F("p: toggle pause"));
-        gLog.println(F("r[0..15] <on/off>: Relay on/off"));
-        gLog.println(F("rst: Reset"));
-        gLog.println(F("sw[0..2] : Returns t-switch status"));
-        gLog.println(F("======"));
+        gLog.println(F("=== COMMANDS =================================================="));
+        gLog.println(F("color <on/off>______On/off color output"));
+        gLog.println(F("dbg <on/off>________On/off debug output"));
+        gLog.println(F("exit________________Quit program for PC, or handgs on PLC"));
+        gLog.println(F("ip <new IP>_________Set IP4. If argument is missing - returns IP4"));
+        gLog.println(F("laser <on/off/get>__Start/Stop laser and get distance in mm"));
+        gLog.println(F("mac_________________Print MAC address"));
+        gLog.println(F("mem_________________Get free memory"));
+        gLog.println(F("p___________________toggle pause"));
+        gLog.println(F("r[0..15] <on/off>___Relay on/off"));
+        gLog.println(F("rst_________________Reset"));
+        gLog.println(F("sw[0..2]____________Returns t-switch status"));
+        gLog.println(F("================================================================="));
+    }else
+    if( cmd.equals(F("color")) )
+    {
+        if( !arg.length() )
+        {
+            gLog.println( gLog.isColor() ? F("Color is ON") : F("Color is OFF)") );
+        }else
+        if( arg.equals(F("on")))
+        {
+            gLog.setColor(true);
+        }else
+        if( arg.equals(F("off")))
+        {
+            gLog.setColor(false);
+        }else
+            mIsArgInvalid = true;
     }else
     if( cmd.equals(F("dbg")) )
     {

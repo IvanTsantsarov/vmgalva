@@ -1,6 +1,7 @@
 #include <QCoreApplication>
 #include "Arduino/simulator.h"
 #include "Arduino/controller.h"
+#include "Arduino/logger.h"
 
 
 int main(int argc, char *argv[])
@@ -16,9 +17,7 @@ int main(int argc, char *argv[])
         gSim->update();
 	}
 
+    gLog.printColor("Bye!\n", false, Logger::Color::FG_MAGENTA);
+
     delete gSim;
-
-    printf("Bye!\n");
-
-	// return a.exec();
 }

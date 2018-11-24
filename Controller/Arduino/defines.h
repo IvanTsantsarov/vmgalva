@@ -4,7 +4,7 @@
 #define APP_NAME "vmGalva"
 
 #define VERSION_MAJOR 0
-#define VERSION_MINOR 28
+#define VERSION_MINOR 29
 
 #define BAUDRATE 115200
 
