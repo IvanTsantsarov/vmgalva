@@ -10,6 +10,7 @@ Logger::Logger() : SerialPort(0, 200)
 
 String Logger::makeColor(Logger::Color fg, Logger::Color bk)
 {
+    // 033 is in octal!!!
     return String(F("\033[")) + String((int)fg, DEC) + F(";") + String((int)bk, DEC) + F("m");
 }
 

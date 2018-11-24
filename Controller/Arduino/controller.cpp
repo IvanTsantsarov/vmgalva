@@ -29,6 +29,7 @@ void Controller::setup()
 
     gLog.printColor(F(
     "======================================================") ,false, Logger::Color::FG_BLUE);
+
     gLog.printColor(F(
     "___  ___ _____  __  ____   __  __  _____  __  __  __\n"
     "\\  \\/  //     \\|  ||    \\ |  \\/  |/  _  \\|  ||  \\|  |\n"
@@ -37,6 +38,7 @@ void Controller::setup()
     gLog.printColor(F("© Ivan Tsantsarov 1.01.2018"), false, Logger::Color::FG_MAGENTA);
     gLog.printColor(F(
     "======================================================") ,false, Logger::Color::FG_BLUE);
+
     gLog.printColor( String(F(APP_NAME)) + F(" ") + SD(VERSION_MAJOR) + F(".") + SD(VERSION_MINOR), false, Logger::Color::FG_GREEN);
 
 #ifdef NETWORK_DIRECT_CONNECTION
