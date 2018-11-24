@@ -3,14 +3,30 @@
 
 Logger gLog;
 
+Logger::Logger() : SerialPort(0, 200)
+{
+}
+
+
 String Logger::makeColor(Logger::Color fg, Logger::Color bk)
 {
     return String(F("\033[")) + String((int)fg, DEC) + F(";") + String((int)bk, DEC) + F("m");
 }
 
-void Logger::setEther(EtherPort *ether)
+
+void Logger::setup(EtherPort *ether)
 {
     mEther = ether;
+#ifdef __PC__
+    printColor( F("ASCII table:"), false, Color::FG_YELLOW);
+
+    uint8_t ascii[257];
+    for( uint8_t i = 32; i < 255; i ++)
+        ascii[i-32] = i;
+
+    ascii[256] = 0;
+    println( String((char*)ascii) );
+#endif
 }
 
 void Logger::setCurrentColor(Logger::Color fg, Logger::Color bk)
@@ -54,5 +70,4 @@ void Logger::sendBuffer()
 {
 
 }
-
 

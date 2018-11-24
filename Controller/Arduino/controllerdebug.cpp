@@ -43,6 +43,7 @@ void Controller::processUSB()
 
     if( cmd.equals(F("help")) )
     {
+        gLog.setCurrentColor(Logger::Color::FG_YELLOW_BR);
         gLog.println(F("=== COMMANDS =================================================="));
         gLog.println(F("color <on/off>______On/off color output"));
         gLog.println(F("dbg <on/off>________On/off debug output"));
@@ -56,6 +57,7 @@ void Controller::processUSB()
         gLog.println(F("rst_________________Reset"));
         gLog.println(F("sw[0..2]____________Returns t-switch status"));
         gLog.println(F("================================================================="));
+        gLog.setCurrentColor();
     }else
     if( cmd.equals(F("color")) )
     {
@@ -216,7 +218,7 @@ void Controller::processUSB()
     else if( cmd.equals(F("sw1")) ) sw = 1;
     else if( cmd.equals(F("sw2")) ) sw = 2;
     else
-        gLog.println(String(F("Unknown command:")) + cmd);
+        gLog.error(String(F("Unknown command:")) + cmd);
 
     // relay on/off
     if( 0 <= relay )

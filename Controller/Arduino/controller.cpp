@@ -25,7 +25,7 @@ Controller::Controller()
 void Controller::setup()
 {
     gLog.begin();
-    gLog.setEther(mEther);
+    gLog.setup(mEther);
 
     gLog.printColor(F(
     "======================================================") ,false, Logger::Color::FG_BLUE);
@@ -33,7 +33,7 @@ void Controller::setup()
     "___  ___ _____  __  ____   __  __  _____  __  __  __\n"
     "\\  \\/  //     \\|  ||    \\ |  \\/  |/  _  \\|  ||  \\|  |\n"
     " \\    / |  |  ||  ||  |  ||      ||  _  ||  ||      |\n"
-    "  \\__/  \\_____/|__||____/ |_|\\/|_|\\_/ \\_/|__||__|\\__|\n"), false, Logger::Color::FG_BLUE );
+    "  \\__/  \\_____/|__||____/ |_|\\/|_|\\_/ \\_/|__||__|\\__|\n"), false, Logger::Color::FG_YELLOW_BR );
     gLog.printColor(F("© Ivan Tsantsarov 1.01.2018"), false, Logger::Color::FG_MAGENTA);
     gLog.printColor(F(
     "======================================================") ,false, Logger::Color::FG_BLUE);
