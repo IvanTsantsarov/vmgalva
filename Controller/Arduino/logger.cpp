@@ -34,8 +34,6 @@ void Logger::setCurrentColor(Logger::Color fg, Logger::Color bk)
 {
     if( mIsColor )
         print( makeColor(fg, bk) );
-    else
-        println("Error: Colors not enabled!");
 }
 
 void Logger::printColor(const String &str, bool isSend, Logger::Color fg, Logger::Color bk)
@@ -59,7 +57,7 @@ void Logger::info(const String &str)
 
 void Logger::error(const String &str)
 {
-    printColor( String(F("I:")) + str, true, Color::FG_RED );
+    printColor( String(F("E:")) + str, true, Color::FG_RED );
 }
 
 void Logger::warning(const String &str)
