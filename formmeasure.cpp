@@ -112,7 +112,9 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
     }
 
     dim.mIsAdaptive = ui->checkAdaptiwe->isChecked();
-    dim.mDistAdaptive = ui->spinAdaptiveDistance->value();
+    dim.mAdaptiveDist = ui->spinAdaptiveDist->value();
+    dim.mAdaptiveError = ui->spinAdaptiveError->value();
+    dim.mAdaptiveStep = ui->spinAdaptiveStep->value();
 
     dim.mDistSlow = ui->spinCranDistSlow->value();
     dim.mDistStop = ui->spinCranDistStop->value();
@@ -139,12 +141,15 @@ void FormMeasure::load(Crane::Params::Dimension &dim)
         ui->radioCraneDiscretMeasure->setChecked(true);
 
     ui->checkAdaptiwe->setChecked(dim.mIsAdaptive);
-    ui->spinAdaptiveDistance->setValue(dim.mDistAdaptive);
+    ui->spinAdaptiveDist->setValue(dim.mAdaptiveDist);
+    ui->spinAdaptiveError->setValue(dim.mAdaptiveStep);
 
 }
 
 
 void FormMeasure::on_checkAdaptiwe_toggled(bool checked)
 {
-    ui->spinAdaptiveDistance->setEnabled(checked);
+    ui->spinAdaptiveDist->setEnabled(checked);
+    ui->spinAdaptiveError->setEnabled(checked);
+    ui->spinAdaptiveStep->setEnabled(checked);
 }

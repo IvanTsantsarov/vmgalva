@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>448</width>
-    <height>260</height>
+    <width>477</width>
+    <height>278</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -66,6 +66,30 @@
     <layout class="QHBoxLayout" name="horizontalLayout_30"/>
    </item>
    <item>
+    <layout class="QHBoxLayout" name="horizontalLayout_2">
+     <item>
+      <widget class="QLabel" name="labelCraneMeasureDevice">
+       <property name="text">
+        <string>Устройство:</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="comboBoxCraneMeasureDevice">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
     <widget class="QWidget" name="widgetSmooth" native="true">
      <layout class="QGridLayout" name="gridLayout_4">
       <property name="leftMargin">
@@ -88,26 +112,6 @@
         <property name="spacing">
          <number>0</number>
         </property>
-        <item row="0" column="0">
-         <widget class="QLabel" name="labelCraneMeasureDevice">
-          <property name="text">
-           <string>Устройство:</string>
-          </property>
-          <property name="alignment">
-           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-          </property>
-         </widget>
-        </item>
-        <item row="0" column="1">
-         <widget class="QComboBox" name="comboBoxCraneMeasureDevice">
-          <property name="sizePolicy">
-           <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-            <horstretch>0</horstretch>
-            <verstretch>0</verstretch>
-           </sizepolicy>
-          </property>
-         </widget>
-        </item>
         <item row="1" column="0">
          <widget class="QCheckBox" name="checkAdaptiwe">
           <property name="toolTip">
@@ -119,7 +123,7 @@
          </widget>
         </item>
         <item row="1" column="1">
-         <widget class="QSpinBox" name="spinAdaptiveDistance">
+         <widget class="QSpinBox" name="spinAdaptiveDist">
           <property name="enabled">
            <bool>false</bool>
           </property>
@@ -127,10 +131,48 @@
            <string>Отклонение от крайната точка в мм, над което се извършва корекция</string>
           </property>
           <property name="minimum">
-           <number>20</number>
+           <number>1</number>
           </property>
           <property name="maximum">
            <number>100000</number>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="2">
+         <widget class="QSpinBox" name="spinAdaptiveError">
+          <property name="enabled">
+           <bool>false</bool>
+          </property>
+          <property name="toolTip">
+           <string>Отклонение от крайната точка в мм, над което се извършва корекция</string>
+          </property>
+          <property name="minimum">
+           <number>0</number>
+          </property>
+          <property name="maximum">
+           <number>100000</number>
+          </property>
+          <property name="value">
+           <number>3</number>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="3">
+         <widget class="QSpinBox" name="spinAdaptiveStep">
+          <property name="enabled">
+           <bool>false</bool>
+          </property>
+          <property name="toolTip">
+           <string>Отклонение от крайната точка в мм, над което се извършва корекция</string>
+          </property>
+          <property name="minimum">
+           <number>0</number>
+          </property>
+          <property name="maximum">
+           <number>100000</number>
+          </property>
+          <property name="value">
+           <number>5</number>
           </property>
          </widget>
         </item>

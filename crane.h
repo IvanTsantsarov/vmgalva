@@ -57,7 +57,9 @@ public:
             bool mIsSmoothMeasure = false; //
             QList<SwitchParams*> mSwitches;
             bool mIsAdaptive = false;
-            uint mDistAdaptive = 0;
+            uint mAdaptiveDist = 0;
+            uint mAdaptiveError = 0;
+            uint mAdaptiveStep = 0;
             uint mDistSlow = 0;
             uint mDistStop = 0;
             uint mSpeed = 0; // used for simulation mm/second

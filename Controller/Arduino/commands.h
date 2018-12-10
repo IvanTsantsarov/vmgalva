@@ -64,8 +64,12 @@ enum struct Cmd
     CraneSpeedH, // sets crane horizontal speed in mm per second
     CraneSpeedV, // sets crane vertical speed in mm per second
 
-    // set adaptive stop on/off and min distance for adaptation
-    // first argument is boolean, and second is uint16 distance in mm
+    // set adaptive stop on/off 4 arguments:
+    // 1. Enable/disable adaptation - 1 byte
+    // 2. Min distance for adaptation - 2 bytes
+    // 3. Error acceptable for adaptation - 1 byte
+    // 4. Minimal step for adaptation - 1 byte
+    // first argument is boolean, and the others are in mm
     CraneAdaptiveH,
     CraneAdaptiveV,
 

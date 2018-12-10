@@ -89,8 +89,8 @@ void Controller::commandReady()
         case Cmd::CraneSpeedH: mCrane[index]->H().setSpeed(mEther->toShort()); break;
         case Cmd::CraneSpeedV: mCrane[index]->V().setSpeed(mEther->toShort()); break;
 
-        case Cmd::CraneAdaptiveH: mCrane[index]->H().setAdaptive( mEther->toBool(), mEther->toShort(PLC_PC_VALUE_INDEX + 1)); break;
-        case Cmd::CraneAdaptiveV: mCrane[index]->V().setAdaptive( mEther->toBool(), mEther->toShort(PLC_PC_VALUE_INDEX + 1)); break;
+        case Cmd::CraneAdaptiveH: mCrane[index]->H().setAdaptive( mEther->toBool(), mEther->toShort(PLC_PC_VALUE_INDEX + 1), mEther->toByte(PLC_PC_VALUE_INDEX + 3), mEther->toByte(PLC_PC_VALUE_INDEX + 4)); break;
+        case Cmd::CraneAdaptiveV: mCrane[index]->V().setAdaptive( mEther->toBool(), mEther->toShort(PLC_PC_VALUE_INDEX + 1), mEther->toByte(PLC_PC_VALUE_INDEX + 3), mEther->toByte(PLC_PC_VALUE_INDEX + 4)); break;
 
         case Cmd::CraneDistSlowH: mCrane[index]->H().setDistSlow((float)mEther->toInt()); break;
         case Cmd::CraneDistStopH: mCrane[index]->H().setDistStop((float)mEther->toInt()); break;

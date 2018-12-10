@@ -15,8 +15,8 @@ unsigned char PLCL_IP[4] = { 127, 0, 0, 1 };
 
 #ifndef NETWORK_DIRECT_CONNECTION
 #pragma message("Building in ROUTER connection mode")
-unsigned char PLC_IP[4] = { 192, 168, 0, 10 };
-unsigned char CP_IP[4] = { 192, 168, 0, 11 };
+unsigned char PLC_IP[4] = { 192, 168, 10, 150 };
+unsigned char CP_IP[4] = { 192, 168, 10, 151 };
 unsigned char ETH_GW[4] = { 192, 168, 0, 1 };
 unsigned char ETH_DNS[4] = { 8, 8, 8, 8 };
 unsigned char ETH_MASK[4] = { 255, 255, 255, 0 };

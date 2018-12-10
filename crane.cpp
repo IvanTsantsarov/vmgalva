@@ -142,7 +142,9 @@ void Crane::Params::Dimension::save(QSettings *s, const QString &section)
     }
 
     s->setValue( QString( "%1/is_adapt").arg(section), mIsAdaptive);
-    s->setValue( QString( "%1/dist_adapt").arg(section), mDistAdaptive);
+    s->setValue( QString( "%1/adapt_dist").arg(section), mAdaptiveDist);
+    s->setValue( QString( "%1/adapt_error").arg(section), mAdaptiveError);
+    s->setValue( QString( "%1/adapt_step").arg(section), mAdaptiveStep);
 
     s->setValue( QString( "%1/dist_stop").arg(section), mDistStop);
     s->setValue( QString( "%1/dist_slow").arg(section), mDistSlow);
@@ -165,7 +167,9 @@ void Crane::Params::Dimension::load(QSettings *s, const QString &section, QGraph
     }
 
     mIsAdaptive = s->value( QString( "%1/is_adapt").arg(section)).toBool();
-    mDistAdaptive = s->value( QString( "%1/dist_adapt").arg(section)).toUInt();
+    mAdaptiveDist = s->value( QString( "%1/adapt_dist").arg(section)).toUInt();
+    mAdaptiveError = s->value( QString( "%1/adapt_error").arg(section)).toUInt();
+    mAdaptiveStep = s->value( QString( "%1/adapt_step").arg(section)).toUInt();
 
     mDistSlow = s->value(QString( "%1/dist_slow").arg(section)).toUInt();
     mDistStop = s->value(QString( "%1/dist_stop").arg(section)).toUInt();
@@ -187,7 +191,9 @@ void Crane::Params::Dimension::send( EthernetPort* eth, uint8_t craneIndex,
     eth->setByte(0, (uint8_t)cmdAdaptive);
     eth->setByte(1, craneIndex );
     eth->setByte(2, mIsAdaptive );
-    eth->setShort(3, mDistAdaptive );
+    eth->setShort(3, mAdaptiveDist );
+    eth->setByte(5, mAdaptiveError );
+    eth->setByte(6, mAdaptiveStep );
     eth->sendBuffer();
 
 

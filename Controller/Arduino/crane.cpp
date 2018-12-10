@@ -159,7 +159,7 @@ void Crane::Dim::set(float p)
     ABSF(delta);
 
     // TODO: this is not a fixed value
-    bool is = 5 > delta;
+    bool is = mIsAdapt ? mAdaptError < delta : 0.1f < delta;
 
     // print out only when calm is changed
     if( is != mIsCalm)
@@ -185,7 +185,7 @@ bool Crane::Dim::moveDst(float p, bool isSimulation)
     else
     // if crane is arrived, but currently adapting
     // than set destination point closer to the real position
-    // (minus mDistAdapt), not like minus mDistStop
+    // (minus mAdaptDist), not like minus mDistStop
     if( mIsAdaptCurrent )
     {
         float offset = mP - p;
@@ -193,7 +193,7 @@ bool Crane::Dim::moveDst(float p, bool isSimulation)
         if( offset > mDistStop )
             offset = mDistStop;
         else
-            offset -= mDistAdapt;
+            offset -= mAdaptStep;
 
 
         mDP = p + (0 > mDir? offset: -offset);
@@ -368,7 +368,7 @@ bool Crane::Dim::updateAdapt(bool isSimulation)
     // get absolute value of deviation
     if( dev < 0.0f ) dev = -dev;
 
-    if( dev > mDistAdapt )
+    if( dev > mAdaptDist )
     {
         mIsAdaptCurrent = true;
         gLog.debug( dbgStr() + F("ADAPT DIV=") + dev );
@@ -596,10 +596,12 @@ void Crane::Dim::setDistStop(float d)
     mDistStop = d;
 }
 
-void Crane::Dim::setAdaptive(bool is, uint16_t dist)
+void Crane::Dim::setAdaptive(bool is, uint16_t dist, uint8_t err, uint8_t step )
 {
     mIsAdapt = is;
-    mDistAdapt = static_cast<float>(dist);
+    mAdaptDist = static_cast<float>(dist);
+    mAdaptError = static_cast<float>(err);
+    mAdaptStep = static_cast<float>(step);
 }
 
 float Crane::Dim::measure()
@@ -691,7 +693,9 @@ String Crane::Dim::printParams(int spaces)
 
     out += s + F("Adaptive stop: ");
     if( mIsAdapt )
-        out += String(F("YES, dist =")) + static_cast<uint16_t>(mDistAdapt) + nl;
+        out += String(F("YES, dist=")) + static_cast<uint16_t>(mAdaptDist) +
+                String(F(", err=")) + static_cast<uint8_t>(mAdaptError) +
+                String(F(", step=")) + static_cast<uint8_t>(mAdaptStep) + nl;
     else
         out += SF(NO) + nl;
 

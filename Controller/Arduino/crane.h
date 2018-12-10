@@ -23,7 +23,8 @@ private:
 	{
         float mP = 0.0f, mPPrev = 0.0f, mPSim = 0.0f, mDP = 0.0f, mDPReal = 0.0f, mDPSlow = 0.0f;
         float mMin = 0.0f, mMax = 0.0f;
-        float mDistSlow = 0.0f, mDistStop = 0.0f, mDistAdapt = 0.0f;
+        float mDistSlow = 0.0f, mDistStop = 0.0f;
+        float mAdaptDist = 0.0f, mAdaptError = 0.0f, mAdaptStep = 0.0f;
         bool mIsAdapt = false;
         bool mIsAdaptCurrent = false;
         bool mIsCalm = false;
@@ -104,7 +105,7 @@ private:
 		void setMax(float m){ mMax = m; }
         void setDistSlow(float d);
         void setDistStop(float d);
-        void setAdaptive(bool is, uint16_t dist);
+        void setAdaptive(bool is, uint16_t dist, uint8_t err, uint8_t step);
         void setSpeed(uint16_t mmSec){ mSpeed = static_cast<float>(mmSec); }
 
         int dir(){ return mDir; }
@@ -127,7 +128,9 @@ private:
         void startSimulation();
 
         bool isAdaptive(){ return mIsAdapt; }
-        float distAdapt(){ return mDistAdapt; }
+        float adaptDist(){ return mAdaptDist; }
+        float adaptError(){ return mAdaptError; }
+        float adaptStep(){ return mAdaptStep; }
     };
 
 
