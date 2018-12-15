@@ -11,14 +11,14 @@ class FormBattery : public QWidget
 {
     Q_OBJECT
 
-    float mCharge;// in percents
+    float mCharge;// 0..1
     bool mIsCharging = false;
 
 public:
     explicit FormBattery(QWidget *parent = nullptr);
     ~FormBattery();
 
-    void setCharge(float value);
+    void setCharge(float value);// 0..1
     void setCharging(bool is);
 
 private:
