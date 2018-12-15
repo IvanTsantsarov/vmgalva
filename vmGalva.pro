@@ -75,7 +75,8 @@ SOURCES += \
     formmeasure.cpp \
     dialogsimplerecipe.cpp \
     dialogname.cpp \
-    packageholder.cpp
+    packageholder.cpp \
+    formbattery.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -110,7 +111,8 @@ HEADERS += \
     dialogsimplerecipe.h \
     dialogname.h \
     macros.h \
-    packageholder.h
+    packageholder.h \
+    formbattery.h
 
 FORMS += \
         mainwindow.ui \
@@ -121,7 +123,8 @@ FORMS += \
     formsimple.ui \
     formmeasure.ui \
     dialogsimplerecipe.ui \
-    dialogname.ui
+    dialogname.ui \
+    formbattery.ui
 
 RESOURCES += \
     res.qrc

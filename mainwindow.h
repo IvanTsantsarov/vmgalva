@@ -14,6 +14,7 @@
 #include "Controller/Arduino/defines.h"
 
 class QListWidgetItem;
+class FormBattery;
 
 namespace Ui {
 class MainWindow;
@@ -62,7 +63,7 @@ struct ScreenRes
     void scale(SceneView* view, int mode = 2);
 };
 
-#define SCREEN_RES_MAX 5
+#define SCREEN_RES_MAX 6
 extern ScreenRes gScreenRes[SCREEN_RES_MAX];
 
 class MainWindow : public QMainWindow
@@ -75,6 +76,7 @@ class MainWindow : public QMainWindow
 	QTime mTime;
 	QTimer mTimerUpdateSerial;
 	QTimer mTimerManager;
+    QTimer mTimerBattery;
 
 	QList<Svg*> mElementScenes;
 	void updateScene();
@@ -107,6 +109,8 @@ class MainWindow : public QMainWindow
 	QString mPinControl;
 
 	QLabel* mTimeLabel = nullptr;
+
+    QList<FormBattery*> mBatteries;
 
 
 	void selectControlElement(ControlElement* e);
@@ -208,6 +212,7 @@ private slots:
 	void onUpdate();
 	void onUpdateSerialSetup();
 	void onUpdateManager();
+    void onUpdateBatteries();
 
 	void onPower();
     void onSimple(bool is = true);

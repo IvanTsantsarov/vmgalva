@@ -1,5 +1,6 @@
 #include <QProcess>
 #include <QThread>
+#include <QMap>
 
 #include "os.h"
 #include "logger.h"
@@ -25,7 +26,6 @@ void OS::init()
 		s.setValue("su/pass", pass);
 	}
 	mSuPass = pass;
-
 }
 
 bool OS::runShellCmd(QString cmd, bool isRoot, QString* out)
@@ -38,15 +38,21 @@ bool OS::runShellCmd(QString cmd, bool isRoot, QString* out)
 	{
 		process1.start( cmd );
 		if(!process1.waitForStarted())
+        {
+            gLog.error(QString("Process %1 waitForStarted() returns false!").arg(cmd));
 			return false;
+        }
 
-        while ((retval = process1.waitForFinished()))
-			buffer.append(process1.readAll());
+        retval = process1.waitForFinished();
+        buffer.append(process1.readAll());
 
 		if( out)
             *out = QString::fromUtf8(buffer);
 
-		return retval;
+        if( !retval)
+            gLog.error(QString("Process %1 waitForFinished() error: %2!").arg(cmd).arg(process1.errorString()));
+
+        return retval;
 	}
 
 	QProcess process2;
@@ -87,5 +93,87 @@ bool OS::shuthdown()
 
 bool OS::restart()
 {
-	return gOS.runShellCmd("shutdown -R now", true);
+    return gOS.runShellCmd("shutdown -R now", true);
+}
+
+
+#ifdef __linux__
+
+bool OS::setupBateries()
+{
+    QString out;
+    bool isOk = runShellCmd("upower -e", false, &out);
+    if( !isOk)
+    {
+        gLog.error("OS::initBatteries()");
+        // return false;
+    }
+
+    mBatteries.clear();
+    QStringList paths = out.split("\n");
+
+    QString batStr = "/org/freedesktop/UPower/devices/battery_";
+    int batStrLen = batStr.length();
+
+    for( QString path : paths)
+    {
+        if( path.left(batStrLen) == batStr )
+            mBatteries.append(Battery(path));
+    }
+
+    updateBatteries();
+
+    return true;
+}
+
+int OS::batteriesCount()
+{
+    return mBatteries.count();
+}
+
+void OS::updateBatteries()
+{
+
+    /// TODO: This should run on other than main thread!!
+
+    QString out;
+    for( Battery& b : mBatteries )
+    {
+        b.mIsAvailable = false;
+
+        bool isOk = runShellCmd( QString("upower -i %1").arg(b.mName), false, &out);
+        if( !isOk)
+        {
+            gLog.error( QString("OS::updateBatteries() on %1").arg(b.mName) );
+            continue;
+        }
+
+        QStringList rows = out.split('\n');
+        QMap<QString, QString> map;
+
+        for( QString row : rows)
+        {
+            QStringList sl = row.split(':');
+            map.insert(sl.at(0), sl.at(1));
+        }
+
+        b.mIsAvailable = true;
+        b.mCharge = map["percentage"].remove('%').toFloat();
+    }
+}
+
+
+#else
+
+#endif
+
+const OS::Battery OS::getBattery(const int index)
+{
+    if( index < 0 || index >= mBatteries.count() )
+    {
+        gLog.error(QString("OS::getBaterry index (%1) too big. Only %2 batteries available").arg(index).arg(mBatteries.count()));
+        return Battery("<invalid>");
+    }
+
+    return mBatteries.at(index);
 }

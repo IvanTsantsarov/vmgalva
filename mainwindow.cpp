@@ -23,6 +23,7 @@
 
 #include "formsimple.h"
 #include "guitools.h"
+#include "formbattery.h"
 
 MainWindow* gMainWindow = nullptr;
 
@@ -32,10 +33,13 @@ MainWindow* gMainWindow = nullptr;
 
 #define APPLICATION_TAB_HEIGHT 280
 
+#define UPDATE_BATTERIES_INTERVAL 10000
+
 ScreenRes gScreenRes[SCREEN_RES_MAX] =
 {
     ScreenRes( 1024, 768, 0.0f, 0.0f ),
     ScreenRes( 1366, 768, 0.0f, 0.0f ),
+    ScreenRes( 1280, 800, 0.0f, 0.0f ),
     ScreenRes( 1280, 1024, 0.0f, 0.0f ),
     ScreenRes( 1600, 900, 0.0f, 0.0f ),
     ScreenRes( 1920, 1080, 0.0f, 0.0f )
@@ -262,6 +266,26 @@ MainWindow::MainWindow(QWidget *parent) :
     mLine->stateLoad();
 
     setWindowTitle( QString("%1 %2.%3").arg(APPLICATION_NAME).arg(VERSION_MAJOR).arg(VERSION_MINOR) );
+
+    // setup bateries
+    gOS.setupBateries();
+    /// TODO: create visuals for bateries
+
+
+    for( int i = 0; i < gOS.batteriesCount(); i ++ )
+    {
+        FormBattery* fb = new FormBattery(this);
+        statusBar()->addPermanentWidget(fb);
+        mBatteries.append(fb);
+        fb->setMinimumSize(40,20);
+        fb->setCharge(20); // trash
+    }
+
+
+
+
+    connect(&mTimerBattery, SIGNAL(timeout()), this, SLOT(updateBatteries()) );
+    mTimerBattery.start(UPDATE_BATTERIES_INTERVAL);
 }
 
 void MainWindow::setupWindowSize(int screenResIndex)
@@ -771,6 +795,12 @@ void MainWindow::onUpdateManager()
 	mManager->update();
     if( mLine )
         mLine->stateSave();
+}
+
+void MainWindow::onUpdateBatteries()
+{
+    gOS.updateBatteries();
+    /// TODO: update visual components
 }
 
 
