@@ -274,13 +274,13 @@ MainWindow::MainWindow(QWidget *parent) :
 
 
     // for( int i = 0; i < gOS.batteriesCount(); i ++ ) trash comment
-    for( int i = 0; i < 3; i ++ ) // trash
+    for( int i = 0; i < 5; i ++ ) // trash
     {
         FormBattery* fb = new FormBattery(this);
         statusBar()->addPermanentWidget(fb);
         mBatteries.append(fb);
         fb->setMinimumSize(40,20);
-        fb->setCharge(0.3f * i); // trash
+        fb->setCharge(0.2f * i); // trash
     }
 
 

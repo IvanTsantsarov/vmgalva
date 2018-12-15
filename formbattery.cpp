@@ -34,7 +34,7 @@ void FormBattery::setCharging(bool is)
 
 
 #define FB_BORDER 0.2f
-#define FB_BORDER_BARS 0.02f
+#define FB_BORDER_BARS 0.1f
 
 #define FB_LINE 0.03f
 #define FB_BARS 5
@@ -60,17 +60,17 @@ void FormBattery::paintEvent(QPaintEvent *event)
     rectBat = r.marginsAdded(QMargins(0, 0, -plusW, 0));
     float plusX = r.right();
 
-    float barX = rectBat.x() + border;
-    float barY = rectBat.y() + border;
-    float barH = rectBat.height() - 2.0f * border;
-    float barW = (rectBat.width() - (1.0f + (float)FB_BARS) * border) / (float)FB_BARS;
+    float barX = rectBat.x() + borderBars;
+    float barY = rectBat.y() + borderBars;
+    float barH = rectBat.height() - 2.0f * borderBars;
+    float barW = (rectBat.width() - (1.0f + (float)FB_BARS) * borderBars) / (float)FB_BARS;
 
     // implement this
     painter.setPen( QPen(QColor(0, 0, 0), FB_LINE * unit) );
     painter.drawRoundRect(rectBat);
     painter.drawRect(plusX, plusY, plusW, plusH);
 
-    float step = barW + border;
+    float step = barW + borderBars;
     float x = barX;
     for( int i = 0; i < barsCount; i ++, x += step )
     {
