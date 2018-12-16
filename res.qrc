@@ -93,5 +93,7 @@
         <file>res/simpe_arrow_right_on.svg</file>
         <file>res/simpe_arrow_up_off.svg</file>
         <file>res/simpe_arrow_up_on.svg</file>
+        <file>res/low_battery.ogg</file>
+        <file>res/low_battery.wav</file>
     </qresource>
 </RCC>

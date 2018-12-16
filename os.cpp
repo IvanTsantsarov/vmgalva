@@ -1,11 +1,14 @@
 #include <QProcess>
 #include <QThread>
 #include <QMap>
+#include <QSound>
 
 #include "os.h"
 #include "logger.h"
 #include "settings.h"
 #include "dialogrootpass.h"
+
+#define UPDATE_SOUNDS_INTERVAL 1000
 
 OS gOS;
 
@@ -26,6 +29,12 @@ void OS::init()
 		s.setValue("su/pass", pass);
 	}
 	mSuPass = pass;
+
+    connect(&mTimerSounds, SIGNAL(timeout()), this, SLOT(updateSounds()) );
+    mTimerSounds.start(UPDATE_SOUNDS_INTERVAL);
+
+
+
 }
 
 bool OS::runShellCmd(QString cmd, bool isRoot, QString* out)
@@ -123,6 +132,9 @@ bool OS::setupBateries()
 
     updateBatteries();
 
+    /// TODO: play sound not working
+    play("res://low_battery.ogg");
+
     return true;
 }
 
@@ -152,6 +164,40 @@ Battery* OS::getBattery(const int index)
     }
 
     return mBatteries.at(index);
+}
+
+void OS::play(const QString &fileName)
+{
+    QSound::play(fileName);
+}
+
+int OS::playSound(const QString &fileName, int loops)
+{
+    QSound* snd = new QSound(fileName, this);
+    snd->setLoops(loops < 0 ? QSound::Infinite : loops);
+    snd->play();
+    snd->deleteLater();
+    mSound[++mSoundId] = snd;
+    return mSoundId;
+}
+
+void OS::stopSound(int id)
+{
+    QSound* snd = mSound[id];
+    if( nullptr == snd )
+        return;
+
+    snd->stop();
+    mSound.remove(id);
+}
+
+void OS::updateSounds()
+{
+    for(QMap<int, QSound*>::const_iterator it = mSound.begin(); it != mSound.end(); it ++)
+    {
+        if( it.value()->isFinished() )
+            mSound.remove(it.key());
+    }
 }
 
 Battery::Battery(const QString &name)
@@ -212,3 +258,7 @@ void Battery::updateFromString(const QString &str)
     mCharge = map["percentage"].remove('%').toFloat() * 0.01f;
     mIsCharging = map["state"] == "charging";
 }
+
+
+
+

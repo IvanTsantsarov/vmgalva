@@ -6,6 +6,7 @@
 #include <QTimer>
 
 class QProcess;
+class QSound;
 
 class Battery : public QObject
 {
@@ -24,6 +25,7 @@ class Battery : public QObject
     QProcess* mProc = nullptr;
 
     Battery(const QString& name);
+
 public:
 
     virtual ~Battery();
@@ -33,6 +35,7 @@ public:
     float charge() const { return mCharge; }
     QString name() const { return mName; }
     bool isCharging()const { return mIsCharging; }
+
 private slots:
     void updateFromStdOut();
     void updateFinished();
@@ -44,6 +47,12 @@ class OS : public QObject
     Q_OBJECT
 
 	QString mSuPass;
+
+    int mSoundId = 0;
+    QMap<int, QSound*> mSound;
+    QList<Battery*> mBatteries;
+
+    QTimer mTimerSounds;
 
 
 public:
@@ -62,8 +71,16 @@ public:
     int batteriesCount();
     Battery *getBattery(const int index = 0);
 
+
+    // return id of the sound, if loops < 0, plays it infinite
+    static void play(const QString& fileName);
+    int playSound(const QString& fileName, int loops = 1 );
+    int playSoundLooped(const QString& fileName ){ return playSound(fileName, -1); }
+    void stopSound(int id);
+
 private:
-    QList<Battery*> mBatteries;
+
+    void updateSounds();
 
 private slots:
 
