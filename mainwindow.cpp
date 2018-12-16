@@ -280,11 +280,9 @@ MainWindow::MainWindow(QWidget *parent) :
         statusBar()->addPermanentWidget(fb);
         mBatteries.append(fb);
         fb->setMinimumSize(40,20);
-        fb->setCharge(0.2f * i); // trash
+        fb->setCharge(0.25f * i); // trash
+        fb->setFont(font);
     }
-
-
-
 
     connect(&mTimerBattery, SIGNAL(timeout()), this, SLOT(updateBatteries()) );
     mTimerBattery.start(UPDATE_BATTERIES_INTERVAL);
