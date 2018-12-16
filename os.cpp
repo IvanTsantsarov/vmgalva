@@ -118,7 +118,7 @@ bool OS::setupBateries()
     for( QString path : paths)
     {
         if( path.left(batStrLen) == batStr )
-            mBatteries.append(Battery(path));
+            mBatteries.append(new Battery(path));
     }
 
     updateBatteries();
@@ -132,84 +132,83 @@ int OS::batteriesCount()
 }
 
 
-native-path:          BAT0
-vendor:               Hewlett-Packard
-model:                Primary
-serial:               00663 2013/06/21
-power supply:         yes
-updated:              16.12.2018 (нд) 17:31:19 EET (24 seconds ago)
-has history:          yes
-has statistics:       yes
-battery
-  present:             yes
-  rechargeable:        yes
-  state:               discharging
-  warning-level:       none
-  energy:              38,0212 Wh
-  energy-empty:        0 Wh
-  energy-full:         43,2752 Wh
-  energy-full-design:  43,2752 Wh
-  energy-rate:         7,7404 W
-  voltage:             15,524 V
-  time to empty:       4,9 hours
-  percentage:          87%
-  capacity:            100%
-  technology:          lithium-ion
-  icon-name:          'battery-full-symbolic'
-History (charge):
-  1544974279  87,000  discharging
-History (rate):
-  1544974279  7,740   discharging
-  1544974235  9,768   discharging
-  1544974213  7,755   discharging
-  1544974210  14,001  discharging
-"
+
 void OS::updateBatteries()
 {
-
-    /// TODO: This should run on other than main thread!!
-
-    QString out;
-    for( Battery& b : mBatteries )
-    {
-        b.mIsAvailable = false;
-
-        bool isOk = runShellCmd( QString("upower -i %1").arg(b.mName), false, &out);
-        if( !isOk)
-        {
-            gLog.error( QString("OS::updateBatteries() on %1").arg(b.mName) );
-            continue;
-        }
-
-        QStringList rows = out.split('\n');
-        QMap<QString, QString> map;
-
-        for( QString row : rows)
-        {
-            QStringList sl = row.split(':');
-            if( sl.count() == 2 )
-                map[sl[0]] = sl[1];
-        }
-
-        b.mIsAvailable = true;
-        b.mCharge = map["percentage"].toFloat() * 0.01f;
-        b.mIsCharging = map["state"] == "charging";
-
-    }
+    foreach( Battery* b, mBatteries )
+        b->update();
 }
-
 
 #else
 
 #endif
 
-const OS::Battery OS::getBattery(const int index)
+Battery* OS::getBattery(const int index)
 {
     if( index < 0 || index >= mBatteries.count() )
     {
         gLog.error(QString("OS::getBaterry index (%1) too big. Only %2 batteries available").arg(index).arg(mBatteries.count()));
-        return Battery("<invalid>");
+        return nullptr;
     }
 
     return mBatteries.at(index);
+}
+
+Battery::Battery(const QString &name)
+{
+    mName = name;
+    mProc = new QProcess;
+
+    connect(mProc, SIGNAL(readyReadStandardOutput()), this, SLOT(updateFromStdOut()) );
+    connect(mProc, SIGNAL(finished()), this, SLOT(updateFinished()) );
+}
+
+Battery::~Battery()
+{
+    disconnect(this, SLOT(updateFromStdOut()));
+    disconnect(this, SLOT(updateFinished()) );
+    mProc->terminate();
+    delete mProc;
+    mProc = nullptr;
+}
+
+void Battery::update()
+{
+    if( mIsUpdating )
+        return;
+
+    QStringList args;
+    args.append("-i");
+    args.append(mName);
+    mProc->start("upower");
+    mIsUpdating  = true;
+}
+
+void Battery::updateFromStdOut()
+{
+    updateFromString( QString::fromUtf8(mProc->readAllStandardOutput()) );
+}
+
+
+void Battery::updateFinished()
+{
+    mIsUpdating  = true;
+}
+
+
+void Battery::updateFromString(const QString &str)
+{
+    QStringList rows = str.split('\n');
+    QMap<QString, QString> map;
+
+    for( QString row : rows)
+    {
+        QStringList sl = row.split(':');
+        if( sl.count() == 2 )
+            map[sl[0].trimmed()] = sl[1].trimmed();
+    }
+
+    mIsAvailable = true;
+    mCharge = map["percentage"].remove('%').toFloat() * 0.01f;
+    mIsCharging = map["state"] == "charging";
 }

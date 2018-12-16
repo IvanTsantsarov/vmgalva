@@ -5,32 +5,48 @@
 #include <QList>
 #include <QTimer>
 
+class QProcess;
+
+class Battery : public QObject
+{
+    Q_OBJECT
+
+    friend class OS;
+
+    bool mIsUpdating = false;
+    bool mUpdateFinished = true;
+
+    bool mIsAvailable = false;
+    bool mIsCharging = false;
+    float mCharge = 0.0f; // 0..1
+    QString mName;
+
+    QProcess* mProc = nullptr;
+
+    Battery(const QString& name);
+public:
+
+    virtual ~Battery();
+    void update();
+    void updateFromString(const QString& str);
+    bool available() const { return mIsAvailable; }
+    float charge() const { return mCharge; }
+    QString name() const { return mName; }
+    bool isCharging()const { return mIsCharging; }
+private slots:
+    void updateFromStdOut();
+    void updateFinished();
+};
+
+
 class OS : public QObject
 {
     Q_OBJECT
 
 	QString mSuPass;
 
+
 public:
-
-    class Battery
-    {
-        friend class OS;
-
-        bool mIsAvailable = false;
-        bool mIsCharging = false;
-        float mCharge = 0.0f; // 0..1
-        QString mName;
-
-        Battery(const QString& name){ mName = name; }
-    public:
-
-        bool available() const { return mIsAvailable; }
-        float charge() const { return mCharge; }
-        QString name() const { return mName; }
-        bool isCharging()const { return mIsCharging; }
-    };
-
 
 	OS();
 
@@ -44,10 +60,10 @@ public:
     bool setupBateries();
     void updateBatteries();
     int batteriesCount();
-    const Battery getBattery(const int index = 0);
+    Battery *getBattery(const int index = 0);
 
 private:
-    QList<Battery> mBatteries;
+    QList<Battery*> mBatteries;
 
 private slots:
 

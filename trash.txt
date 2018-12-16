@@ -1454,3 +1454,55 @@ ScreenRes gScreenRes[SCREEN_RES_MAX] =
     ScreenRes( 1920, 1080, 0.95f, 0.22f )
 };
 
+
+
+// trash QString
+QString testStr =
+"native-path:          BAT0\n\
+vendor:               Hewlett-Packard\n\
+model:                Primary\n\
+serial:               00663 2013/06/21\n\
+power supply:         yes\n\
+updated:              16.12.2018 (нд) 17:31:19 EET (24 seconds ago)\n\
+has history:          yes\n\
+has statistics:       yes\n\
+battery\n\
+  present:             yes\n\
+  rechargeable:        yes\n\
+  state:               discharging\n\
+  warning-level:       none\n\
+  energy:              38,0212 Wh\n\
+  energy-empty:        0 Wh\n\
+  energy-full:         43,2752 Wh\n\
+  energy-full-design:  43,2752 Wh\n\
+  energy-rate:         7,7404 W\n\
+  voltage:             15,524 V\n\
+  time to empty:       4,9 hours\n\
+  percentage:          87%\n\
+  capacity:            100%\n\
+  technology:          lithium-ion\n\
+  icon-name:          'battery-full-symbolic'\n\
+History (charge):\n\
+  1544974279  87,000  discharging\n\
+History (rate):\n\
+  1544974279  7,740   discharging\n\
+  1544974235  9,768   discharging\n\
+  1544974213  7,755   discharging\n\
+  1544974210  14,001  discharging";
+
+
+
+QString out;
+for( Battery& b : mBatteries )
+{
+    b.mIsAvailable = false;
+
+    bool isOk = runShellCmd( QString("upower -i %1").arg(b.mName), false, &out);
+    if( !isOk)
+    {
+        gLog.error( QString("OS::updateBatteries() on %1").arg(b.mName) );
+        continue;
+    }
+
+    updateBattery(b, out);
+}

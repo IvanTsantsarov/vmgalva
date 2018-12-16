@@ -145,7 +145,7 @@ void FormBattery::paintEvent(QPaintEvent *)
         painter.drawRect(QRectF(x, barY, barW, barH));
 
 
-    //if( mIsCharging )
+    if( mIsCharging )
     {
         painter.setBrush(chargeCol);
         painter.setPen(chargeCol);
