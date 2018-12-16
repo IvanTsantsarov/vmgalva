@@ -2,6 +2,7 @@
 #include "ui_formbattery.h"
 #include <QPainter>
 
+#define FB_BAT_HW 1.5
 #define FB_BORDER 0.1
 #define FB_BORDER_BARS 0.02
 
@@ -10,7 +11,7 @@
 #define FB_PLUS_H 0.5
 #define FB_PLUS_W 0.1
 
-#define FB_FONT 0.4
+#define FB_FONT 0.5
 
 #define FB_CHARGE_W 0.7
 #define FB_CHARGE_H 0.4
@@ -67,7 +68,10 @@ void FormBattery::setCharging(bool is)
 void FormBattery::update()
 {
     if( mBarsAvailable || mIsCharging )
+    {
+        mIsBlink = false;
         return;
+    }
 
     mIsBlink = !mIsBlink;
     repaint();
@@ -87,18 +91,21 @@ void FormBattery::paintEvent(QPaintEvent *)
     painter.setRenderHint(QPainter::TextAntialiasing, false);
 
 
-    QColor batCol( 0, 0, 0);
+    QColor batCol( 0, 0, 0 );
+    QColor chargeCol(0, 0, 0);
+
     QColor barsCol;
     barsCol.setHslF(static_cast<qreal>(mCharge) * 0.3, 0.5, 0.5);
 
     QRectF r = rect();
-    qreal unit = r.width() < r.height() ?  r.width() : r.height();
+    qreal unit = r.height();
     qreal border = unit * FB_BORDER;
     qreal borderBars = unit * FB_BORDER_BARS;
 
-    qreal lineW = FB_LINE * unit;
+    // qreal lineW = FB_LINE * unit;
 
-    QRectF rectBat = r.marginsAdded(QMarginsF(-border, -border-lineW, -border, -border-lineW));
+    qreal batH = unit - 2.0 * border;
+    QRectF rectBat( border, border, batH * FB_BAT_HW, batH);
 
     qreal plusW = rectBat.width() * FB_PLUS_W;
     qreal plusH = rectBat.height() * FB_PLUS_H;
@@ -109,7 +116,6 @@ void FormBattery::paintEvent(QPaintEvent *)
     qreal barX = rectBat.x() + border;
     qreal barY = rectBat.y() + border;
     qreal barH = rectBat.height() - 2.0 * border;
-    // qreal barEmptyH =
     qreal barBorders = static_cast<qreal>(mBarsCount-1) * borderBars + 2.0 * border;
     qreal barW = (rectBat.width() -  barBorders) / static_cast<qreal>(mBarsCount);
 
@@ -127,7 +133,8 @@ void FormBattery::paintEvent(QPaintEvent *)
     else
         painter.setBrush( barsCol );
 
-    painter.drawRect(QRectF(plusX, plusY, plusW, plusH));
+    QRectF rectPlus(plusX, plusY, plusW, plusH);
+    painter.drawRect(rectPlus);
 
 
     painter.setRenderHint(QPainter::Antialiasing, false);
@@ -137,53 +144,58 @@ void FormBattery::paintEvent(QPaintEvent *)
     for( int i = 0; i < mBarsAvailable; i ++, x += step )
         painter.drawRect(QRectF(x, barY, barW, barH));
 
-    painter.setBrush(batCol);
-    painter.setPen(batCol);
 
-    if( !mIsCharging )
+    //if( mIsCharging )
     {
-        QFont f = mFont;
-        f.setPixelSize(qRound(unit*FB_FONT));
-        QFontMetrics fm(f);
-        painter.setFont(f);
-        QString str = QString("%1%").arg(qRound(static_cast<qreal>(mCharge) * 100.0));
-        qreal fw = fm.width(str);
-        qreal fh = fm.height();
-        qreal fx = rectBat.x() + (rectBat.width() - fw) * 0.5;
-        qreal fy = rectBat.y() + (rectBat.height() - fh) * 0.5;
-        painter.drawText(QPointF(fx, fy + fh), str);
-        painter.end();
-        return;
+        painter.setBrush(chargeCol);
+        painter.setPen(chargeCol);
+        painter.setRenderHint(QPainter::Antialiasing, true);
+
+        qreal chW = rectBat.width() * FB_CHARGE_W * 0.5;
+        qreal chH = rectBat.height() * FB_CHARGE_H * 0.5;
+
+        qreal chCX = rectBat.center().x();
+        qreal chCY = rectBat.center().y();
+
+        qreal chLeft = chCX - chW;
+        qreal chRight = chCX + chW;
+        qreal chTop = chCY - chH;
+        qreal chBottom = chCY + chH;
+
+        qreal chTh2 = FB_CHARGE_TH * unit;
+        qreal chTh = chTh2 * 0.5;
+
+        QPointF pt[10];
+        pt[0] = QPointF(chLeft, chCY + chTh);
+        pt[1] = QPointF(chCX, chTop);
+        pt[2] = QPointF(chCX + chTh, chTop);
+        pt[3] = QPointF(chCX + chTh, chBottom - chTh);
+        pt[4] = QPointF(chRight - chTh, chCY - chTh);
+        pt[5] = QPointF(chRight - chTh, chCY);
+        pt[6] = QPointF(chCX + chTh, chBottom);
+        pt[7] = QPointF(chCX, chBottom);
+        pt[8] = QPointF(chCX, chTop + chTh);
+        pt[9] = pt[0];
+
+        painter.drawPolygon(pt, 10);
     }
 
+    if( !mBarsAvailable )
+        painter.setPen(barsCol);
+    else
+        painter.setPen(batCol);
 
-    qreal chW = rectBat.width() * FB_CHARGE_W * 0.5;
-    qreal chH = rectBat.height() * FB_CHARGE_H * 0.5;
-
-    qreal chCX = rectBat.center().x();
-    qreal chCY = rectBat.center().y();
-
-    qreal chLeft = chCX - chW;
-    qreal chRight = chCX + chW;
-    qreal chTop = chCY - chH;
-    qreal chBottom = chCY + chH;
-
-    qreal chTh2 = FB_CHARGE_TH * unit;
-    qreal chTh = chTh2 * 0.5;
-
-    QPointF pt[10];
-    pt[0] = QPointF(chLeft, chCY + chTh);
-    pt[1] = QPointF(chCX, chTop);
-    pt[2] = QPointF(chCX + chTh, chTop);
-    pt[3] = QPointF(chCX + chTh, chBottom - chTh);
-    pt[4] = QPointF(chRight - chTh, chCY - chTh);
-    pt[5] = QPointF(chRight - chTh, chCY);
-    pt[6] = QPointF(chCX + chTh, chBottom);
-    pt[7] = QPointF(chCX, chBottom);
-    pt[8] = QPointF(chCX, chTop + chTh);
-    pt[9] = pt[0];
-
-    painter.drawPolygon(pt, 10);
-
+    QFont f = mFont;
+    f.setPixelSize(qRound(unit*FB_FONT));
+    QFontMetrics fm(f);
+    painter.setFont(f);
+    QString str = QString("%1%").arg(qRound(static_cast<qreal>(mCharge) * 100.0));
+    qreal fw = fm.width(str);
+    qreal fh = fm.height();
+    qreal fx = rectPlus.right() + fw * 0.2;
+    qreal fy = rectBat.y() + (rectBat.height() - fh) * 0.5;
+    painter.drawText(QPointF(fx, fy + fh), str);
     painter.end();
+
+    setMinimumWidth(qRound(rectPlus.right() + fm.width("XXX") * 1.2));
 }

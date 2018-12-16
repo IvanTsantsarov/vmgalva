@@ -16,7 +16,7 @@ class FormBattery : public QWidget
 
     Ui::FormBattery *ui;
 
-    float mCharge;// 0..1
+    float mCharge = 0.0f;// 0..1
     bool mIsCharging = false;
 
     int mBarsCount = FB_BARS;

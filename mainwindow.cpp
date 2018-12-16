@@ -240,6 +240,20 @@ MainWindow::MainWindow(QWidget *parent) :
     mTimeLabel = new QLabel();
     statusBar()->addPermanentWidget(mTimeLabel);
 
+    // setup bateries
+    gOS.setupBateries();
+    // Create visuals for bateries
+    for( int i = 0; i < gOS.batteriesCount(); i ++ )
+    {
+        FormBattery* fb = new FormBattery(this);
+        statusBar()->addPermanentWidget(fb);
+        mBatteries.append(fb);
+        fb->setFont(font);
+    }
+
+    connect(&mTimerBattery, SIGNAL(timeout()), this, SLOT(updateBatteries()) );
+    mTimerBattery.start(UPDATE_BATTERIES_INTERVAL);
+
     // add power button to status bar
     QPushButton* btnPower = new QPushButton();
     btnPower->setFlat(true);
@@ -266,26 +280,6 @@ MainWindow::MainWindow(QWidget *parent) :
     mLine->stateLoad();
 
     setWindowTitle( QString("%1 %2.%3").arg(APPLICATION_NAME).arg(VERSION_MAJOR).arg(VERSION_MINOR) );
-
-    // setup bateries
-    gOS.setupBateries();
-    /// TODO: create visuals for bateries
-
-
-
-    // for( int i = 0; i < gOS.batteriesCount(); i ++ ) trash comment
-    for( int i = 0; i < 5; i ++ ) // trash
-    {
-        FormBattery* fb = new FormBattery(this);
-        statusBar()->addPermanentWidget(fb);
-        mBatteries.append(fb);
-        fb->setMinimumSize(40,20);
-        fb->setCharge(0.25f * i); // trash
-        fb->setFont(font);
-    }
-
-    connect(&mTimerBattery, SIGNAL(timeout()), this, SLOT(updateBatteries()) );
-    mTimerBattery.start(UPDATE_BATTERIES_INTERVAL);
 }
 
 void MainWindow::setupWindowSize(int screenResIndex)
