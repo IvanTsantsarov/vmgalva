@@ -73,7 +73,6 @@ Pool::Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene, float 
 	{
 		mGear = new Svg(":/res/gear.svg", scene);
 		addSvg(mGear);
-		setRotation(8);
 	}
 
     mPool = new Svg(poolSvgName, scene, 2);
@@ -101,7 +100,6 @@ Pool::Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene, float 
     mPos.setY( pos.y() );
     setDistance( pos.x() );
     setOffsetV(offV );
-
 }
 
 Pool::~Pool()

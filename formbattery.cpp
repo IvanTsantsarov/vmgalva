@@ -11,7 +11,7 @@
 #define FB_PLUS_H 0.5
 #define FB_PLUS_W 0.1
 
-#define FB_FONT 0.5
+#define FB_FONT 0.8
 
 #define FB_CHARGE_W 0.7
 #define FB_CHARGE_H 0.4
@@ -22,9 +22,9 @@
 
 
 FormBattery::FormBattery(Battery *b, QWidget *parent) :
-    mBattery(b),
     QWidget(parent),
-    ui(new Ui::FormBattery)
+    ui(new Ui::FormBattery),
+    mBattery(b)
 {
     ui->setupUi(this);
 
