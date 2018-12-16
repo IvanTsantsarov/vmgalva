@@ -3,6 +3,7 @@
 
 #include <QWidget>
 #include <QTimer>
+#include "os.h"
 
 namespace Ui {
 class FormBattery;
@@ -28,16 +29,15 @@ class FormBattery : public QWidget
     void paintEvent(QPaintEvent *);
 
     QFont mFont;
+
+    Battery* mBattery = nullptr;
 public:
-    explicit FormBattery(QWidget *parent = nullptr);
+    explicit FormBattery(Battery* b, QWidget *parent = nullptr);
     ~FormBattery();
 
     void setFont(const QFont& f);
     void setBarsCount(int barsCount);
     int barsCount(){ return mBarsCount; }
-
-    void setCharge(float value);// 0..1
-    void setCharging(bool is);
 
 private slots:
     void update();

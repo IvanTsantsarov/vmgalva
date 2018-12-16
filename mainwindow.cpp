@@ -33,7 +33,7 @@ MainWindow* gMainWindow = nullptr;
 
 #define APPLICATION_TAB_HEIGHT 280
 
-#define UPDATE_BATTERIES_INTERVAL 10000
+#define UPDATE_BATTERIES_INTERVAL 2000
 
 ScreenRes gScreenRes[SCREEN_RES_MAX] =
 {
@@ -245,16 +245,13 @@ MainWindow::MainWindow(QWidget *parent) :
     // Create visuals for bateries
     for( int i = 0; i < gOS.batteriesCount(); i ++ )
     {
-        FormBattery* fb = new FormBattery(this);
+        FormBattery* fb = new FormBattery(gOS.getBattery(i), this);
         statusBar()->addPermanentWidget(fb);
         mBatteries.append(fb);
         fb->setFont(font);
-        Battery* b = gOS.getBattery(i);
-        fb->setCharge(b->charge());
-        fb->setCharging(b->isCharging());
     }
 
-    connect(&mTimerBattery, SIGNAL(timeout()), this, SLOT(updateBatteries()) );
+    connect(&mTimerBattery, SIGNAL(timeout()), this, SLOT(onUpdateBatteries()) );
     mTimerBattery.start(UPDATE_BATTERIES_INTERVAL);
 
     // add power button to status bar
@@ -797,7 +794,10 @@ void MainWindow::onUpdateManager()
 void MainWindow::onUpdateBatteries()
 {
     gOS.updateBatteries();
-    /// TODO: update visual components
+    for( int i = 0 ; i < gOS.batteriesCount(); i ++)
+    {
+
+    }
 }
 
 

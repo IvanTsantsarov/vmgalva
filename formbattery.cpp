@@ -21,7 +21,8 @@
 #define FB_BLINK_INTERVAL 300
 
 
-FormBattery::FormBattery(QWidget *parent) :
+FormBattery::FormBattery(Battery *b, QWidget *parent) :
+    mBattery(b),
     QWidget(parent),
     ui(new Ui::FormBattery)
 {
@@ -46,30 +47,27 @@ void FormBattery::setBarsCount(int barsCount)
     mBarsCount = barsCount;
 }
 
-void FormBattery::setCharge(float value)
-{
-    if( qFloatDistance(value, mCharge) > 0.01f )
-    {
-        mCharge = value;
-        mBarsAvailable = qRound(static_cast<qreal>(mCharge) / FB_BAR_CHARGE);
-        repaint();
-    }
-}
-
-void FormBattery::setCharging(bool is)
-{
-    if( mIsCharging != is)
-    {
-        mIsCharging = is;
-        repaint();
-    }
-}
-
 void FormBattery::update()
 {
+    bool isRepaint = false;
+    if( qFloatDistance(mBattery->charge(), mCharge) > 0.01f )
+    {
+        mCharge = mBattery->charge();
+        mBarsAvailable = qRound(static_cast<qreal>(mCharge) / FB_BAR_CHARGE);
+        isRepaint = true;
+    }
+
+    if( mIsCharging != mBattery->isCharging())
+    {
+        mIsCharging = mBattery->isCharging();
+        isRepaint = true;
+    }
+
     if( mBarsAvailable || mIsCharging )
     {
         mIsBlink = false;
+        if( isRepaint )
+            repaint();
         return;
     }
 
