@@ -180,7 +180,7 @@ void Battery::update()
     QStringList args;
     args.append("-i");
     args.append(mName);
-    mProc->start("upower");
+    mProc->start("upower", args);
     mIsUpdating  = true;
 }
 
