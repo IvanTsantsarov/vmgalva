@@ -18,15 +18,17 @@ public:
         friend class OS;
 
         bool mIsAvailable = false;
-        float mCharge = 0.0f;
+        bool mIsCharging = false;
+        float mCharge = 0.0f; // 0..1
         QString mName;
 
         Battery(const QString& name){ mName = name; }
     public:
 
-        bool available(){ return mIsAvailable; }
-        float charge() { return mCharge; }
-        QString name(){ return mName; }
+        bool available() const { return mIsAvailable; }
+        float charge() const { return mCharge; }
+        QString name() const { return mName; }
+        bool isCharging()const { return mIsCharging; }
     };
 
 

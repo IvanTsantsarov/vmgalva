@@ -249,6 +249,8 @@ MainWindow::MainWindow(QWidget *parent) :
         statusBar()->addPermanentWidget(fb);
         mBatteries.append(fb);
         fb->setFont(font);
+        fb->setCharge(gOS.getBattery(i).charge());
+        fb->setCharging(gOS.getBattery(i).isCharging());
     }
 
     connect(&mTimerBattery, SIGNAL(timeout()), this, SLOT(updateBatteries()) );

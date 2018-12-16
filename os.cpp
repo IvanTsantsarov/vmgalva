@@ -154,11 +154,14 @@ void OS::updateBatteries()
         for( QString row : rows)
         {
             QStringList sl = row.split(':');
-            map.insert(sl.at(0), sl.at(1));
+            if( sl.count() == 2 )
+                map[sl[0]] = sl[1];
         }
 
         b.mIsAvailable = true;
-        b.mCharge = map["percentage"].remove('%').toFloat();
+        b.mCharge = map["percentage"].toFloat() * 0.01f;
+        b.mIsCharging = map["state"] == "charging";
+
     }
 }
 
