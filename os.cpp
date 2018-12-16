@@ -33,8 +33,6 @@ void OS::init()
     connect(&mTimerSounds, SIGNAL(timeout()), this, SLOT(updateSounds()) );
     mTimerSounds.start(UPDATE_SOUNDS_INTERVAL);
 
-
-
 }
 
 bool OS::runShellCmd(QString cmd, bool isRoot, QString* out)
@@ -133,8 +131,7 @@ bool OS::setupBateries()
     updateBatteries();
 
     /// TODO: play sound not working
-    play("res://low_battery.ogg");
-
+    play("res://low_battery.wav"); // trash
     return true;
 }
 
