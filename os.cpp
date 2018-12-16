@@ -131,6 +131,39 @@ int OS::batteriesCount()
     return mBatteries.count();
 }
 
+
+native-path:          BAT0
+vendor:               Hewlett-Packard
+model:                Primary
+serial:               00663 2013/06/21
+power supply:         yes
+updated:              16.12.2018 (нд) 17:31:19 EET (24 seconds ago)
+has history:          yes
+has statistics:       yes
+battery
+  present:             yes
+  rechargeable:        yes
+  state:               discharging
+  warning-level:       none
+  energy:              38,0212 Wh
+  energy-empty:        0 Wh
+  energy-full:         43,2752 Wh
+  energy-full-design:  43,2752 Wh
+  energy-rate:         7,7404 W
+  voltage:             15,524 V
+  time to empty:       4,9 hours
+  percentage:          87%
+  capacity:            100%
+  technology:          lithium-ion
+  icon-name:          'battery-full-symbolic'
+History (charge):
+  1544974279  87,000  discharging
+History (rate):
+  1544974279  7,740   discharging
+  1544974235  9,768   discharging
+  1544974213  7,755   discharging
+  1544974210  14,001  discharging
+"
 void OS::updateBatteries()
 {
 
