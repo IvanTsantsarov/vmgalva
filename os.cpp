@@ -130,8 +130,6 @@ bool OS::setupBateries()
 
     updateBatteries();
 
-    /// TODO: play sound not working
-    play("res://low_battery.wav"); // trash
     return true;
 }
 
@@ -163,9 +161,12 @@ Battery* OS::getBattery(const int index)
     return mBatteries.at(index);
 }
 
-void OS::play(const QString &fileName)
+bool OS::play(const QString &fileName)
 {
+    if( !OS::fileExists(fileName))
+        return false;
     QSound::play(fileName);
+    return true;
 }
 
 int OS::playSound(const QString &fileName, int loops)
@@ -186,6 +187,11 @@ void OS::stopSound(int id)
 
     snd->stop();
     mSound.remove(id);
+}
+
+bool OS::fileExists(const QString &filePath)
+{
+    return QFile::exists(filePath);
 }
 
 void OS::updateSounds()

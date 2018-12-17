@@ -90,6 +90,8 @@ EthernetPort::~EthernetPort()
 
 bool EthernetPort::connectToController(bool isConnectLocal)
 {
+    OS::play("://res/connect.wav");
+
     mIsLocal = isConnectLocal;
 
     QString ipStr = isConnectLocal ?

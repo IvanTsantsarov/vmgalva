@@ -418,6 +418,8 @@ void MainWindow::msgInternal(const QString& msg, QColor textColor, const QString
 	if( !isScreenMsg)
 		return;
 
+    OS::play("://res/msg.wav");
+
 	mMessageLabel->setIcon(icon);
 	mMessageTime = msec() + MESSAGE_TIMEOUT_PER_CHAR * msg.length();
 	mMessageLabel->setBrushText(textColor);

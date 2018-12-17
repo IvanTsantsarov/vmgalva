@@ -73,10 +73,12 @@ public:
 
 
     // return id of the sound, if loops < 0, plays it infinite
-    static void play(const QString& fileName);
+    static bool play(const QString& fileName);
     int playSound(const QString& fileName, int loops = 1 );
     int playSoundLooped(const QString& fileName ){ return playSound(fileName, -1); }
     void stopSound(int id);
+
+    static bool fileExists(const QString& filePath);
 
 private:
 
