@@ -161,6 +161,45 @@ Battery* OS::getBattery(const int index)
     return mBatteries.at(index);
 }
 
+float OS::averageBatteryCharge()
+{
+    float count = 0;
+    float charge = 0.0f;
+    foreach( Battery* b, mBatteries )
+    {
+        if( !b->available())
+            continue;
+        charge += b->charge();
+        count += 1.0f;
+    }
+
+    return charge / count;
+}
+
+int OS::avalableBatteries()
+{
+    int count = 0;
+    foreach( Battery* b, mBatteries )
+    {
+        if( b->available())
+            count ++;
+    }
+
+    return count;
+}
+
+int OS::chargingBatteries()
+{
+    int count = 0;
+    foreach( Battery* b, mBatteries )
+    {
+        if( b->available() && b->isCharging())
+            count ++;
+    }
+
+    return count;
+}
+
 bool OS::play(const QString &fileName)
 {
     if( !OS::fileExists(fileName))
@@ -179,14 +218,31 @@ int OS::playSound(const QString &fileName, int loops)
     return mSoundId;
 }
 
-void OS::stopSound(int id)
+void OS::stopSound(int &id)
 {
+    if( !isValidSound(id) )
+        return;
+
     QSound* snd = mSound[id];
     if( nullptr == snd )
         return;
 
     snd->stop();
     mSound.remove(id);
+    id = -1;
+}
+
+bool OS::isValidSound(int id)
+{
+    return id > 0 && nullptr != mSound[id];
+}
+
+bool OS::isSoundPlaying(int id)
+{
+    if( !isValidSound(id))
+        return false;
+
+    return !mSound[id]->isFinished();
 }
 
 bool OS::fileExists(const QString &filePath)

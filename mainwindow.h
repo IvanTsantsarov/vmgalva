@@ -208,6 +208,10 @@ public:
 
     void setupWindowSize(int screenResIndex = 0);
 
+    void saveSettings();
+    void loadSettings();
+
+
 private slots:
 	void onUpdate();
 	void onUpdateSerialSetup();

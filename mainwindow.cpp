@@ -35,6 +35,8 @@ MainWindow* gMainWindow = nullptr;
 
 #define UPDATE_BATTERIES_INTERVAL 2000
 
+#define BATTERY_LEVEL_ALARM 0.1f
+
 ScreenRes gScreenRes[SCREEN_RES_MAX] =
 {
     ScreenRes( 1024, 768, 0.0f, 0.0f ),
@@ -273,13 +275,17 @@ MainWindow::MainWindow(QWidget *parent) :
 #ifndef QT_DEBUG
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 #endif
-    mIsLoaded = true;
+
 
     onUpdateSerialSetup();
 
     mLine->stateLoad();
 
     setWindowTitle( QString("%1 %2.%3").arg(APPLICATION_NAME).arg(VERSION_MAJOR).arg(VERSION_MINOR) );
+
+    loadSettings();
+
+    mIsLoaded = true;
 }
 
 void MainWindow::setupWindowSize(int screenResIndex)
@@ -315,7 +321,6 @@ void MainWindow::setupWindowSize(int screenResIndex)
 
     updateSceneScale();
 }
-
 
 void MainWindow::onConnected()
 {
@@ -796,9 +801,12 @@ void MainWindow::onUpdateManager()
 void MainWindow::onUpdateBatteries()
 {
     gOS.updateBatteries();
-    for( int i = 0 ; i < gOS.batteriesCount(); i ++)
-    {
 
+    // play alarm if there is batteries, average charge is below the limit and not charging
+    if( gOS.avalableBatteries() && gOS.averageBatteryCharge() < BATTERY_LEVEL_ALARM && !gOS.chargingBatteries() )
+    {
+        // OS::play("://res/low_batery.wav");
+        msgError("Моля, свържете към захранване незабавно!", true);
     }
 }
 
@@ -1027,4 +1035,23 @@ void ScreenRes::scale(SceneView *view, int mode)
     case 1: view->scale(sy, sy);break;
     default: view->scale(sx, sy);break;
     }
+}
+
+
+void MainWindow::saveSettings()
+{
+    if( !mIsLoaded )
+        return;
+    SaveSettings(ss);
+#ifdef Q_DEBUG
+    ss.setValue("debug/res", ui->comboDebugResolution->currentIndex() );
+#endif
+}
+
+void MainWindow::loadSettings()
+{
+    SaveSettings(ss);
+#ifdef Q_DEBUG
+    ui->comboDebugResolution->setCurrentIndex( ss.value("debug/res").toInt() );
+#endif
 }

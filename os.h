@@ -36,6 +36,7 @@ public:
     QString name() const { return mName; }
     bool isCharging()const { return mIsCharging; }
 
+
 private slots:
     void updateFromStdOut();
     void updateFinished();
@@ -70,13 +71,17 @@ public:
     void updateBatteries();
     int batteriesCount();
     Battery *getBattery(const int index = 0);
-
+    float averageBatteryCharge();
+    int avalableBatteries();
+    int chargingBatteries();
 
     // return id of the sound, if loops < 0, plays it infinite
     static bool play(const QString& fileName);
     int playSound(const QString& fileName, int loops = 1 );
     int playSoundLooped(const QString& fileName ){ return playSound(fileName, -1); }
-    void stopSound(int id);
+    void stopSound(int& id);
+    bool isValidSound(int id);
+    bool isSoundPlaying(int id);
 
     static bool fileExists(const QString& filePath);
 

@@ -127,4 +127,5 @@ void MainWindow::on_btnTerminalClear_clicked()
 void MainWindow::on_comboDebugResolution_currentIndexChanged(int index)
 {
     setupWindowSize(index);
+    saveSettings();
 }
