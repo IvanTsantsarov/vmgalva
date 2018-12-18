@@ -272,10 +272,13 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->widgetConfig->setMinimumHeight(APPLICATION_TAB_HEIGHT);
     ui->widgetConfig->setMaximumHeight(APPLICATION_TAB_HEIGHT);
 
-#ifndef QT_DEBUG
+#ifdef __linux__
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 #endif
 
+#ifdef Q_RELEASE
+    showMaximized();
+#endif
 
     onUpdateSerialSetup();
 

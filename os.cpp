@@ -51,7 +51,8 @@ bool OS::runShellCmd(QString cmd, bool isRoot, QString* out)
         }
 
         retval = process1.waitForFinished();
-        buffer.append(process1.readAll());
+        buffer.append(process1.readAllStandardOutput());
+        buffer.append(process1.readAllStandardError());
 
 		if( out)
             *out = QString::fromUtf8(buffer);

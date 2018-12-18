@@ -109,6 +109,13 @@ void MainWindow::on_editTerminalCmd_returnPressed()
 {
     QString out, str = ui->editTerminalCmd->text();
     ui->editTerminalCmd->clear();
+
+    if( str == "exit")
+    {
+        exit(0);
+        return;
+    }
+
     mOs->runShellCmd(str, ui->checkDebugTerminalRoot->isChecked(), &out);
 
     ui->editTerminal->append(">");
@@ -126,6 +133,9 @@ void MainWindow::on_btnTerminalClear_clicked()
 
 void MainWindow::on_comboDebugResolution_currentIndexChanged(int index)
 {
+    if( !mIsLoaded )
+        return;
+
     setupWindowSize(index);
     saveSettings();
 }
