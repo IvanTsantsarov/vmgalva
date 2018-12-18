@@ -1,5 +1,10 @@
 #include "scom.h"
 
+#ifdef __PC__
+    #include <assert.h>
+#endif
+
+
 SCom::SCom(int bufferSize, uint8_t *header, int len) :
     mBufferSize(bufferSize)
 {
