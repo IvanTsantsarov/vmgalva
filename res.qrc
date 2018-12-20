@@ -96,5 +96,6 @@
         <file>res/low_battery.wav</file>
         <file>res/connect.wav</file>
         <file>res/msg.wav</file>
+        <file>res/resize.png</file>
     </qresource>
 </RCC>

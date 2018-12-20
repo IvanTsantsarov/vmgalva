@@ -37,11 +37,20 @@ bool EtherPort::hasClient()
     if( mServer.available() )
     {
         if( !mClient)
-            gLog.info("Client connected!");
+            gLog.info("* Connected!");
         mClient = mServer.available();
     }
 
     return mClient;
+}
+
+void EtherPort::disconnect()
+{
+    if( mClient.available() )
+    {
+        gLog.info("* Disconnected!");
+        mClient.stop();
+    }
 }
 
 void EtherPort::sendBuffer()
@@ -65,7 +74,6 @@ void EtherPort::sendLog(const String &str, uint8_t index)
 
 String EtherPort::mac()
 {
-
     String str;
     char m[18] = {0};
     int j = 0;

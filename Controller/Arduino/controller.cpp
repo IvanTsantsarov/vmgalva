@@ -70,6 +70,7 @@ void Controller::commandReady()
 	// gLog.info( String("Cmd=") + (int)mEther->cmd());
 	switch(mEther->cmd())
 	{
+        case Cmd::Alive: break;
         case Cmd::CraneGotoH: mCrane[index]->H().moveDst(static_cast<float>(mEther->toFloat()), mIsSim); break;
         case Cmd::CraneGotoV: mCrane[index]->V().moveDst(static_cast<float>(mEther->toFloat()), mIsSim); break;
         case Cmd::CraneMoveH: mCrane[index]->H().moveDir(static_cast<int>(mEther->toInt()), mIsManualFast); break;
@@ -152,8 +153,10 @@ void Controller::commandReady()
 
 		default:
 			mEther->sendError(Err::UnknownCommand);
-			break;
+            return;
     }
+
+    mTimePcSilence = millis() + PC_SILENCE_TIMEOUT;
 }
 
 void Controller::update()
@@ -168,10 +171,17 @@ void Controller::update()
 		if( mEther->update() )
 			commandReady();
 
-        if( millis() > mTimeEtherSilence )
+        if( millis() > mTimePlcSilence )
         {
             mEther->sendCmd(Cmd::Alive);
-            mTimeEtherSilence = millis() + ETHERNET_SILENCE_TIMEOUT;
+            mTimePlcSilence = millis() + PLC_SILENCE_TIMEOUT;
+        }
+
+        if( millis() > mTimePcSilence )
+        {
+            gLog.info("PC silence timeout!");
+            mIsHello = false;
+            mEther->disconnect();
         }
 	}
 

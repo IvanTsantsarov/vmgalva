@@ -291,32 +291,23 @@ void Line::commandReady()
 	Crane* c = crane(ci);
 	switch(mEth->cmd())
 	{
-        case Cmd::Log:
-            // text is comming with specieid size
-            mEth->freeBufferInit(mEth->toShort());
+        case Cmd::CraneH:
+            c->setVisualX( mEth->toFloat() );
+            gLog.ensureVisible(ci);
         break;
 
-		case Cmd::Error:
-			handleError();
-		break;
-
-		case Cmd::CraneH:
-            c->setVisualX( mEth->toFloat() );
-			gLog.ensureVisible(ci);
-		break;
-
-		case Cmd::CraneV:
+        case Cmd::CraneV:
             c->setVisualY( mEth->toFloat() );
-			gLog.ensureVisible(ci);
-		break;
+            gLog.ensureVisible(ci);
+        break;
 
-		case Cmd::CraneArrivedH:
+        case Cmd::CraneArrivedH:
             c->onPathNode(true, gLog.msec());
-		break;
+        break;
 
-		case Cmd::CraneArrivedV:
+        case Cmd::CraneArrivedV:
             c->onPathNode(false, gLog.msec());
-		break;
+        break;
 
         case Cmd::CraneDriverH:
             c->showDirAnim(true, mEth->toInt());
@@ -326,6 +317,16 @@ void Line::commandReady()
             c->showDirAnim(false, mEth->toInt());
         break;
 
+        case Cmd::Log:
+            // text is comming with specieid size
+            mEth->freeBufferInit(mEth->toShort());
+        break;
+
+		case Cmd::Error:
+			handleError();
+		break;
+
+
 		case Cmd::MemFree:
 			gLog.info(QString("Free mem:%1").arg(mEth->toInt()));
 		break;
@@ -334,6 +335,12 @@ void Line::commandReady()
             mIsPaused = mEth->toBool();
             gLog.info(mIsPaused ? "Paused" : "Unpaused");
         break;
+
+        case Cmd::Alive:
+            // send back alive command
+            mEth->sendAlive();
+        break;
+
 
 		default:
 		break;

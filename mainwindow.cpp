@@ -65,6 +65,12 @@ MainWindow::MainWindow(QWidget *parent) :
 	ui(new Ui::MainWindow)
 {
 
+#ifdef Q_RELEASE
+    QSize scrSize = QApplication::desktop()->screenGeometry().size();
+    setMinimumSize(scrSize);
+    setMaximumSize(scrSize);
+#endif
+
     mIsTouchscreen = QTouchDevice::devices().count() > 0;
 
 	int id = QFontDatabase::addApplicationFont(":/res/font.ttf");
@@ -276,10 +282,6 @@ MainWindow::MainWindow(QWidget *parent) :
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 #endif
 
-#ifdef Q_RELEASE
-    showMaximized();
-#endif
-
     onUpdateSerialSetup();
 
     mLine->stateLoad();
@@ -287,6 +289,8 @@ MainWindow::MainWindow(QWidget *parent) :
     setWindowTitle( QString("%1 %2.%3").arg(APPLICATION_NAME).arg(VERSION_MAJOR).arg(VERSION_MINOR) );
 
     loadSettings();
+
+    updateScaleCoef();
 
     mIsLoaded = true;
 }
@@ -340,7 +344,7 @@ void MainWindow::onConnected()
 void MainWindow::onDisconnected()
 {
     mFormSimple->setEnabled(false);
-	msgError("Прекъна връзката с контролера!");
+    msgError("Прекъсна връзката с контролера!");
 }
 
 void MainWindow::updateScaleCoef()
@@ -381,15 +385,6 @@ void MainWindow::updateSceneScale()
         SCALE_SCENE(1);
     else
         SCALE_SCENE(2);
-}
-
-
-void MainWindow::resizeEvent(QResizeEvent* event)
-{
-	QMainWindow::resizeEvent(event);
-    onSimple(mIsSimpleControlMode);
-
-    updateScaleCoef();
 }
 
 
@@ -843,7 +838,7 @@ void MainWindow::onSimple(bool is)
 void MainWindow::onShutdown(QSessionManager& manager)
 {
 	// cancel shutdown
-	msgError("Не може да спирате пулта, когато софтуера работи!");
+    msgError("Не може да спирате пулта!");
 	manager.cancel();
 }
 
@@ -958,9 +953,23 @@ void MainWindow::closeEvent(QCloseEvent * event)
 {
     mIsClosing = true;
 #ifndef QT_DEBUG
-	msgWarning("Не може да спирате софтуера!");
+    msgWarning("Моля, натиснете бутона за иклчючване долу вдясно за да спрете пулта!");
 	event->ignore();
 #endif
+}
+
+void MainWindow::moveEvent(QMoveEvent *event)
+{
+#ifndef QT_DEBUG
+    event->ignore();
+#endif
+}
+
+void MainWindow::resizeEvent(QResizeEvent* event)
+{
+    QMainWindow::resizeEvent(event);
+    onSimple(mIsSimpleControlMode);
+    updateScaleCoef();
 }
 
 

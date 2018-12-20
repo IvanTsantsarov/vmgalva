@@ -27,6 +27,8 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setCheckIcons(ui->checkCraneM, "mm.png", "m.png", 50, 50);
     GuiTools::setPushIcons(ui->btnCraneGotoInitial, "crane_in_area.png", "crane_in_area.png", 50, 50);
     GuiTools::setPushIcons(ui->btnCraneGotoInitialCancel, "crane_in_area_cancel.png", "crane_in_area_cancel.png", 50, 50);
+
+    GuiTools::setPushIcons(ui->btnScene, "resize.png", "resize.png", 50, 50);
     GuiTools::setPushIcons(ui->btnRecipe, "sequence.png", "sequence.png", 50, 50);
 
     GuiTools::setPushIcons(ui->btnAddPackage, "drum.png", "drum.png", 50, 50);
@@ -449,3 +451,8 @@ void FormSimple::on_btnRemovePackage_clicked()
     }
 }
 
+
+void FormSimple::on_btnScene_clicked()
+{
+    gMainWindow->updateScaleCoef();
+}

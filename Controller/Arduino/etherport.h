@@ -19,6 +19,7 @@ public:
 	EthernetClient client(){ return mClient; }
 
 	bool connect(IPAddress ip) { return mClient.connect( ip, ETH_PORT); }
+    void disconnect();
 	int available()	{ return mClient.available(); }
 	char recieveChar()	{ return mClient.read();	}
     void sendBuffer();

@@ -13,7 +13,8 @@ class Controller
 {
 	bool mIsHello = false;
     unsigned long mTimeSendInfo = 0;
-    unsigned long mTimeEtherSilence = 0;
+    unsigned long mTimePlcSilence = 0;
+    unsigned long mTimePcSilence = 0;
 
 	Crane* mCrane[CRANES_COUNT];
 
@@ -36,6 +37,7 @@ class Controller
     unsigned long mFrameDuration = 0; // in microseconds
 
     bool mIsExit = false; // in exit mode controller doesn't work
+
 
 public:
 	Controller();

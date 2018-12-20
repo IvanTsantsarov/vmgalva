@@ -55,6 +55,8 @@ public:
 	uint8_t getVersionMinor();
 	float getVersion();
 
+    void sendAlive();
+
     Device::Type device(){ return static_cast<Device::Type>(SCom::toShort(PLC_PC_DEVICE_INDEX)); }
 
 

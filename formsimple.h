@@ -108,6 +108,8 @@ private slots:
 
 
 
+    void on_btnScene_clicked();
+
 private:
 	Ui::FormSimple *ui;
 };

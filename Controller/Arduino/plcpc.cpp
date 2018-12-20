@@ -82,6 +82,8 @@ void PlcPc::sendVersion(char major, char minor)
     setByte(3, static_cast<uint8_t>(minor));
 }
 
+
+
 uint8_t PlcPc::getVersionMajor()
 {
 	return toByte(2);
@@ -96,6 +98,11 @@ float PlcPc::getVersion()
 {
     float vm = static_cast<float>(getVersionMinor());
     return static_cast<float>(getVersionMajor()) + (vm < 10 ? vm/10.0f : vm/100.0f);
+}
+
+void PlcPc::sendAlive()
+{
+    sendCmd(Cmd::Alive);
 }
 
 

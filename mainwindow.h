@@ -145,9 +145,6 @@ class MainWindow : public QMainWindow
     bool mIsTouchscreen = false;
     int mResolutionIndex = 0;
 
-    void updateFreeZoom();
-    void updateScaleCoef();
-    void updateSceneScale();
     bool mIsSceneScaleUpdated = false;
     int mSceneWidthInitial = 0;
 
@@ -161,10 +158,7 @@ public:
 	QGraphicsScene mScene;
 	Line* mLine = nullptr;
 
-	void resizeEvent(QResizeEvent* event);
-
 	bool isClosing(){ return mIsClosing; }
-
 
 	void registerElementScene(Svg* se);
 	void unregisterElementScene(Svg* se);
@@ -211,6 +205,9 @@ public:
     void saveSettings();
     void loadSettings();
 
+    void updateFreeZoom();
+    void updateScaleCoef();
+    void updateSceneScale();
 
 private slots:
 	void onUpdate();
@@ -307,6 +304,8 @@ private:
 	Ui::MainWindow *ui;
 
 	void closeEvent(QCloseEvent * event);
+    void moveEvent(QMoveEvent * event);
+    void resizeEvent(QResizeEvent* event);
 
 };
 
