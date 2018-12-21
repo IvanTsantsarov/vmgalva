@@ -8,6 +8,8 @@
 #include "settings.h"
 #include "dialogrootpass.h"
 
+// #include "testunit.h" // trash
+
 #define UPDATE_SOUNDS_INTERVAL 1000
 
 OS gOS;
@@ -101,7 +103,7 @@ bool OS::shuthdown()
 
 bool OS::restart()
 {
-    return gOS.runShellCmd("shutdown -R now", true);
+    return gOS.runShellCmd("shutdown -r now", true);
 }
 
 
@@ -109,13 +111,18 @@ bool OS::restart()
 
 bool OS::setupBateries()
 {
+
     QString out;
+#ifndef  TEST_UNIT
     bool isOk = runShellCmd("upower -e", false, &out);
     if( !isOk)
     {
         gLog.error("OS::initBatteries()");
         // return false;
     }
+#else
+    out = TestUnit::powerDevices();
+#endif
 
     mBatteries.clear();
     QStringList paths = out.split("\n");
@@ -125,7 +132,7 @@ bool OS::setupBateries()
 
     for( QString path : paths)
     {
-        if( path.left(batStrLen) == batStr )
+        if( path.trimmed().left(batStrLen) == batStr )
             mBatteries.append(new Battery(path));
     }
 
@@ -292,7 +299,11 @@ void Battery::update()
 
 void Battery::updateFromStdOut()
 {
+#ifndef TEST_UNIT
     updateFromString( QString::fromUtf8(mProc->readAllStandardOutput()) );
+#else
+    updateFromString(TestUnit::battery());
+#endif
 }
 
 

@@ -150,7 +150,7 @@ int EthernetPort::available()
 
     int bytesCount = mSocket->bytesAvailable();
     if( bytesCount )
-        mSilenceTime = gLog.msecReal() + ETHERNET_SILENCE_TIMEOUT;
+        mSilenceTime = gLog.msecReal() + PLC_SILENCE_TIMEOUT;
     else
     {
         if( gLog.msecReal() > mSilenceTime && isOK() )

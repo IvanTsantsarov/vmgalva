@@ -3,7 +3,7 @@
 #include <QPainter>
 
 #define FB_BAT_HW 1.5
-#define FB_BORDER 0.1
+#define FB_BORDER 0.2
 #define FB_BORDER_BARS 0.02
 
 #define FB_LINE 0.04
@@ -11,7 +11,7 @@
 #define FB_PLUS_H 0.5
 #define FB_PLUS_W 0.1
 
-#define FB_FONT 0.8
+#define FB_FONT 0.5
 
 #define FB_CHARGE_W 0.7
 #define FB_CHARGE_H 0.4
@@ -96,11 +96,10 @@ void FormBattery::paintEvent(QPaintEvent *)
     barsCol.setHslF(static_cast<qreal>(mCharge) * 0.3, 0.5, 0.5);
 
     QRectF r = rect();
-    qreal unit = r.height();
+    qreal unit = parentWidget()->height();
     qreal border = unit * FB_BORDER;
     qreal borderBars = unit * FB_BORDER_BARS;
 
-    // qreal lineW = FB_LINE * unit;
 
     qreal batH = unit - 2.0 * border;
     QRectF rectBat( border, border, batH * FB_BAT_HW, batH);
@@ -111,17 +110,20 @@ void FormBattery::paintEvent(QPaintEvent *)
     rectBat = rectBat.marginsAdded(QMarginsF(0, 0, -plusW, 0));
     qreal plusX = rectBat.right();
 
-    qreal barX = rectBat.x() + border;
-    qreal barY = rectBat.y() + border;
-    qreal barH = rectBat.height() - 2.0 * border;
-    qreal barBorders = static_cast<qreal>(mBarsCount-1) * borderBars + 2.0 * border;
+
+    qreal lineW = FB_LINE * unit;
+
+    qreal barX = rectBat.x() + 2.0 * lineW;
+    qreal barY = rectBat.y() + 2.0 * lineW;
+    qreal barH = rectBat.height() - 4.0 * lineW;
+    qreal barBorders = static_cast<qreal>(mBarsCount-1) * borderBars + lineW*4.0;
     qreal barW = (rectBat.width() -  barBorders) / static_cast<qreal>(mBarsCount);
 
     // implement this
     if( mBarsAvailable )
-        painter.setPen( QPen(batCol, FB_LINE * unit) );
+        painter.setPen( QPen(batCol, lineW) );
     else
-        painter.setPen( QPen(barsCol, FB_LINE * unit));
+        painter.setPen( QPen(barsCol, lineW) );
 
     painter.drawRoundRect(rectBat);
     painter.setPen( Qt::NoPen );
@@ -133,7 +135,6 @@ void FormBattery::paintEvent(QPaintEvent *)
 
     QRectF rectPlus(plusX, plusY, plusW, plusH);
     painter.drawRect(rectPlus);
-
 
     painter.setRenderHint(QPainter::Antialiasing, false);
     painter.setBrush( barsCol );
@@ -191,7 +192,7 @@ void FormBattery::paintEvent(QPaintEvent *)
     qreal fw = fm.width(str);
     qreal fh = fm.height();
     qreal fx = rectPlus.right() + fw * 0.2;
-    qreal fy = rectBat.y() + (rectBat.height() - fh) * 0.5;
+    qreal fy = (r.height() - fh) * 0.5;
     painter.drawText(QPointF(fx, fy + fh), str);
     painter.end();
 

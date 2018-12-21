@@ -65,12 +65,6 @@ MainWindow::MainWindow(QWidget *parent) :
 	ui(new Ui::MainWindow)
 {
 
-#ifdef Q_RELEASE
-    QSize scrSize = QApplication::desktop()->screenGeometry().size();
-    setMinimumSize(scrSize);
-    setMaximumSize(scrSize);
-#endif
-
     mIsTouchscreen = QTouchDevice::devices().count() > 0;
 
 	int id = QFontDatabase::addApplicationFont(":/res/font.ttf");
@@ -234,7 +228,11 @@ MainWindow::MainWindow(QWidget *parent) :
     mCheckSimulation->setToolTip("Start/stop simulation mode");
     statusBar()->addPermanentWidget(mCheckSimulation);
     connect(mCheckSimulation, SIGNAL(stateChanged(int )), this, SLOT(on_checkSimulation(int)) );
-
+#else
+    QSize scrSize = QApplication::desktop()->screenGeometry().size();
+    setMinimumSize(scrSize);
+    setMaximumSize(scrSize);
+    setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 #endif
 
 
@@ -278,9 +276,6 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->widgetConfig->setMinimumHeight(APPLICATION_TAB_HEIGHT);
     ui->widgetConfig->setMaximumHeight(APPLICATION_TAB_HEIGHT);
 
-#ifdef __linux__
-    setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
-#endif
 
     onUpdateSerialSetup();
 

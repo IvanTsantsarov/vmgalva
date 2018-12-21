@@ -76,7 +76,8 @@ SOURCES += \
     dialogsimplerecipe.cpp \
     dialogname.cpp \
     packageholder.cpp \
-    formbattery.cpp
+    formbattery.cpp \
+    testunit.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -112,7 +113,8 @@ HEADERS += \
     dialogname.h \
     macros.h \
     packageholder.h \
-    formbattery.h
+    formbattery.h \
+    testunit.h
 
 FORMS += \
         mainwindow.ui \
