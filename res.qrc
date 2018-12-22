@@ -97,5 +97,9 @@
         <file>res/connect.wav</file>
         <file>res/msg.wav</file>
         <file>res/resize.png</file>
+        <file>res/splash/Kubuntu18.04/small/logo.png</file>
+        <file>res/splash/Kubuntu18.04/small/logo-glow.png</file>
+        <file>res/logo-unchecked.png</file>
+        <file>res/logo-checked.png</file>
     </qresource>
 </RCC>

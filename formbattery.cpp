@@ -191,10 +191,10 @@ void FormBattery::paintEvent(QPaintEvent *)
     QString str = QString("%1%").arg(qRound(static_cast<qreal>(mCharge) * 100.0));
     qreal fw = fm.width(str);
     qreal fh = fm.height();
-    qreal fx = rectPlus.right() + fw * 0.2;
+    qreal fx = rectPlus.right() + 2.0 * lineW;
     qreal fy = (r.height() - fh) * 0.5;
     painter.drawText(QPointF(fx, fy + fh), str);
     painter.end();
 
-    setMinimumWidth(qRound(rectPlus.right() + fm.width("XXX") * 1.2));
+    setMinimumWidth(qRound(rectPlus.right() + fm.width("XXX") + 4.0 * lineW));
 }

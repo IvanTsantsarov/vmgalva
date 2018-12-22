@@ -43,14 +43,14 @@ class SceneView : public QGraphicsView
 {
 public:
 	SceneView(QWidget*& widget);
-
+    long mLastClickTime = 0;
 protected:
 
 	void scrollContentsBy ( int dx, int dy );
 	void mouseMoveEvent ( QMouseEvent * event );
 	void mousePressEvent( QMouseEvent* event );
 	void mouseReleaseEvent( QMouseEvent* event );
-	void mouseDoubleClickEvent(QMouseEvent *event);
+    void mouseDoubleClickEvent(QMouseEvent *event);
 	void wheelEvent(QWheelEvent *event);
 };
 
@@ -148,8 +148,7 @@ class MainWindow : public QMainWindow
     bool mIsSceneScaleUpdated = false;
     int mSceneWidthInitial = 0;
 
-protected:
-	bool event(QEvent *e);
+    bool mIsWindowMoving = false;
 
 public:
 	explicit MainWindow(QWidget *parent = 0);
@@ -303,9 +302,11 @@ private slots:
 private:
 	Ui::MainWindow *ui;
 
+    bool event(QEvent *e);
 	void closeEvent(QCloseEvent * event);
     void moveEvent(QMoveEvent * event);
     void resizeEvent(QResizeEvent* event);
+    void keyPressEvent(QKeyEvent* event);
 
 };
 

@@ -177,11 +177,12 @@ void Controller::update()
             mTimePlcSilence = millis() + PLC_SILENCE_TIMEOUT;
         }
 
-        if( millis() > mTimePcSilence )
+        if( mIsHello && millis() > mTimePcSilence )
         {
             gLog.info("PC silence timeout!");
             mIsHello = false;
             mEther->disconnect();
+            mEther->hasClient();
         }
 	}
 

@@ -135,4 +135,6 @@ DISTFILES += \
     questions.txt \
     trash.txt \
     todo.txt \
-    res/line.conf
+    res/line.conf \
+    readme.txt \
+    res/splash/Kubuntu18.04/small/howto.txt

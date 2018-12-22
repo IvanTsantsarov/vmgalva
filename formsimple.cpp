@@ -342,10 +342,13 @@ void FormSimple::onNextTask(CraneIndex ci, Task *current)
 
 void FormSimple::onPoolDoubleClick()
 {
-    if( !ui->checkMovePackage->isChecked())
-        ui->checkMovePackage->setChecked(true);
-    else
-        ui->checkMovePackage->setChecked(false);
+    if ( mLine->mode() == Line::Mode::Semi ) {
+        if( !ui->checkMovePackage->isChecked()) {
+            ui->checkMovePackage->setChecked(true);
+        } else {
+            ui->checkMovePackage->setChecked(false);
+        }
+    }
 }
 
 void FormSimple::on_checkMovePackage_toggled(bool checked)

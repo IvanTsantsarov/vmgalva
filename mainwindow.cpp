@@ -37,6 +37,8 @@ MainWindow* gMainWindow = nullptr;
 
 #define BATTERY_LEVEL_ALARM 0.1f
 
+#define DOUBLE_CLICK_INTERVAL 400
+
 ScreenRes gScreenRes[SCREEN_RES_MAX] =
 {
     ScreenRes( 1024, 768, 0.0f, 0.0f ),
@@ -196,7 +198,13 @@ MainWindow::MainWindow(QWidget *parent) :
 
 
     /////////////////////// Add items to status bar
-    ///
+    // add check to settings
+    mCheckSimple = new QCheckBox();
+    statusBar()->addPermanentWidget(mCheckSimple);
+    mCheckSimple->setChecked(true);
+    GuiTools::setCheckIcons(mCheckSimple, "logo-unchecked.png", "logo-checked.png", 90, 20);
+    QObject::connect(mCheckSimple, SIGNAL(toggled(bool)), this, SLOT(onSimple(bool)));
+
     mComboOutput = new QComboBox(this);
     statusBar()->addPermanentWidget(mComboOutput);
 
@@ -206,12 +214,6 @@ MainWindow::MainWindow(QWidget *parent) :
     connect(mBtnClearOutput, SIGNAL(clicked(bool)), this, SLOT(on_btnClearOutput(bool)) );
     statusBar()->addPermanentWidget(mBtnClearOutput);
     mBtnClearOutput->setEnabled(false);
-
-
-    QWidget* logoWidget = new QWidget(this);
-    GuiTools::setWidgetImage(logoWidget, "logo_small.png");
-    statusBar()->addPermanentWidget(logoWidget);
-    logoWidget->setMinimumSize(80,20);
 
 #ifdef QT_DEBUG
     // available only in debug
@@ -234,13 +236,6 @@ MainWindow::MainWindow(QWidget *parent) :
     setMaximumSize(scrSize);
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 #endif
-
-
-    // add check to status bar
-	mCheckSimple = new QCheckBox();
-    statusBar()->addPermanentWidget(mCheckSimple);
-    mCheckSimple->setChecked(true);
-	QObject::connect(mCheckSimple, SIGNAL(toggled(bool)), this, SLOT(onSimple(bool)));
 
     // add time label to status bar
     mTimeLabel = new QLabel();
@@ -268,8 +263,6 @@ MainWindow::MainWindow(QWidget *parent) :
     statusBar()->addPermanentWidget(btnPower);
     QObject::connect(btnPower, SIGNAL(clicked()), this, SLOT(onPower()));
 
-    GuiTools::setCheckIcons(mCheckSimple, "settings.png", "hand.png", 20, 20);
-
 	QObject::connect(QApplication::instance(), SIGNAL(commitDataRequest(QSessionManager&)), this, SLOT(onShutdown(QSessionManager&)));
 
 
@@ -286,6 +279,8 @@ MainWindow::MainWindow(QWidget *parent) :
     loadSettings();
 
     updateScaleCoef();
+
+    QApplication::desktop();
 
     mIsLoaded = true;
 }
@@ -638,22 +633,21 @@ void MainWindow::onSceneMousePress(QMouseEvent* mouseEvent)
 	{
 		ControlElement* e = ControlElement::onMousePress( pointToScene(mouseEvent->pos()) );
         selectControlElement(e);
+
+        if (nullptr == e)
+        {
+            mIsScrolling  = true;
+            mScrollStart = p;
+            mScrollVaueStart = ui->viewScene->horizontalScrollBar()->value();
+        }
+
         return;
 	}
-
-    if( mouseEvent->button() == Qt::RightButton )
-	{
-		mIsScrolling  = true;
-		mScrollStart = p;
-		mScrollVaueStart = ui->viewScene->horizontalScrollBar()->value();
-    }
-
-
 }
 
 void MainWindow::onSceneMouseRelease(QMouseEvent* mouseEvent)
 {
-    if( mouseEvent->button() == Qt::RightButton )
+    if( mouseEvent->button() == Qt::LeftButton )
 		mIsScrolling = false;
 }
 
@@ -669,8 +663,11 @@ void MainWindow::onSceneMouseMove(QMouseEvent* mouseEvent)
 void MainWindow::onSceneMouseDoubleClick(QMouseEvent* mouseEvent)
 {
 	ControlElement* e = ControlElement::onMousePress( pointToScene(mouseEvent->pos()) );
-	if( mSelectedCrane && e->type() == ControlElement::Type::Pool )
-		mLine->cranePool( mSelectedCrane, e->index() );
+    if (nullptr == e)
+        return;
+
+    if( mSelectedCrane && e->type() == ControlElement::Type::Pool )
+        mLine->cranePool( mSelectedCrane, e->index() );
     else
     if( e->isPool() )
         mFormSimple->onPoolDoubleClick();
@@ -688,25 +685,6 @@ QPoint MainWindow::pointToWindow(const QPointF& fromScene)
 	return ui->viewScene->mapFromScene(fromScene);
 }
 
-
-bool MainWindow::event(QEvent* e)
-{
-	switch( e->type() )
-	{
-		case QEvent::Close:
-		case QEvent::Quit:
-			if( mMarker)
-			{
-				delete mMarker;
-				mMarker = nullptr;
-			}
-		break;
-		default:
-		break;
-	}
-
-	return QMainWindow::event(e);
-}
 
 void MainWindow::onUpdate()
 {
@@ -863,12 +841,32 @@ void SceneView::mouseMoveEvent ( QMouseEvent * event )
 void SceneView::mousePressEvent(QMouseEvent* event)
 {
 	gMainWindow->onSceneMousePress(event);
+
+    long clickTime = gMainWindow->msecReal();
+    // qDebug() << clickTime;
+
+    if( !mLastClickTime)
+    {
+        mLastClickTime = clickTime;
+        return;
+    }
+
+    long div = clickTime - mLastClickTime;
+    // qDebug() << div;
+
+    if( div < DOUBLE_CLICK_INTERVAL ) {
+        gMainWindow->onSceneMouseDoubleClick(event);
+        mLastClickTime = 0;
+    } else {
+        mLastClickTime = clickTime;
+    }
 }
 
 void SceneView::mouseReleaseEvent(QMouseEvent* event)
 {
 	gMainWindow->onSceneMouseRelease(event);
 }
+
 
 void SceneView::mouseDoubleClickEvent(QMouseEvent* event)
 {
@@ -943,12 +941,30 @@ void MainWindow::updateLabels()
     }
 }
 
+bool MainWindow::event(QEvent* e)
+{
+    switch( e->type() )
+    {
+        case QEvent::Close:
+        case QEvent::Quit:
+            if( mMarker)
+            {
+                delete mMarker;
+                mMarker = nullptr;
+            }
+        break;
+        default:
+        break;
+    }
+
+    return QMainWindow::event(e);
+}
 
 void MainWindow::closeEvent(QCloseEvent * event)
 {
     mIsClosing = true;
 #ifndef QT_DEBUG
-    msgWarning("Моля, натиснете бутона за иклчючване долу вдясно за да спрете пулта!");
+    msgWarning("Моля, натиснете бутона за изключване долу вдясно за да спрете пулта!");
 	event->ignore();
 #endif
 }
@@ -956,7 +972,11 @@ void MainWindow::closeEvent(QCloseEvent * event)
 void MainWindow::moveEvent(QMoveEvent *event)
 {
 #ifndef QT_DEBUG
-    event->ignore();
+    if( mIsWindowMoving ) return;
+
+    mIsWindowMoving = true;
+    move(0, 0);
+    mIsWindowMoving = false;
 #endif
 }
 
@@ -965,6 +985,15 @@ void MainWindow::resizeEvent(QResizeEvent* event)
     QMainWindow::resizeEvent(event);
     onSimple(mIsSimpleControlMode);
     updateScaleCoef();
+}
+
+void MainWindow::keyPressEvent(QKeyEvent *event)
+{
+    if( event->key() == Qt::Key_PowerOff )
+    {
+        event->ignore();
+        onPower();
+    }
 }
 
 

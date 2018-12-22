@@ -1506,3 +1506,17 @@ for( Battery& b : mBatteries )
 
     updateBattery(b, out);
 }
+
+
+QWidget* logoWidget = new QWidget(this);
+GuiTools::setWidgetImage(logoWidget, "logo_small.png");
+statusBar()->addPermanentWidget(logoWidget);
+logoWidget->setMinimumSize(80,20);
+
+
+ControlElement* e = ControlElement::onMousePress( pointToScene(mouseEvent->pos()) );
+if( mSelectedCrane && e->type() == ControlElement::Type::Pool )
+        mLine->cranePool( mSelectedCrane, e->index() );
+else
+if( e->isPool() )
+mFormSimple->onPoolDoubleClick();
