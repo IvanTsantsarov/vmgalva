@@ -1,7 +1,7 @@
-#include <QProcess>
 #include <QThread>
 #include <QMap>
 #include <QSound>
+#include <QDebug>
 
 #include "os.h"
 #include "logger.h"
@@ -273,7 +273,31 @@ Battery::Battery(const QString &name)
     mProc = new QProcess;
 
     connect(mProc, SIGNAL(readyReadStandardOutput()), this, SLOT(updateFromStdOut()) );
-    connect(mProc, SIGNAL(finished()), this, SLOT(updateFinished()) );
+
+    connect(mProc, static_cast<void(QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
+          [=](int exitCode, QProcess::ExitStatus exitStatus){
+        // qDebug() << "Updating battery finished!"; // trash
+        mIsUpdating  = false;
+    });
+
+
+    connect(mProc, static_cast<void(QProcess::*)(QProcess::ProcessError)>(&QProcess::errorOccurred),
+          [=](QProcess::ProcessError errorCode){
+        QString errorString;
+        switch(errorCode)
+        {
+        case QProcess::FailedToStart: errorString = "Failed to start"; break;
+        case QProcess::Crashed: errorString = "Crashed"; break;
+        case QProcess::Timedout: errorString = "Timeout"; break;
+        case QProcess::WriteError: errorString = "Write error"; break;
+        case QProcess::ReadError: errorString = "Read error"; break;
+        case QProcess::UnknownError: errorString = "Unknown error"; break;
+        default: errorString = "Unspecified error"; break;
+        }
+
+        gLog.error(QString("Battery %1 process error %2:%3").arg(mName).arg(mProc->objectName()).arg(errorString) );
+    });
+
 }
 
 Battery::~Battery()
@@ -295,10 +319,12 @@ void Battery::update()
     args.append(mName);
     mProc->start("upower", args);
     mIsUpdating  = true;
+    // qDebug() << "Battery update"; // trash
 }
 
 void Battery::updateFromStdOut()
 {
+    // qDebug() << "Battery string received"; // trash
 #ifndef TEST_UNIT
     updateFromString( QString::fromUtf8(mProc->readAllStandardOutput()) );
 #else
@@ -306,11 +332,6 @@ void Battery::updateFromStdOut()
 #endif
 }
 
-
-void Battery::updateFinished()
-{
-    mIsUpdating  = true;
-}
 
 
 void Battery::updateFromString(const QString &str)

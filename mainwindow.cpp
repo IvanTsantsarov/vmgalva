@@ -296,7 +296,7 @@ void MainWindow::setupWindowSize(int screenResIndex)
     setMaximumSize( sz );
 #else
     setMaximumSize( sr.sz() );
-#endif;
+#endif
 
     QPoint p = pos();
     if( p.x() < 0 )
@@ -746,7 +746,7 @@ void MainWindow::onUpdateSerialSetup()
             setStatus("Прекъсната връзка!");
         }else
         {
-            setStatus(QString("Свързване с контролера: %1").arg(mLine->eth()->addr()));
+            setStatus(QString("Свързване с контролера: %1(%2)").arg(mLine->eth()->addr()).arg(EthernetPort::networkName()));
 #ifdef Q_DEBUG
             // connect to local PLC, running on emulation
             mLine->eth()->connectToController(mCheckConnectLocal->isChecked());

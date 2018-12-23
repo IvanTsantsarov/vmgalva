@@ -87,7 +87,6 @@ public:
     void freeBufferInit(uint16_t len);
     uint8_t* freeBuffer(){ return mFreeBuffer; }
     uint16_t freeBufferLen(){ return mFreeBufferLen; }
-    bool freeBufferReady(){ return mFreeBufferLen < mFreeBufferLen; }
     void freeBufferRelease();
 };
 

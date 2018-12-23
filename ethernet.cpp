@@ -1,6 +1,8 @@
 #include <QDebug>
 #include <QHostAddress>
 #include <QNetworkInterface>
+#include <QNetworkAccessManager>
+#include <QNetworkConfiguration>
 
 #include "ethernet.h"
 #include "logger.h"
@@ -20,6 +22,10 @@ EthernetPort::EthernetPort()
         foreach(QNetworkAddressEntry entry, addrList)
             qDebug() << "    " << entry.ip().toString();
     }
+
+    QNetworkAccessManager manager(this);
+    QNetworkConfiguration config = manager.activeConfiguration();
+    qDebug() << "Current connection:" << networkName();
 }
 
 void EthernetPort::setup()
@@ -182,4 +188,17 @@ void EthernetPort::flush()
 {
 	Q_ASSERT(mSocket);
     mSocket->flush();
+}
+
+QString EthernetPort::networkName()
+{
+    QNetworkAccessManager manager;
+    return manager.activeConfiguration().name();
+}
+
+QString EthernetPort::networkType()
+{
+    QNetworkAccessManager manager;
+    QNetworkConfiguration config = manager.activeConfiguration();
+    return config.bearerTypeName();
 }

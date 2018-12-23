@@ -32,6 +32,8 @@ public:
     bool isLocal(){ return mIsLocal; }
 
     QString addr(){ return mAddr;}
+    static QString networkName();
+    static QString networkType();
 };
 
 #endif // ETHERNETPORT_H

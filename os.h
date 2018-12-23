@@ -4,6 +4,7 @@
 #include <QString>
 #include <QList>
 #include <QTimer>
+#include <QProcess>
 
 class QProcess;
 class QSound;
@@ -39,7 +40,6 @@ public:
 
 private slots:
     void updateFromStdOut();
-    void updateFinished();
 };
 
 
@@ -85,12 +85,8 @@ public:
 
     static bool fileExists(const QString& filePath);
 
-private:
-
-    void updateSounds();
-
 private slots:
-
+    void updateSounds();
 
 
 };

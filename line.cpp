@@ -137,8 +137,9 @@ bool Line::removePackage(CraneIndex ci)
 	Crane* c = crane(ci);
 
 	Package* pack = c->package();
-    if( !pack)
+    if( !pack) {
         return false;
+    }
 
 	mPackages.removeOne(pack);
 	delete pack;

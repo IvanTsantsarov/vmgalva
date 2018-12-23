@@ -243,8 +243,9 @@ void Crane::sendParams()
 
 void Crane::showAreaStart(bool is, bool isBlinking )
 {
-    if( !isBlinking && mAreaStartBlinkTime )
+    if( !isBlinking && mAreaStartBlinkTime ) {
         return;
+    }
 
 	if( is )
 	{
