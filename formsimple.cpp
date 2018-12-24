@@ -454,8 +454,3 @@ void FormSimple::on_btnRemovePackage_clicked()
     }
 }
 
-
-void FormSimple::on_btnScene_clicked()
-{
-    gMainWindow->updateScaleCoef();
-}

@@ -5,22 +5,52 @@
    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
    xmlns:svg="http://www.w3.org/2000/svg"
    xmlns="http://www.w3.org/2000/svg"
-   id="svg1501"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   id="svg3757"
    version="1.1"
-   viewBox="0 0 200 200"
-   height="755.90552"
-   width="755.90552">
+   viewBox="0 0 200 199.99999"
+   height="200"
+   width="200"
+   sodipodi:docname="simpe_arrow_down_on.svg"
+   inkscape:version="0.92.3 (2405546, 2018-03-11)">
+  <sodipodi:namedview
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1"
+     objecttolerance="10"
+     gridtolerance="10"
+     guidetolerance="10"
+     inkscape:pageopacity="0"
+     inkscape:pageshadow="2"
+     inkscape:window-width="1920"
+     inkscape:window-height="1003"
+     id="namedview6"
+     showgrid="false"
+     inkscape:zoom="1.18"
+     inkscape:cx="100"
+     inkscape:cy="100"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg3757" />
   <defs
-     id="defs1495" />
+     id="defs3751" />
   <metadata
-     id="metadata1498">
+     id="metadata3754">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title></dc:title>
+      </cc:Work>
+    </rdf:RDF>
   </metadata>
-  <g
-     transform="translate(0,-97)"
-     id="layer1">
-    <path
-       id="path2061"
-       d="M 200.55882,119.94343 99.905528,178.05617 0.37413737,120.59145 v 19.55799 L 99.905528,197.61363 200.55882,139.5009 Z m 0,39.66322 L 99.905528,217.71887 0.37413737,160.25468 v 19.55746 L 99.905528,237.27633 200.55882,179.16412 Z m 0,39.01468 L 99.905528,256.73354 0.37413737,199.26935 v 19.55746 L 99.905528,276.291 200.55882,218.17879 Z"
-       style="fill:#ff9955;stroke:#ffccaa;stroke-width:0.26458332px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
-  </g>
+  <path
+     id="path58"
+     d="M 100.33203,195.71006 0.515625,137.1456 v -27.67968 l 99.816405,57.03711 98.58203,-57.03711 v 27.67968 z m 0,-51.32422 L 0.515625,85.821388 v -27.67969 l 99.816405,57.039062 98.58203,-57.039062 v 27.67969 z m 0,-54.103522 L 0.515625,31.717868 V 4.0362284 L 100.33203,61.075288 198.91406,4.0362284 V 31.717868 Z"
+     style="fill:#ffaaaa;stroke:#ff8080;stroke-width:0.4948886px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+     inkscape:connector-curvature="0" />
 </svg>

@@ -188,7 +188,7 @@ void FormBattery::paintEvent(QPaintEvent *)
     f.setPixelSize(qRound(unit*FB_FONT));
     QFontMetrics fm(f);
     painter.setFont(f);
-    QString str = QString("%1%").arg(qRound(static_cast<qreal>(mCharge) * 100.0));
+    QString str = QString("%1").arg(qRound(static_cast<qreal>(mCharge) * 100.0));
     qreal fw = fm.width(str);
     qreal fh = fm.height();
     qreal fx = rectPlus.right() + 2.0 * lineW;

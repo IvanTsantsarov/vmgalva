@@ -5,6 +5,7 @@
 #include <QFontDatabase>
 #include <QDesktopWidget>
 #include <QDir>
+#include <QToolTip>
 
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
@@ -60,8 +61,6 @@ ScreenRes gScreenRes[SCREEN_RES_MAX] =
 #define COLOR_ERROR QColor(215, 90, 74)
 #define COLOR_WARNING QColor(239, 206, 74)
 
-#define SCALE_SCENE(__mode__) gScreenRes[mResolutionIndex].scale(ui->viewScene, __mode__)
-
 MainWindow::MainWindow(QWidget *parent) :
 	QMainWindow(parent),
 	ui(new Ui::MainWindow)
@@ -83,8 +82,6 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->setupUi(this);
 	gMainWindow = this;
 
-
-    mSceneWidthInitial = ui->viewScene->width();
     font.setPixelSize(SCENE_FONT_SIZE);
     ui->viewScene->setFont(font);
     mScene.setFont(font);
@@ -102,8 +99,8 @@ MainWindow::MainWindow(QWidget *parent) :
 
 
     LineSettings(s);
-    double w = s.value("line/length").toInt();
-    double h = s.value("line/height").toInt();
+    qreal w = s.value("line/length").toInt();
+    qreal h = s.value("line/height").toInt();
 	mPinConfig = s.value("pin/config").toString();
 	mPinControl = s.value("pin/control").toString();
 
@@ -121,6 +118,7 @@ MainWindow::MainWindow(QWidget *parent) :
 	ui->viewScene->setRenderHint(QPainter::TextAntialiasing, true);
 	ui->viewScene->setRenderHint(QPainter::SmoothPixmapTransform, false);
 	ui->viewScene->setRenderHint(QPainter::HighQualityAntialiasing, true);
+    ui->viewScene->setSceneSize(w, h);
 
 
 	// create line
@@ -278,10 +276,6 @@ MainWindow::MainWindow(QWidget *parent) :
 
     loadSettings();
 
-    updateScaleCoef();
-
-    QApplication::desktop();
-
     mIsLoaded = true;
 }
 
@@ -315,8 +309,6 @@ void MainWindow::setupWindowSize(int screenResIndex)
     setGeometry(p.x(), p.y(), sr.x, sr.y);
 
     mResolutionIndex = screenResIndex;
-
-    updateSceneScale();
 }
 
 void MainWindow::onConnected()
@@ -336,47 +328,6 @@ void MainWindow::onDisconnected()
     mFormSimple->setEnabled(false);
     msgError("Прекъсна връзката с контролера!");
 }
-
-void MainWindow::updateScaleCoef()
-{
-    if( ui->viewScene->width() == mSceneWidthInitial )
-        return;
-
-    mIsSceneScaleUpdated = true;
-
-
-    float w = ui->spinLineLength->value();
-    float h = ui->spinLineHeight->value();
-
-    // fill resolutions combo
-    // w, h - line size
-    float fontH = ui->viewScene->mapFromScene(QPoint(0, SCENE_FONT_SIZE)).y();
-    float rw = ui->viewScene->width();
-    float rh = ui->viewScene->height() - 1.5f* fontH;
-    for( int i = 0; i < SCREEN_RES_MAX; i ++)
-    {
-        ScreenRes& r= gScreenRes[i];
-        r.sx = rw / w;
-        r.sy = rh / h;
-    }
-
-    updateSceneScale();
-}
-
-void MainWindow::updateSceneScale()
-{
-
-    ui->viewScene->resetTransform();
-
-    if( ui->radioZoomW->isChecked() )
-        SCALE_SCENE(0);
-    else
-    if( ui->radioZoomH->isChecked() )
-        SCALE_SCENE(1);
-    else
-        SCALE_SCENE(2);
-}
-
 
 void MainWindow::registerElementScene(Svg* se)
 {
@@ -757,9 +708,6 @@ void MainWindow::onUpdateSerialSetup()
 
 	}
 
-    // update scene scale here if not updated
-    if( !mIsSceneScaleUpdated )
-        updateScaleCoef();
 }
 
 void MainWindow::onUpdateManager()
@@ -820,22 +768,55 @@ MainWindow::~MainWindow()
 	delete ui;
 }
 
+void SceneView::setSceneSize(qreal sizeX, qreal sizeY)
+{
+    // TODO: mFontHeight must be calculated
+    mFontHeight = 50;//mapFromScene(QPoint(0, SCENE_FONT_SIZE)).y();
+    mSceneSize = QSizeF(sizeX, sizeY);
+    updateScale();
+}
+
+void SceneView::updateScale()
+{
+    resetTransform();
+    qreal sceneWidth = width();
+    qreal sceneHeight = height() - mFontHeight;
+    qreal sx = sceneWidth / mSceneSize.width();
+    qreal sy = sceneHeight / mSceneSize.height();
+
+    switch(mMode)
+    {
+    case 0:
+        scale(sy, sy);
+        break;
+    case 1:
+        scale(sx, sx);
+        break;
+    case 2:
+        scale(sx, sy);
+        break;
+    default:
+        scale( mFreeScale, mFreeScale );
+        break;
+    }
+}
 
 SceneView::SceneView(QWidget*& widget) :
-	QGraphicsView(widget){ }
+    QGraphicsView(widget){ }
+
 
 void SceneView::scrollContentsBy ( int dx, int dy )
 {
-	QGraphicsView::scrollContentsBy( dx, dy );
-	// if( g_main_window) g_main_window->updateBackgroundPosition() ;
-	if( !gMainWindow->isClosing())
-		gMainWindow->updateLabels();
+    QGraphicsView::scrollContentsBy( dx, dy );
+    // if( g_main_window) g_main_window->updateBackgroundPosition() ;
+    if( !gMainWindow->isClosing())
+        gMainWindow->updateLabels();
 }
 
 void SceneView::mouseMoveEvent ( QMouseEvent * event )
 {
-	gMainWindow->onSceneMouseMove(event);
-	QGraphicsView::mouseMoveEvent(event);
+    gMainWindow->onSceneMouseMove(event);
+    QGraphicsView::mouseMoveEvent(event);
 }
 
 void SceneView::mousePressEvent(QMouseEvent* event)
@@ -878,14 +859,18 @@ void SceneView::wheelEvent(QWheelEvent* event)
 
 }
 
+void SceneView::resizeEvent(QResizeEvent *event)
+{
+    updateScale();
+}
+
 void MainWindow::on_radioZoomW_toggled(bool checked)
 {
     if( !checked)
         return;
 
     ui->sliderZoom->setEnabled(false);
-    ui->viewScene->resetTransform();
-    SCALE_SCENE(0);
+    ui->viewScene->setScaleMode(1);
 }
 
 void MainWindow::on_radioZoomH_toggled(bool checked)
@@ -894,8 +879,7 @@ void MainWindow::on_radioZoomH_toggled(bool checked)
 		return;
 
     ui->sliderZoom->setEnabled(false);
-	ui->viewScene->resetTransform();
-    SCALE_SCENE(1);
+    ui->viewScene->setScaleMode(0);
 }
 
 
@@ -905,17 +889,14 @@ void MainWindow::on_radioZoomBoth_toggled(bool checked)
 		return;
 
 	ui->sliderZoom->setEnabled(false);
-	ui->viewScene->resetTransform();
-    SCALE_SCENE(2);
+    ui->viewScene->setScaleMode(2);
 }
 
 
 void MainWindow::updateFreeZoom()
 {
-    ui->viewScene->resetTransform();
-    ScreenRes sr = gScreenRes[mResolutionIndex];
-    float s = sr.x + (float)ui->sliderZoom->value() / ui->sliderZoom->maximum() * (sr.y - sr.x);
-    ui->viewScene->scale(s, s);
+    qreal s = static_cast<qreal>(ui->sliderZoom->value()) / static_cast<qreal>(ui->sliderZoom->maximum());
+    ui->viewScene->setFreeScale(s);
 }
 
 void MainWindow::on_radioZoomFree_toggled(bool checked)
@@ -925,11 +906,13 @@ void MainWindow::on_radioZoomFree_toggled(bool checked)
 
     updateFreeZoom();
 	ui->sliderZoom->setEnabled(true);
+    ui->viewScene->setScaleMode(3);
 }
 
 void MainWindow::on_sliderZoom_sliderMoved(int position)
 {
     updateFreeZoom();
+    QToolTip::showText(ui->sliderZoom->mapToGlobal(ui->sliderZoom->rect().topLeft()), QString("%1").arg(position));
 }
 
 
@@ -984,7 +967,7 @@ void MainWindow::resizeEvent(QResizeEvent* event)
 {
     QMainWindow::resizeEvent(event);
     onSimple(mIsSimpleControlMode);
-    updateScaleCoef();
+    ui->viewScene->updateScale();
 }
 
 void MainWindow::keyPressEvent(QKeyEvent *event)
@@ -1059,21 +1042,6 @@ void MainWindow::on_tabWidgetConfig_currentChanged(int index)
 }
 
 
-// Scale mode:
-// 0: horizontal
-// 1:vertical
-// 2:both
-void ScreenRes::scale(SceneView *view, int mode)
-{
-    switch(mode)
-    {
-    case 0: view->scale(sx, sx);break;
-    case 1: view->scale(sy, sy);break;
-    default: view->scale(sx, sy);break;
-    }
-}
-
-
 void MainWindow::saveSettings()
 {
     if( !mIsLoaded )
@@ -1082,6 +1050,21 @@ void MainWindow::saveSettings()
 #ifdef Q_DEBUG
     ss.setValue("debug/res", ui->comboDebugResolution->currentIndex() );
 #endif
+    int scaleMode;
+
+    if(ui->radioZoomH->isChecked()) {
+        scaleMode = 0;
+    } else
+    if( ui->radioZoomW->isChecked() ) {
+        scaleMode = 1;
+    } else
+    if( ui->radioZoomBoth->isChecked() ) {
+        scaleMode = 2;
+    } else {
+        scaleMode = 3;
+    }
+
+    ss.setValue("scale_mode", scaleMode);
 }
 
 void MainWindow::loadSettings()
@@ -1090,4 +1073,15 @@ void MainWindow::loadSettings()
 #ifdef Q_DEBUG
     ui->comboDebugResolution->setCurrentIndex( ss.value("debug/res").toInt() );
 #endif
+
+    int scaleMode = ss.value("scale_mode").toInt();
+
+    switch( scaleMode )
+    {
+    case 0: ui->radioZoomH->setChecked(true); break;
+    case 1: ui->radioZoomW->setChecked(true);break;
+    case 2: ui->radioZoomBoth->setChecked(true);break;
+    default :  ui->radioZoomFree->setChecked(true); break;
+
+    }
 }

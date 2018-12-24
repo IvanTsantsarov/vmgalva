@@ -1520,3 +1520,27 @@ if( mSelectedCrane && e->type() == ControlElement::Type::Pool )
 else
 if( e->isPool() )
 mFormSimple->onPoolDoubleClick();
+
+
+void MainWindow::updateScaleCoef()
+{
+//    if( ui->viewScene->width() == mSceneWidthInitial )
+//        return;
+
+    mIsSceneScaleUpdated = true;
+
+    float w = ui->spinLineLength->value();
+    float h = ui->spinLineHeight->value();
+
+    // w, h - line size
+    float fontH = ui->viewScene->mapFromScene(QPoint(0, SCENE_FONT_SIZE)).y();
+    float rw = ui->viewScene->width();
+    float rh = ui->viewScene->height() - 1.5f* fontH;
+    for( int i = 0; i < SCREEN_RES_MAX; i ++)
+    {
+        ScreenRes& r= gScreenRes[i];
+        r.sx = rw / w;
+        r.sy = rh / h;
+    }
+
+}

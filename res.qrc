@@ -85,8 +85,6 @@
         <file>res/start_flag.png</file>
         <file>res/icon.ico</file>
         <file>res/simpe_arrow_down_off.svg</file>
-        <file>res/simpe_arrow_down_on_old.svg</file>
-        <file>res/simpe_arrow_down_on.svg</file>
         <file>res/simpe_arrow_left_off.svg</file>
         <file>res/simpe_arrow_left_on.svg</file>
         <file>res/simpe_arrow_right_off.svg</file>
@@ -101,5 +99,6 @@
         <file>res/splash/Kubuntu18.04/small/logo-glow.png</file>
         <file>res/logo-unchecked.png</file>
         <file>res/logo-checked.png</file>
+        <file>res/simpe_arrow_down_on.svg</file>
     </qresource>
 </RCC>

@@ -41,9 +41,20 @@ class OS;
 
 class SceneView : public QGraphicsView
 {
+    QSizeF mSceneSize;
+    int mMode = 0;
+    qreal mFontHeight = 0.0;
+    qreal mFreeScale = 1.0f;
+
 public:
 	SceneView(QWidget*& widget);
     long mLastClickTime = 0;
+
+    void updateScale();
+    void setSceneSize(qreal sizeX, qreal sizeY);
+    void setScaleMode(int mode){ mMode = mode; updateScale(); }
+    void setFreeScale( qreal freeScale) { mFreeScale = freeScale; updateScale(); }
+
 protected:
 
 	void scrollContentsBy ( int dx, int dy );
@@ -52,6 +63,7 @@ protected:
 	void mouseReleaseEvent( QMouseEvent* event );
     void mouseDoubleClickEvent(QMouseEvent *event);
 	void wheelEvent(QWheelEvent *event);
+    void resizeEvent(QResizeEvent* event);
 };
 
 struct ScreenRes
@@ -145,9 +157,6 @@ class MainWindow : public QMainWindow
     bool mIsTouchscreen = false;
     int mResolutionIndex = 0;
 
-    bool mIsSceneScaleUpdated = false;
-    int mSceneWidthInitial = 0;
-
     bool mIsWindowMoving = false;
 
 public:
@@ -205,8 +214,7 @@ public:
     void loadSettings();
 
     void updateFreeZoom();
-    void updateScaleCoef();
-    void updateSceneScale();
+
 
 private slots:
 	void onUpdate();

@@ -107,9 +107,6 @@ private slots:
     void on_btnRemovePackage_clicked();
 
 
-
-    void on_btnScene_clicked();
-
 private:
 	Ui::FormSimple *ui;
 };
