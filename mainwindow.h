@@ -307,6 +307,8 @@ private slots:
 
     void on_comboDebugResolution_currentIndexChanged(int index);
 
+    void on_btnDebugUpdate_clicked();
+
 private:
 	Ui::MainWindow *ui;
 

@@ -10,6 +10,13 @@
 
 //#include "testunit.h" // trash
 
+#ifdef Q_OS_LINUX
+    #define SCRIPT_UPDATE "update.sh"
+#elif defined Q_OS_WINDOWS
+    #define SCRIPT_UPDATE "update.bat"
+#endif
+
+
 #define UPDATE_SOUNDS_INTERVAL 1000
 
 OS gOS;
@@ -35,6 +42,17 @@ void OS::init()
     connect(&mTimerSounds, SIGNAL(timeout()), this, SLOT(updateSounds()) );
     mTimerSounds.start(UPDATE_SOUNDS_INTERVAL);
 
+
+    // copy update script in current directory
+    QFile fileUpdate(SCRIPT_UPDATE);
+    if( !fileUpdate.exists())
+    {
+        QFile fileResource(":/scripts/"SCRIPT_UPDATE);
+        fileResource.copy(SCRIPT_UPDATE);
+#ifdef Q_OS_LINUX
+        runShellCmd("chmod a+x "SCRIPT_UPDATE);
+#endif
+    }
 }
 
 bool OS::runShellCmd(QString cmd, bool isRoot, QString* out)
@@ -107,7 +125,7 @@ bool OS::restart()
 }
 
 
-#ifdef __linux__
+#ifdef Q_OS_LINUX
 
 bool OS::setupBateries()
 {

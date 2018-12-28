@@ -972,6 +972,8 @@ void MainWindow::resizeEvent(QResizeEvent* event)
 
 void MainWindow::keyPressEvent(QKeyEvent *event)
 {
+//    qDebug() << "Key press:" << QString( "0x%1" ).arg(event->key(),0, 16); // trash
+
     if( event->key() == Qt::Key_PowerOff )
     {
         event->ignore();
@@ -1083,5 +1085,25 @@ void MainWindow::loadSettings()
     case 2: ui->radioZoomBoth->setChecked(true);break;
     default :  ui->radioZoomFree->setChecked(true); break;
 
+    }
+}
+
+void MainWindow::on_btnDebugUpdate_clicked()
+{
+    QString updateScript;
+    QString scriptParams;
+
+#ifdef Q_OS_LINUX
+    updateScript = "./update.sh";
+    scriptParams = gOS.rootPassword();
+#elif defined Q_OS_WINDOWS
+    updateScript = "./update.bat";
+#endif
+
+    QFile updateScriptFile(updateScript);
+    if( updateScriptFile.exists() ) {
+        gOS.runShellCmd( QString("%1 %2").arg(updateScript).arg(scriptParams) );
+    } else {
+        msgError(QString("Update script \"%1\" doesn't exists!").arg(updateScript));
     }
 }

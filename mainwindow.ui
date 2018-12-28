@@ -91,7 +91,7 @@
              <item>
               <widget class="QTabWidget" name="tabWidgetConfig">
                <property name="currentIndex">
-                <number>0</number>
+                <number>4</number>
                </property>
                <widget class="QWidget" name="tabConfigLine">
                 <attribute name="title">
@@ -1389,6 +1389,16 @@
                         </item>
                         <item>
                          <widget class="QComboBox" name="comboDebugResolution"/>
+                        </item>
+                        <item>
+                         <widget class="QPushButton" name="btnDebugUpdate">
+                          <property name="toolTip">
+                           <string>Restart controller and reconnect it</string>
+                          </property>
+                          <property name="text">
+                           <string>Update</string>
+                          </property>
+                         </widget>
                         </item>
                         <item>
                          <spacer name="verticalSpacer_2">

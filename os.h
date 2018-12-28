@@ -85,6 +85,8 @@ public:
 
     static bool fileExists(const QString& filePath);
 
+    QString rootPassword(){ return mSuPass; }
+
 private slots:
     void updateSounds();
 

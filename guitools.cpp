@@ -9,7 +9,7 @@
 #include <QListWidget>
 #include <QSvgRenderer>
 
-#ifndef __linux__
+#ifndef Q_OS_LINUX
     #define CONVERT_SVG 1
 #endif
 

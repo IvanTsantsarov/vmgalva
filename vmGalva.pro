@@ -137,4 +137,6 @@ DISTFILES += \
     todo.txt \
     res/line.conf \
     readme.txt \
-    res/splash/Kubuntu18.04/small/howto.txt
+    res/splash/Kubuntu18.04/small/howto.txt \
+    scripts/update.sh \
+    scripts/update.sh
