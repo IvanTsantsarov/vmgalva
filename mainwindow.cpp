@@ -1088,22 +1088,3 @@ void MainWindow::loadSettings()
     }
 }
 
-void MainWindow::on_btnDebugUpdate_clicked()
-{
-    QString updateScript;
-    QString scriptParams;
-
-#ifdef Q_OS_LINUX
-    updateScript = "./update.sh";
-    scriptParams = gOS.rootPassword();
-#elif defined Q_OS_WINDOWS
-    updateScript = "./update.bat";
-#endif
-
-    QFile updateScriptFile(updateScript);
-    if( updateScriptFile.exists() ) {
-        gOS.runShellCmd( QString("%1 %2").arg(updateScript).arg(scriptParams) );
-    } else {
-        msgError(QString("Update script \"%1\" doesn't exists!").arg(updateScript));
-    }
-}

@@ -1,9 +1,11 @@
 #!/bin/bash
 
+echoerr() { echo "$@" 1>&2; }
+
 # Check for root password argument
 if [ $# == 0 ]
 then
-   echo "Usage:$0 [root password] <path to drive>"
+   echoerr "Usage:$0 [root password] <path to drive>"
    exit 1
 fi
 
@@ -12,7 +14,7 @@ rootPass=$1
 result=`echo $rootPass| sudo -S su`
 if [ ! $result == 0 ]
 then
-    echo "Error sudo!"
+    echoerr "Error sudo!"
     exit 2
 fi
 
@@ -31,7 +33,7 @@ fi
 # Test drive path for existence
 if [ ! -f $driveDir ] 
 then
-    echo "Drive $driveDir does not exists!"
+    echoerr "Drive $driveDir does not exists!"
     exit 3
 fi
 
@@ -42,7 +44,7 @@ then
     result=`mkdir $mountDir`
     if [ ! $result == 0 ]
     then
-        echo "Error creating mount directory $mountDir!"
+        echoerr "Error creating mount directory $mountDir!"
         exit 4
     fi
 else
@@ -57,9 +59,20 @@ updatePath=$updateDir"/vmgalva"
 
 if [ ! -f $updatePath ] 
 then
-    echo "Update file does not exists $updatePath!"
+    echoerr "Update file does not exists $updatePath!"
     exit 5
 fi
+
+
+# Mount
+echo "Mounting $driveDir to $mountDir"
+result=`mount $driveDir $mountDir`
+if [ ! $result == 0 ]
+then
+    echoerr "Error mounting $driveDir to $mountDir!"
+    exit 6
+fi
+
 
 # Kill vmgalva process to copy update over it
 killall vmgalva
@@ -67,8 +80,8 @@ killall vmgalva
 result=`cp -f $updateDirAll ./`
 if [ ! $result == 0 ]
 then
-    echo "Error copy $updatePath to current directory!"
-    exit 6
+    echoerr "Error copy $updatePath to current directory!"
+    exit 7
 fi
 
 # make executable

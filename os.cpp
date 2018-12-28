@@ -45,14 +45,12 @@ void OS::init()
 
     // copy update script in current directory
     QFile fileUpdate(SCRIPT_UPDATE);
-    if( !fileUpdate.exists())
-    {
-        QFile fileResource(":/scripts/"SCRIPT_UPDATE);
-        fileResource.copy(SCRIPT_UPDATE);
+    QFile fileResource(":/scripts/"SCRIPT_UPDATE);
+    fileUpdate.remove();
+    fileResource.copy(SCRIPT_UPDATE);
 #ifdef Q_OS_LINUX
-        runShellCmd("chmod a+x "SCRIPT_UPDATE);
+    runShellCmd("chmod a+x "SCRIPT_UPDATE);
 #endif
-    }
 }
 
 bool OS::runShellCmd(QString cmd, bool isRoot, QString* out)
@@ -71,8 +69,12 @@ bool OS::runShellCmd(QString cmd, bool isRoot, QString* out)
         }
 
         retval = process1.waitForFinished();
-        buffer.append(process1.readAllStandardOutput());
-        buffer.append(process1.readAllStandardError());
+        QByteArray strOut = process1.readAllStandardOutput();
+        buffer.append(strOut);
+        QByteArray strErr = process1.readAllStandardError();
+        buffer.append(strErr);
+
+        qDebug() << cmd << "\nexit:" << process1.exitCode() << "\nstdout:" << QString::fromUtf8(strOut) << "\nstderr:" << QString::fromUtf8(strErr);
 
 		if( out)
             *out = QString::fromUtf8(buffer);

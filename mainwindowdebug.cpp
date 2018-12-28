@@ -139,3 +139,23 @@ void MainWindow::on_comboDebugResolution_currentIndexChanged(int index)
     setupWindowSize(index);
     saveSettings();
 }
+
+void MainWindow::on_btnDebugUpdate_clicked()
+{
+    QString updateScript;
+    QString scriptParams;
+
+#ifdef Q_OS_LINUX
+    updateScript = "./update.sh";
+    scriptParams = gOS.rootPassword();
+#elif defined Q_OS_WINDOWS
+    updateScript = "./update.bat";
+#endif
+
+    QFile updateScriptFile(updateScript);
+    if( updateScriptFile.exists() ) {
+        gOS.runShellCmd( QString("%1 %2 %3").arg("bash").arg(updateScript).arg(scriptParams) );
+    } else {
+        msgError(QString("Update script \"%1\" doesn't exists!").arg(updateScript));
+    }
+}

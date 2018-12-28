@@ -1544,3 +1544,29 @@ void MainWindow::updateScaleCoef()
     }
 
 }
+
+
+if( !fileUpdate.exists())
+{
+
+#ifdef Q_OS_LINUX
+    runShellCmd("chmod a+x "SCRIPT_UPDATE);
+#endif
+}else
+{
+    QByteArray dst = fileUpdate.readAll();
+    QByteArray src = fileResource.readAll();
+
+    bool isDifferent = src.count() != dst.count();
+    if( !isDifferent )
+    {
+        for( int i = 0; i < src.count(); i ++ ) {
+            if( src[i] != dst[i] ) {
+                isDifferent = true;
+                break;
+            }
+        }
+    }
+
+
+}
