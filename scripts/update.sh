@@ -85,4 +85,4 @@ fi
 chmod a+x ./vmgalva
 
 # Reboot to load new version
-# reboot
+reboot
