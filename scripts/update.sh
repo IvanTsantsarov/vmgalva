@@ -1,5 +1,4 @@
 #!/bin/bash
-
 echoerr() { echo "$@" 1>&2; }
 
 # Check for root password argument
@@ -11,30 +10,23 @@ fi
 
 rootPass=$1
 
-result=`echo $rootPass| sudo -S su`
-if [ ! $result == 0 ]
-then
-    echoerr "Error sudo!"
-    exit 2
-fi
-
-
 echo "Updating vmGalva..."
 mountDir="/mnt/update"
 
 # If not specified drive path - use /dev/sdc1 by default
 if [ $# -ge 2 ]
 then
-    driveDir="/dev/sdc1"
-else
     driveDir=$2
+else
+    # pick last block device
+    driveDir="/dev/"`lsblk -o KNAME | tail -1`
 fi    
 
-# Test drive path for existence
-if [ ! -f $driveDir ] 
+# Test drive path for existence (-b is for block device)
+if [ ! -b $driveDir ]
 then
     echoerr "Drive $driveDir does not exists!"
-    exit 3
+    exit 2
 fi
 
 # If not mount dir - create one
@@ -45,7 +37,7 @@ then
     if [ ! $result == 0 ]
     then
         echoerr "Error creating mount directory $mountDir!"
-        exit 4
+        exit 3
     fi
 else
     echo "Mount directory $mountDir exists. Unmounting for sure"
@@ -57,35 +49,40 @@ updateDir=$mountDir"/vmgalva"
 updateDirAll=$updateDir"/*"
 updatePath=$updateDir"/vmgalva"
 
-if [ ! -f $updatePath ] 
+
+# Mount
+echo "Mounting $driveDir to $mountDir"
+echo $rootPass | sudo -S mount $driveDir $mountDir
+
+# Check for correct mounting
+if [ ! -d $updateDir ]
+then
+    echoerr "$updateDir not exist. Probably wrong mount"
+    echo $rootPass | sudo -S umount $mountDir
+    exit 4
+fi
+
+
+# Check for update file in mounted dir
+if [ ! -f $updatePath ]
 then
     echoerr "Update file does not exists $updatePath!"
     exit 5
 fi
 
 
-# Mount
-echo "Mounting $driveDir to $mountDir"
-result=`mount $driveDir $mountDir`
-if [ ! $result == 0 ]
-then
-    echoerr "Error mounting $driveDir to $mountDir!"
-    exit 6
-fi
-
-
 # Kill vmgalva process to copy update over it
 killall vmgalva
 
-result=`cp -f $updateDirAll ./`
+result=`\cp -fR $updateDirAll ./`
 if [ ! $result == 0 ]
 then
     echoerr "Error copy $updatePath to current directory!"
-    exit 7
+    exit 6
 fi
 
 # make executable
-chmod a+x vmgalva
+chmod a+x ./vmgalva
 
 # Reboot to load new version
-reboot
+# reboot

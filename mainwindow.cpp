@@ -21,6 +21,7 @@
 #include "os.h"
 #include "settings.h"
 #include "manager.h"
+#include "common.h"
 
 #include "formsimple.h"
 #include "guitools.h"
@@ -39,6 +40,7 @@ MainWindow* gMainWindow = nullptr;
 #define BATTERY_LEVEL_ALARM 0.1f
 
 #define DOUBLE_CLICK_INTERVAL 400
+#define VERSION_FILE "version"
 
 ScreenRes gScreenRes[SCREEN_RES_MAX] =
 {
@@ -272,12 +274,56 @@ MainWindow::MainWindow(QWidget *parent) :
 
     mLine->stateLoad();
 
-    setWindowTitle( QString("%1 %2.%3").arg(APPLICATION_NAME).arg(VERSION_MAJOR).arg(VERSION_MINOR) );
+    setWindowTitle( fullNameString() );
 
     loadSettings();
 
+    // check for update and write new version if any
+    QFile fileVersion(VERSION_FILE);
+
+    bool isSaveVersion = false;
+    const QString strCurrVersion = MainWindow::versionString();
+
+    if ( !fileVersion.exists() ) {
+        isSaveVersion = true;
+    } else {
+        if( !fileVersion.open(QIODevice::ReadWrite)) {
+            msgError("Opening version file");
+        } else {
+            const QString strPrevVersion = QString::fromUtf8( fileVersion.readAll() );
+            if( strPrevVersion != strCurrVersion ) {
+                isSaveVersion = true;
+                fileVersion.close();
+                msgInfo( QString("Софтуера е обновен от версия %1 към версия %2").arg(strPrevVersion).arg(strCurrVersion) );
+            }
+        }
+    }
+
+
+    // store current version
+    if( isSaveVersion ) {
+        if( !fileVersion.open(QIODevice::WriteOnly)) {
+            msgError("Грешка при запазването на текущата версия!");
+        } else {
+            fileVersion.write(strCurrVersion.toUtf8());
+            fileVersion.close();
+            fileVersion.flush();
+        }
+    }
+
     mIsLoaded = true;
 }
+
+QString MainWindow::versionString()
+{
+    return QString("%1.%2").arg(VERSION_MAJOR).arg(VERSION_MINOR);
+}
+
+QString MainWindow::fullNameString()
+{
+    return QString("%1 %2").arg(APPLICATION_NAME).arg(versionString());
+}
+
 
 void MainWindow::setupWindowSize(int screenResIndex)
 {

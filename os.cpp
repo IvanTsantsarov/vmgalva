@@ -51,6 +51,7 @@ void OS::init()
 #ifdef Q_OS_LINUX
     runShellCmd("chmod a+x "SCRIPT_UPDATE);
 #endif
+
 }
 
 bool OS::runShellCmd(QString cmd, bool isRoot, QString* out)
