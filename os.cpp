@@ -12,6 +12,7 @@
 
 #ifdef Q_OS_LINUX
     #define SCRIPT_UPDATE "update.sh"
+    #define SCRIPT_START "start.sh"
 #elif defined Q_OS_WINDOWS
     #define SCRIPT_UPDATE "update.bat"
 #endif
@@ -48,13 +49,20 @@ void OS::init()
     QFile fileResource(":/scripts/"SCRIPT_UPDATE);
     fileUpdate.remove();
     fileResource.copy(SCRIPT_UPDATE);
+
+    QFile fileStart(SCRIPT_START);
+    QFile fileResourceStart(":/scripts/"SCRIPT_START);
+    fileStart.remove();
+    fileResourceStart.copy(SCRIPT_START);
+
 #ifdef Q_OS_LINUX
     runShellCmd("chmod a+x "SCRIPT_UPDATE);
+    runShellCmd("chmod a+x "SCRIPT_START);
 #endif
 
 }
 
-bool OS::runShellCmd(QString cmd, bool isRoot, QString* out)
+bool OS::runShellCmd(QString cmd, bool isRoot, QString* out, int *exitCode)
 {
 	QProcess process1;
 	QByteArray buffer;
@@ -82,6 +90,9 @@ bool OS::runShellCmd(QString cmd, bool isRoot, QString* out)
 
         if( !retval)
             gLog.error(QString("Process %1 waitForFinished() error: %2!").arg(cmd).arg(process1.errorString()));
+
+        if( exitCode )
+            *exitCode = process1.exitCode();
 
         return retval;
 	}

@@ -27,27 +27,31 @@ if [ ! -b $driveDir ]
 then
     echoerr "Drive $driveDir does not exists!"
     exit 2
+else
+    echo "Drive is: $driveDir"
 fi
 
 # If not mount dir - create one
 if [ ! -d $mountDir ] 
 then
     echo "Creating mount directory $mountDir"
-    result=`mkdir $mountDir`
-    if [ ! $result == 0 ]
+    echo $rootPass | sudo -S mkdir $mountDir
+
+    if [ ! -d $mountDir ]
     then
         echoerr "Error creating mount directory $mountDir!"
         exit 3
     fi
 else
     echo "Mount directory $mountDir exists. Unmounting for sure"
-    umount $mountDir #for sure
+    echo $rootPass | sudo -S umount $mountDir
 fi
 
 
 updateDir=$mountDir"/vmgalva"
 updateDirAll=$updateDir"/*"
 updatePath=$updateDir"/vmgalva"
+updateVersion=$updateDir"/version"
 
 
 # Mount
@@ -57,7 +61,7 @@ echo $rootPass | sudo -S mount $driveDir $mountDir
 # Check for correct mounting
 if [ ! -d $updateDir ]
 then
-    echoerr "$updateDir not exist. Probably wrong mount"
+    echoerr "$updateDir not exist. Wrong mount or flash drive not inserted. Unmounting for sure..."
     echo $rootPass | sudo -S umount $mountDir
     exit 4
 fi
@@ -70,11 +74,20 @@ then
     exit 5
 fi
 
+# Print version if version file available
+if [ -f $updateVersion ]
+then
+    echo "Version:"
+    cat $updateVersion
+else
+    echo "Version file not available $updateVersion"
+fi
+
 
 # Kill vmgalva process to copy update over it
 killall vmgalva
 
-result=`\cp -fR $updateDirAll ./`
+result=`cp -fR $updateDirAll ./`
 if [ ! $result == 0 ]
 then
     echoerr "Error copy $updatePath to current directory!"
@@ -84,5 +97,10 @@ fi
 # make executable
 chmod a+x ./vmgalva
 
+echo $rootPass | sudo -S umount $mountDir
+
+echo "Update finished! Rebooting..."
+
 # Reboot to load new version
+echo $rootPass | sudo -S reboot
 reboot

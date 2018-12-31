@@ -101,5 +101,6 @@
         <file>res/logo-checked.png</file>
         <file>res/simpe_arrow_down_on.svg</file>
         <file>scripts/update.sh</file>
+        <file>scripts/start.sh</file>
     </qresource>
 </RCC>

@@ -1347,6 +1347,9 @@
                      <layout class="QVBoxLayout" name="verticalLayout_33">
                       <item>
                        <layout class="QVBoxLayout" name="verticalLayout_32">
+                        <property name="spacing">
+                         <number>0</number>
+                        </property>
                         <item>
                          <widget class="QPushButton" name="btnDebugControllerFreeMem">
                           <property name="toolTip">
@@ -1393,25 +1396,12 @@
                         <item>
                          <widget class="QPushButton" name="btnDebugUpdate">
                           <property name="toolTip">
-                           <string>Restart controller and reconnect it</string>
+                           <string>Update from external flash drive</string>
                           </property>
                           <property name="text">
                            <string>Update</string>
                           </property>
                          </widget>
-                        </item>
-                        <item>
-                         <spacer name="verticalSpacer_2">
-                          <property name="orientation">
-                           <enum>Qt::Vertical</enum>
-                          </property>
-                          <property name="sizeHint" stdset="0">
-                           <size>
-                            <width>20</width>
-                            <height>40</height>
-                           </size>
-                          </property>
-                         </spacer>
                         </item>
                        </layout>
                       </item>

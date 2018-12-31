@@ -37,7 +37,6 @@ public:
     QString name() const { return mName; }
     bool isCharging()const { return mIsCharging; }
 
-
 private slots:
     void updateFromStdOut();
 };
@@ -62,7 +61,7 @@ public:
 
 	void init();
 	void setSuPassword(const QString& pass){ mSuPass = pass; }
-	bool runShellCmd(QString cmd, bool isRoot = false, QString* out = nullptr);
+    bool runShellCmd(QString cmd, bool isRoot = false, QString* out = nullptr, int* exitCode = nullptr );
 	void chmod(QString path, QString mode);
 	bool shuthdown();
 	bool restart();
