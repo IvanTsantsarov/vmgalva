@@ -46,8 +46,9 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setPushIcons( ui->btnSimpleManualRight, "simpe_arrow_right_on.svg",  "simpe_arrow_right_off.svg", 80, 80);
 
 
-    ui->checkManualFast->setVisible(!gMainWindow->isTouchscreen());
-    ui->btnSimpleManualFast->setVisible(gMainWindow->isTouchscreen());
+    bool isBtnManualFast = gMainWindow->isTouchscreen() && gMainWindow->isMultitouchScreen();
+    ui->checkManualFast->setVisible(!isBtnManualFast);
+    ui->btnSimpleManualFast->setVisible(isBtnManualFast);
 
     for( int i = 0; i < 3; i ++)
         ui->tabWidget->removeTab(0);

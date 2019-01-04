@@ -155,6 +155,7 @@ class MainWindow : public QMainWindow
 
     bool mIsSimpleControlMode = true;
     bool mIsTouchscreen = false;
+    bool mIsMultitouchScreen = false;
     int mResolutionIndex = 0;
 
     bool mIsWindowMoving = false;
@@ -211,6 +212,7 @@ public:
     Line* line(){ return mLine; }
 
     bool isTouchscreen(){ return mIsTouchscreen; }
+    bool isMultitouchScreen(){ return mIsMultitouchScreen; }
 
     void setupWindowSize(int screenResIndex = 0);
 

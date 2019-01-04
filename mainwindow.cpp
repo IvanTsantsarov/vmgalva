@@ -68,7 +68,18 @@ MainWindow::MainWindow(QWidget *parent) :
 	ui(new Ui::MainWindow)
 {
 
-    mIsTouchscreen = QTouchDevice::devices().count() > 0;
+    QList<const QTouchDevice *> touchDevices =  QTouchDevice::devices();
+
+    int touchDevicesCount = touchDevices.count();
+    mIsTouchscreen = touchDevicesCount > 0;
+
+    foreach(const QTouchDevice * touchDev, touchDevices) {
+        if( QTouchDevice::TouchScreen == touchDev->type() ) {
+            mIsMultitouchScreen = true;
+            break;
+        }
+    }
+
 
 	int id = QFontDatabase::addApplicationFont(":/res/font.ttf");
 	QString family = QFontDatabase::applicationFontFamilies(id).at(0);
