@@ -21,14 +21,25 @@ class Crane
 private:
 	class Dim
 	{
-        float mP = 0.0f, mPPrev = 0.0f, mPSim = 0.0f, mDP = 0.0f, mDPReal = 0.0f, mDPSlow = 0.0f;
+        float mP = 0.0f;
+        float mPPrev = 0.0f;
+        float mDP = 0.0f;
+        float mDPReal = 0.0f;
+        float mDPSlow = 0.0f;
         float mMin = 0.0f, mMax = 0.0f;
         float mDistSlow = 0.0f, mDistStop = 0.0f;
         float mAdaptDist = 0.0f, mAdaptError = 0.0f, mAdaptStep = 0.0f;
-        bool mIsAdapt = false;
-        bool mIsAdaptCurrent = false;
-        bool mIsCalm = false;
+        bool mIsAdapt = false;  // to adapt or not to adapt to specified position
+        bool mIsAdaptCurrent = false; // currently in process of adaptation
+        bool mIsCalm = false; // not moving
         float mSpeed = 1.0f; // in mm/second
+
+        // Simulation parameters
+        float mSimP = 0.0f; // position
+        float mSimV = 0.0f; // velocity
+        float mSimA = 0.0f; // acceleration
+        float mSimF = 0.0f; // friction
+
 
 		int mDir = 0; // -1, 0, 1
         uint16_t mSwitchSetupIndex = 0;
@@ -53,14 +64,13 @@ private:
 
         bool updateLaser();
         bool updateSwitches(bool isRead);
-        bool updateDestination(bool isSimulation);
-        bool updateAdapt(bool isSimulation);
+        bool updateDestination();
+        bool updateAdapt();
 
         String dbgStr();
 
 	public:
-        Dim(Crane* crane, bool isHoriz, float p = 0.0f )
-            : mP(p), mCrane(crane), mIsHoriz(isHoriz) { }
+        Dim(Crane* crane, bool isHoriz, float p = 0.0f );
 
         // setup inverted pin relays
         void setupDriver(uint8_t relayDirMin, uint8_t relayDirPlus, uint8_t relayDirSlow);
@@ -82,7 +92,7 @@ private:
 
         bool isManual(){ return mIsDestination; }
 
-        bool moveDst(float p, bool isSimulation);
+        bool moveDst(float p);
         bool moveDir(int dir, bool isFast = false);
 
         void slowdown(bool is = true);
@@ -107,6 +117,8 @@ private:
         void setDistStop(float d);
         void setAdaptive(bool is, uint16_t dist, uint8_t err, uint8_t step);
         void setSpeed(uint16_t mmSec){ mSpeed = static_cast<float>(mmSec); }
+        void setSimA(float simA);
+        void setSimF(float simF);
 
         int dir(){ return mDir; }
 

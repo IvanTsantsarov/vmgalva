@@ -64,6 +64,11 @@ enum struct Cmd
     CraneSpeedH, // sets crane horizontal speed in mm per second
     CraneSpeedV, // sets crane vertical speed in mm per second
 
+    CraneSimHA, // set crane simulation acceleration horizontal
+    CraneSimVA, // set crane simulation acceleration vertical
+    CraneSimHF, // set crane simulation friction horizontal
+    CraneSimVF, // set crane simulation friction vertical
+
     // set adaptive stop on/off 4 arguments:
     // 1. Enable/disable adaptation - 1 byte
     // 2. Min distance for adaptation - 2 bytes
@@ -119,7 +124,8 @@ enum struct Cmd
 
     /// Simulation
     Simulation, // starts/stops simulation, argument is boolean (int 1/0)
-    SimulationSpeed // set simulation speed, argument is float (speed koef)
+    SimulationSpeed, // set simulation speed, argument is float (speed koef)
+
 };
 
 

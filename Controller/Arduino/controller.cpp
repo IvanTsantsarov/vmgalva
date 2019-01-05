@@ -57,8 +57,11 @@ void Controller::setup()
 
 void Controller::commandReady()
 {
-
     uint8_t index = static_cast<uint8_t>(mEther->index());
+    Crane* crane = nullptr;
+
+    if( index < CRANES_COUNT )
+        crane = mCrane[index];
 
 	// Do not accept commands until handshake
 	if( !mIsHello && !mEther->isHello() )
@@ -71,43 +74,47 @@ void Controller::commandReady()
 	switch(mEther->cmd())
 	{
         case Cmd::Alive: break;
-        case Cmd::CraneGotoH: mCrane[index]->H().moveDst(static_cast<float>(mEther->toFloat()), mIsSim); break;
-        case Cmd::CraneGotoV: mCrane[index]->V().moveDst(static_cast<float>(mEther->toFloat()), mIsSim); break;
-        case Cmd::CraneMoveH: mCrane[index]->H().moveDir(static_cast<int>(mEther->toInt()), mIsManualFast); break;
-        case Cmd::CraneMoveV: mCrane[index]->V().moveDir(static_cast<int>(mEther->toInt()), mIsManualFast); break;
-        case Cmd::CraneMoveFast: mCrane[index]->V().slowdown(!mEther->toBool()); break;
-        case Cmd::CraneStop: mCrane[index]->stop(); break;
+        case Cmd::CraneGotoH: crane->H().moveDst(static_cast<float>(mEther->toFloat())); break;
+        case Cmd::CraneGotoV: crane->V().moveDst(static_cast<float>(mEther->toFloat())); break;
+        case Cmd::CraneMoveH: crane->H().moveDir(static_cast<int>(mEther->toInt()), mIsManualFast); break;
+        case Cmd::CraneMoveV: crane->V().moveDir(static_cast<int>(mEther->toInt()), mIsManualFast); break;
+        case Cmd::CraneMoveFast: crane->V().slowdown(!mEther->toBool()); break;
+        case Cmd::CraneStop: crane->stop(); break;
 
         case Cmd::Simulation: simEnable(mEther->toBool()); break;
 		case Cmd::SimulationSpeed: simSetSpeed(mEther->toFloat()); break;
+        case Cmd::CraneSimHA: crane->H().setSimA(mEther->toFloat()); break;
+        case Cmd::CraneSimVA: crane->V().setSimA(mEther->toFloat()); break;
+        case Cmd::CraneSimHF: crane->H().setSimF(mEther->toFloat()); break;
+        case Cmd::CraneSimVF: crane->V().setSimF(mEther->toFloat()); break;
 
         // Crane params (setup)
-        case Cmd::CraneMinH: mCrane[index]->H().setMin(mEther->toFloat()); break;
-        case Cmd::CraneMaxH: mCrane[index]->H().setMax(mEther->toFloat()); break;
-        case Cmd::CraneMinV: mCrane[index]->V().setMin(mEther->toFloat()); break;
-        case Cmd::CraneMaxV: mCrane[index]->V().setMax(mEther->toFloat()); break;
+        case Cmd::CraneMinH: crane->H().setMin(mEther->toFloat()); break;
+        case Cmd::CraneMaxH: crane->H().setMax(mEther->toFloat()); break;
+        case Cmd::CraneMinV: crane->V().setMin(mEther->toFloat()); break;
+        case Cmd::CraneMaxV: crane->V().setMax(mEther->toFloat()); break;
 
-        case Cmd::CraneSpeedH: mCrane[index]->H().setSpeed(mEther->toShort()); break;
-        case Cmd::CraneSpeedV: mCrane[index]->V().setSpeed(mEther->toShort()); break;
+        case Cmd::CraneSpeedH: crane->H().setSpeed(mEther->toShort()); break;
+        case Cmd::CraneSpeedV: crane->V().setSpeed(mEther->toShort()); break;
 
-        case Cmd::CraneAdaptiveH: mCrane[index]->H().setAdaptive( mEther->toBool(), mEther->toShort(PLC_PC_VALUE_INDEX + 1), mEther->toByte(PLC_PC_VALUE_INDEX + 3), mEther->toByte(PLC_PC_VALUE_INDEX + 4)); break;
-        case Cmd::CraneAdaptiveV: mCrane[index]->V().setAdaptive( mEther->toBool(), mEther->toShort(PLC_PC_VALUE_INDEX + 1), mEther->toByte(PLC_PC_VALUE_INDEX + 3), mEther->toByte(PLC_PC_VALUE_INDEX + 4)); break;
+        case Cmd::CraneAdaptiveH: crane->H().setAdaptive( mEther->toBool(), mEther->toShort(PLC_PC_VALUE_INDEX + 1), mEther->toByte(PLC_PC_VALUE_INDEX + 3), mEther->toByte(PLC_PC_VALUE_INDEX + 4)); break;
+        case Cmd::CraneAdaptiveV: crane->V().setAdaptive( mEther->toBool(), mEther->toShort(PLC_PC_VALUE_INDEX + 1), mEther->toByte(PLC_PC_VALUE_INDEX + 3), mEther->toByte(PLC_PC_VALUE_INDEX + 4)); break;
 
-        case Cmd::CraneDistSlowH: mCrane[index]->H().setDistSlow((float)mEther->toInt()); break;
-        case Cmd::CraneDistStopH: mCrane[index]->H().setDistStop((float)mEther->toInt()); break;
-        case Cmd::CraneDistSlowV: mCrane[index]->V().setDistSlow((float)mEther->toInt()); break;
-        case Cmd::CraneDistStopV: mCrane[index]->V().setDistStop((float)mEther->toInt()); break;
+        case Cmd::CraneDistSlowH: crane->H().setDistSlow(static_cast<float>(mEther->toInt())); break;
+        case Cmd::CraneDistStopH: crane->H().setDistStop(static_cast<float>(mEther->toInt())); break;
+        case Cmd::CraneDistSlowV: crane->V().setDistSlow(static_cast<float>(mEther->toInt())); break;
+        case Cmd::CraneDistStopV: crane->V().setDistStop(static_cast<float>(mEther->toInt())); break;
         case Cmd::CraneSetFast: setManualFast(mEther->toBool()); break;
 
         case Cmd::CraneDrivers:
-            mCrane[index]->setupDrivers( mEther->toByte(2), mEther->toByte(3), mEther->toByte(4), mEther->toByte(5), mEther->toByte(6) );
+            crane->setupDrivers( mEther->toByte(2), mEther->toByte(3), mEther->toByte(4), mEther->toByte(5), mEther->toByte(6) );
         break;
-        case Cmd::CraneLaserH: mCrane[index]->H().setupLaser((Device::Type)mEther->toInt()); break;
-        case Cmd::CraneLaserV: mCrane[index]->V().setupLaser((Device::Type)mEther->toInt()); break;
-        case Cmd::CraneSwitchesCountH: mCrane[index]->H().setupSwitches(mEther->toShort()); break;
-        case Cmd::CraneSwitchH: mCrane[index]->H().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toShort(4)); break;
-        case Cmd::CraneSwitchesCountV: mCrane[index]->V().setupSwitches(mEther->toShort()); break;
-        case Cmd::CraneSwitchV: mCrane[index]->V().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toShort(4)); break;
+        case Cmd::CraneLaserH: crane->H().setupLaser(static_cast<Device::Type>(mEther->toInt())); break;
+        case Cmd::CraneLaserV: crane->V().setupLaser(static_cast<Device::Type>(mEther->toInt())); break;
+        case Cmd::CraneSwitchesCountH: crane->H().setupSwitches(mEther->toShort()); break;
+        case Cmd::CraneSwitchH: crane->H().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toShort(4)); break;
+        case Cmd::CraneSwitchesCountV: crane->V().setupSwitches(mEther->toShort()); break;
+        case Cmd::CraneSwitchV: crane->V().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toShort(4)); break;
         case Cmd::SetupEnd:  setupEnd(); break;
 
         // Handshake command
@@ -140,7 +147,7 @@ void Controller::commandReady()
         break;
 
         case Cmd::LaserGet:
-            mEther->sendFloat(Cmd::LaserGet, mCrane[index]->measureH(), index );
+            mEther->sendFloat(Cmd::LaserGet, crane->measureH(), index );
         break;
 
         case Cmd::Restart:
@@ -193,7 +200,7 @@ void Controller::update()
         return;
 
     // update cranes
-    float frameSeconds = (float)mFrameDuration * 0.000001f;
+    float frameSeconds = static_cast<float>(mFrameDuration * 0.000001f);
     for( unsigned char i = 0; i < CRANES_COUNT; i ++)
     {
         mCrane[i]->update(mIsSim, mSimSpeed, frameSeconds);
@@ -295,8 +302,8 @@ bool Controller::setupEnd()
 void Controller::simStart()
 {
 	// send all pools started
-	for( unsigned int i = 0; i < 26; i++)
-        mEther->sendInt(Cmd::Pool, (int)PoolStatus::Start, i);
+    for( uint8_t i = 0; i < 26; i++)
+        mEther->sendInt(Cmd::Pool, static_cast<int>(PoolStatus::Start), i);
 }
 
 

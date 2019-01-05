@@ -315,6 +315,12 @@ private slots:
 
     void on_btnDebugUpdate_clicked();
 
+    void on_spinSimHA_valueChanged(const QString &arg1);
+    void on_spinSimVA_valueChanged(const QString &arg1);
+    void on_spinSimHF_valueChanged(const QString &arg1);
+    void on_spinSimVF_valueChanged(const QString &arg1);
+
+
 private:
 	Ui::MainWindow *ui;
 

@@ -171,7 +171,7 @@ void Crane::Dim::set(float p)
 
 
 
-bool Crane::Dim::moveDst(float p, bool isSimulation)
+bool Crane::Dim::moveDst(float p)
 {
     // calculates direction depending of destination point
     mDir =  p > mP ? 1 : -1;
@@ -179,10 +179,6 @@ bool Crane::Dim::moveDst(float p, bool isSimulation)
     // save real destination point
     mDPReal = p;
 
-    // calculates destination distance
-    if( isSimulation )
-        mDP = p;
-    else
     // if crane is arrived, but currently adapting
     // than set destination point closer to the real position
     // (minus mAdaptDist), not like minus mDistStop
@@ -358,7 +354,7 @@ bool Crane::Dim::updateSwitches( bool isRead )
     return true;
 }
 
-bool Crane::Dim::updateAdapt(bool isSimulation)
+bool Crane::Dim::updateAdapt()
 {
     // check if deviatio from real destination point is bigger
     // then deistance for adaptation
@@ -372,7 +368,7 @@ bool Crane::Dim::updateAdapt(bool isSimulation)
     {
         mIsAdaptCurrent = true;
         gLog.debug( dbgStr() + F("ADAPT DIV=") + dev );
-        moveDst(mDPReal, isSimulation);
+        moveDst(mDPReal);
         return false;
     }
 
@@ -391,8 +387,14 @@ String Crane::Dim::dbgStr()
                 SD(static_cast<int>(mP)) + SPACE;
 }
 
+Crane::Dim::Dim(Crane *crane, bool isHoriz, float p)
+    : mP(p), mCrane(crane), mIsHoriz(isHoriz)
+{
 
-bool Crane::Dim::updateDestination(bool isSimulation)
+}
+
+
+bool Crane::Dim::updateDestination()
 {
     // if there is no direction (crane must be stopped)
     if( !mDir)
@@ -406,7 +408,7 @@ bool Crane::Dim::updateDestination(bool isSimulation)
         {
             // if there is a deviation from target position
             // retur false
-            if( !updateAdapt(isSimulation))
+            if( !updateAdapt())
                 return false;
 
             // Destination reached!
@@ -503,7 +505,7 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed, float frameSeconds)
     // and updateDestination returns true
     // it means that the crane has arrived
     if( mIsDestination )
-        return updateDestination(isSimulation);
+        return updateDestination();
 
     return false;
 }
@@ -511,33 +513,47 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed, float frameSeconds)
 void Crane::Dim::simulate(float simStep)
 {
     if( isSlowdown() )
-        simStep *= 0.5;
-
-    if( !mDir )
-        return;
+        simStep *= 0.5f;
 
     if( mDir > 0)
     {
-        if( mPSim < mMax )
-            mPSim += simStep;
-
-        if( mPSim > mMax )
-            mPSim = mMax;
-
-        // gLog.print(SD(static_cast<int>(mPSim)) + F(",")); // trash
+        mSimA = simStep;
+        // gLog.print(SD(static_cast<int>(mSimP)) + F(",")); // trash
     }else
+    if( mDir < 0)
     {
-        if( mPSim > mMin )
-            mPSim -= simStep;
+        mSimA = -simStep;
+        // gLog.print(SD(static_cast<int>(mSimP)) + F(",")); // trash
+    }
 
-        if( mPSim < mMin )
-            mPSim = mMin;
+    float realVelocity = (mSimP - mPPrev) * simStep;
+    float friction = realVelocity * mSimF;
 
-        // gLog.print(SD(static_cast<int>(mPSim)) + F(",")); // trash
+    mSimV += mSimA - friction;
+    mSimP += mSimV;
+
+    bool isCrash = false;
+    if( mSimP > mMax)
+    {
+        mSimP = mMax;
+        isCrash = true;
+    }
+    else
+    if(mSimP < mMin)
+    {
+        mSimP = mMin;
+        isCrash = true;
+    }
+
+    if( isCrash )
+    {
+        mSimV = 0.0f;
+        mSimA = 0.0f;
+        mPPrev = mSimP = mP;
     }
 
     if( mLaser )
-        set( mPSim );
+        set( mSimP );
     else
     if( mSwitches )
     {
@@ -551,7 +567,7 @@ void Crane::Dim::simulate(float simStep)
             if( nullptr == s )
                 continue;
 
-            float dist = s->value() - mPSim;
+            float dist = s->value() - mSimP;
             if( dist < 0.0f ) dist = -dist;
             if( dist < distMin )
             {
@@ -602,6 +618,18 @@ void Crane::Dim::setAdaptive(bool is, uint16_t dist, uint8_t err, uint8_t step )
     mAdaptDist = static_cast<float>(dist);
     mAdaptError = static_cast<float>(err);
     mAdaptStep = static_cast<float>(step);
+}
+
+void Crane::Dim::setSimA(float simA)
+{
+    mSimA = simA;
+    gLog.debug(String(F("SimA=")) + mSimA);
+}
+
+void Crane::Dim::setSimF(float simF)
+{
+    mSimF = simF;
+    gLog.debug(String(F("SimF=")) + mSimF);
 }
 
 float Crane::Dim::measure()
@@ -687,6 +715,7 @@ String Crane::Dim::printParams(int spaces)
     out += s + String(F("Distance to slowdown:")) + mDistSlow;
     out += s + String(F("Distance to stop:")) + mDistStop + nl;
     out += s + String(F("Speed: ")) + mSpeed + F(" mm/sec") + nl;
+    out += s + String(F("Sim: Accel=")) + mSimA + F(", Frict=") + mSimF + nl;
 
     if( mLaser )
         out += s + String(F("Laser:")) + Device::name(mLaser->type()) + nl;
@@ -718,7 +747,7 @@ String Crane::Dim::printParams(int spaces)
 
 void Crane::Dim::startSimulation()
 {
-    mPSim = mP;
+    mSimP = mP;
 
     for( int i = 0; i < mSwitchesCount; i ++)
     {

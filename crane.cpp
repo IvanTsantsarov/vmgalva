@@ -148,6 +148,9 @@ void Crane::Params::Dimension::save(QSettings *s, const QString &section)
 
     s->setValue( QString( "%1/dist_stop").arg(section), mDistStop);
     s->setValue( QString( "%1/dist_slow").arg(section), mDistSlow);
+
+    s->setValue( QString( "%1/sim_a").arg(section), mSimA);
+    s->setValue( QString( "%1/sim_f").arg(section), mSimF);
 }
 
 void Crane::Params::Dimension::load(QSettings *s, const QString &section, QGraphicsScene* scene)
@@ -173,6 +176,9 @@ void Crane::Params::Dimension::load(QSettings *s, const QString &section, QGraph
 
     mDistSlow = s->value(QString( "%1/dist_slow").arg(section)).toUInt();
     mDistStop = s->value(QString( "%1/dist_stop").arg(section)).toUInt();
+
+    mSimA = s->value(QString( "%1/sim_a").arg(section)).toFloat();
+    mSimF = s->value(QString( "%1/sim_f").arg(section)).toFloat();
 }
 
 void Crane::Params::Dimension::send( EthernetPort* eth, uint8_t craneIndex,
@@ -181,7 +187,9 @@ void Crane::Params::Dimension::send( EthernetPort* eth, uint8_t craneIndex,
                                      Cmd cmdDistSlow,
                                      Cmd cmdDistStop,
                                      Cmd cmdAdaptive,
-                                     Cmd cmdSpeed)
+                                     Cmd cmdSpeed,
+                                     Cmd cmdSimA,
+                                     Cmd cmdSimF)
 {
     eth->sendInt(cmdDistSlow, mDistSlow, craneIndex );
     eth->sendInt(cmdDistStop, mDistStop, craneIndex );
@@ -196,13 +204,14 @@ void Crane::Params::Dimension::send( EthernetPort* eth, uint8_t craneIndex,
     eth->setByte(6, mAdaptiveStep );
     eth->sendBuffer();
 
+    eth->sendFloat(cmdSimA, mSimA);
+    eth->sendFloat(cmdSimF, mSimF);
 
     if( mIsSmoothMeasure )
     {
         eth->sendInt(Cmd::CraneLaserH, (int)mDevice, craneIndex);
         return;
     }
-
 
     eth->sendShort(cmdSwitchesCount, mSwitches.count(), craneIndex );
     eth->sendShort(cmdSwitchesCount, mSwitches.count(), craneIndex );
@@ -225,8 +234,8 @@ void Crane::sendParams()
     mEth->sendFloat(Cmd::CraneMinV, mParams.mArea.top(), index());
     mEth->sendFloat(Cmd::CraneMaxV, mParams.mArea.bottom(), index());
 
-    mParams.mHoriz.send(mEth, index(), Cmd::CraneSwitchesCountH, Cmd::CraneSwitchH, Cmd::CraneDistSlowH, Cmd::CraneDistStopH, Cmd::CraneAdaptiveH, Cmd::CraneSpeedH);
-    mParams.mVert.send(mEth, index(), Cmd::CraneSwitchesCountV, Cmd::CraneSwitchV, Cmd::CraneDistSlowV, Cmd::CraneDistStopV, Cmd::CraneAdaptiveV, Cmd::CraneSpeedV);
+    mParams.mHoriz.send(mEth, index(), Cmd::CraneSwitchesCountH, Cmd::CraneSwitchH, Cmd::CraneDistSlowH, Cmd::CraneDistStopH, Cmd::CraneAdaptiveH, Cmd::CraneSpeedH, Cmd::CraneSimHA, Cmd::CraneSimHF);
+    mParams.mVert.send(mEth, index(), Cmd::CraneSwitchesCountV, Cmd::CraneSwitchV, Cmd::CraneDistSlowV, Cmd::CraneDistStopV, Cmd::CraneAdaptiveV, Cmd::CraneSpeedV, Cmd::CraneSimVA, Cmd::CraneSimVF);
 
     // send control pins
     mEth->setByte(0, (uint8_t)Cmd::CraneDrivers );

@@ -604,6 +604,11 @@ void MainWindow::onCraneSelection()
         ui->spinPinDriverMinusV->setValue(p.mPinDriverMinusV);
         ui->spinPinDriverPlusV->setValue(p.mPinDriverPlusV);
         ui->spinPinDriverSlow->setValue(p.mPinDriverSlow);
+
+        ui->spinSimHA->setValue(p.mHoriz.mSimA);
+        ui->spinSimVA->setValue(p.mVert.mSimA);
+        ui->spinSimHF->setValue(p.mHoriz.mSimF);
+        ui->spinSimVF->setValue(p.mVert.mSimF);
 	}
 }
 
@@ -1145,3 +1150,35 @@ void MainWindow::loadSettings()
     }
 }
 
+
+void MainWindow::on_spinSimHA_valueChanged(const QString &arg1)
+{
+    if( !mIsLoaded || !mLine->eth()->isOK() )
+        return;
+
+    mLine->eth()->sendFloat(Cmd::CraneSimHA, ui->spinSimHA->value(), mSelectedCrane);
+}
+
+void MainWindow::on_spinSimVA_valueChanged(const QString &arg1)
+{
+    if( !mIsLoaded || !mLine->eth()->isOK() )
+        return;
+
+    mLine->eth()->sendFloat(Cmd::CraneSimVA, ui->spinSimVA->value(), mSelectedCrane);
+}
+
+void MainWindow::on_spinSimHF_valueChanged(const QString &arg1)
+{
+    if( !mIsLoaded || !mLine->eth()->isOK() )
+        return;
+
+    mLine->eth()->sendFloat(Cmd::CraneSimHA, ui->spinSimHF->value(), mSelectedCrane);
+}
+
+void MainWindow::on_spinSimVF_valueChanged(const QString &arg1)
+{
+    if( !mIsLoaded || !mLine->eth()->isOK() )
+        return;
+
+    mLine->eth()->sendFloat(Cmd::CraneSimHA, ui->spinSimVF->value(), mSelectedCrane);
+}
