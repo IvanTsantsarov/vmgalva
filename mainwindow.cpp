@@ -33,7 +33,7 @@ MainWindow* gMainWindow = nullptr;
 #define UPDATE_INTERVAL_SERIAL_SETUP 2000
 #define UPDATE_INTERVAL_MANAGER 1000
 
-#define APPLICATION_TAB_HEIGHT 280
+#define APPLICATION_TAB_HEIGHT 300
 
 #define UPDATE_BATTERIES_INTERVAL 2000
 
@@ -277,11 +277,10 @@ MainWindow::MainWindow(QWidget *parent) :
 	QObject::connect(QApplication::instance(), SIGNAL(commitDataRequest(QSessionManager&)), this, SLOT(onShutdown(QSessionManager&)));
 
 
+    // Some bug in qt ui
     ui->widgetConfig->setMinimumHeight(APPLICATION_TAB_HEIGHT);
     ui->widgetConfig->setMaximumHeight(APPLICATION_TAB_HEIGHT);
 
-
-    onUpdateSerialSetup();
 
     mLine->stateLoad();
 
@@ -321,6 +320,8 @@ MainWindow::MainWindow(QWidget *parent) :
             fileVersion.flush();
         }
     }
+
+    onUpdateSerialSetup();
 
     mIsLoaded = true;
 }
@@ -568,48 +569,43 @@ void MainWindow::onCraneSelection()
 {
 	Crane* c = mLine->crane(mSelectedCrane);
 
-    if( mFormSimple->isVisible() )
-	{
-		// fill tasks
-		QVector<Task> tasks = c->tasksAll();
-		for( int i = 0; i < tasks.length(); i ++)
-			onNextTask(mSelectedCrane, &tasks[i]);
-	}else
-	{
-		// config mode
-		ui->groupBoxLineCrane->setTitle(c->name());
-		Crane::Params p = c->params();
+    // fill tasks
+    QVector<Task> tasks = c->tasksAll();
+    for( int i = 0; i < tasks.length(); i ++)
+        onNextTask(mSelectedCrane, &tasks[i]);
 
-		// load crane
-		ui->spinLineCraneHorizMin->setValue( p.mArea.left() );
-		ui->spinLineCraneHorizMax->setValue( p.mArea.right() );
-		ui->spinLineCraneVertMax->setValue( p.mArea.bottom() );
-		ui->spinLineCraneVertMin->setValue( p.mArea.top() );
+    ui->widgetCraneMeasureH->setCrane(mSelectedCrane);
+    ui->widgetCraneMeasureV->setCrane(mSelectedCrane);
 
-		ui->spinLineCraneVertLoad->setValue( p.mLoadV );
-        ui->spinLineCraneVertSqueez->setValue( p.mSqueezV );
-		ui->spinLineCraneVertEmpty->setValue( p.mEmptyV );
-		ui->spinLineCraneVertDrop->setValue( p.mDropV );
+    // config mode
+    ui->groupBoxLineCrane->setTitle(c->name());
+    Crane::Params p = c->params();
 
-		ui->spinLineCraneHorizApproach->setValue( p.mApprH );
+    // load crane
+    ui->spinLineCraneHorizMin->setValue( p.mArea.left() );
+    ui->spinLineCraneHorizMax->setValue( p.mArea.right() );
+    ui->spinLineCraneVertMax->setValue( p.mArea.bottom() );
+    ui->spinLineCraneVertMin->setValue( p.mArea.top() );
 
-		ui->spinLineCranePoolMin->setValue( p.mPoolMin + 1 );
-		ui->spinLineCranePoolMax->setValue( p.mPoolMax + 1 );
+    ui->spinLineCraneVertLoad->setValue( p.mLoadV );
+    ui->spinLineCraneVertSqueez->setValue( p.mSqueezV );
+    ui->spinLineCraneVertEmpty->setValue( p.mEmptyV );
+    ui->spinLineCraneVertDrop->setValue( p.mDropV );
 
-        ui->widgetCraneMeasureH->load(p.mHoriz);
-        ui->widgetCraneMeasureV->load(p.mVert);
+    ui->spinLineCraneHorizApproach->setValue( p.mApprH );
 
-        ui->spinPinDriverMinusH->setValue(p.mPinDriverMinusH);
-        ui->spinPinDriverPlusH->setValue(p.mPinDriverPlusH);
-        ui->spinPinDriverMinusV->setValue(p.mPinDriverMinusV);
-        ui->spinPinDriverPlusV->setValue(p.mPinDriverPlusV);
-        ui->spinPinDriverSlow->setValue(p.mPinDriverSlow);
+    ui->spinLineCranePoolMin->setValue( p.mPoolMin + 1 );
+    ui->spinLineCranePoolMax->setValue( p.mPoolMax + 1 );
 
-        ui->spinSimHA->setValue(p.mHoriz.mSimA);
-        ui->spinSimVA->setValue(p.mVert.mSimA);
-        ui->spinSimHF->setValue(p.mHoriz.mSimF);
-        ui->spinSimVF->setValue(p.mVert.mSimF);
-	}
+    ui->widgetCraneMeasureH->load(p.mHoriz);
+    ui->widgetCraneMeasureV->load(p.mVert);
+
+    ui->spinPinDriverMinusH->setValue(p.mPinDriverMinusH);
+    ui->spinPinDriverPlusH->setValue(p.mPinDriverPlusH);
+    ui->spinPinDriverMinusV->setValue(p.mPinDriverMinusV);
+    ui->spinPinDriverPlusV->setValue(p.mPinDriverPlusV);
+    ui->spinPinDriverSlow->setValue(p.mPinDriverSlow);
+
 }
 
 
@@ -827,6 +823,7 @@ void MainWindow::onShutdown(QSessionManager& manager)
 
 MainWindow::~MainWindow()
 {
+    saveSettings();
 	delete ui;
 }
 
@@ -1113,6 +1110,8 @@ void MainWindow::saveSettings()
     SaveSettings(ss);
 #ifdef Q_DEBUG
     ss.setValue("debug/res", ui->comboDebugResolution->currentIndex() );
+    ss.setValue("local", mCheckConnectLocal->isChecked() );
+    ss.setValue("simulation", mCheckSimulation->isChecked() );
 #endif
     int scaleMode;
 
@@ -1136,6 +1135,8 @@ void MainWindow::loadSettings()
     SaveSettings(ss);
 #ifdef Q_DEBUG
     ui->comboDebugResolution->setCurrentIndex( ss.value("debug/res").toInt() );
+    mCheckConnectLocal->setChecked( ss.value("local").toBool() );
+    mCheckSimulation->setChecked( ss.value("simulation").toBool() );
 #endif
 
     int scaleMode = ss.value("scale_mode").toInt();
@@ -1146,39 +1147,10 @@ void MainWindow::loadSettings()
     case 1: ui->radioZoomW->setChecked(true);break;
     case 2: ui->radioZoomBoth->setChecked(true);break;
     default :  ui->radioZoomFree->setChecked(true); break;
+   }
 
-    }
+
+    qDebug() << "Settings saved.";
 }
 
 
-void MainWindow::on_spinSimHA_valueChanged(const QString &arg1)
-{
-    if( !mIsLoaded || !mLine->eth()->isOK() )
-        return;
-
-    mLine->eth()->sendFloat(Cmd::CraneSimHA, ui->spinSimHA->value(), mSelectedCrane);
-}
-
-void MainWindow::on_spinSimVA_valueChanged(const QString &arg1)
-{
-    if( !mIsLoaded || !mLine->eth()->isOK() )
-        return;
-
-    mLine->eth()->sendFloat(Cmd::CraneSimVA, ui->spinSimVA->value(), mSelectedCrane);
-}
-
-void MainWindow::on_spinSimHF_valueChanged(const QString &arg1)
-{
-    if( !mIsLoaded || !mLine->eth()->isOK() )
-        return;
-
-    mLine->eth()->sendFloat(Cmd::CraneSimHA, ui->spinSimHF->value(), mSelectedCrane);
-}
-
-void MainWindow::on_spinSimVF_valueChanged(const QString &arg1)
-{
-    if( !mIsLoaded || !mLine->eth()->isOK() )
-        return;
-
-    mLine->eth()->sendFloat(Cmd::CraneSimHA, ui->spinSimVF->value(), mSelectedCrane);
-}

@@ -65,6 +65,14 @@ void Logger::warning(const String &str)
     printColor( String(F("W:")) + str, true, Color::FG_YELLOW );
 }
 
+void Logger::debug(const String &str)
+{
+    if( !mIsDebug) return;
+    Serial.print("D:");
+    Serial.println(str);
+    delay(LOGGER_DELAY);
+}
+
 void Logger::sendBuffer()
 {
 

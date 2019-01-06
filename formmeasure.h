@@ -14,11 +14,17 @@ class FormMeasure : public QWidget
 {
     Q_OBJECT
 
-    QGraphicsScene *mScene;
+
+    uint8_t mSelectedCrane = 0;
+    QGraphicsScene *mScene = nullptr;
+    EthernetPort* mEth = nullptr;
+    bool mIsHoriz;
     QListWidgetItem *addSwitch(Crane::Params::SwitchParams *swp);
+
 public:
     explicit FormMeasure(QWidget *parent = nullptr);
-    void setScene(QGraphicsScene *scene){ mScene = scene; }
+    void setParams(QGraphicsScene *scene, EthernetPort* eth, bool isHorizontal);
+    void setCrane(uint8_t crane){ mSelectedCrane = crane; }
     ~FormMeasure();
 
     void save(Crane::Params::Dimension& dim);
@@ -40,6 +46,8 @@ private slots:
     void on_listCraneSwitches_currentItemChanged(QListWidgetItem *current, QListWidgetItem *previous);
 
     void on_checkAdaptiwe_toggled(bool checked);
+    void on_spinA_editingFinished();
+    void on_spinF_editingFinished();
 };
 
 #endif // FORMMEASURE_H

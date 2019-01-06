@@ -137,7 +137,6 @@ void MainWindow::on_comboDebugResolution_currentIndexChanged(int index)
         return;
 
     setupWindowSize(index);
-    saveSettings();
 }
 
 void MainWindow::on_btnDebugUpdate_clicked()

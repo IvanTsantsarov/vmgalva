@@ -24,8 +24,11 @@ Controller::Controller()
 
 void Controller::setup()
 {
+    gLog.setDebug(true);
+
     gLog.begin();
     gLog.setup(mEther);
+
 
     gLog.printColor(F(
     "======================================================") ,false, Logger::Color::FG_BLUE);
@@ -60,11 +63,11 @@ void Controller::commandReady()
     uint8_t index = static_cast<uint8_t>(mEther->index());
     Crane* crane = nullptr;
 
-    if( index < CRANES_COUNT )
+    if (index < CRANES_COUNT)
         crane = mCrane[index];
 
 	// Do not accept commands until handshake
-	if( !mIsHello && !mEther->isHello() )
+    if (!mIsHello && !mEther->isHello())
 	{
 		mEther->sendError(Err::WrongHello);
 		return;

@@ -1,5 +1,6 @@
 #include "formmeasure.h"
 #include "formmeasure.h"
+#include "ethernet.h"
 #include "crane.h"
 #include "guitools.h"
 #include "ui_formmeasure.h"
@@ -15,6 +16,13 @@ FormMeasure::FormMeasure(QWidget *parent) :
     {
         ui->comboBoxCraneMeasureDevice->addItem(QString(Device::name((Device::Type)i)), i);
     }
+}
+
+void FormMeasure::setParams(QGraphicsScene *scene, EthernetPort *eth, bool isHorizontal)
+{
+    mScene = scene;
+    mEth = eth;
+    mIsHoriz = isHorizontal;
 }
 
 FormMeasure::~FormMeasure()
@@ -119,6 +127,9 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
     dim.mDistSlow = ui->spinCranDistSlow->value();
     dim.mDistStop = ui->spinCranDistStop->value();
 
+    dim.mSimA = ui->spinA->value();
+    dim.mSimF = ui->spinF->value();
+
 }
 
 void FormMeasure::load(Crane::Params::Dimension &dim)
@@ -144,6 +155,8 @@ void FormMeasure::load(Crane::Params::Dimension &dim)
     ui->spinAdaptiveDist->setValue(dim.mAdaptiveDist);
     ui->spinAdaptiveError->setValue(dim.mAdaptiveStep);
 
+    ui->spinA->setValue(dim.mSimA);
+    ui->spinF->setValue(dim.mSimF);
 }
 
 
@@ -152,4 +165,20 @@ void FormMeasure::on_checkAdaptiwe_toggled(bool checked)
     ui->spinAdaptiveDist->setEnabled(checked);
     ui->spinAdaptiveError->setEnabled(checked);
     ui->spinAdaptiveStep->setEnabled(checked);
+}
+
+void FormMeasure::on_spinA_editingFinished()
+{
+    if( !mEth || !mEth->isOK() )
+        return;
+
+    mEth->sendFloat(mIsHoriz ? Cmd::CraneSimHA : Cmd::CraneSimVA, ui->spinA->value(), mSelectedCrane);
+}
+
+void FormMeasure::on_spinF_editingFinished()
+{
+    if( !mEth || !mEth->isOK() )
+        return;
+
+    mEth->sendFloat(mIsHoriz ? Cmd::CraneSimHF : Cmd::CraneSimVF, ui->spinF->value(), mSelectedCrane);
 }

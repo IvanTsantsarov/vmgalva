@@ -70,7 +70,7 @@ public:
 
     void setup(EtherPort *ether);
 
-    void debug(bool is){ mIsDebug = is; }
+    void setDebug(bool is){ mIsDebug = is; }
 
     void setColor( bool is ){ mIsColor = is; }
     void setCurrentColor(Color fg = Color::FG_DEFAULT, Color bk = Color::BG_DEFAULT);
@@ -81,7 +81,7 @@ public:
     void info(const String& str);
     void error(const String& str);
     void warning(const String& str);
-    void debug(const String& str){ if( !mIsDebug) return; Serial.print("D:"); Serial.println(str);  delay(LOGGER_DELAY); }
+    void debug(const String& str);
 #else
 	void info(const String& str){}
 	void error(const String& str){}

@@ -25,10 +25,14 @@ bool TSwitch::read()
 
 void TSwitch::setTrigered(bool is)
 {
-    mIsOn = mIsNormalOn ?
+    bool isOn = mIsNormalOn ?
                 ( is  ? false : true) :
                 ( is  ? true : false);
 
+    if( isOn == mIsOn)
+        return;
+
+    mIsOn = isOn;
     gLog.debug( SF(TSwitch triggered) + SPACE + SD(static_cast<int>(mPin)) + SPACE + (mIsOn ? F(" ON") : F(" OFF")) );
 #ifdef __PC__
     gSim->setPinValue(mPin, mIsOn ? HIGH : LOW);

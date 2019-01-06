@@ -16,8 +16,8 @@
 void MainWindow::setupConfigTab()
 {
 	mManif = new Manifacture;
-    ui->widgetCraneMeasureH->setScene(&mScene);
-    ui->widgetCraneMeasureV->setScene(&mScene);
+    ui->widgetCraneMeasureH->setParams(&mScene, mLine->eth(), true);
+    ui->widgetCraneMeasureV->setParams(&mScene, mLine->eth(), true);
 
 
 	// load settings

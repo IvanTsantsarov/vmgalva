@@ -325,7 +325,6 @@ bool Crane::Dim::updateSwitches( bool isRead )
         {
             countTriggered ++;
             set( s->value() );
-            gLog.debug( dbgStr() + F("TRIGGER ON ") + SD(s->index()) );
         }
     }
 
@@ -512,36 +511,36 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed, float frameSeconds)
 
 void Crane::Dim::simulate(float simStep)
 {
-    if( isSlowdown() )
-        simStep *= 0.5f;
-
+    float accel;
     if( mDir > 0)
     {
-        mSimA = simStep;
-        // gLog.print(SD(static_cast<int>(mSimP)) + F(",")); // trash
+        accel = mSimA;
     }else
     if( mDir < 0)
     {
-        mSimA = -simStep;
-        // gLog.print(SD(static_cast<int>(mSimP)) + F(",")); // trash
+        accel = -mSimA;
+    }else
+    {
+        accel = 0.0f;
     }
 
-    float realVelocity = (mSimP - mPPrev) * simStep;
-    float friction = realVelocity * mSimF;
+    if( isSlowdown() )
+        accel *= 0.5f;
 
-    mSimV += mSimA - friction;
+    mSimV += accel;
+    mSimV /= mSimF;
     mSimP += mSimV;
 
     bool isCrash = false;
     if( mSimP > mMax)
     {
-        mSimP = mMax;
+        mSimP = mMax - 0.1f;
         isCrash = true;
     }
     else
     if(mSimP < mMin)
     {
-        mSimP = mMin;
+        mSimP = mMin + 0.1f;
         isCrash = true;
     }
 
@@ -549,7 +548,6 @@ void Crane::Dim::simulate(float simStep)
     {
         mSimV = 0.0f;
         mSimA = 0.0f;
-        mPPrev = mSimP = mP;
     }
 
     if( mLaser )
@@ -628,6 +626,9 @@ void Crane::Dim::setSimA(float simA)
 
 void Crane::Dim::setSimF(float simF)
 {
+    if( simF <= 1.0f )
+        simF = 1.0f;
+
     mSimF = simF;
     gLog.debug(String(F("SimF=")) + mSimF);
 }
