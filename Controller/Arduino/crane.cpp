@@ -209,7 +209,7 @@ bool Crane::Dim::moveDst(float p)
         mLaser->start();
 
 
-    gLog.debug( dbgStr() + F("GOTO ") + SD(static_cast<int>(mDP)) );
+    gLog.debug( dbgStr() + F("GOTO ") + SD(static_cast<int>(mDPReal)) + F(", STOP ON ") + SD(static_cast<int>(mDP)) );
 
     return true;
 }
@@ -237,7 +237,7 @@ bool Crane::Dim::moveDir(int dir, bool isFast)
 void Crane::Dim::slowdown(bool is)
 {    
     mDriverDirSlow->off(is);
-    gLog.debug( dbgStr() +( is > 0 ? F(" SLOW") : F(" FAST")) );
+    gLog.debug( dbgStr() +( is > 0 ? F("SLOW") : F("FAST")) );
 }
 
 bool Crane::Dim::isSlowdown()
@@ -361,7 +361,7 @@ bool Crane::Dim::updateAdapt()
     float dev = mDPReal - mP;
 
     // get absolute value of deviation
-    if( dev < 0.0f ) dev = -dev;
+    ABSF(dev);
 
     if( dev > mAdaptDist )
     {
