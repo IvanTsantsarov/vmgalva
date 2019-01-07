@@ -167,6 +167,7 @@ void FormMeasure::on_checkAdaptiwe_toggled(bool checked)
     ui->spinAdaptiveStep->setEnabled(checked);
 }
 
+#ifdef Q_DEBUG
 void FormMeasure::on_spinA_editingFinished()
 {
     if( !mEth || !mEth->isOK() )
@@ -182,3 +183,4 @@ void FormMeasure::on_spinF_editingFinished()
 
     mEth->sendFloat(mIsHoriz ? Cmd::CraneSimHF : Cmd::CraneSimVF, ui->spinF->value(), mSelectedCrane);
 }
+#endif

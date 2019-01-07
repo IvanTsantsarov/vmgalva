@@ -159,11 +159,15 @@ int EthernetPort::available()
         mSilenceTime = gLog.msecReal() + PLC_SILENCE_TIMEOUT;
     else
     {
+#ifdef Q_RELEASE
+        // timeout available only in release build
+        // because drops connection while in breakpoint
         if( gLog.msecReal() > mSilenceTime && isOK() )
         {
             close();
             qDebug() << "Ether port connection timeout!";
         }
+#endif
     }
 
     return bytesCount;

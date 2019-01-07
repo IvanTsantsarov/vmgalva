@@ -159,7 +159,7 @@ void Crane::Dim::set(float p)
     ABSF(delta);
 
     // TODO: this is not a fixed value
-    bool is = mIsAdapt ? mAdaptError < delta : 0.1f < delta;
+    bool is = mIsAdapt ? mAdaptError > delta : 0.1f < delta;
 
     // print out only when calm is changed
     if( is != mIsCalm)
@@ -355,7 +355,7 @@ bool Crane::Dim::updateSwitches( bool isRead )
 
 bool Crane::Dim::updateAdapt()
 {
-    // check if deviatio from real destination point is bigger
+    // check if deviation from real destination point is bigger
     // then deistance for adaptation
     // and move forward/backward to correct position
     float dev = mDPReal - mP;
@@ -531,59 +531,31 @@ void Crane::Dim::simulate(float simStep)
     mSimV /= mSimF;
     mSimP += mSimV;
 
-    bool isCrash = false;
     if( mSimP > mMax)
     {
         mSimP = mMax - 0.1f;
-        isCrash = true;
+        mSimV = 0.0f;
     }
     else
     if(mSimP < mMin)
     {
         mSimP = mMin + 0.1f;
-        isCrash = true;
-    }
-
-    if( isCrash )
-    {
         mSimV = 0.0f;
-        mSimA = 0.0f;
     }
 
-    if( mLaser )
+    if( mLaser ) {
         set( mSimP );
-    else
-    if( mSwitches )
-    {
+    } else
+    if( mSwitches ) {
         // TODO: not accurate!! 100 is choosen because
         // sensor object is ~100 mm width
         float distMin = 100;
-        int index = -1;
         for( uint16_t i = 0; i < mSwitchesCount; i ++)
         {
             TSwitch* s = sw(i);
-            if( nullptr == s )
-                continue;
-
-            float dist = s->value() - mSimP;
-            if( dist < 0.0f ) dist = -dist;
-            if( dist < distMin )
-            {
-                index = i;
-                break;
-            }
+            if( s )
+                s->setTrigered(abs(s->value() - mSimP) < distMin);
         }
-
-
-        for( uint16_t i = 0; i < mSwitchesCount; i ++)
-        {
-            TSwitch* s = sw(i);
-            if( !s )
-                continue;
-
-            s->setTrigered(index >= 0 && i == index);
-        }
-
     }
 
 }
@@ -621,7 +593,7 @@ void Crane::Dim::setAdaptive(bool is, uint16_t dist, uint8_t err, uint8_t step )
 void Crane::Dim::setSimA(float simA)
 {
     mSimA = simA;
-    gLog.debug(String(F("SimA=")) + mSimA);
+    gLog.debug(dbgStr() + String(F(", SimA=")) + mSimA);
 }
 
 void Crane::Dim::setSimF(float simF)
@@ -630,7 +602,7 @@ void Crane::Dim::setSimF(float simF)
         simF = 1.0f;
 
     mSimF = simF;
-    gLog.debug(String(F("SimF=")) + mSimF);
+    gLog.debug(dbgStr() + String(F(", SimF=")) + mSimF);
 }
 
 float Crane::Dim::measure()

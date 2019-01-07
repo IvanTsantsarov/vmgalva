@@ -186,7 +186,9 @@ void Controller::update()
             mEther->sendCmd(Cmd::Alive);
             mTimePlcSilence = millis() + PLC_SILENCE_TIMEOUT;
         }
-
+#ifdef Q_RELEASE
+        // timeout available only in release build
+        // because drops connection while in breakpoint
         if( mIsHello && millis() > mTimePcSilence )
         {
             gLog.info("PC silence timeout!");
@@ -194,6 +196,7 @@ void Controller::update()
             mEther->disconnect();
             mEther->hasClient();
         }
+#endif
 	}
 
     processUSB();

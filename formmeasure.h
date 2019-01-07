@@ -46,8 +46,10 @@ private slots:
     void on_listCraneSwitches_currentItemChanged(QListWidgetItem *current, QListWidgetItem *previous);
 
     void on_checkAdaptiwe_toggled(bool checked);
+#ifdef Q_DEBUG
     void on_spinA_editingFinished();
     void on_spinF_editingFinished();
+#endif
 };
 
 #endif // FORMMEASURE_H
