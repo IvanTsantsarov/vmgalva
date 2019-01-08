@@ -36,6 +36,21 @@ void Logger::setCurrentColor(Logger::Color fg, Logger::Color bk)
         print( makeColor(fg, bk) );
 }
 
+const char *Logger::timeString()
+{
+    long ms = millis();
+    long h = ms / (60l*60l*1000l);
+    ms -= h * (60l*60l*1000l);
+    long m = ms / (60l*1000l);
+    ms -= m * (60l*1000l);
+    long s = ms / 1000l;
+    ms -= s * 1000l;
+
+    sprintf( mTimeString, "[%d:%02d:%02d::%04d]", h, m, s, ms );
+
+    return mTimeString;
+}
+
 void Logger::printColor(const String &str, bool isSend, Logger::Color fg, Logger::Color bk)
 {
     String msg = mIsColor ? makeColor(fg, bk) + str : str;
@@ -52,12 +67,12 @@ void Logger::printColor(const String &str, bool isSend, Logger::Color fg, Logger
 
 void Logger::info(const String &str)
 {
-    printColor( String(F("I:")) + str, false, Color::FG_GREEN );
+    printColor( String(timeString()) + String(F("I:")) + str, false, Color::FG_GREEN );
 }
 
 void Logger::error(const String &str)
 {
-    printColor( String(F("E:")) + str, true, Color::FG_RED );
+    printColor( String(timeString()) + F("E:") + str, true, Color::FG_RED );
 }
 
 void Logger::warning(const String &str)
@@ -68,7 +83,8 @@ void Logger::warning(const String &str)
 void Logger::debug(const String &str)
 {
     if( !mIsDebug) return;
-    Serial.print("D:");
+    Serial.print(timeString());
+    Serial.print(F("D:"));
     Serial.println(str);
     delay(LOGGER_DELAY);
 }

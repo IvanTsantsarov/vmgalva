@@ -149,9 +149,16 @@ bool Crane::Dim::setupEnd()
     return true;
 }
 
-void Crane::Dim::set(float p)
+void Crane::Dim::set(float p, bool fromSwitch)
 {
     mP = p;
+
+    if( fromSwitch )
+    {
+        mIsCalm = true;
+        mPPrev = mP;
+        return;
+    }
 
     // calculate delta of movement from previous position
     // and decide whether crane is calm or not
@@ -163,7 +170,7 @@ void Crane::Dim::set(float p)
 
     // print out only when calm is changed
     if( is != mIsCalm)
-        gLog.debug(dbgStr() + (is ? F(" is CALM") : F(" is NOT CALM")) );
+        gLog.debug(dbgStr() + (is ? F("CALM") : F("NOT CALM")) );
 
     mIsCalm = is;
     mPPrev = mP;
@@ -236,6 +243,12 @@ bool Crane::Dim::moveDir(int dir, bool isFast)
 
 void Crane::Dim::slowdown(bool is)
 {    
+    if( mIsAdaptCurrent && !is )
+    {
+        // do not speed up if currently adapting
+        return;
+    }
+
     mDriverDirSlow->off(is);
     gLog.debug( dbgStr() +( is > 0 ? F("SLOW") : F("FAST")) );
 }
@@ -289,7 +302,7 @@ bool Crane::Dim::updateLaser()
     if( mLaser->isRuning() && !mLaser->isKnown() )
     {
         mPositionKnown = true;
-        set( mLaser->distance() );
+        set( mLaser->distance(), false );
         mLaser->setKnown();
     }
 
@@ -324,7 +337,7 @@ bool Crane::Dim::updateSwitches( bool isRead )
         if( s->triggered())
         {
             countTriggered ++;
-            set( s->value() );
+            set( s->value(), true );
         }
     }
 
@@ -360,10 +373,7 @@ bool Crane::Dim::updateAdapt()
     // and move forward/backward to correct position
     float dev = mDPReal - mP;
 
-    // get absolute value of deviation
-    ABSF(dev);
-
-    if( dev > mAdaptDist )
+    if( FABS(dev) > mAdaptDist )
     {
         mIsAdaptCurrent = true;
         gLog.debug( dbgStr() + F("ADAPT DIV=") + dev );
@@ -396,15 +406,13 @@ Crane::Dim::Dim(Crane *crane, bool isHoriz, float p)
 bool Crane::Dim::updateDestination()
 {
     // if there is no direction (crane must be stopped)
-    if( !mDir)
-    {
+    if( !mDir) {
         // no need for adaptation if there is no destination
         if( !mIsDestination )
             return false;
 
         // adaptation is only posible, when the crane is calm!!
-        if( mIsCalm )
-        {
+        if( mIsCalm ) {
             // if there is a deviation from target position
             // retur false
             if( !updateAdapt())
@@ -413,6 +421,7 @@ bool Crane::Dim::updateDestination()
             // Destination reached!
             // return true and set mIsDestination flag false
             mIsDestination = false;
+            gLog.debug(dbgStr() + F("ARRIVED CALM"));
             return true;
         }
 
@@ -440,7 +449,6 @@ bool Crane::Dim::updateDestination()
     // check for destination reached
     if( isStop )
     {
-       gLog.debug( dbgStr() + F("STOP") );
        stop();
 
        // if not adaptation - return true;
@@ -449,6 +457,7 @@ bool Crane::Dim::updateDestination()
        if( !mIsAdapt )
        {
            mIsDestination = false;
+           gLog.debug( dbgStr() + F("ARRIVED NO ADAPT") );
            return true;
        }
 
@@ -544,7 +553,7 @@ void Crane::Dim::simulate(float simStep)
     }
 
     if( mLaser ) {
-        set( mSimP );
+        set( mSimP, false );
     } else
     if( mSwitches ) {
         // TODO: not accurate!! 100 is choosen because
@@ -610,7 +619,7 @@ float Crane::Dim::measure()
     if( mLaser && mLaser->measure())
     {
         mPositionKnown = true;
-        set( mLaser->distance() );
+        set( mLaser->distance(), false );
         gLog.println( SF(Laser dist:) + String(laser()->distance()) + String(F(" mm")) );
         return mLaser->distance();
     }
@@ -787,10 +796,13 @@ void Crane::pause(bool is)
 
 void Crane::update(bool isSimulation, float simSpeed, float frameSeconds)
 {
-    if( mH.update(isSimulation, simSpeed, frameSeconds) )
+    if( mH.update(isSimulation, simSpeed, frameSeconds) ) {
         mPlc->eth()->sendCmd(Cmd::CraneArrivedH, mIndex);
-    if( mV.update(isSimulation, simSpeed, frameSeconds) )
+    }
+
+    if( mV.update(isSimulation, simSpeed, frameSeconds) ) {
         mPlc->eth()->sendCmd(Cmd::CraneArrivedV, mIndex);
+    }
 }
 
 float Crane::measureH()

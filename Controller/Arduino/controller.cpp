@@ -24,7 +24,7 @@ Controller::Controller()
 
 void Controller::setup()
 {
-    gLog.setDebug(true);
+//    gLog.setDebug(true); // trash
 
     gLog.begin();
     gLog.setup(mEther);

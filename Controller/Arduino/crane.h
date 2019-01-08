@@ -88,7 +88,7 @@ private:
         bool setupEnd();
 
         float get(){ return mP; }
-        void set(float p);
+        void set(float p, bool fromSwitch);
 
         bool isManual(){ return mIsDestination; }
 

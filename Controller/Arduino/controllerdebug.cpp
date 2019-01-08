@@ -79,11 +79,11 @@ void Controller::processUSB()
     {
         if( arg.equals(F("on")))
         {
-            gLog.debug(true);
+            gLog.setDebug(true);
         }else
         if( arg.equals(F("off")))
         {
-            gLog.debug(false);
+            gLog.setDebug(false);
         }else
             mIsArgInvalid = true;
     }else

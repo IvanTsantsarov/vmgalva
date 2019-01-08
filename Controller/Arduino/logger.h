@@ -64,6 +64,7 @@ private:
             false;
 #endif
 
+    char mTimeString[40] = {0};
     String makeColor(Logger::Color fg  = Color::BG_DEFAULT, Logger::Color bk = Color::FG_DEFAULT);
 public:
     Logger();
@@ -75,6 +76,7 @@ public:
     void setColor( bool is ){ mIsColor = is; }
     void setCurrentColor(Color fg = Color::FG_DEFAULT, Color bk = Color::BG_DEFAULT);
     bool isColor(){ return mIsColor; }
+    const char* timeString();
 
 #ifdef LOGGER
     void printColor(const String& str, bool isSend, Color fg, Color bk = Color::BG_DEFAULT );
