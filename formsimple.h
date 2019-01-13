@@ -13,7 +13,7 @@ class FormSimple;
 
 class QRadioButton;
 class QPushButton;
-
+class DialogHelp;
 
 class Line;
 
@@ -36,6 +36,9 @@ class FormSimple : public QWidget
 
     void checkAuto(bool checked);
     void operationNotAllowed();
+
+    void mousePressEvent(QMouseEvent *event);
+    DialogHelp* mHelp = nullptr;
 
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);
@@ -106,6 +109,8 @@ private slots:
 
     void on_btnRemovePackage_clicked();
 
+
+    void on_btnHelp_clicked();
 
 private:
 	Ui::FormSimple *ui;

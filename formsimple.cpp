@@ -1,3 +1,4 @@
+#include "logger.h"
 #include "guitools.h"
 #include "formsimple.h"
 #include "line.h"
@@ -5,6 +6,7 @@
 #include "ethernet.h"
 #include "mainwindow.h"
 #include "dialogsimplerecipe.h"
+#include "dialoghelp.h"
 
 #include "ui_formsimple.h"
 
@@ -28,7 +30,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setPushIcons(ui->btnCraneGotoInitial, "crane_in_area.png", "crane_in_area.png", 50, 50);
     GuiTools::setPushIcons(ui->btnCraneGotoInitialCancel, "crane_in_area_cancel.png", "crane_in_area_cancel.png", 50, 50);
 
-    GuiTools::setPushIcons(ui->btnScene, "resize.png", "resize.png", 50, 50);
+    GuiTools::setPushIcons(ui->btnHelp, "question.png", "question.png", 50, 50);
     GuiTools::setPushIcons(ui->btnRecipe, "sequence.png", "sequence.png", 50, 50);
 
     GuiTools::setPushIcons(ui->btnAddPackage, "drum.png", "drum.png", 50, 50);
@@ -54,6 +56,10 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
         ui->tabWidget->removeTab(0);
 
     ui->radioSControlManual->setChecked(true);
+
+    mHelp = new DialogHelp(this);
+
+    mHelp->add(ui->btnSimpleManualUp, "manualUp.mp4");
 }
 
 
@@ -188,6 +194,7 @@ void FormSimple::operationNotAllowed()
 {
     gMainWindow->msgError("Операцията не може да бъде изпълнена!");
 }
+
 
 void FormSimple::on_btnSimpleSink_clicked()
 {
@@ -455,3 +462,23 @@ void FormSimple::on_btnRemovePackage_clicked()
     }
 }
 
+
+
+void FormSimple::on_btnHelp_clicked()
+{
+    grabMouse();
+    setMouseTracking(true);
+    setCursor(QPixmap(":/res/cursor_question.png"));
+    gLog.info("Моля сега кликнете върху някой бутон за да получите информация за функцията му!", true);
+}
+
+void FormSimple::mousePressEvent(QMouseEvent *event)
+{
+    if( hasMouseTracking() ) {
+        releaseMouse();
+        setCursor(Qt::CrossCursor);
+        setMouseTracking(false);
+        QWidget* widget = childAt(event->pos());
+        mHelp->play(widget);
+    }
+}

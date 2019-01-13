@@ -6,7 +6,7 @@
 
 QT       += core gui svg network serialport
 
-greaterThan(QT_MAJOR_VERSION, 4): QT += widgets multimedia
+greaterThan(QT_MAJOR_VERSION, 4): QT += widgets multimedia multimediawidgets
 
 TARGET = vmgalva
 TEMPLATE = app
@@ -77,7 +77,8 @@ SOURCES += \
     dialogname.cpp \
     packageholder.cpp \
     formbattery.cpp \
-    testunit.cpp
+    testunit.cpp \
+    dialoghelp.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -114,7 +115,8 @@ HEADERS += \
     macros.h \
     packageholder.h \
     formbattery.h \
-    testunit.h
+    testunit.h \
+    dialoghelp.h
 
 FORMS += \
         mainwindow.ui \
@@ -126,7 +128,8 @@ FORMS += \
     formmeasure.ui \
     dialogsimplerecipe.ui \
     dialogname.ui \
-    formbattery.ui
+    formbattery.ui \
+    dialoghelp.ui
 
 RESOURCES += \
     res.qrc

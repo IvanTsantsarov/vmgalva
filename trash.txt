@@ -1608,3 +1608,53 @@ void MainWindow::on_spinSimVF_valueChanged(const QString &arg1)
 
     mLine->eth()->sendFloat(Cmd::CraneSimHA, ui->spinSimVF->value(), mSelectedCrane);
 }
+
+
+
+
+#include <QMediaPlayer>
+#include <QVideoWidget>
+
+#include "help.h"
+
+
+Help::Help(QObject *parent) : QObject(parent)
+{
+    mPlayer = new QMediaPlayer;
+    mVideoWidget = new QVideoWidget;
+    mPlayer->setVideoOutput(mVideoWidget);
+}
+
+void Help::play(QWidget *widget, const QString &fileName)
+{
+    mVideoWidget->show();
+    mPlayer->setMedia(QUrl(QString(":/res/help/%1.mp4").arg(fileName)));
+    mPlayer->play();
+}
+
+
+
+#ifndef HELP_H
+#define HELP_H
+
+#include <QObject>
+
+class QMediaPlayer;
+class QVideoWidget;
+
+class Help : public QObject
+{
+    Q_OBJECT
+    QMediaPlayer* mPlayer = nullptr;
+    QVideoWidget* mVideoWidget = nullptr;
+public:
+
+    explicit Help(QObject *parent = nullptr);
+    void play(QWidget* widget, const QString& fileName);
+
+signals:
+
+public slots:
+};
+
+#endif // HELP_H
