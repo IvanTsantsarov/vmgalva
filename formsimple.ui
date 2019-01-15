@@ -169,6 +169,9 @@
                <height>80</height>
               </size>
              </property>
+             <property name="toolTip">
+              <string>Преместване към началото на линията на избрания манипулатор</string>
+             </property>
              <property name="text">
               <string/>
              </property>
@@ -214,6 +217,9 @@
                <height>80</height>
               </size>
              </property>
+             <property name="toolTip">
+              <string>Преместване към края на линията на избрания манипулатор</string>
+             </property>
              <property name="text">
               <string/>
              </property>
@@ -253,7 +259,7 @@
                 </size>
                </property>
                <property name="toolTip">
-                <string>Бърза скорост</string>
+                <string>Бърза/бавна скорост на избрания манипулатор</string>
                </property>
                <property name="text">
                 <string/>
@@ -292,6 +298,9 @@
                <height>64</height>
               </size>
              </property>
+             <property name="toolTip">
+              <string>Вдигане на избрания манипулатор</string>
+             </property>
              <property name="text">
               <string/>
              </property>
@@ -321,6 +330,9 @@
                <width>80</width>
                <height>80</height>
               </size>
+             </property>
+             <property name="toolTip">
+              <string>Спускане на избрания манипулатор</string>
              </property>
              <property name="text">
               <string/>
@@ -863,7 +875,7 @@
              </size>
             </property>
             <property name="toolTip">
-             <string>Редактирай рецепти</string>
+             <string>Помощ</string>
             </property>
             <property name="text">
              <string/>

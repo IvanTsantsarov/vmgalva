@@ -31,10 +31,9 @@ DialogHelp::DialogHelp(QWidget *parent) :
         case QMediaPlayer::EndOfMedia: hide(); break;
         case QMediaPlayer::BufferedMedia:
             if( mPlayer->isMetaDataAvailable() )    {
-                QSize sz = mPlayer->metaData("Resolution").toSize();
-                if( sz.width() > 0 && sz.height() > 0) {
-                    resize(sz);
-                }
+                QSize sz = mVideoWidget->sizeHint() + QSize(20, 20);;
+                setMinimumSize(sz);
+                setMaximumSize(sz);
             }
             break;
 
@@ -52,9 +51,9 @@ void DialogHelp::play(QWidget *widget)
         return;
     }
 
+    gLog.info( widget->toolTip() );
+
     if( !mRegister.contains(widget) ) {
-        widget->raise();
-        gLog.info("Няма видео за този бутон!", true);
         return;
     }
 

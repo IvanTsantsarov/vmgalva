@@ -59,7 +59,15 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
 
     mHelp = new DialogHelp(this);
 
-    mHelp->add(ui->btnSimpleManualUp, "manualUp.mp4");
+    mHelp->add(ui->btnSimpleReadyIn, "1.mp4");
+    mHelp->add(ui->btnSimpleLoad, "2.mp4");
+    mHelp->add(ui->btnSimpleSink, "3.mp4");
+    mHelp->add(ui->btnSimplePick, "4.mp4");
+    mHelp->add(ui->btnSimpleDip, "5.mp4");
+    mHelp->add(ui->checkMovePackage, "6.mp4");
+    mHelp->add(ui->btnSimpleReturn, "8.mp4");
+    mHelp->add(ui->checkCraneEnsureVisible, "9.mp4");
+    mHelp->add(ui->checkCraneM, "10.mp4");
 }
 
 

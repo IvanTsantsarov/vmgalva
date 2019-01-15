@@ -104,6 +104,15 @@
         <file>scripts/start.sh</file>
         <file>res/question.png</file>
         <file>res/cursor_question.png</file>
-        <file>res/help/manualUp.mp4</file>
+        <file>res/help/8.mp4</file>
+        <file>res/help/10.mp4</file>
+        <file>res/help/9.mp4</file>
+        <file>res/help/7.mp4</file>
+        <file>res/help/6.mp4</file>
+        <file>res/help/5.mp4</file>
+        <file>res/help/4.mp4</file>
+        <file>res/help/3.mp4</file>
+        <file>res/help/2.mp4</file>
+        <file>res/help/1.mp4</file>
     </qresource>
 </RCC>
