@@ -102,5 +102,5 @@ echo $rootPass | sudo -S umount $mountDir
 echo "Update finished! Rebooting..."
 
 # Reboot to load new version
-echo $rootPass | sudo -S reboot
+echo $rootPass | sudo -S reboot &
 reboot

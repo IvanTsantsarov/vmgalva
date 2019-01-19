@@ -7,9 +7,11 @@
 #include <QDir>
 #include <QToolTip>
 
+
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
+#include "macros.h"
 #include "scenemarker.h"
 #include "controlelement.h"
 #include "line.h"
@@ -954,7 +956,7 @@ void MainWindow::on_radioZoomBoth_toggled(bool checked)
 
 void MainWindow::updateFreeZoom()
 {
-    qreal s = static_cast<qreal>(ui->sliderZoom->value()) / static_cast<qreal>(ui->sliderZoom->maximum());
+    qreal s = QFCAST(ui->sliderZoom->value()) / QFCAST(ui->sliderZoom->maximum());
     ui->viewScene->setFreeScale(s);
 }
 

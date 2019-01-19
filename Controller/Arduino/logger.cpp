@@ -11,7 +11,7 @@ Logger::Logger() : SerialPort(0, 200)
 String Logger::makeColor(Logger::Color fg, Logger::Color bk)
 {
     // 033 is in octal!!!
-    return String(F("\033[")) + String((int)fg, DEC) + F(";") + String((int)bk, DEC) + F("m");
+    return String(F("\033[")) + String(ICAST(fg), DEC) + F(";") + String(ICAST(bk), DEC) + F("m");
 }
 
 
@@ -26,7 +26,7 @@ void Logger::setup(EtherPort *ether)
         ascii[i-32] = i;
 
     ascii[256] = 0;
-    println( String((char*)ascii) );
+    println( String(reinterpret_cast<char*>(ascii)) );
 #endif
 }
 
@@ -38,7 +38,7 @@ void Logger::setCurrentColor(Logger::Color fg, Logger::Color bk)
 
 const char *Logger::timeString()
 {
-    long ms = millis();
+    long ms = static_cast<long>(millis());
     long h = ms / (60l*60l*1000l);
     ms -= h * (60l*60l*1000l);
     long m = ms / (60l*1000l);
@@ -46,7 +46,7 @@ const char *Logger::timeString()
     long s = ms / 1000l;
     ms -= s * 1000l;
 
-    sprintf( mTimeString, "[%d:%02d:%02d::%04d]", h, m, s, ms );
+    sprintf( mTimeString, "[%d:%02d:%02d::%04d]", ICAST(h), ICAST(m), ICAST(s), ICAST(ms) );
 
     return mTimeString;
 }

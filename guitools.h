@@ -11,9 +11,27 @@ class QPushButton;
 class QListWidget;
 class QWidget;
 class QGroupBox;
+class QPropertyAnimation;
 
-class GuiTools
+class GuiAnimJump : public QObject {
+  Q_OBJECT
+  QPropertyAnimation* mAnim = nullptr;
+  qreal mScale = 0.0f;
+
+  void updateNewSize(int loop);
+public:
+  GuiAnimJump(QWidget* widget, qreal scale, int loopsCount, int msec);
+  QPropertyAnimation* anim(){ return mAnim; }
+private slots:
+    void animFinished();
+    void loopChanged( int loop);
+};
+
+
+class GuiTools : public QObject
 {
+    Q_OBJECT
+
     static void setIcons(QAbstractButton* btn, const QString& className,
                          const QString& imageOn, const QString& imageOff,
                          int sx = 64, int sy = 64);
@@ -45,6 +63,12 @@ public:
 
     static void msgError(const QString& str);
     static void msgInfo(const QString& str);
+
+    void animJump(QWidget* widget);
+
+    void arrow(QWidget* w);
 };
+
+extern GuiTools gGuiTools;
 
 #endif // GUITOOLS_H

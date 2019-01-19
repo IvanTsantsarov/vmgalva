@@ -482,11 +482,16 @@ void FormSimple::on_btnHelp_clicked()
 
 void FormSimple::mousePressEvent(QMouseEvent *event)
 {
+
+
     if( hasMouseTracking() ) {
         releaseMouse();
         setCursor(Qt::CrossCursor);
         setMouseTracking(false);
         QWidget* widget = childAt(event->pos());
         mHelp->play(widget);
-    }
+    }else
+        gGuiTools.arrow(ui->btnHelp);
 }
+
+

@@ -1,4 +1,5 @@
 #include "formbattery.h"
+#include "macros.h"
 #include "ui_formbattery.h"
 #include <QPainter>
 
@@ -7,7 +8,7 @@
 #define FB_BORDER_BARS 0.02
 
 #define FB_LINE 0.04
-#define FB_BAR_CHARGE (1.0 / static_cast<qreal>(FB_BARS))
+#define FB_BAR_CHARGE (1.0 / QFCAST(FB_BARS))
 #define FB_PLUS_H 0.5
 #define FB_PLUS_W 0.1
 
@@ -53,7 +54,7 @@ void FormBattery::update()
     if( qFloatDistance(mBattery->charge(), mCharge) > 0.01f )
     {
         mCharge = mBattery->charge();
-        mBarsAvailable = qRound(static_cast<qreal>(mCharge) / FB_BAR_CHARGE);
+        mBarsAvailable = qRound(QFCAST(mCharge) / FB_BAR_CHARGE);
         isRepaint = true;
     }
 
@@ -93,7 +94,7 @@ void FormBattery::paintEvent(QPaintEvent *)
     QColor chargeCol(0, 0, 0);
 
     QColor barsCol;
-    barsCol.setHslF(static_cast<qreal>(mCharge) * 0.3, 0.5, 0.5);
+    barsCol.setHslF(QFCAST(mCharge) * 0.3, 0.5, 0.5);
 
     QRectF r = rect();
     qreal unit = parentWidget()->height();
@@ -116,8 +117,8 @@ void FormBattery::paintEvent(QPaintEvent *)
     qreal barX = rectBat.x() + 2.0 * lineW;
     qreal barY = rectBat.y() + 2.0 * lineW;
     qreal barH = rectBat.height() - 4.0 * lineW;
-    qreal barBorders = static_cast<qreal>(mBarsCount-1) * borderBars + lineW*4.0;
-    qreal barW = (rectBat.width() -  barBorders) / static_cast<qreal>(mBarsCount);
+    qreal barBorders = QFCAST(mBarsCount-1) * borderBars + lineW*4.0;
+    qreal barW = (rectBat.width() -  barBorders) / QFCAST(mBarsCount);
 
     // implement this
     if( mBarsAvailable )
@@ -188,7 +189,7 @@ void FormBattery::paintEvent(QPaintEvent *)
     f.setPixelSize(qRound(unit*FB_FONT));
     QFontMetrics fm(f);
     painter.setFont(f);
-    QString str = QString("%1").arg(qRound(static_cast<qreal>(mCharge) * 100.0));
+    QString str = QString("%1").arg(qRound(QFCAST(mCharge) * 100.0));
     qreal fw = fm.width(str);
     qreal fh = fm.height();
     qreal fx = rectPlus.right() + 2.0 * lineW;

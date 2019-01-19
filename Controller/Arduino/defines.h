@@ -4,7 +4,7 @@
 #define APP_NAME "vmGalva"
 
 #define VERSION_MAJOR 0
-#define VERSION_MINOR 38
+#define VERSION_MINOR 39
 
 #define BAUDRATE 115200
 
@@ -47,6 +47,12 @@ enum CraneIndex
 #define ABSF(__arg__) if( __arg__ < 0.0f ) __arg__ = -__arg__;
 #define ABS(__arg__) if( __arg__ < 0 ) __arg__ = -__arg__;
 #define FABS(__arg__) ( __arg__ < 0.0f ? -__arg__ : __arg__)
+
+#define FCAST(__arg__) static_cast<float>(__arg__)
+#define ICAST(__arg__) static_cast<int>(__arg__)
+#define UCAST(__arg__) static_cast<unsigned int>(__arg__)
+
+
 
 #define SPACE F(" ")
 

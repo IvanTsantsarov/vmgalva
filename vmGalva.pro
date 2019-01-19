@@ -78,7 +78,8 @@ SOURCES += \
     packageholder.cpp \
     formbattery.cpp \
     testunit.cpp \
-    dialoghelp.cpp
+    dialoghelp.cpp \
+    guiarrow.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -116,7 +117,9 @@ HEADERS += \
     packageholder.h \
     formbattery.h \
     testunit.h \
-    dialoghelp.h
+    dialoghelp.h \
+    macros.h \
+    guiarrow.h
 
 FORMS += \
         mainwindow.ui \
@@ -129,7 +132,8 @@ FORMS += \
     dialogsimplerecipe.ui \
     dialogname.ui \
     formbattery.ui \
-    dialoghelp.ui
+    dialoghelp.ui \
+    guiarrow.ui
 
 RESOURCES += \
     res.qrc
@@ -142,4 +146,5 @@ DISTFILES += \
     readme.txt \
     res/splash/Kubuntu18.04/small/howto.txt \
     scripts/update.sh \
-    scripts/update.sh
+    scripts/update.sh \
+    res/gui_arrow.png

@@ -1,6 +1,3 @@
-#include "guitools.h"
-#include "mainwindow.h"
-
 #include <QRadioButton>
 #include <QDebug>
 #include <QGroupBox>
@@ -8,10 +5,18 @@
 #include <QPushButton>
 #include <QListWidget>
 #include <QSvgRenderer>
+#include <QPropertyAnimation>
+
+#include "macros.h"
+#include "guitools.h"
+#include "mainwindow.h"
+
 
 #ifndef Q_OS_LINUX
     #define CONVERT_SVG 1
 #endif
+
+GuiTools gGuiTools;
 
 GuiTools::GuiTools()
 {
@@ -87,7 +92,7 @@ void GuiTools::setIcons(QAbstractButton *btn, const QString &className,
                image: url(%5);\
                };").arg(className).arg(sx).arg(sy).arg(imageOnPath).arg(imageOffPath);
 
-    btn->setStyleSheet(styleStr);
+            btn->setStyleSheet(styleStr);
 }
 
 void GuiTools::setRadioIcons(QRadioButton* radio,
@@ -178,4 +183,54 @@ void GuiTools::msgError(const QString &str)
 void GuiTools::msgInfo(const QString &str)
 {
     gMainWindow->msgInfo(str, false);
+}
+
+void GuiTools::animJump(QWidget *widget)
+{
+    GuiAnimJump* anim = new GuiAnimJump(widget, 1.2, 5, 1000);
+
+}
+
+
+GuiAnimJump::GuiAnimJump(QWidget *widget, qreal scale, int loopsCount, int msec)
+{
+    mAnim = new QPropertyAnimation(widget, "size");
+
+    mAnim->setLoopCount(loopsCount * 2);
+    mAnim->setDuration(msec);
+    mScale = scale;
+
+    updateNewSize(0);
+
+    connect( mAnim, SIGNAL(currentLoopChanged(int)), this, SLOT(loopChanged(int)) );
+}
+
+void GuiAnimJump::updateNewSize(int loop)
+{
+    qreal scale = mScale * (1.0 - QFCAST(loop) / QFCAST(mAnim->loopCount()));
+    bool isBigger = (loop % 2) > 0;
+    QWidget* widget = reinterpret_cast<QWidget*>(mAnim->targetObject());
+    mAnim->setStartValue(widget->size() * (isBigger ? scale : 1.0 - scale));
+    mAnim->setEndValue(widget->size() * scale);
+}
+
+void GuiAnimJump::animFinished()
+{
+    deleteLater();
+}
+
+void GuiAnimJump::loopChanged(int loop)
+{
+    updateNewSize(loop);
+}
+
+#include <guiarrow.h>
+
+void GuiTools::arrow(QWidget *w)
+{
+//      QSplashScreen* ss = new QSplashScreen( gMainWindow, QPixmap(":/res/gui_arrow.png") );
+//      ss->show();
+//      ss->move( w->pos() - QPoint(ss->size().width(), ss->size().height()) );
+    GuiArrow* a = new GuiArrow();
+    a->show();
 }

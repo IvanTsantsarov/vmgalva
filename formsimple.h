@@ -112,6 +112,7 @@ private slots:
 
     void on_btnHelp_clicked();
 
+
 private:
 	Ui::FormSimple *ui;
 };
