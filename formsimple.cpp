@@ -490,8 +490,10 @@ void FormSimple::mousePressEvent(QMouseEvent *event)
         setMouseTracking(false);
         QWidget* widget = childAt(event->pos());
         mHelp->play(widget);
-    }else
-        gGuiTools.arrow(ui->btnHelp);
+    }
+
+//    else // trash
+//        gGuiTools.arrow(ui->btnHelp); // trash
 }
 
 

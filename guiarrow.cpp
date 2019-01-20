@@ -10,7 +10,8 @@ GuiArrow::GuiArrow(QWidget *parent) :
     ui(new Ui::GuiArrow)
 {
     ui->setupUi(this);
-
+    /// TODO:
+/*
     QLinearGradient alphaGradient(rect().topLeft(), QPoint(100, 100));
     alphaGradient.setColorAt(0.0, Qt::transparent);
     alphaGradient.setColorAt(0.5, Qt::black);
@@ -22,6 +23,7 @@ GuiArrow::GuiArrow(QWidget *parent) :
     e->setOpacity(0.5);
 
     window()->setGraphicsEffect(e);
+*/
 }
 
 GuiArrow::~GuiArrow()
