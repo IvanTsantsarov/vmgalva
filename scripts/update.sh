@@ -1,5 +1,6 @@
 #!/bin/bash
-echoerr() { echo "$@" 1>&2; }
+waitkey() { echo "Press any key to continue..."; read -n 1 -s; }
+echoerr() { echo "$@" 1>&2; waitkey; }
 
 # Check for root password argument
 if [ $# == 0 ]
@@ -9,9 +10,14 @@ then
 fi
 
 rootPass=$1
-
-echo "Updating vmGalva..."
 mountDir="/mnt/update"
+
+echo "======================"
+echo "Updating vmFalva version"| tr '\n' ' '
+cat "./version"
+echo ''
+echo "======================"
+
 
 # If not specified drive path - use /dev/sdc1 by default
 if [ $# -ge 2 ]
@@ -52,6 +58,9 @@ updateDir=$mountDir"/vmgalva"
 updateDirAll=$updateDir"/*"
 updatePath=$updateDir"/vmgalva"
 updateVersion=$updateDir"/version"
+
+echo "vmFalva new version"| tr '\n' ' '
+cat updateVersion
 
 
 # Mount
@@ -98,9 +107,9 @@ fi
 chmod a+x ./vmgalva
 
 echo $rootPass | sudo -S umount $mountDir
+waitkey
 
-echo "Update finished! Rebooting..."
+echo "Rebooting..."
 
 # Reboot to load new version
 echo $rootPass | sudo -S reboot &
-reboot

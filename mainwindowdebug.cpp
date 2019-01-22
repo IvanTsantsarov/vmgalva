@@ -153,7 +153,7 @@ void MainWindow::on_btnDebugUpdate_clicked()
 
     QFile updateScriptFile(updateScript);
     if( updateScriptFile.exists() ) {
-        gOS.runShellCmd( QString("%1 %2 %3").arg("bash").arg(updateScript).arg(scriptParams) );
+        gOS.runShellCmd( QString("%1 %2 %3").arg("x-terminal-emulator -e").arg(updateScript).arg(scriptParams) );
     } else {
         msgError(QString("Update script \"%1\" doesn't exists!").arg(updateScript));
     }
