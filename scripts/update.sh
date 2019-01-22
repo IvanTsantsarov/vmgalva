@@ -85,7 +85,7 @@ if [ -f $updateVersion ]
 then
     echo "---------------------------"
     echo "vmFalva new version"| tr '\n' ' '
-    cat updateVersion
+    cat $updateVersion
     echo ''
     echo "---------------------------"
 else
