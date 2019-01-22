@@ -325,6 +325,8 @@ MainWindow::MainWindow(QWidget *parent) :
 
     onUpdateSerialSetup();
 
+    msgInfo( QString("Версия %1 заредена...").arg(strCurrVersion) );
+
     mIsLoaded = true;
 }
 
