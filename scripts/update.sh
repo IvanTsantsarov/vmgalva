@@ -12,11 +12,11 @@ fi
 rootPass=$1
 mountDir="/mnt/update"
 
-echo "======================"
+echo "-------------------------"
 echo "vmFalva version"| tr '\n' ' '
 cat "./version"
 echo ''
-echo "======================"
+echo "-------------------------"
 
 
 # If not specified drive path - use /dev/sdc1 by default
@@ -83,11 +83,11 @@ fi
 # Print version if version file available
 if [ -f $updateVersion ]
 then
-    echo "---------------------------"
+    echo "========================="
     echo "vmFalva new version"| tr '\n' ' '
     cat $updateVersion
     echo ''
-    echo "---------------------------"
+    echo "========================="
 else
     echo "Version file not available $updateVersion"
 fi
