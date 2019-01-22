@@ -13,7 +13,7 @@ rootPass=$1
 mountDir="/mnt/update"
 
 echo "======================"
-echo "Updating vmFalva version"| tr '\n' ' '
+echo "vmFalva version"| tr '\n' ' '
 cat "./version"
 echo ''
 echo "======================"
@@ -109,7 +109,7 @@ chmod a+x ./vmgalva
 echo $rootPass | sudo -S umount $mountDir
 waitkey
 
-echo "Rebooting..."
+echo "Successful updated! Rebooting..."
 
 # Reboot to load new version
 echo $rootPass | sudo -S reboot &
