@@ -1,6 +1,6 @@
 #!/bin/bash
 waitkey() { echo "Press any key to continue..."; read -n 1 -s; }
-echoerr() { echo "$@" 1>&2; waitkey; }
+echoerr() { echo "*** Error:$@" 1>&2; waitkey; }
 
 # Check for root password argument
 if [ $# == 0 ]
