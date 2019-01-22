@@ -59,9 +59,6 @@ updateDirAll=$updateDir"/*"
 updatePath=$updateDir"/vmgalva"
 updateVersion=$updateDir"/version"
 
-echo "vmFalva new version"| tr '\n' ' '
-cat updateVersion
-
 
 # Mount
 echo "Mounting $driveDir to $mountDir"
@@ -86,8 +83,11 @@ fi
 # Print version if version file available
 if [ -f $updateVersion ]
 then
-    echo "Version:"
-    cat $updateVersion
+    echo "---------------------------"
+    echo "vmFalva new version"| tr '\n' ' '
+    cat updateVersion
+    echo ''
+    echo "---------------------------"
 else
     echo "Version file not available $updateVersion"
 fi
