@@ -10,11 +10,14 @@
 
 //#include "testunit.h" // trash
 
+
+
 #ifdef Q_OS_LINUX
     #define SCRIPT_UPDATE "update.sh"
     #define SCRIPT_START "start.sh"
-#elif defined Q_OS_WINDOWS
+#elif defined Q_OS_WIN
     #define SCRIPT_UPDATE "update.bat"
+    #define SCRIPT_START "start.bat"
 #endif
 
 
@@ -179,6 +182,17 @@ int OS::batteriesCount()
 }
 
 
+#elif defined Q_OS_WIN
+bool OS::setupBateries()
+{
+    return false; // not implemented
+}
+
+int OS::batteriesCount()
+{
+    return 0; // not implemented
+}
+#endif
 
 void OS::updateBatteries()
 {
@@ -186,9 +200,6 @@ void OS::updateBatteries()
         b->update();
 }
 
-#else
-
-#endif
 
 Battery* OS::getBattery(const int index)
 {
