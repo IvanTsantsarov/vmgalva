@@ -112,6 +112,7 @@ void MainWindow::on_btnLineCraneSave_clicked()
 	p.mArea.setTop(ui->spinLineCraneVertMin->value());
 
 	p.mApprH = ui->spinLineCraneHorizApproach->value();
+    p.mWidth = ui->spinCraneWidth->value();
 
     p.mLoadV = ui->spinLineCraneVertLoad->value();
     p.mSqueezV = ui->spinLineCraneVertSqueez->value();
