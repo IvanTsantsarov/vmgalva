@@ -39,6 +39,7 @@ public:
 
 		// horisontal approach of the crane's tool (hook) when picking or droping the package
 		float mApprH = 0.0f;
+        float mWidth = 0.0f;
 
 		uchar mPoolMin = 0, mPoolMax = 0;
 

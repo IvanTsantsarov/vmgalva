@@ -44,6 +44,7 @@ void MainWindow::setupConfigTab()
 		p.mEmptyV = s.value(QString( "crane%1/vempty").arg(i)).toFloat();
 		p.mDropV = s.value(QString( "crane%1/vdrop").arg(i)).toFloat();
 		p.mApprH = s.value( QString( "crane%1/happr").arg(i)).toFloat();
+        p.mWidth = s.value( QString( "crane%1/width").arg(i)).toFloat();
 
 		p.mPoolMin = s.value( QString( "crane%1/pmin").arg(i)).toFloat();
 		p.mPoolMax = s.value( QString( "crane%1/pmax").arg(i)).toFloat();
@@ -163,6 +164,7 @@ void MainWindow::on_btnLineSave_clicked()
 		s.setValue( QString("crane%1/vmin").arg(index), p.mArea.top());
 
         s.setValue( QString("crane%1/happr").arg(index), (int)p.mApprH);
+        s.setValue( QString("crane%1/width").arg(index), (int)p.mWidth);
         s.setValue( QString("crane%1/vload").arg(index), (int)p.mLoadV);
         s.setValue( QString("crane%1/vsqueez").arg(index), (int)p.mSqueezV);
         s.setValue( QString("crane%1/vempty").arg(index),(int)p.mEmptyV);

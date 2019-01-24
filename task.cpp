@@ -2,6 +2,7 @@
 #include "crane.h"
 #include "pool.h"
 #include "logger.h"
+#include "macros.h"
 
 
 QString Task::mTypeNames[(int)Task::Type::Last] =
@@ -47,6 +48,10 @@ Task::Status Task::work(Task& lastTask)
 	if( !check() )
 		return Status::Error;
 
+    bool isNeighbourPool =
+            ((lastTask.mPool->index() + 1) == mPool->index()) ||
+            (lastTask.mPool->index() == (mPool->index() + 1));
+
 	switch(mType)
 	{
 		case Type::Goto:
@@ -54,34 +59,50 @@ Task::Status Task::work(Task& lastTask)
 
 			if( Type::Drop == lastTask.type() )
 			{
-				float cx = mCrane->pos().x();
+                float cx = mCrane->pos().x();
 
 				// if on the same pool - just move verticaly
-				if( lastTask.mPool == mPool)
+                if( (lastTask.mPool == mPool) && (Type::Pick == mType) )
 				{
                     mCrane->pathGotoV( p.mSqueezV, mPool, true, mMsec1 );
                     mCrane->pathGotoV( p.mLoadV );
 					break;
-				}
+                }
 
-				mCrane->pathGotoH( d > cx ? cx + p.mApprH : cx - p.mApprH );
 
-                // do not go up if package must be picked from neighbour pool
-                int dev = static_cast<int>(lastTask.pool()->index()) - static_cast<int>(mPool->index());
-                ABS(dev);
-                if( dev > 1 )
+                if( !isNeighbourPool ) {
+                    // if it's not a neighbour - remove the crane horizontaly
+                    mCrane->pathGotoH( d > cx ? cx + p.mApprH : cx - p.mApprH );
+                    // and goto empty altitude
                     mCrane->pathGotoV( p.mEmptyV );
-			}
+                }
+            }
 
-			mCrane->pathGotoH( d > mCrane->pos().x() ? d - p.mApprH : d + p.mApprH );
+
+            // if it's not a neighbour pool
+            // or the previous pool is on the different altitude
+            // goto aproaching distance to the pool
+            if( !isNeighbourPool ||
+                (ICAST(mPool->offsetV()) != ICAST(lastTask.pool()->offsetV())) )  {
+                mCrane->pathGotoH( d > mCrane->pos().x() ? d - p.mApprH : d + p.mApprH );
+            }
+
 
 			if( Type::Goto == mType )
 				break;
 
-            // here is only Pick
+            // Here is only Pick:
+
+            // make the same altitude as the pool
             mCrane->pathGotoV( p.mDropV + mPool->offsetV() );
-			mCrane->pathGotoH( d );
+
+            // aproach horizontaly
+            mCrane->pathGotoH( d );
+
+            // rise to sqeeze altitude
             mCrane->pathGotoV( p.mSqueezV, mPool, true, mMsec1 );
+
+            // goto loaded altitude
             mCrane->pathGotoV( p.mLoadV );
 		break;
 
@@ -100,7 +121,10 @@ Task::Status Task::work(Task& lastTask)
 			else
 			if( Type::Dropret == mType)
 			{
-				mCrane->pathGotoH(d > mCrane->pos().x() ? d - p.mApprH : d + p.mApprH);
+                float offset = mPool->operation() == Pool::Operation::Loading ?
+                            p.mWidth : p.mApprH;
+
+                mCrane->pathGotoH(d > mCrane->pos().x() ? d - offset : d + offset);
                 mCrane->pathGotoV( p.mEmptyV );
 			}
 		break;

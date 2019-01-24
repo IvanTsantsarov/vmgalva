@@ -597,6 +597,7 @@ void MainWindow::onCraneSelection()
     ui->spinLineCraneVertDrop->setValue( p.mDropV );
 
     ui->spinLineCraneHorizApproach->setValue( p.mApprH );
+    ui->spinCraneWidth->setValue( p.mWidth );
 
     ui->spinLineCranePoolMin->setValue( p.mPoolMin + 1 );
     ui->spinLineCranePoolMax->setValue( p.mPoolMax + 1 );

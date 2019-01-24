@@ -1658,3 +1658,28 @@ public slots:
 };
 
 #endif // HELP_H
+
+
+
+
+if( Type::Drop == lastTask.type() )
+{
+    float cx = mCrane->pos().x();
+
+    // if on the same pool - just move verticaly
+    if( lastTask.mPool == mPool)
+    {
+        mCrane->pathGotoV( p.mSqueezV, mPool, true, mMsec1 );
+        mCrane->pathGotoV( p.mLoadV );
+        break;
+    }
+
+    mCrane->pathGotoH( d > cx ? cx + p.mApprH : cx - p.mApprH );
+
+    // do not go up if package must be picked from neighbour pool
+    int dev = static_cast<int>(lastTask.pool()->index()) - static_cast<int>(mPool->index());
+    ABS(dev);
+    if( dev > 1 )
+        mCrane->pathGotoV( p.mEmptyV );
+}
+

@@ -112,4 +112,5 @@ waitkey
 echo "Successful updated! Rebooting..."
 
 # Reboot to load new version
-echo $rootPass | sudo -S reboot &
+# echo $rootPass | sudo -S reboot &
+echo $rootPass | sudo -S shutdown -r now
