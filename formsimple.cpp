@@ -367,6 +367,11 @@ void FormSimple::onPoolDoubleClick()
     }
 }
 
+void FormSimple::showHelpArrow()
+{
+    gGuiTools.arrow(ui->btnHelp);
+}
+
 void FormSimple::on_checkMovePackage_toggled(bool checked)
 {
     ui->btnSimpleLoad->setEnabled(!checked);
@@ -482,8 +487,6 @@ void FormSimple::on_btnHelp_clicked()
 
 void FormSimple::mousePressEvent(QMouseEvent *event)
 {
-
-
     if( hasMouseTracking() ) {
         releaseMouse();
         setCursor(Qt::CrossCursor);
@@ -491,9 +494,7 @@ void FormSimple::mousePressEvent(QMouseEvent *event)
         QWidget* widget = childAt(event->pos());
         mHelp->play(widget);
     }
-
-//    else // trash
-//        gGuiTools.arrow(ui->btnHelp); // trash
 }
+
 
 

@@ -51,7 +51,7 @@ void DialogHelp::play(QWidget *widget)
         return;
     }
 
-    gLog.info( widget->toolTip() );
+    gLog.info( widget->toolTip(), true );
 
     if( !mRegister.contains(widget) ) {
         return;

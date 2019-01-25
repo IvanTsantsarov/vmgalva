@@ -114,5 +114,6 @@
         <file>res/help/3.mp4</file>
         <file>res/help/2.mp4</file>
         <file>res/help/1.mp4</file>
+        <file>res/gui_arrow.png</file>
     </qresource>
 </RCC>

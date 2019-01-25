@@ -1,32 +1,58 @@
 #include <QGraphicsOpacityEffect>
+#include <QLabel>
+#include <QPixmap>
+#include <QBitmap>
+#include <QTimer>
+#include <QHideEvent>
 
 #include "guiarrow.h"
 #include "ui_guiarrow.h"
 
-#include <QLabel>
 
-GuiArrow::GuiArrow(QWidget *parent) :
-    QDialog(parent),
+void GuiArrow::show()
+{
+    QDialog::show();
+}
+
+GuiArrow::GuiArrow() :
+    QDialog(nullptr),
     ui(new Ui::GuiArrow)
 {
     ui->setupUi(this);
-    /// TODO:
-/*
-    QLinearGradient alphaGradient(rect().topLeft(), QPoint(100, 100));
-    alphaGradient.setColorAt(0.0, Qt::transparent);
-    alphaGradient.setColorAt(0.5, Qt::black);
-    alphaGradient.setColorAt(1.0, Qt::transparent);
+    QPixmap pixmap = QPixmap(":/res/gui_arrow.png");
+    window()->setMask(pixmap.mask());
+    ui->label->setPixmap(pixmap);
+    mSize = pixmap.size();
 
-    // e->setOpacityMask(QBrush(":/res/gui_arrow.png"));
-    QGraphicsOpacityEffect* e = new QGraphicsOpacityEffect(alphaGradient);
-    e->setOpacityMask(alphaGradient);
-    e->setOpacity(0.5);
+    setMinimumSize(mSize);
+    setMaximumSize(mSize);
 
-    window()->setGraphicsEffect(e);
-*/
+    setWindowFlags(Qt::WindowStaysOnTopHint);
 }
 
 GuiArrow::~GuiArrow()
 {
     delete ui;
+}
+
+void GuiArrow::put(QWidget* widget, int msec)
+{
+    QPoint widgetPos = widget->mapToGlobal(QPoint(0, 0));
+    QPoint pos = QPoint(widgetPos.x() - mSize.width(), widgetPos.y() - mSize.height());
+    setGeometry(pos.x(), pos.y(), mSize.width(), mSize.height());
+    show();
+
+    grabMouse();
+    QTimer::singleShot(msec, this, SLOT(onTimer()));
+}
+
+void GuiArrow::hideEvent(QHideEvent *event)
+{
+    releaseMouse();
+}
+
+
+void GuiArrow::onTimer()
+{
+    hide();
 }

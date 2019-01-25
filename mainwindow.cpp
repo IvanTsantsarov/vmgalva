@@ -69,6 +69,8 @@ MainWindow::MainWindow(QWidget *parent) :
 	QMainWindow(parent),
 	ui(new Ui::MainWindow)
 {
+    gMainWindow = this;
+    gGuiTools.setup();
 
     QList<const QTouchDevice *> touchDevices =  QTouchDevice::devices();
 
@@ -95,7 +97,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
 	QApplication::setFont(font);
     ui->setupUi(this);
-	gMainWindow = this;
+
 
     font.setPixelSize(SCENE_FONT_SIZE);
     ui->viewScene->setFont(font);
@@ -375,7 +377,10 @@ void MainWindow::setupWindowSize(int screenResIndex)
 
 void MainWindow::onConnected()
 {
+
     mFormSimple->setEnabled(true);
+
+    mFormSimple->showHelpArrow();
 
     selectControlElement(mLine->pool(0));
 
@@ -610,7 +615,6 @@ void MainWindow::onCraneSelection()
     ui->spinPinDriverMinusV->setValue(p.mPinDriverMinusV);
     ui->spinPinDriverPlusV->setValue(p.mPinDriverPlusV);
     ui->spinPinDriverSlow->setValue(p.mPinDriverSlow);
-
 }
 
 

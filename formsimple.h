@@ -53,6 +53,8 @@ public:
     void onNextTask(CraneIndex ci, Task* current);
     void onPoolDoubleClick();
 
+    void showHelpArrow();
+
 private slots:
     void on_btnStop_clicked();
 

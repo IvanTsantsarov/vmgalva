@@ -12,6 +12,7 @@ class QListWidget;
 class QWidget;
 class QGroupBox;
 class QPropertyAnimation;
+class GuiArrow;
 
 class GuiAnimJump : public QObject {
   Q_OBJECT
@@ -35,8 +36,12 @@ class GuiTools : public QObject
     static void setIcons(QAbstractButton* btn, const QString& className,
                          const QString& imageOn, const QString& imageOff,
                          int sx = 64, int sy = 64);
+
+    GuiArrow* mArrow = nullptr;
+
 public:
     GuiTools();
+    void setup();
     static bool convertSvgPng(const QString &svgPath, const QString& pngPath, int cx, int cy);
     static QString convertSvgPngRes(const QString &svgName, int cx, int cy);
 
@@ -66,7 +71,7 @@ public:
 
     void animJump(QWidget* widget);
 
-    void arrow(QWidget* w);
+    void arrow(QWidget* w = nullptr);
 };
 
 extern GuiTools gGuiTools;

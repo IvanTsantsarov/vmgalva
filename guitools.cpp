@@ -7,6 +7,7 @@
 #include <QSvgRenderer>
 #include <QPropertyAnimation>
 
+#include "guiarrow.h"
 #include "macros.h"
 #include "guitools.h"
 #include "mainwindow.h"
@@ -21,6 +22,11 @@ GuiTools gGuiTools;
 GuiTools::GuiTools()
 {
 
+}
+
+void GuiTools::setup()
+{
+    mArrow = new GuiArrow();
 }
 
 bool GuiTools::convertSvgPng(const QString &svgPath, const QString &pngPath, int cx, int cy)
@@ -224,13 +230,16 @@ void GuiAnimJump::loopChanged(int loop)
     updateNewSize(loop);
 }
 
-#include <guiarrow.h>
-
 void GuiTools::arrow(QWidget *w)
 {
-//      QSplashScreen* ss = new QSplashScreen( gMainWindow, QPixmap(":/res/gui_arrow.png") );
-//      ss->show();
-//      ss->move( w->pos() - QPoint(ss->size().width(), ss->size().height()) );
-    GuiArrow* a = new GuiArrow();
-    a->show();
+    if(!mArrow) {
+        return;
+    }
+
+    if( w ) {
+        mArrow->put(w);
+    }else {
+        mArrow->hide();
+    }
+
 }

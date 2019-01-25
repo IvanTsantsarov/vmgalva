@@ -53,6 +53,9 @@
          <layout class="QVBoxLayout" name="verticalLayout">
           <item>
            <widget class="QRadioButton" name="radioSControlManual">
+            <property name="toolTip">
+             <string>Превключване в ръчен режим</string>
+            </property>
             <property name="text">
              <string/>
             </property>
@@ -79,6 +82,9 @@
           </item>
           <item>
            <widget class="QRadioButton" name="radioSControlSemi">
+            <property name="toolTip">
+             <string>Превключване в полуавтоматичен режим</string>
+            </property>
             <property name="text">
              <string/>
             </property>
@@ -108,6 +114,9 @@
           </item>
           <item>
            <widget class="QRadioButton" name="radioSControlAuto">
+            <property name="toolTip">
+             <string>Превключване в автоматичен режим</string>
+            </property>
             <property name="text">
              <string/>
             </property>
@@ -734,7 +743,7 @@
           <item row="0" column="1">
            <widget class="QCheckBox" name="checkCraneM">
             <property name="toolTip">
-             <string>Следене на селектирания манипулатор</string>
+             <string>Превлючване нежду милиметри и метри</string>
             </property>
             <property name="text">
              <string/>
@@ -831,7 +840,7 @@
              </size>
             </property>
             <property name="toolTip">
-             <string>Добави продукция в избраната вана</string>
+             <string>Добави продукция в избраната вана/манипулатор</string>
             </property>
             <property name="text">
              <string/>
@@ -853,7 +862,7 @@
              </size>
             </property>
             <property name="toolTip">
-             <string>Премахни продукция от избраната вана</string>
+             <string>Премахни продукция от избраната вана/манипулатор</string>
             </property>
             <property name="text">
              <string/>
@@ -920,6 +929,9 @@
               <width>144</width>
               <height>144</height>
              </size>
+            </property>
+            <property name="toolTip">
+             <string>Аварийна пауза - може да се ползва по всяко време - спира линията до повторно натискане</string>
             </property>
             <property name="text">
              <string/>
