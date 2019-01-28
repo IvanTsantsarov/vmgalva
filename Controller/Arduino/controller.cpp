@@ -67,10 +67,10 @@ void Controller::commandReady()
         crane = mCrane[index];
 
 	// Do not accept commands until handshake
-    if (!mIsHello && !mEther->isHello())
-	{
-		mEther->sendError(Err::WrongHello);
-		return;
+    if (!mIsHello && !mEther->isHello() )	{
+        mEther->sendError(Err::WrongHello);
+        gLog.error("Wrong Hello!");
+        return;
 	}
 
 	// gLog.info( String("Cmd=") + (int)mEther->cmd());
@@ -184,7 +184,7 @@ void Controller::update()
         if( millis() > mTimePlcSilence )
         {
             mEther->sendCmd(Cmd::Alive);
-            mTimePlcSilence = millis() + PLC_SILENCE_TIMEOUT;
+            mTimePlcSilence = millis() + PLC_SILENCE_TIMEOUT / 2;
         }
 #ifdef Q_RELEASE
         // timeout available only in release build

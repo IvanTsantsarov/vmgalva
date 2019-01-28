@@ -108,7 +108,7 @@ bool EthernetPort::connectToController(bool isConnectLocal)
     mSocket->connectToHost(QHostAddress(ipStr), ETH_PORT);
 
     qDebug() << QString("Conecting to controller %1...").arg(mAddr);
-    if( mSocket->waitForConnected(100) )
+    if( mSocket->waitForConnected(300) )
 	{
         qDebug() << QString("Conected to controller %1!").arg(mAddr);
 		sendHello();
@@ -159,7 +159,8 @@ int EthernetPort::available()
         mSilenceTime = gLog.msecReal() + PLC_SILENCE_TIMEOUT;
     else
     {
-#ifdef Q_RELEASE
+
+//#ifdef Q_RELEASE
         // timeout available only in release build
         // because drops connection while in breakpoint
         if( gLog.msecReal() > mSilenceTime && isOK() )
@@ -167,7 +168,8 @@ int EthernetPort::available()
             close();
             qDebug() << "Ether port connection timeout!";
         }
-#endif
+//#endif
+
     }
 
     return bytesCount;

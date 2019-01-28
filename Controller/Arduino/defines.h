@@ -4,7 +4,7 @@
 #define APP_NAME "vmGalva"
 
 #define VERSION_MAJOR 0
-#define VERSION_MINOR 42
+#define VERSION_MINOR 43
 
 #define BAUDRATE 115200
 
@@ -19,7 +19,7 @@ extern unsigned char ETH_DNS[4];
 
 #define SEND_INFO_TIMEOUT 10
 #define LOOP_TIMEOUT 10
-#define PLC_SILENCE_TIMEOUT 1000
+#define PLC_SILENCE_TIMEOUT 3000
 #define PC_SILENCE_TIMEOUT 5000
 
 #define SIM_CRANE_V 0.5f
