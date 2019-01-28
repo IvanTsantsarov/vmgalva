@@ -160,6 +160,7 @@ class MainWindow : public QMainWindow
 
     bool mIsWindowMoving = false;
 
+    void setupStatusBar(QFont font);
 public:
 	explicit MainWindow(QWidget *parent = 0);
 	~MainWindow();

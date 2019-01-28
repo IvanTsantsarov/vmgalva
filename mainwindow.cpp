@@ -98,6 +98,7 @@ MainWindow::MainWindow(QWidget *parent) :
 	QApplication::setFont(font);
     ui->setupUi(this);
 
+    setupStatusBar(font);
 
     font.setPixelSize(SCENE_FONT_SIZE);
     ui->viewScene->setFont(font);
@@ -128,7 +129,6 @@ MainWindow::MainWindow(QWidget *parent) :
 	mScene.setSceneRect(0, 0, w, h);
 	mBackground = mScene.addRect(0, 0, w, h);
 	mFloor = mScene.addRect( 0, h, w, 5, Qt::NoPen, QBrush(Qt::BDiagPattern));
-
 
 	ui->viewScene->setOptimizationFlags(QGraphicsView::DontAdjustForAntialiasing);
 	ui->viewScene->setRenderHint(QPainter::Antialiasing, true);
@@ -204,82 +204,6 @@ MainWindow::MainWindow(QWidget *parent) :
 	ui->horizontalLayoutControls->addWidget(mFormSimple);
     mFormSimple->lock(true);
 
-	// init message label
-    font.setPixelSize(300);
-	mMessageLabel = new Label(&mScene, font);
-	mMessageLabel->enableShadow(true);
-    mMessageLabel->setMaxWidth(10000);
-	mLabels.append(mMessageLabel);
-
-
-    /////////////////////// Add items to status bar
-    // add check to settings
-    mCheckSimple = new QCheckBox();
-    statusBar()->addPermanentWidget(mCheckSimple);
-    mCheckSimple->setChecked(true);
-    GuiTools::setCheckIcons(mCheckSimple, "logo-unchecked.png", "logo-checked.png", 90, 20);
-    QObject::connect(mCheckSimple, SIGNAL(toggled(bool)), this, SLOT(onSimple(bool)));
-
-    mComboOutput = new QComboBox(this);
-    statusBar()->addPermanentWidget(mComboOutput);
-
-    mBtnClearOutput = new QPushButton(this);
-    GuiTools::setPushIcons(mBtnClearOutput, "cancel.png", "cancel.png", mComboOutput->height(), mComboOutput->height());
-    mBtnClearOutput->setToolTip("Изтриване на историята");
-    connect(mBtnClearOutput, SIGNAL(clicked(bool)), this, SLOT(on_btnClearOutput(bool)) );
-    statusBar()->addPermanentWidget(mBtnClearOutput);
-    mBtnClearOutput->setEnabled(false);
-
-#ifdef QT_DEBUG
-    // available only in debug
-    // connect to local controller (emulated) on this pc
-    mCheckConnectLocal = new QCheckBox();
-    mCheckConnectLocal->setText("Local");
-    mCheckConnectLocal->setToolTip("Connect to this PC, running emulation of controller.\nValid only in debug mode");
-    statusBar()->addPermanentWidget(mCheckConnectLocal);
-    connect(mCheckConnectLocal, SIGNAL(stateChanged(int )), this, SLOT(on_checkConnectionLocal(int)) );
-
-
-    mCheckSimulation = new QCheckBox();
-    mCheckSimulation->setText("Simulation");
-    mCheckSimulation->setToolTip("Start/stop simulation mode");
-    statusBar()->addPermanentWidget(mCheckSimulation);
-    connect(mCheckSimulation, SIGNAL(stateChanged(int )), this, SLOT(on_checkSimulation(int)) );
-#else
-    QSize scrSize = QApplication::desktop()->screenGeometry().size();
-    setMinimumSize(scrSize);
-    setMaximumSize(scrSize);
-    setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
-#endif
-
-    // add time label to status bar
-    mTimeLabel = new QLabel();
-    statusBar()->addPermanentWidget(mTimeLabel);
-
-    // setup bateries
-    gOS.setupBateries();
-    // Create visuals for bateries
-    for( int i = 0; i < gOS.batteriesCount(); i ++ )
-    {
-        FormBattery* fb = new FormBattery(gOS.getBattery(i), this);
-        statusBar()->addPermanentWidget(fb);
-        mBatteries.append(fb);
-        fb->setFont(font);
-    }
-
-    connect(&mTimerBattery, SIGNAL(timeout()), this, SLOT(onUpdateBatteries()) );
-    mTimerBattery.start(UPDATE_BATTERIES_INTERVAL);
-
-    // add power button to status bar
-    QPushButton* btnPower = new QPushButton();
-    btnPower->setFlat(true);
-    GuiTools::setPushIcons(btnPower, "power.png", "", 20, 20);
-    //btnPower->setText("Изключи");
-    statusBar()->addPermanentWidget(btnPower);
-    QObject::connect(btnPower, SIGNAL(clicked()), this, SLOT(onPower()));
-
-	QObject::connect(QApplication::instance(), SIGNAL(commitDataRequest(QSessionManager&)), this, SLOT(onShutdown(QSessionManager&)));
-
 
     // Some bug in qt ui
     ui->widgetConfig->setMinimumHeight(APPLICATION_TAB_HEIGHT);
@@ -330,6 +254,89 @@ MainWindow::MainWindow(QWidget *parent) :
     msgInfo( QString("Версия %1 заредена...").arg(strCurrVersion) );
 
     mIsLoaded = true;
+}
+
+void MainWindow::setupStatusBar(QFont font)
+{
+    // init message label
+    int oldFontSize = font.pointSize();
+    font.setPixelSize(300);
+    mMessageLabel = new Label(&mScene, font);
+    mMessageLabel->enableShadow(true);
+    mMessageLabel->setMaxWidth(10000);
+    mLabels.append(mMessageLabel);
+
+    font.setPointSize(oldFontSize);
+
+    /////////////////////// Add items to status bar
+    // add check to settings
+    mCheckSimple = new QCheckBox();
+    statusBar()->addPermanentWidget(mCheckSimple);
+    mCheckSimple->setChecked(true);
+    GuiTools::setCheckIcons(mCheckSimple, "logo-unchecked.png", "logo-checked.png", 90, 20);
+    QObject::connect(mCheckSimple, SIGNAL(toggled(bool)), this, SLOT(onSimple(bool)));
+
+    mComboOutput = new QComboBox(this);
+    statusBar()->addPermanentWidget(mComboOutput);
+
+    mBtnClearOutput = new QPushButton(this);
+    GuiTools::setPushIcons(mBtnClearOutput, "cancel.png", "cancel.png", mComboOutput->height(), mComboOutput->height());
+    mBtnClearOutput->setToolTip("Изтриване на историята");
+    connect(mBtnClearOutput, SIGNAL(clicked(bool)), this, SLOT(on_btnClearOutput(bool)) );
+    statusBar()->addPermanentWidget(mBtnClearOutput);
+    mBtnClearOutput->setEnabled(false);
+
+#ifdef QT_DEBUG
+    // available only in debug
+    // connect to local controller (emulated) on this pc
+    mCheckConnectLocal = new QCheckBox();
+    mCheckConnectLocal->setText("Local");
+    mCheckConnectLocal->setToolTip("Connect to this PC, running emulation of controller.\nValid only in debug mode");
+    statusBar()->addPermanentWidget(mCheckConnectLocal);
+    connect(mCheckConnectLocal, SIGNAL(stateChanged(int )), this, SLOT(on_checkConnectionLocal(int)) );
+
+
+    mCheckSimulation = new QCheckBox();
+    mCheckSimulation->setText("Simulation");
+    mCheckSimulation->setToolTip("Start/stop simulation mode");
+    statusBar()->addPermanentWidget(mCheckSimulation);
+    connect(mCheckSimulation, SIGNAL(stateChanged(int )), this, SLOT(on_checkSimulation(int)) );
+#else
+    QSize scrSize = QApplication::desktop()->screenGeometry().size();
+    setMinimumSize(scrSize);
+    setMaximumSize(scrSize);
+    setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
+#endif
+
+    // add time label to status bar
+    mTimeLabel = new QLabel();
+    statusBar()->addPermanentWidget(mTimeLabel);
+    mTimeLabel->setFont(font);
+
+    // setup bateries
+    gOS.setupBateries();
+    // Create visuals for bateries
+    for( int i = 0; i < gOS.batteriesCount(); i ++ )
+    {
+        FormBattery* fb = new FormBattery(gOS.getBattery(i), this);
+        statusBar()->addPermanentWidget(fb);
+        mBatteries.append(fb);
+        fb->setFont(font);
+    }
+
+    connect(&mTimerBattery, SIGNAL(timeout()), this, SLOT(onUpdateBatteries()) );
+    mTimerBattery.start(UPDATE_BATTERIES_INTERVAL);
+
+    // add power button to status bar
+    QPushButton* btnPower = new QPushButton();
+    btnPower->setFlat(true);
+    GuiTools::setPushIcons(btnPower, "power.png", "", 20, 20);
+    //btnPower->setText("Изключи");
+    statusBar()->addPermanentWidget(btnPower);
+    QObject::connect(btnPower, SIGNAL(clicked()), this, SLOT(onPower()));
+
+    QObject::connect(QApplication::instance(), SIGNAL(commitDataRequest(QSessionManager&)), this, SLOT(onShutdown(QSessionManager&)));
+    //////////////////////////////////////////////////////
 }
 
 QString MainWindow::versionString()

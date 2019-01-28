@@ -136,9 +136,9 @@
            </spacer>
           </item>
           <item>
-           <widget class="QRadioButton" name="radioSControlGame">
+           <widget class="QCheckBox" name="checkSControlGame">
             <property name="toolTip">
-             <string>Превключване в автоматичен режим</string>
+             <string>Игрови режим</string>
             </property>
             <property name="text">
              <string/>

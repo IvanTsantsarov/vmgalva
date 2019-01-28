@@ -61,8 +61,10 @@ public:
 
 	void init();
 	void setSuPassword(const QString& pass){ mSuPass = pass; }
-    bool runShellCmd(QString cmd, bool isRoot = false, QString* out = nullptr, int* exitCode = nullptr );
-	void chmod(QString path, QString mode);
+    bool runShellCmd(QString cmd, bool isRoot = false, QString* out = nullptr, int* exitCode = nullptr , bool isAsync = false);
+    QProcess *runProcess(QString cmd);
+
+    void chmod(QString path, QString mode);
 	bool shuthdown();
 	bool restart();
 

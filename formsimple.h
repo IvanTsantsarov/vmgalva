@@ -118,8 +118,7 @@ private slots:
 
     void on_btnHelp_clicked();
 
-
-    void on_radioSControlGame_toggled(bool checked);
+    void on_checkSControlGame_toggled(bool checked);
 
 private:
 	Ui::FormSimple *ui;

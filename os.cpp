@@ -49,23 +49,23 @@ void OS::init()
 
     // copy update script in current directory
     QFile fileUpdate(SCRIPT_UPDATE);
-    QFile fileResource(":/scripts/"SCRIPT_UPDATE);
+    QFile fileResource(":/scripts/" SCRIPT_UPDATE);
     fileUpdate.remove();
     fileResource.copy(SCRIPT_UPDATE);
 
     QFile fileStart(SCRIPT_START);
-    QFile fileResourceStart(":/scripts/"SCRIPT_START);
+    QFile fileResourceStart(":/scripts/" SCRIPT_START);
     fileStart.remove();
     fileResourceStart.copy(SCRIPT_START);
 
 #ifdef Q_OS_LINUX
-    runShellCmd("chmod a+x "SCRIPT_UPDATE);
-    runShellCmd("chmod a+x "SCRIPT_START);
+    runShellCmd("chmod a+x " SCRIPT_UPDATE);
+    runShellCmd("chmod a+x " SCRIPT_START);
 #endif
 
 }
 
-bool OS::runShellCmd(QString cmd, bool isRoot, QString* out, int *exitCode)
+bool OS::runShellCmd(QString cmd, bool isRoot, QString* out, int *exitCode, bool isAsync)
 {
 	QProcess process1;
 	QByteArray buffer;
@@ -74,7 +74,12 @@ bool OS::runShellCmd(QString cmd, bool isRoot, QString* out, int *exitCode)
 	if( !isRoot)
 	{
 		process1.start( cmd );
-		if(!process1.waitForStarted())
+
+        if( isAsync ) {
+            return true;
+        }
+
+        if(!process1.waitForStarted())
         {
             gLog.error(QString("Process %1 waitForStarted() returns false!").arg(cmd));
 			return false;
@@ -107,6 +112,10 @@ bool OS::runShellCmd(QString cmd, bool isRoot, QString* out, int *exitCode)
 	process2.start( QString("sudo -S %1").arg(cmd) );
 	process2.setProcessChannelMode(QProcess::ForwardedChannels);
 
+    if( isAsync ) {
+        return true;
+    }
+
 	// Wait for it to start
 	if(!process1.waitForStarted())
 		return false;
@@ -123,7 +132,14 @@ bool OS::runShellCmd(QString cmd, bool isRoot, QString* out, int *exitCode)
 		return false;
 	}
 
-	return true;
+    return true;
+}
+
+QProcess* OS::runProcess(QString cmd)
+{
+    QProcess* process = new QProcess();
+    process->start(cmd);
+    return process;
 }
 
 void OS::chmod(QString path, QString mode)

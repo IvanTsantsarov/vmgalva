@@ -22,7 +22,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setRadioIcons(ui->radioSControlManual, "simple_control_manual_on.svg", "simple_control_manual_off.svg");
     GuiTools::setRadioIcons(ui->radioSControlSemi, "simple_control_semi_on.svg", "simple_control_semi_off.svg");
     GuiTools::setRadioIcons(ui->radioSControlAuto, "simple_control_auto_on.svg", "simple_control_auto_off.svg");
-    GuiTools::setRadioIcons(ui->radioSControlGame, "simple_control_game_on.svg", "simple_control_game_off.svg");
+    GuiTools::setCheckIcons(ui->checkSControlGame, "simple_control_game_on.svg", "simple_control_game_off.svg");
 
     GuiTools::setWidgetImage(ui->widgetStop, "emergency.png");
 
@@ -70,6 +70,12 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     mHelp->add(ui->btnSimpleReturn, "8.mp4");
     mHelp->add(ui->checkCraneEnsureVisible, "9.mp4");
     mHelp->add(ui->checkCraneM, "10.mp4");
+
+
+    if( !gOS.runProcess("./Controller")) {
+        gLog.error("Грешка при включване на режим Игра!");
+        return;
+    }
 }
 
 
@@ -136,12 +142,8 @@ void FormSimple::onModeChanged()
     {
         ui->tabWidget->addTab(ui->tabAuto, "Автоматично");
         mLine->setMode(Line::Mode::Auto);
-    }else
-    if( ui->radioSControlGame->isChecked() )
-    {
-        ui->tabWidget->addTab(ui->tabAuto, "Игрово");
-        mLine->setMode(Line::Mode::Game);
     }
+
 
     mPickFromPool = -1;
     ui->checkMovePackage->setChecked(false);
@@ -163,7 +165,6 @@ void FormSimple::on_radioSControlManual_toggled(bool checked)
 {
     if( checked )
     {
-        ui->radioSControlGame->setChecked(true);
         onModeChanged();
     }
 }
@@ -172,7 +173,6 @@ void FormSimple::checkAuto(bool checked)
 {
     if( locked() )
     {
-        ui->radioSControlGame->setChecked(true);
         return;
     }
 
@@ -194,27 +194,10 @@ void FormSimple::on_radioSControlSemi_toggled(bool checked)
 {
     if( locked() )
     {
-        ui->radioSControlGame->setChecked(true);
         return;
     }
 
     checkAuto(checked);
-}
-
-
-
-void FormSimple::on_radioSControlGame_toggled(bool checked)
-{
-    if( !checked)
-        return;
-
-    checkAuto(false);
-    if( !gOS.runShellCmd("./Controller")) {
-        gLog.error("Грешка при включване на режим Игра!");
-        return;
-    }
-    mLine->simEnable(true);
-    mLine->eth()->connectToController(true);
 }
 
 
@@ -541,4 +524,17 @@ void FormSimple::lock(bool is)
     ui->tabWidget->setEnabled(!is);
     ui->btnStop->setEnabled(!is);
     ui->btnCraneGotoInitial->setEnabled(!is);
+}
+
+void FormSimple::on_checkSControlGame_toggled(bool checked)
+{
+    mLine->simEnable(checked);
+
+    if( checked) {
+        lock(false);
+        mLine->eth()->connectToController(true);
+    } else {
+        lock(true);
+        mLine->eth()->disconnect();
+    }
 }
