@@ -115,5 +115,7 @@
         <file>res/help/2.mp4</file>
         <file>res/help/1.mp4</file>
         <file>res/gui_arrow.png</file>
+        <file>res/simple_control_game_off.svg</file>
+        <file>res/simple_control_game_on.svg</file>
     </qresource>
 </RCC>

@@ -40,6 +40,7 @@ class FormSimple : public QWidget
     void mousePressEvent(QMouseEvent *event);
     DialogHelp* mHelp = nullptr;
 
+    bool mIsLocked = true;
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);
 	~FormSimple();
@@ -54,6 +55,9 @@ public:
     void onPoolDoubleClick();
 
     void showHelpArrow();
+
+    void lock(bool is);
+    bool locked(){ return mIsLocked; }
 
 private slots:
     void on_btnStop_clicked();
@@ -114,6 +118,8 @@ private slots:
 
     void on_btnHelp_clicked();
 
+
+    void on_radioSControlGame_toggled(bool checked);
 
 private:
 	Ui::FormSimple *ui;

@@ -202,7 +202,7 @@ MainWindow::MainWindow(QWidget *parent) :
 	// create simple controls form
     mFormSimple = new FormSimple(mLine, this);
 	ui->horizontalLayoutControls->addWidget(mFormSimple);
-    mFormSimple->setDisabled(true);
+    mFormSimple->lock(true);
 
 	// init message label
     font.setPixelSize(300);
@@ -378,7 +378,7 @@ void MainWindow::setupWindowSize(int screenResIndex)
 void MainWindow::onConnected()
 {
 
-    mFormSimple->setEnabled(true);
+    mFormSimple->lock(false);
 
     mFormSimple->showHelpArrow();
 
@@ -392,7 +392,7 @@ void MainWindow::onConnected()
 
 void MainWindow::onDisconnected()
 {
-    mFormSimple->setEnabled(false);
+    mFormSimple->lock(true);
     msgError("Прекъсна връзката с контролера!");
 }
 
@@ -516,6 +516,9 @@ uint MainWindow::msecReal()
 
 void MainWindow::output(const QString& str, QIcon icon)
 {
+    if( !mComboOutput)
+        return;
+
     if( !icon.isNull() )
         mComboOutput->addItem(icon, str);
     else

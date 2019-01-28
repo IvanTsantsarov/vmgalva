@@ -1,3 +1,4 @@
+#include "os.h"
 #include "logger.h"
 #include "guitools.h"
 #include "formsimple.h"
@@ -21,6 +22,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setRadioIcons(ui->radioSControlManual, "simple_control_manual_on.svg", "simple_control_manual_off.svg");
     GuiTools::setRadioIcons(ui->radioSControlSemi, "simple_control_semi_on.svg", "simple_control_semi_off.svg");
     GuiTools::setRadioIcons(ui->radioSControlAuto, "simple_control_auto_on.svg", "simple_control_auto_off.svg");
+    GuiTools::setRadioIcons(ui->radioSControlGame, "simple_control_game_on.svg", "simple_control_game_off.svg");
 
     GuiTools::setWidgetImage(ui->widgetStop, "emergency.png");
 
@@ -134,6 +136,11 @@ void FormSimple::onModeChanged()
     {
         ui->tabWidget->addTab(ui->tabAuto, "Автоматично");
         mLine->setMode(Line::Mode::Auto);
+    }else
+    if( ui->radioSControlGame->isChecked() )
+    {
+        ui->tabWidget->addTab(ui->tabAuto, "Игрово");
+        mLine->setMode(Line::Mode::Game);
     }
 
     mPickFromPool = -1;
@@ -156,12 +163,19 @@ void FormSimple::on_radioSControlManual_toggled(bool checked)
 {
     if( checked )
     {
+        ui->radioSControlGame->setChecked(true);
         onModeChanged();
     }
 }
 
 void FormSimple::checkAuto(bool checked)
 {
+    if( locked() )
+    {
+        ui->radioSControlGame->setChecked(true);
+        return;
+    }
+
     if( checked  )
     {
         if( !mLine->isReadyForAuto() )
@@ -178,8 +192,31 @@ void FormSimple::checkAuto(bool checked)
 
 void FormSimple::on_radioSControlSemi_toggled(bool checked)
 {
+    if( locked() )
+    {
+        ui->radioSControlGame->setChecked(true);
+        return;
+    }
+
     checkAuto(checked);
 }
+
+
+
+void FormSimple::on_radioSControlGame_toggled(bool checked)
+{
+    if( !checked)
+        return;
+
+    checkAuto(false);
+    if( !gOS.runShellCmd("./Controller")) {
+        gLog.error("Грешка при включване на режим Игра!");
+        return;
+    }
+    mLine->simEnable(true);
+    mLine->eth()->connectToController(true);
+}
+
 
 void FormSimple::on_radioSControlAuto_toggled(bool checked)
 {
@@ -372,6 +409,7 @@ void FormSimple::showHelpArrow()
     gGuiTools.arrow(ui->btnHelp);
 }
 
+
 void FormSimple::on_checkMovePackage_toggled(bool checked)
 {
     ui->btnSimpleLoad->setEnabled(!checked);
@@ -497,4 +535,10 @@ void FormSimple::mousePressEvent(QMouseEvent *event)
 }
 
 
-
+void FormSimple::lock(bool is)
+{
+    mIsLocked = is;
+    ui->tabWidget->setEnabled(!is);
+    ui->btnStop->setEnabled(!is);
+    ui->btnCraneGotoInitial->setEnabled(!is);
+}
