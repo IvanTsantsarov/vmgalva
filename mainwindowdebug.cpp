@@ -110,10 +110,9 @@ void MainWindow::on_editTerminalCmd_returnPressed()
     QString out, str = ui->editTerminalCmd->text();
     ui->editTerminalCmd->clear();
 
-    if( str == "exit")
-    {
-        delete mFormSimple;
-        exit(0);
+    if( str == "exit") {
+        mIsClosePermitted = true;
+        close();
         return;
     }
 

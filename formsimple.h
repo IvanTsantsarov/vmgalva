@@ -42,6 +42,7 @@ class FormSimple : public QWidget
     DialogHelp* mHelp = nullptr;
 
     bool mIsLocked = true;
+    bool mIsGameModeToggle = false;
 
     QProcess* mSimulator = nullptr;
 public:
@@ -61,6 +62,8 @@ public:
 
     void lock(bool is);
     bool locked(){ return mIsLocked; }
+
+    void closeSimulator();
 
 private slots:
     void on_btnStop_clicked();

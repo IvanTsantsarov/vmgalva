@@ -703,12 +703,8 @@ void MainWindow::onUpdate()
 {
     if( mLine )
     {
-#ifdef QT_DEBUG
-        // connect to local PLC, running on emulation
-        mLine->update(ui->checkConnectLocal->isChecked());
-#else
         mLine->update();
-#endif
+
         // update paused button
         if( mLine->isPaused() != mFormSimple->isPaused() )
             mFormSimple->showPause(mLine->isPaused());
@@ -760,12 +756,7 @@ void MainWindow::onUpdateSerialSetup()
         }else
         {
             setStatus(QString("Свързване с контролера: %1(%2)").arg(mLine->eth()->addr()).arg(EthernetPort::networkName()));
-#ifdef Q_DEBUG
-            // connect to local PLC, running on emulation
             mLine->eth()->connectToController(ui->checkConnectLocal->isChecked());
-#else
-            mLine->eth()->connectToController();
-#endif
         }
 
 	}
@@ -796,7 +787,7 @@ void MainWindow::onPower()
 {
     if( mLine->mode() != Line::Mode::Manual )
     {
-        msgError("Пулта не може да бъде изключен, докато не се премине в ръчно управление!");
+        msgError("Пулта не може да бъде изключен, докато не се премине в ръчен режим!");
         return;
     }
 
@@ -1009,11 +1000,14 @@ bool MainWindow::event(QEvent* e)
 
 void MainWindow::closeEvent(QCloseEvent * event)
 {
-    mIsClosing = true;
 #ifndef QT_DEBUG
-    msgWarning("Моля, натиснете бутона за изключване долу вдясно за да спрете пулта!");
-	event->ignore();
+    if( !mIsClosePermitted ) {
+        msgWarning("Моля, натиснете бутона за изключване долу вдясно за да спрете пулта!");
+        event->ignore();
+        return;
+    }
 #endif
+    mIsClosing = true;
 }
 
 void MainWindow::moveEvent(QMoveEvent *event)

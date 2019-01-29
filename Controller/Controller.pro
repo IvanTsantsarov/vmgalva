@@ -4,7 +4,7 @@ QT -= gui
 
 CONFIG += c++11
 
-TARGET = Controller
+TARGET = vmGalvaController
 CONFIG += console
 CONFIG -= app_bundle
 

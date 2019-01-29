@@ -230,14 +230,14 @@ void GuiAnimJump::loopChanged(int loop)
     updateNewSize(loop);
 }
 
-void GuiTools::arrow(QWidget *w)
+void GuiTools::arrow(QWidget *w, int msec)
 {
     if(!mArrow) {
         return;
     }
 
     if( w ) {
-        mArrow->put(w);
+        mArrow->put(w, msec);
     }else {
         mArrow->hide();
     }

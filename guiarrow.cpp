@@ -51,6 +51,11 @@ void GuiArrow::hideEvent(QHideEvent *event)
     releaseMouse();
 }
 
+void GuiArrow::mousePressEvent(QMouseEvent *event)
+{
+    hide();
+}
+
 
 void GuiArrow::onTimer()
 {

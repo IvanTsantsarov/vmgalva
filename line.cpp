@@ -363,7 +363,7 @@ void Line::handleError()
 
 
 
-bool Line::update(bool isConnectLocal)
+bool Line::update()
 {
 	if( !mEth->isOK())
         return false;

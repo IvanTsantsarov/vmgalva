@@ -54,15 +54,25 @@ void DialogHelp::play(QWidget *widget)
     gLog.info( widget->toolTip(), true );
 
     if( !mRegister.contains(widget) ) {
+        hide();
         return;
     }
 
-    QString fileName = mRegister[widget];
-    QUrl filePath = QUrl( QString("qrc:///res/help/%1").arg(fileName) );
+    Record rec = mRegister[widget];
+
+    ui->labelImage->setVisible(!rec.mIsVideo);
+    QString filePath = QString("qrc:///res/help/%1").arg(rec.mFileName);
+
+    if( rec.mIsVideo ) {
+        QUrl url = QUrl( filePath );
+        mPlayer->setMedia( url );
+        mPlayer->play();
+    }else {
+        QPixmap pixmap(filePath);
+        ui->labelImage->setPixmap(pixmap);
+    }
 
     show();
-    mPlayer->setMedia( filePath );
-    mPlayer->play();
 
     grabMouse();
 }
@@ -80,7 +90,12 @@ DialogHelp::~DialogHelp()
     delete ui;
 }
 
-void DialogHelp::add(QWidget *widget, const QString &fileName)
+void DialogHelp::addVideo(QWidget *widget, const QString &fileName)
 {
-    mRegister[widget] = fileName;
+    mRegister[widget] = Record( true, fileName );
+}
+
+void DialogHelp::addImage(QWidget *widget, const QString &fileName)
+{
+    mRegister[widget] = Record( false, fileName );
 }

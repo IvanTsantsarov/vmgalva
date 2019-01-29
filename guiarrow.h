@@ -26,6 +26,7 @@ private:
     Ui::GuiArrow *ui;
 
     void hideEvent(QHideEvent *event);
+    void mousePressEvent(QMouseEvent *event);
 private slots:
     void onTimer();
 };

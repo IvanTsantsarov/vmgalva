@@ -11,7 +11,7 @@
 
 #include "ui_formsimple.h"
 
-#define SIMULATOR_NAME "Controller"
+#define SIMULATOR_NAME "vmGalvaController"
 #define SIMULATOR_PATH "./" SIMULATOR_NAME
 
 
@@ -63,16 +63,28 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     ui->radioSControlManual->setChecked(true);
 
     mHelp = new DialogHelp(this);
+/*
+    mHelp->addVideo(ui->btnSimpleReadyIn, "1.mp4");
+    mHelp->addVideo(ui->btnSimpleLoad, "2.mp4");
+    mHelp->addVideo(ui->btnSimpleSink, "3.mp4");
+    mHelp->addVideo(ui->btnSimplePick, "4.mp4");
+    mHelp->addVideo(ui->btnSimpleDip, "5.mp4");
+    mHelp->addVideo(ui->checkMovePackage, "6.mp4");
+    mHelp->addVideo(ui->btnSimpleReturn, "8.mp4");
+    mHelp->addVideo(ui->checkCraneEnsureVisible, "9.mp4");
+    mHelp->addVideo(ui->checkCraneM, "10.mp4");
+*/
 
-    mHelp->add(ui->btnSimpleReadyIn, "1.mp4");
-    mHelp->add(ui->btnSimpleLoad, "2.mp4");
-    mHelp->add(ui->btnSimpleSink, "3.mp4");
-    mHelp->add(ui->btnSimplePick, "4.mp4");
-    mHelp->add(ui->btnSimpleDip, "5.mp4");
-    mHelp->add(ui->checkMovePackage, "6.mp4");
-    mHelp->add(ui->btnSimpleReturn, "8.mp4");
-    mHelp->add(ui->checkCraneEnsureVisible, "9.mp4");
-    mHelp->add(ui->checkCraneM, "10.mp4");
+    mHelp->addImage(ui->btnSimpleReadyIn, "1.png");
+//    mHelp->addImage(ui->btnSimpleLoad, "2.mp4");
+//    mHelp->addImage(ui->btnSimpleSink, "3.mp4");
+//    mHelp->addImage(ui->btnSimplePick, "4.mp4");
+//    mHelp->addImage(ui->btnSimpleDip, "5.mp4");
+//    mHelp->addImage(ui->checkMovePackage, "6.mp4");
+//    mHelp->addImage(ui->btnSimpleReturn, "8.mp4");
+//    mHelp->addImage(ui->checkCraneEnsureVisible, "9.mp4");
+//    mHelp->addImage(ui->checkCraneM, "10.mp4");
+
 
 //#ifdef Q_RELEASE
     QFile simulatorExec(SIMULATOR_PATH);
@@ -98,9 +110,8 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
 
 FormSimple::~FormSimple()
 {
-    if( mSimulator ) {
-        delete mSimulator;
-    }
+    closeSimulator();
+
 	delete ui;
 }
 
@@ -408,7 +419,7 @@ void FormSimple::onPoolDoubleClick()
 
 void FormSimple::showHelpArrow()
 {
-    gGuiTools.arrow(ui->btnHelp);
+    gGuiTools.arrow(ui->btnHelp, 2000);
 }
 
 
@@ -545,7 +556,30 @@ void FormSimple::lock(bool is)
     ui->btnCraneGotoInitial->setEnabled(!is);
 }
 
+void FormSimple::closeSimulator()
+{
+    if( mSimulator ) {
+        mSimulator->close();
+        mSimulator->waitForFinished(3000);
+        delete mSimulator;
+        mSimulator = nullptr;
+    }
+}
+
 void FormSimple::on_checkSControlGame_toggled(bool checked)
 {
+    if( mIsGameModeToggle ) {
+        return;
+    }
+
+    QString question = QString("%1 на Игрови режим?").arg(checked ? "Включване" : "Изключване");
+
+    if( !gMainWindow->msgQuestion(question) ) {
+        mIsGameModeToggle = true;
+        ui->checkSControlGame->setChecked(!checked);
+        mIsGameModeToggle = false;
+        return;
+    }
+
     gMainWindow->enableGameMode(checked);
 }

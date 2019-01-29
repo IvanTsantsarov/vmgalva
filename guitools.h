@@ -71,7 +71,7 @@ public:
 
     void animJump(QWidget* widget);
 
-    void arrow(QWidget* w = nullptr);
+    void arrow(QWidget* w = nullptr, int msec = 3000);
 };
 
 extern GuiTools gGuiTools;

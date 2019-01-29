@@ -15,14 +15,27 @@ class DialogHelp;
 class DialogHelp : public QDialog
 {
     Q_OBJECT
+
+    struct Record{
+        bool mIsVideo = false;
+        QString mFileName;
+
+        Record(){}
+        Record( bool isVideo, const QString& fileName) {
+            mIsVideo = isVideo;
+            mFileName = fileName;
+        }
+    };
+
     QMediaPlayer* mPlayer = nullptr;
     QVideoWidget* mVideoWidget = nullptr;
-    QMap<QWidget*, QString> mRegister;
+    QMap<QWidget*, Record> mRegister;
 
 public:
     explicit DialogHelp(QWidget *parent = 0);
     ~DialogHelp();
-    void add(QWidget *widget, const QString &fileName);
+    void addVideo(QWidget *widget, const QString &fileName);
+    void addImage(QWidget *widget, const QString &fileName);
 
     void play(QWidget *widget);
 private:
