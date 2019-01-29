@@ -12,7 +12,8 @@
 #include "ui_formsimple.h"
 
 #define SIMULATOR_NAME "vmGalvaController"
-#define SIMULATOR_PATH "./" SIMULATOR_NAME " 127.0.0.1"
+#define SIMULATOR_PATH "./" SIMULATOR_NAME
+#define SIMULATOR_CALL SIMULATOR_PATH " 127.0.0.1"
 
 
 FormSimple::FormSimple(Line* line, QWidget *parent) :
@@ -95,7 +96,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     if( !(simulatorExec.permissions() && QFile::ExeUser) ) {
         qDebug() << "Simulator not executable permission: " << SIMULATOR_PATH;
     }else {
-        mSimulator = gOS.runProcess(SIMULATOR_PATH);
+        mSimulator = gOS.runProcess(SIMULATOR_CALL);
 
         if( !mSimulator ){
             qDebug() << "Error loading simulator: " << SIMULATOR_PATH;
