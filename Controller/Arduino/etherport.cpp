@@ -11,7 +11,7 @@ bool EtherPort::setup(bool isServer, uint8_t* _ip)
 {
     mIsServer = isServer;
 
-    uint8_t* ip =  _ip ? _ip :
+    uint8_t* ip =  _ip && _ip[0] ? _ip :
 #ifdef __PC__
     PLCL_IP;
 #else

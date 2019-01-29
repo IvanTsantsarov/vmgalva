@@ -12,7 +12,7 @@
 #include "ui_formsimple.h"
 
 #define SIMULATOR_NAME "vmGalvaController"
-#define SIMULATOR_PATH "./" SIMULATOR_NAME
+#define SIMULATOR_PATH "./" SIMULATOR_NAME " 127.0.0.1"
 
 
 FormSimple::FormSimple(Line* line, QWidget *parent) :
@@ -98,7 +98,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
         mSimulator = gOS.runProcess(SIMULATOR_PATH);
 
         if( !mSimulator ){
-            qDebug() << "Error loading simulator " << SIMULATOR_PATH;
+            qDebug() << "Error loading simulator: " << SIMULATOR_PATH;
         }else {
             qDebug() << "   " << "😀 " << "Simulator is running:" << SIMULATOR_PATH << "😀 ";
         }

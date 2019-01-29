@@ -5,10 +5,15 @@
 #include "defines.h"
 #include "includes.h"
 
+#ifndef __PC__
+uint8_t gIP[4];
+#endif
+
+extern uint8_t gIP[4];
 
 void setup()
 {
-	gController.setup();
+    gController.setup(gIP);
 }
 
 void loop()

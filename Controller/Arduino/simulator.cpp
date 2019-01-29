@@ -81,7 +81,7 @@ ulong Simulator::micros()
     return millis() * 1000;
 }
 
-void Simulator::setup()
+void Simulator::setup(uint8_t *ip)
 {
     QString str = QString("Current dir: %1\n").arg(QDir::currentPath()) ;
     printf("%s", str.toLocal8Bit().data());
@@ -288,11 +288,16 @@ void attachInterrupt(byte interrupt, InterruptCallback func, INTERRUPT_TYPE type
 
 ulong micros()
 {
+    if( !gSim)
+        return 0;
+
     return gSim->micros();
 }
 
 ulong millis()
 {
+    if( !gSim)
+        return 0;
     return gSim->millis();
 }
 

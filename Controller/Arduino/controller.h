@@ -41,7 +41,7 @@ class Controller
 
 public:
 	Controller();
-	void setup();
+    void setup(uint8_t *ip = nullptr);
 	void update();
     void simEnable(bool is);
     void simSetSpeed(float speed);
@@ -52,7 +52,7 @@ public:
     bool isPaused(){ return mIsPaused; }
     void setManualFast(bool is);
     EtherPort* eth(){return mEther; }
-    void exit(){ mIsExit = true; };
+    void exit(){ mIsExit = true; }
     bool isExit(){ return mIsExit; }
 
     unsigned long frameMicros();

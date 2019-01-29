@@ -392,7 +392,7 @@ public:
     SoftwareSerial mSerials[SIM_SERIALS_COUNT];
     SimPin mPins[SIM_PINS_COUNT];
 
-    void setup();
+    void setup(uint8_t* ip = nullptr);
     void update();
 
     QImage& getDisplay();

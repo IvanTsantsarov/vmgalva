@@ -22,7 +22,7 @@ Controller::Controller()
         mCrane[i] = new Crane(this, i, SIM_CRANE1_X, 0);
 }
 
-void Controller::setup()
+void Controller::setup(uint8_t* ip)
 {
 //    gLog.setDebug(true); // trash
 
@@ -53,7 +53,7 @@ void Controller::setup()
     gLog.printColor(F(
     "------------------------------------------------------"), false, Logger::Color::FG_BLUE);
 
-    mEther->setup(IS_SERVER);
+    mEther->setup(IS_SERVER, ip);
 
 	mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
 }
