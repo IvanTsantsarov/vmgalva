@@ -91,7 +91,7 @@
              <item>
               <widget class="QTabWidget" name="tabWidgetConfig">
                <property name="currentIndex">
-                <number>1</number>
+                <number>0</number>
                </property>
                <widget class="QWidget" name="tabConfigLine">
                 <attribute name="title">
@@ -323,6 +323,20 @@
                  </item>
                  <item row="0" column="2">
                   <layout class="QVBoxLayout" name="verticalLayout_5">
+                   <item>
+                    <widget class="QCheckBox" name="checkConnectLocal">
+                     <property name="text">
+                      <string>Свързване локално</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QCheckBox" name="checkSimulation">
+                     <property name="text">
+                      <string>Симулация</string>
+                     </property>
+                    </widget>
+                   </item>
                    <item>
                     <widget class="QGroupBox" name="groupBox_4">
                      <property name="title">
@@ -1565,6 +1579,69 @@
    <container>1</container>
   </customwidget>
  </customwidgets>
+ <tabstops>
+  <tabstop>editTerminalCmd</tabstop>
+  <tabstop>btnConfigUnlock</tabstop>
+  <tabstop>tabWidgetConfig</tabstop>
+  <tabstop>radioZoomH</tabstop>
+  <tabstop>radioZoomW</tabstop>
+  <tabstop>radioZoomBoth</tabstop>
+  <tabstop>radioZoomFree</tabstop>
+  <tabstop>sliderZoom</tabstop>
+  <tabstop>spinLineMinDistPool</tabstop>
+  <tabstop>spinLineHeight</tabstop>
+  <tabstop>spinLineLength</tabstop>
+  <tabstop>btnLineSave</tabstop>
+  <tabstop>sliderSimSpeed</tabstop>
+  <tabstop>spinLineCraneHorizMin</tabstop>
+  <tabstop>spinLineCranePoolMin</tabstop>
+  <tabstop>spinLineCranePoolMax</tabstop>
+  <tabstop>spinLineCraneVertDrop</tabstop>
+  <tabstop>spinLineCraneHorizApproach</tabstop>
+  <tabstop>spinLineCraneVertLoad</tabstop>
+  <tabstop>spinLineCraneVertSqueez</tabstop>
+  <tabstop>spinLineCraneVertEmpty</tabstop>
+  <tabstop>spinCraneWidth</tabstop>
+  <tabstop>spinLineCraneVertMin</tabstop>
+  <tabstop>spinLineCraneHorizMax</tabstop>
+  <tabstop>spinLineCraneVertMax</tabstop>
+  <tabstop>tabWidgetCraneMeasure</tabstop>
+  <tabstop>spinPinDriverPlusH</tabstop>
+  <tabstop>spinPinDriverMinusH</tabstop>
+  <tabstop>spinPinDriverSlow</tabstop>
+  <tabstop>spinPinDriverMinusV</tabstop>
+  <tabstop>spinPinDriverPlusV</tabstop>
+  <tabstop>btnLineCraneSave</tabstop>
+  <tabstop>spinLinePoolDist</tabstop>
+  <tabstop>btnLinePoolDistCurrent</tabstop>
+  <tabstop>spinLinePoolOffsetV</tabstop>
+  <tabstop>btnLinePoolCraneUp</tabstop>
+  <tabstop>btnLinePoolCraneHMinus</tabstop>
+  <tabstop>btnLinePoolCraneHPlus</tabstop>
+  <tabstop>comboLinePoolOp</tabstop>
+  <tabstop>btnLinePoolAdd</tabstop>
+  <tabstop>btnLinePoolRemove</tabstop>
+  <tabstop>btnLinePoolStore</tabstop>
+  <tabstop>editPinUnlockCurrent</tabstop>
+  <tabstop>editPinUnlockNew</tabstop>
+  <tabstop>btnPinUnlockSave</tabstop>
+  <tabstop>editPinConfigCurrrent</tabstop>
+  <tabstop>editPinConfigNew</tabstop>
+  <tabstop>btnPinConfigSave</tabstop>
+  <tabstop>btnDebugControllerFreeMem</tabstop>
+  <tabstop>btnDebugControllerReconect</tabstop>
+  <tabstop>btnDebugControllerRestart</tabstop>
+  <tabstop>btnDebugControllerReconRest</tabstop>
+  <tabstop>comboDebugResolution</tabstop>
+  <tabstop>btnDebugUpdate</tabstop>
+  <tabstop>treeDebugConfigFiles</tabstop>
+  <tabstop>editDebugConfig</tabstop>
+  <tabstop>btnDebugConfigSave</tabstop>
+  <tabstop>editTerminal</tabstop>
+  <tabstop>checkDebugTerminalRoot</tabstop>
+  <tabstop>viewScene</tabstop>
+  <tabstop>btnTerminalClear</tabstop>
+ </tabstops>
  <resources>
   <include location="res.qrc"/>
  </resources>

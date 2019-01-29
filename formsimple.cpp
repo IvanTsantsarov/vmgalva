@@ -11,6 +11,9 @@
 
 #include "ui_formsimple.h"
 
+#define SIMULATOR_NAME "Controller"
+#define SIMULATOR_PATH "./" SIMULATOR_NAME
+
 
 FormSimple::FormSimple(Line* line, QWidget *parent) :
     QWidget(parent),
@@ -71,17 +74,33 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     mHelp->add(ui->checkCraneEnsureVisible, "9.mp4");
     mHelp->add(ui->checkCraneM, "10.mp4");
 
+//#ifdef Q_RELEASE
+    QFile simulatorExec(SIMULATOR_PATH);
 
-    if( !gOS.runProcess("./Controller")) {
-        gLog.error("Грешка при включване на режим Игра!");
-        return;
+    if( !simulatorExec.exists() ) {
+        qDebug() << "Simulator doesn't exists: " << SIMULATOR_PATH;
+    }else
+    if( !(simulatorExec.permissions() && QFile::ExeUser) ) {
+        qDebug() << "Simulator not executable permission: " << SIMULATOR_PATH;
+    }else {
+        mSimulator = gOS.runProcess(SIMULATOR_PATH);
+
+        if( !mSimulator ){
+            qDebug() << "Error loading simulator " << SIMULATOR_PATH;
+        }else {
+            qDebug() << "   " << "😀 " << "Simulator is running:" << SIMULATOR_PATH << "😀 ";
+        }
     }
+//#endif
 }
 
 
 
 FormSimple::~FormSimple()
 {
+    if( mSimulator ) {
+        delete mSimulator;
+    }
 	delete ui;
 }
 
@@ -528,13 +547,5 @@ void FormSimple::lock(bool is)
 
 void FormSimple::on_checkSControlGame_toggled(bool checked)
 {
-    mLine->simEnable(checked);
-
-    if( checked) {
-        lock(false);
-        mLine->eth()->connectToController(true);
-    } else {
-        lock(true);
-        mLine->eth()->disconnect();
-    }
+    gMainWindow->enableGameMode(checked);
 }

@@ -112,6 +112,7 @@ void MainWindow::on_editTerminalCmd_returnPressed()
 
     if( str == "exit")
     {
+        delete mFormSimple;
         exit(0);
         return;
     }

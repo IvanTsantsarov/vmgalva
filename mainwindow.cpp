@@ -251,6 +251,13 @@ MainWindow::MainWindow(QWidget *parent) :
 
     onUpdateSerialSetup();
 
+#ifdef Q_RELEASE
+    QSize scrSize = QApplication::desktop()->screenGeometry().size();
+    setMinimumSize(scrSize);
+    setMaximumSize(scrSize);
+    setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
+#endif
+
     msgInfo( QString("Версия %1 заредена...").arg(strCurrVersion) );
 
     mIsLoaded = true;
@@ -285,28 +292,6 @@ void MainWindow::setupStatusBar(QFont font)
     connect(mBtnClearOutput, SIGNAL(clicked(bool)), this, SLOT(on_btnClearOutput(bool)) );
     statusBar()->addPermanentWidget(mBtnClearOutput);
     mBtnClearOutput->setEnabled(false);
-
-#ifdef QT_DEBUG
-    // available only in debug
-    // connect to local controller (emulated) on this pc
-    mCheckConnectLocal = new QCheckBox();
-    mCheckConnectLocal->setText("Local");
-    mCheckConnectLocal->setToolTip("Connect to this PC, running emulation of controller.\nValid only in debug mode");
-    statusBar()->addPermanentWidget(mCheckConnectLocal);
-    connect(mCheckConnectLocal, SIGNAL(stateChanged(int )), this, SLOT(on_checkConnectionLocal(int)) );
-
-
-    mCheckSimulation = new QCheckBox();
-    mCheckSimulation->setText("Simulation");
-    mCheckSimulation->setToolTip("Start/stop simulation mode");
-    statusBar()->addPermanentWidget(mCheckSimulation);
-    connect(mCheckSimulation, SIGNAL(stateChanged(int )), this, SLOT(on_checkSimulation(int)) );
-#else
-    QSize scrSize = QApplication::desktop()->screenGeometry().size();
-    setMinimumSize(scrSize);
-    setMaximumSize(scrSize);
-    setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
-#endif
 
     // add time label to status bar
     mTimeLabel = new QLabel();
@@ -720,7 +705,7 @@ void MainWindow::onUpdate()
     {
 #ifdef QT_DEBUG
         // connect to local PLC, running on emulation
-        mLine->update(mCheckConnectLocal->isChecked());
+        mLine->update(ui->checkConnectLocal->isChecked());
 #else
         mLine->update();
 #endif
@@ -777,7 +762,7 @@ void MainWindow::onUpdateSerialSetup()
             setStatus(QString("Свързване с контролера: %1(%2)").arg(mLine->eth()->addr()).arg(EthernetPort::networkName()));
 #ifdef Q_DEBUG
             // connect to local PLC, running on emulation
-            mLine->eth()->connectToController(mCheckConnectLocal->isChecked());
+            mLine->eth()->connectToController(ui->checkConnectLocal->isChecked());
 #else
             mLine->eth()->connectToController();
 #endif
@@ -977,6 +962,7 @@ void MainWindow::updateFreeZoom()
     ui->viewScene->setFreeScale(s);
 }
 
+
 void MainWindow::on_radioZoomFree_toggled(bool checked)
 {
 	if( !checked)
@@ -1060,15 +1046,6 @@ void MainWindow::keyPressEvent(QKeyEvent *event)
 }
 
 
-void MainWindow::on_checkSimulation(int state)
-{
-    mLine->simEnable(state);
-}
-
-void MainWindow::on_checkConnectionLocal(int state)
-{
-    mLine->eth()->close();
-}
 
 
 void MainWindow::onNextTask(CraneIndex ci, Task* current)
@@ -1129,8 +1106,8 @@ void MainWindow::saveSettings()
     SaveSettings(ss);
 #ifdef Q_DEBUG
     ss.setValue("debug/res", ui->comboDebugResolution->currentIndex() );
-    ss.setValue("local", mCheckConnectLocal->isChecked() );
-    ss.setValue("simulation", mCheckSimulation->isChecked() );
+    ss.setValue("local", ui->checkConnectLocal->isChecked() );
+    ss.setValue("simulation", ui->checkSimulation->isChecked() );
 #endif
     int scaleMode;
 
@@ -1154,8 +1131,8 @@ void MainWindow::loadSettings()
     SaveSettings(ss);
 #ifdef Q_DEBUG
     ui->comboDebugResolution->setCurrentIndex( ss.value("debug/res").toInt() );
-    mCheckConnectLocal->setChecked( ss.value("local").toBool() );
-    mCheckSimulation->setChecked( ss.value("simulation").toBool() );
+    ui->checkConnectLocal->setChecked( ss.value("local").toBool() );
+    ui->checkSimulation->setChecked( ss.value("simulation").toBool() );
 #endif
 
     int scaleMode = ss.value("scale_mode").toInt();
@@ -1173,3 +1150,20 @@ void MainWindow::loadSettings()
 }
 
 
+
+void MainWindow::enableGameMode(bool is)
+{
+    ui->checkConnectLocal->setChecked(is);
+    ui->checkSimulation->setChecked(is);
+}
+
+void MainWindow::on_checkSimulation_toggled(bool checked)
+{
+    mLine->simEnable(checked);
+    ui->sliderSimSpeed->setEnabled(checked);
+}
+
+void MainWindow::on_checkConnectLocal_toggled(bool checked)
+{
+    mLine->eth()->close();
+}

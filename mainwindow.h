@@ -143,11 +143,6 @@ class MainWindow : public QMainWindow
 	Manager* mManager = nullptr;
 	QCheckBox* mCheckSimple = nullptr;
 
-#ifdef QT_DEBUG
-    QCheckBox* mCheckConnectLocal = nullptr;
-    QCheckBox* mCheckSimulation = nullptr;
-#endif
-
     QComboBox* mComboOutput = nullptr;
     QPushButton* mBtnClearOutput = nullptr;
 
@@ -221,6 +216,8 @@ public:
     void loadSettings();
 
     void updateFreeZoom();
+
+    void enableGameMode(bool is);
 
 
 private slots:
@@ -303,9 +300,6 @@ private slots:
 
     void on_btnLinePoolCraneHPlus_released();
 
-    void on_checkSimulation(int state);
-    void on_checkConnectionLocal(int state);
-
 
     void on_sliderSimSpeed_valueChanged(int value);
     void on_btnClearOutput(bool checked);
@@ -316,6 +310,10 @@ private slots:
 
     void on_btnDebugUpdate_clicked();
 
+
+    void on_checkSimulation_toggled(bool checked);
+
+    void on_checkConnectLocal_toggled(bool checked);
 
 private:
 	Ui::MainWindow *ui;

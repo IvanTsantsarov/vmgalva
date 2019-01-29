@@ -5,6 +5,7 @@
 #include "Controller/Arduino/defines.h"
 
 class Task;
+class QProcess;
 class QListWidgetItem;
 
 namespace Ui {
@@ -41,6 +42,8 @@ class FormSimple : public QWidget
     DialogHelp* mHelp = nullptr;
 
     bool mIsLocked = true;
+
+    QProcess* mSimulator = nullptr;
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);
 	~FormSimple();

@@ -1683,3 +1683,19 @@ if( Type::Drop == lastTask.type() )
         mCrane->pathGotoV( p.mEmptyV );
 }
 
+
+
+// available only in debug
+// connect to local controller (emulated) on this pc
+mCheckConnectLocal = new QCheckBox();
+mCheckConnectLocal->setText("Local");
+mCheckConnectLocal->setToolTip("Connect to this PC, running emulation of controller.\nValid only in debug mode");
+statusBar()->addPermanentWidget(mCheckConnectLocal);
+connect(mCheckConnectLocal, SIGNAL(stateChanged(int )), this, SLOT(on_checkConnectionLocal(int)) );
+
+
+mCheckSimulation = new QCheckBox();
+mCheckSimulation->setText("Simulation");
+mCheckSimulation->setToolTip("Start/stop simulation mode");
+statusBar()->addPermanentWidget(mCheckSimulation);
+connect(mCheckSimulation, SIGNAL(stateChanged(int )), this, SLOT(on_checkSimulation(int)) );
