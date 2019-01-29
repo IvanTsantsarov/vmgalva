@@ -5,11 +5,38 @@
    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
    xmlns:svg="http://www.w3.org/2000/svg"
    xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    id="svg8"
    version="1.1"
    viewBox="0 0 1500 1500"
    height="1500"
-   width="1500">
+   width="1500"
+   sodipodi:docname="icon.svg"
+   inkscape:version="0.92.3 (2405546, 2018-03-11)"
+   inkscape:export-filename="/home/ivants/projects/vmgalva/res/icon.svg.png"
+   inkscape:export-xdpi="2.0480001"
+   inkscape:export-ydpi="2.0480001">
+  <sodipodi:namedview
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1"
+     objecttolerance="10"
+     gridtolerance="10"
+     guidetolerance="10"
+     inkscape:pageopacity="0"
+     inkscape:pageshadow="2"
+     inkscape:window-width="1920"
+     inkscape:window-height="1039"
+     id="namedview8"
+     showgrid="false"
+     inkscape:zoom="0.22250293"
+     inkscape:cx="-1907.1487"
+     inkscape:cy="802.94137"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg8" />
   <defs
      id="defs2" />
   <metadata
@@ -20,22 +47,22 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title></dc:title>
+        <dc:title />
       </cc:Work>
     </rdf:RDF>
   </metadata>
   <circle
-     style="fill:#afe9c6;stroke:#afe9c6;stroke-width:30;stroke-miterlimit:4;stroke-dasharray:none"
+     style="fill:#d7eef4;stroke:#d7eef4;stroke-width:30;stroke-miterlimit:4;stroke-dasharray:none"
      id="path1137"
      cx="741.64532"
      cy="752.27563"
      r="729.48724" />
   <path
-     style="fill:#95cbaa;stroke:#95cbab;stroke-width:30;stroke-miterlimit:4;stroke-dasharray:none;fill-opacity:1;stroke-opacity:1"
+     style="fill:#87cdde;stroke:#87cdde;stroke-width:30;stroke-miterlimit:4;stroke-dasharray:none;fill-opacity:1;stroke-opacity:1"
      d="M 1191.2364,256.49808 1067.6645,784.03347 508.03751,252.138 l -61.0839,642.25094 103.3457,198.54496 1.91016,97.9394 0.0508,174.9036 302.53513,104.6941 c 171.08861,-27.5676 330.53661,-112.9929 442.93901,-244.8906 112.4023,-131.8977 173.3108,-301.65334 173.3963,-474.9487 -0.1663,-37.59431 -3.0312,-75.36866 -8.9819,-112.48939 z"
      id="path1137-1" />
   <path
-     style="fill:#ff0066;stroke:#ff0066;stroke-width:27.37698746;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+     style="fill:#c87137;stroke:#c87137;stroke-width:27.37698746;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
      d="m 349.97392,234.02372 v 703.77713 l 200.5766,250.09995 v 174.6466 H 980.8936 v -179.8196 l 190.4643,-237.491 V 234.02372 h -145.1966 l 0.4481,703.68022 -152.21461,114.93026 H 639.83464 l -153.59767,-114.93026 4e-5,-703.68022 z"
      id="path829-5" />
 </svg>

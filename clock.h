@@ -6,17 +6,17 @@
 
 class QTime;
 class QGraphicsScene;
-class QGraphicsSimpleTextItem;
+class Label;
 
 class Clock
 {
 	// updatable
-	QGraphicsSimpleTextItem* mTime = nullptr; // current time
-	QGraphicsSimpleTextItem* mTimeUp = nullptr;	// time above the required time
+    Label* mTime = nullptr; // current time
+    Label* mTimeUp = nullptr;	// time above the required time
 
 	// non updatable
-	QGraphicsSimpleTextItem* mTimeReq = nullptr;	// required time
-	QGraphicsSimpleTextItem* mTimeAdd = nullptr;	// added above required time
+    Label* mTimeReq = nullptr;	// required time
+    Label* mTimeAdd = nullptr;	// added above required time
 
 	bool mIsActive = false;
     int mSecReq = 0;

@@ -271,6 +271,9 @@
             <layout class="QHBoxLayout" name="horizontalLayout_7">
              <item>
               <widget class="QCheckBox" name="checkManualFast">
+               <property name="toolTip">
+                <string>Бърза/бавна скорост на избрания манипулатор</string>
+               </property>
                <property name="text">
                 <string/>
                </property>

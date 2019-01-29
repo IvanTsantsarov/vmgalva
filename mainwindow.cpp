@@ -35,7 +35,7 @@ MainWindow* gMainWindow = nullptr;
 #define UPDATE_INTERVAL_SERIAL_SETUP 2000
 #define UPDATE_INTERVAL_MANAGER 1000
 
-#define APPLICATION_TAB_HEIGHT 300
+#define APPLICATION_TAB_HEIGHT 320
 
 #define UPDATE_BATTERIES_INTERVAL 2000
 
@@ -265,6 +265,8 @@ MainWindow::MainWindow(QWidget *parent) :
 
 void MainWindow::setupStatusBar(QFont font)
 {
+    statusBar()->setSizeGripEnabled(false);
+
     // init message label
     int oldFontSize = font.pointSize();
     font.setPixelSize(300);
@@ -296,6 +298,7 @@ void MainWindow::setupStatusBar(QFont font)
     // add time label to status bar
     mTimeLabel = new QLabel();
     statusBar()->addPermanentWidget(mTimeLabel);
+    font.setPointSize(15);
     mTimeLabel->setFont(font);
 
     // setup bateries
@@ -315,7 +318,7 @@ void MainWindow::setupStatusBar(QFont font)
     // add power button to status bar
     QPushButton* btnPower = new QPushButton();
     btnPower->setFlat(true);
-    GuiTools::setPushIcons(btnPower, "power.png", "", 20, 20);
+    GuiTools::setPushIcons(btnPower, "power.png", "", 30, 30);
     //btnPower->setText("Изключи");
     statusBar()->addPermanentWidget(btnPower);
     QObject::connect(btnPower, SIGNAL(clicked()), this, SLOT(onPower()));

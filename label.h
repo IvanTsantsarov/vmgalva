@@ -58,6 +58,7 @@ public:
 	void setIcon(const QString& svgPath);
 	void removeIcon();
 	void setMaxWidth(int maxWidth){ mMaxWidth = maxWidth; }
+    QFont font();
 
 	void setText(const QString& str);
 	QRectF rect(){ return mRect; }

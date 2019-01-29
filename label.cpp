@@ -145,7 +145,12 @@ void Label::removeIcon()
 	if( !mIcon)
 		return;
 	delete mIcon;
-	mIcon = nullptr;
+    mIcon = nullptr;
+}
+
+QFont Label::font()
+{
+    return mText->font();
 }
 
 void Label::setText(const QString& str)

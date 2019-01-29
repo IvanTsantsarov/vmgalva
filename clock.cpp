@@ -3,6 +3,7 @@
 #include <QFontMetricsF>
 #include "logger.h"
 #include "macros.h"
+#include "label.h"
 
 #include "clock.h"
 
@@ -40,24 +41,23 @@ Clock::Clock(QGraphicsScene* scene, const QPointF& pos, float len)
     QFont f = scene->font();
     f.setPixelSize(CLOCK_FONT_SIZE);
 
-	mTime = scene->addSimpleText("");
-	mTime->setBrush(TIME_COL);
-	mTimeUp = scene->addSimpleText("");
-	mTimeUp->setBrush(TIME_UP_COL);
-    mTime->setFont(f);
+    mTime = new Label( scene, f);
+    mTime->setBrushText(TIME_COL);
 
-	mTimeReq = scene->addSimpleText("");
-	mTimeReq->setBrush(TIME_REQ_COL);
-    mTimeReq->setFont(f);
+    mTimeUp = new Label( scene, f);
+    mTimeUp->setBrushText(TIME_UP_COL);
 
-    mTimeAdd = scene->addSimpleText("");
-	mTimeAdd->setBrush(TIME_ADD_COL);
-    mTimeAdd->setFont(f);
+    mTimeReq = new Label( scene, f);
+    mTimeReq->setBrushText(TIME_REQ_COL);
 
-    mTime->setZValue(10);
-    mTimeUp->setZValue(10);
-    mTimeReq->setZValue(10);
-    mTimeAdd->setZValue(10);
+
+    mTimeAdd = new Label( scene, f);
+    mTimeAdd->setBrushText(TIME_ADD_COL);
+
+//    mTime->setZValue(10);
+//    mTimeUp->setZValue(10);
+//    mTimeReq->setZValue(10);
+//    mTimeAdd->setZValue(10);
 }
 
 Clock::~Clock()
