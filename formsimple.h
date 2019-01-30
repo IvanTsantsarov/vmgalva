@@ -44,6 +44,9 @@ class FormSimple : public QWidget
     bool mIsLocked = true;
     bool mIsGameModeToggle = false;
 
+    bool mIsAddAllDrums = false;
+    bool mIsRemoveAllDrums = false;
+
     QProcess* mSimulator = nullptr;
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);
@@ -125,6 +128,12 @@ private slots:
     void on_btnHelp_clicked();
 
     void on_checkSControlGame_toggled(bool checked);
+
+    void on_btnAddPackage_pressed();
+    void onAddToAll();
+
+    void on_btnRemovePackage_pressed();
+    void onRemoveFromAll();
 
 private:
 	Ui::FormSimple *ui;

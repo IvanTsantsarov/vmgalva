@@ -14,7 +14,7 @@
 #define SIMULATOR_NAME "vmGalvaController"
 #define SIMULATOR_PATH "./" SIMULATOR_NAME
 #define SIMULATOR_CALL SIMULATOR_PATH " 127.0.0.1"
-
+#define BTN_PRESS_TIMEOUT 2000
 
 FormSimple::FormSimple(Line* line, QWidget *parent) :
     QWidget(parent),
@@ -479,55 +479,6 @@ void FormSimple::on_listTasks_currentItemChanged(QListWidgetItem *current, QList
     ui->btnRemoveTask->setEnabled( nullptr != current );
 }
 
-void FormSimple::on_btnAddPackage_clicked()
-{
-    Pool* p = mLine->pool(gMainWindow->selectedPool());
-    Crane* c = mLine->crane(gMainWindow->selectedCrane());
-
-    if( p->isFull() && c->isFull() )
-    {
-        gMainWindow->msgError("И ваната и манипулатора са пълни");
-        return;
-    }
-
-    if( !p->isFull() && gMainWindow->msgQuestion("Добавяне на продукция към избраната вана?") )
-    {
-        mLine->addPackage(p->index());
-        return;
-    }
-
-    if( !c->isFull() && gMainWindow->msgQuestion("Добавяне на продукция към манипулатора?") )
-    {
-        mLine->addPackage((CraneIndex)c->index());
-        return;
-    }
-}
-
-void FormSimple::on_btnRemovePackage_clicked()
-{
-    Pool* p = mLine->pool(gMainWindow->selectedPool());
-    Crane* c = mLine->crane(gMainWindow->selectedCrane());
-
-    if( !p->isFull() && !c->isFull() )
-    {
-        gMainWindow->msgError("И ваната и манипулатора са празни");
-        return;
-    }
-
-    if( p->isFull() && gMainWindow->msgQuestion("Премахване на продукция от избраната вана?") )
-    {
-        mLine->removePackage(p->index());
-        return;
-    }
-
-    if( c->isFull() && gMainWindow->msgQuestion("Премахване на продукция от манипулатора?") )
-    {
-        mLine->removePackage((CraneIndex)c->index());
-        return;
-    }
-}
-
-
 
 void FormSimple::on_btnHelp_clicked()
 {
@@ -583,4 +534,127 @@ void FormSimple::on_checkSControlGame_toggled(bool checked)
     }
 
     gMainWindow->enableGameMode(checked);
+}
+
+
+
+//////////////////////////////////////////////////////////////////////
+/// Add packages
+///
+
+void FormSimple::on_btnAddPackage_pressed()
+{
+   QTimer::singleShot(BTN_PRESS_TIMEOUT, this, SLOT(onAddToAll()));
+}
+
+void FormSimple::onAddToAll()
+{
+    if( !ui->btnAddPackage->isDown() ) {
+        mIsAddAllDrums = false;
+        return;
+    }
+
+    if( !gMainWindow->msgQuestion("Запълване на ЦЯЛАТА линия с барабани?")) {
+        return;
+    }
+
+    for( int i = 0; i < mLine->poolsCount(); i ++) {
+        Pool* pool = mLine->pool(i);
+        if( pool->isEmpty() ) {
+            mLine->addPackage(pool->index());
+        }
+    }
+
+     mIsAddAllDrums = true;
+}
+
+void FormSimple::on_btnAddPackage_clicked()
+{
+    if( mIsAddAllDrums ) {
+        // cancel operation if added all drums
+        mIsAddAllDrums = false;
+        return;
+    }
+
+    Pool* p = mLine->pool(gMainWindow->selectedPool());
+    Crane* c = mLine->crane(gMainWindow->selectedCrane());
+
+    if( p->isFull() && c->isFull() )
+    {
+        gMainWindow->msgError("И ваната и манипулатора са пълни");
+        return;
+    }
+
+    if( !p->isFull() && gMainWindow->msgQuestion("Добавяне на продукция към избраната вана?") )
+    {
+        mLine->addPackage(p->index());
+        return;
+    }
+
+    if( !c->isFull() && gMainWindow->msgQuestion("Добавяне на продукция към манипулатора?") )
+    {
+        mLine->addPackage((CraneIndex)c->index());
+        return;
+    }
+}
+
+//////////////////////////////////////////////////////////////////////
+/// Remove packages
+///
+
+void FormSimple::on_btnRemovePackage_clicked()
+{
+    if( mIsRemoveAllDrums ) {
+        // cancel operation if added all drums
+        mIsRemoveAllDrums = false;
+        return;
+    }
+
+    Pool* p = mLine->pool(gMainWindow->selectedPool());
+    Crane* c = mLine->crane(gMainWindow->selectedCrane());
+
+    if( !p->isFull() && !c->isFull() )
+    {
+        gMainWindow->msgError("И ваната и манипулатора са празни");
+        return;
+    }
+
+    if( p->isFull() && gMainWindow->msgQuestion("Премахване на продукция от избраната вана?") )
+    {
+        mLine->removePackage(p->index());
+        return;
+    }
+
+    if( c->isFull() && gMainWindow->msgQuestion("Премахване на продукция от манипулатора?") )
+    {
+        mLine->removePackage((CraneIndex)c->index());
+        return;
+    }
+}
+
+void FormSimple::on_btnRemovePackage_pressed()
+{
+    QTimer::singleShot(BTN_PRESS_TIMEOUT, this, SLOT(onRemoveFromAll()));
+}
+
+
+void FormSimple::onRemoveFromAll()
+{
+    if( !ui->btnRemovePackage->isDown() ) {
+        mIsRemoveAllDrums = false;
+        return;
+    }
+
+    if( !gMainWindow->msgQuestion("Премахване на ВСИЧКИ барабани от линията?")) {
+        return;
+    }
+
+    for( int i = 0; i < mLine->poolsCount(); i ++) {
+        Pool* pool = mLine->pool(i);
+        if( !pool->isEmpty() ) {
+            mLine->removePackage(pool->index());
+        }
+    }
+
+     mIsAddAllDrums = true;
 }
