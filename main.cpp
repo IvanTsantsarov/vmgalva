@@ -1,6 +1,6 @@
 #include "mainwindow.h"
 #include "settings.h"
-#include "Controller/Arduino/defines.h"
+#include "Controller/Arduino/version.h"
 
 #include <QApplication>
 #include <QStandardPaths>

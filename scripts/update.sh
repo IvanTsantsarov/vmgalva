@@ -1,5 +1,5 @@
 #!/bin/bash
-waitkey() { echo "Press any key to continue..."; read -n 1 -s; }
+waitkey() { echo "Press any key to continue..."; read -n 1 key; }
 echoerr() { echo "*** Error:$@" 1>&2; waitkey; }
 
 # Check for root password argument
@@ -96,7 +96,8 @@ fi
 # Kill vmgalva process to copy update over it
 killall vmgalva
 
-result=`cp -fR $updateDirAll ./`
+echo "Copying $updateDirAll to $PWD"
+result=`cp -f $updateDirAll ./`
 if [ ! $result == 0 ]
 then
     echoerr "Error copy $updatePath to current directory!"
@@ -106,11 +107,37 @@ fi
 # make executable
 chmod a+x ./vmgalva
 
+echo "Unmounting $mountDir"
 echo $rootPass | sudo -S umount $mountDir
+
+echo "Successful updated!"
+echo ""
+echo "~~~~~~~~~~~~~~~~~~~"
+echo "        Menu"
+echo "~~~~~~~~~~~~~~~~~~~"
+echo "   a: Again update"
+echo "   r: Rebooting"
+echo "   q: Quit and run a terminal"
+echo "   <any other key>: Start vmGalva again"
+echo ""
+echo "Press a key:"
+
 waitkey
 
-echo "Successful updated! Rebooting..."
-
-# Reboot to load new version
-# echo $rootPass | sudo -S reboot &
-echo $rootPass | sudo -S shutdown -r now
+# Show a menu
+if [ $key == "a" ]
+then
+    echo "Again updating..."
+    ./update.sh
+elif [ $key == "r" ]
+then
+    echo "Rebooting..."
+    echo $rootPass | sudo -S shutdown -r now
+elif [ $key == "q" ]
+then
+    echo "Running terminal..."
+    x-window-terminal
+else
+    echo "Starting vmgalva again..."
+    ./vmgalva
+fi

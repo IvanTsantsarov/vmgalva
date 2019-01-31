@@ -17,11 +17,14 @@
     #define CONVERT_SVG 1
 #endif
 
-GuiTools gGuiTools;
+GuiTools* gGuiTools;
+
+#define GUI_TOOLS_ANIM_TIMEOUT 100
 
 GuiTools::GuiTools()
 {
-
+    connect( &mTimerAnim, SIGNAL(timeout()), this, SLOT(onAnimUpdate()) );
+    mTimerAnim.start(GUI_TOOLS_ANIM_TIMEOUT);
 }
 
 void GuiTools::setup()
@@ -191,45 +194,6 @@ void GuiTools::msgInfo(const QString &str)
     gMainWindow->msgInfo(str, false);
 }
 
-void GuiTools::animJump(QWidget *widget)
-{
-    GuiAnimJump* anim = new GuiAnimJump(widget, 1.2, 5, 1000);
-
-}
-
-
-GuiAnimJump::GuiAnimJump(QWidget *widget, qreal scale, int loopsCount, int msec)
-{
-    mAnim = new QPropertyAnimation(widget, "size");
-
-    mAnim->setLoopCount(loopsCount * 2);
-    mAnim->setDuration(msec);
-    mScale = scale;
-
-    updateNewSize(0);
-
-    connect( mAnim, SIGNAL(currentLoopChanged(int)), this, SLOT(loopChanged(int)) );
-}
-
-void GuiAnimJump::updateNewSize(int loop)
-{
-    qreal scale = mScale * (1.0 - QFCAST(loop) / QFCAST(mAnim->loopCount()));
-    bool isBigger = (loop % 2) > 0;
-    QWidget* widget = reinterpret_cast<QWidget*>(mAnim->targetObject());
-    mAnim->setStartValue(widget->size() * (isBigger ? scale : 1.0 - scale));
-    mAnim->setEndValue(widget->size() * scale);
-}
-
-void GuiAnimJump::animFinished()
-{
-    deleteLater();
-}
-
-void GuiAnimJump::loopChanged(int loop)
-{
-    updateNewSize(loop);
-}
-
 void GuiTools::arrow(QWidget *w, int msec)
 {
     if(!mArrow) {
@@ -242,4 +206,78 @@ void GuiTools::arrow(QWidget *w, int msec)
         mArrow->hide();
     }
 
+}
+
+QColor GuiTools::colorize(const QColor &col, const QColor &paint, qreal k)
+{
+    return QColor( col.red()   + ICAST(QFCAST(paint.red() - col.red()) * k),
+                   col.green() + ICAST(QFCAST(paint.green() - col.green()) * k),
+                   col.blue()  + ICAST(QFCAST(paint.blue() - col.blue()) * k) );
+}
+
+
+QColor GuiTools::backColor(QWidget *widget)
+{
+    Q_ASSERT(widget);
+
+    return widget->palette().color(QPalette::Background);
+}
+
+void GuiTools::setBackColor(QWidget *widget, const QColor& color)
+{
+    Q_ASSERT(widget);
+
+    QPalette p = widget->palette();
+    p.setColor(QPalette::Background, color);
+    widget->setPalette(p);
+}
+
+
+void GuiTools::animBackColor(QWidget *widget, const QColor &color, quint32 cycleDuration)
+{
+    AnimColor* anim = new AnimColor(widget, backColor(widget), color, cycleDuration);
+    mAnimColor.append(anim);
+}
+
+void GuiTools::animBackColorStop(QWidget *widget)
+{
+    for( QList<AnimColor*>::Iterator itt = mAnimColor.begin(); itt != mAnimColor.end(); itt ++ )    {
+        if( (*itt)->widget() == widget ) {
+            mAnimColor.removeOne(*itt);
+        }
+    }
+}
+
+
+GuiTools::AnimColor::AnimColor(QWidget *widget, const QColor &colorStart, const QColor &colorEnd, quint32 msec)
+{
+    mWidget = widget;
+    mColorStart = colorStart;
+    mColorEnd = colorEnd;
+    mCycleDuration = msec;
+    mTimeStart = gMainWindow->msecReal();
+}
+
+void GuiTools::AnimColor::update()
+{
+    quint32 timeCurrent = gMainWindow->msecReal();
+    quint32 timeElapsed = timeCurrent - mTimeStart;
+    quint32 cycles = timeElapsed / mCycleDuration;
+    quint32 timeNow = timeElapsed - cycles * mCycleDuration;
+
+    qreal k = QFCAST(timeNow) / QFCAST(mCycleDuration);
+
+    if( k > 0.5 ) {
+        k = 1.0 - k;
+    }
+
+    setBackColor(mWidget, colorize(mColorStart, mColorEnd, k) );
+}
+
+
+void GuiTools::onAnimUpdate()
+{
+    foreach (AnimColor* anim, mAnimColor) {
+        anim->update();
+    }
 }

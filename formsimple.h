@@ -44,10 +44,12 @@ class FormSimple : public QWidget
     bool mIsLocked = true;
     bool mIsGameModeToggle = false;
 
-    bool mIsAddAllDrums = false;
-    bool mIsRemoveAllDrums = false;
+    bool mIsAddRemoveHold = false;
 
     QProcess* mSimulator = nullptr;
+
+    QColor mColorBack;
+    bool mIsBlinking = false;
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);
 	~FormSimple();
@@ -59,7 +61,12 @@ public:
 
     void onNewTask(CraneIndex ci, Task* t);
     void onNextTask(CraneIndex ci, Task* current);
+
+    void onCraneClick();
+    void onPoolClick();
     void onPoolDoubleClick();
+
+
 
     void showHelpArrow();
 
@@ -67,6 +74,9 @@ public:
     bool locked(){ return mIsLocked; }
 
     void closeSimulator();
+
+    void blink(const QColor& col);
+    void blinkStop();
 
 private slots:
     void on_btnStop_clicked();
@@ -120,20 +130,13 @@ private slots:
 
     void on_listTasks_currentItemChanged(QListWidgetItem *current, QListWidgetItem *previous);
 
-    void on_btnAddPackage_clicked();
-
-    void on_btnRemovePackage_clicked();
-
-
     void on_btnHelp_clicked();
 
     void on_checkSControlGame_toggled(bool checked);
 
-    void on_btnAddPackage_pressed();
-    void onAddToAll();
-
-    void on_btnRemovePackage_pressed();
-    void onRemoveFromAll();
+    void on_checkAddRemovePackages_pressed();
+    void on_checkAddRemovePackages_toggled(bool checked);
+    void onAddRemovePackages();
 
 private:
 	Ui::FormSimple *ui;

@@ -3,6 +3,7 @@
 
 #include <QListWidgetItem>
 #include <QString>
+#include <QTimer>
 
 class QAbstractButton;
 class QRadioButton;
@@ -14,20 +15,6 @@ class QGroupBox;
 class QPropertyAnimation;
 class GuiArrow;
 
-class GuiAnimJump : public QObject {
-  Q_OBJECT
-  QPropertyAnimation* mAnim = nullptr;
-  qreal mScale = 0.0f;
-
-  void updateNewSize(int loop);
-public:
-  GuiAnimJump(QWidget* widget, qreal scale, int loopsCount, int msec);
-  QPropertyAnimation* anim(){ return mAnim; }
-private slots:
-    void animFinished();
-    void loopChanged( int loop);
-};
-
 
 class GuiTools : public QObject
 {
@@ -38,6 +25,21 @@ class GuiTools : public QObject
                          int sx = 64, int sy = 64);
 
     GuiArrow* mArrow = nullptr;
+
+    class AnimColor : public QObject {
+        QWidget* mWidget = nullptr;
+        QColor mColorStart, mColorEnd;
+        quint32 mCycleDuration = 0;
+        quint32 mTimeStart = 0;
+
+    public:
+        AnimColor(QWidget* widget, const QColor& colorStart, const QColor& colorEnd, quint32 msec);
+        void update();
+        QWidget* widget(){ return mWidget; }
+    };
+
+    QList<AnimColor*> mAnimColor;
+    QTimer mTimerAnim;
 
 public:
     GuiTools();
@@ -69,11 +71,20 @@ public:
     static void msgError(const QString& str);
     static void msgInfo(const QString& str);
 
-    void animJump(QWidget* widget);
+    static void setBackColor(QWidget* widget, const QColor& color);
+    static QColor backColor(QWidget* widget);
+
+    void animBackColor(QWidget* widget, const QColor& color, quint32 cycleDuration = 400);
+    void animBackColorStop(QWidget* widget);
 
     void arrow(QWidget* w = nullptr, int msec = 3000);
+
+    static QColor colorize(const QColor& col, const QColor& paint, qreal k);
+
+private slots:
+    void onAnimUpdate();
 };
 
-extern GuiTools gGuiTools;
+extern GuiTools* gGuiTools;
 
 #endif // GUITOOLS_H

@@ -29,6 +29,8 @@
 #include "guitools.h"
 #include "formbattery.h"
 
+#include "Controller/Arduino/version.h"
+
 MainWindow* gMainWindow = nullptr;
 
 #define UPDATE_INTERVAL 10
@@ -70,7 +72,8 @@ MainWindow::MainWindow(QWidget *parent) :
 	ui(new Ui::MainWindow)
 {
     gMainWindow = this;
-    gGuiTools.setup();
+    gGuiTools = new GuiTools;
+    gGuiTools->setup();
 
     QList<const QTouchDevice *> touchDevices =  QTouchDevice::devices();
 
@@ -319,7 +322,7 @@ void MainWindow::setupStatusBar(QFont font)
     QPushButton* btnPower = new QPushButton();
     btnPower->setFlat(true);
     GuiTools::setPushIcons(btnPower, "power.png", "", 30, 30);
-    //btnPower->setText("Изключи");
+    btnPower->setToolTip("Изключване на таблета");
     statusBar()->addPermanentWidget(btnPower);
     QObject::connect(btnPower, SIGNAL(clicked()), this, SLOT(onPower()));
 
@@ -417,7 +420,7 @@ void MainWindow::setMarker(QPoint p, bool stayOnScreen)
 		mMarker->update(p, ui->viewScene);
 }
 
-void MainWindow::msgInternal(const QString& msg, QColor textColor, const QString& icon, bool isScreenMsg)
+void MainWindow::msgInternal(const QString& msg, QColor textColor, const QString& icon, bool isScreenMsg, int duration )
 {
     output(msg, QIcon(icon));
 
@@ -427,11 +430,17 @@ void MainWindow::msgInternal(const QString& msg, QColor textColor, const QString
     OS::play("://res/msg.wav");
 
 	mMessageLabel->setIcon(icon);
-	mMessageTime = msec() + MESSAGE_TIMEOUT_PER_CHAR * msg.length();
+    if( 0 == duration ) {
+        mMessageTime = msec() + MESSAGE_TIMEOUT_PER_CHAR * msg.length();
+    } else if ( duration > 0  ) {
+        mMessageTime = msec() + duration;
+    } else {
+        mMessageTime = -1;
+    }
+
 	mMessageLabel->setBrushText(textColor);
 	mMessageLabel->setPenBack(textColor);
 	mMessageLabel->setText(msg);
-
 
 	QRect ri = mMessageLabel->screenRect();
 	QRect re = rect();
@@ -442,21 +451,37 @@ void MainWindow::msgInternal(const QString& msg, QColor textColor, const QString
 
 }
 
-void MainWindow::msgInfo(const QString& msg, bool isScreenMsg)
+void MainWindow::msgBoxInfo(const QString& msg)
 {
-	msgInternal(msg, COLOR_INFO, ":/res/icon_info.svg", isScreenMsg);
+    QMessageBox::information(this, "Информация", msg, "Разбрах");
+}
+
+void MainWindow::msgBoxError(const QString& msg)
+{
+    QMessageBox::critical(this, "Грешка!", msg, "Разбрах");
+}
+
+void MainWindow::msgBoxWarning(const QString& msg)
+{
+    QMessageBox::warning(this, "Внимание!" , msg, "Разбрах" );
+}
+
+
+void MainWindow::msgInfo(const QString& msg, bool isScreenMsg, int duration)
+{
+    msgInternal(msg, COLOR_INFO, ":/res/icon_info.svg", isScreenMsg, duration);
 	// QMessageBox::information(this, title.isEmpty() ? "Информация" : title, msg, "Разбрах");
 }
 
-void MainWindow::msgError(const QString& msg, bool isScreenMsg)
+void MainWindow::msgError(const QString& msg, bool isScreenMsg, int duration)
 {
-	msgInternal(msg, COLOR_ERROR, ":/res/icon_error.svg", isScreenMsg);
+    msgInternal(msg, COLOR_ERROR, ":/res/icon_error.svg", isScreenMsg, duration);
 	// QMessageBox::critical(this, title.isEmpty() ? "Грешка!" : title, msg, "Разбрах");
 }
 
-void MainWindow::msgWarning(const QString& msg, bool isScreenMsg)
+void MainWindow::msgWarning(const QString& msg, bool isScreenMsg, int duration)
 {
-	msgInternal(msg, COLOR_WARNING, ":/res/icon_warning.svg", isScreenMsg);
+    msgInternal(msg, COLOR_WARNING, ":/res/icon_warning.svg", isScreenMsg, duration);
 	// QMessageBox::warning(this, title.isEmpty() ? "Внимание!" : title, msg, "Разбрах" );
 }
 
@@ -655,6 +680,14 @@ void MainWindow::onSceneMousePress(QMouseEvent* mouseEvent)
             mIsScrolling  = true;
             mScrollStart = p;
             mScrollVaueStart = ui->viewScene->horizontalScrollBar()->value();
+        }else
+        {
+            if( ControlElement::Type::Crane == e->type() ) {
+                mFormSimple->onCraneClick();
+            }else
+            if( ControlElement::Type::Pool == e->type() ) {
+                mFormSimple->onPoolClick();
+            }
         }
 
         return;
@@ -718,7 +751,7 @@ void MainWindow::onUpdate()
 
 	updateScene();
 
-	if( mMessageTime )
+    if( mMessageTime &&  mMessageTime > 0)
 	{
 		uint tm = msec();
 		uint delta = mMessageTime - tm;

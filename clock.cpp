@@ -131,7 +131,7 @@ void Clock::update()
     QString str = toString();
     qreal w = fm.width(str);
     mTime->setText(str);
-    mTime->setPos(QPointF(mPos.x() + mLenght - w, mPos.y() - h));
+    mTime->setPos(QPointF(mPos.x() + (mLenght - w) / 2, mPos.y() - h));
 
     if( mSecReq )
     {

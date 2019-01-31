@@ -8,6 +8,7 @@
 #include "logger.h"
 #include "etherport.h"
 #include "crane.h"
+#include "version.h"
 
 extern "C" char *sbrk(int i); // black magic
 

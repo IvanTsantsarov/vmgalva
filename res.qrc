@@ -118,5 +118,7 @@
         <file>res/simple_control_game_off.svg</file>
         <file>res/simple_control_game_on.svg</file>
         <file>res/help/1.png</file>
+        <file>res/addremove_drum_checked.png</file>
+        <file>res/addremove_drum.png</file>
     </qresource>
 </RCC>

@@ -78,7 +78,8 @@ HEADERS += \
     Arduino/laserLase.h \
     Arduino/laserSim.h \
     Arduino/relay.h \
-    Arduino/tswitch.h
+    Arduino/tswitch.h \
+    Arduino/version.h
 
 DISTFILES += \
     Arduino/trash.txt \

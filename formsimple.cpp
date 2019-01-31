@@ -23,6 +23,8 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
 {
 	ui->setupUi(this);
 
+    mColorBack = GuiTools::backColor(this);
+
     GuiTools::setRadioIcons(ui->radioSControlManual, "simple_control_manual_on.svg", "simple_control_manual_off.svg");
     GuiTools::setRadioIcons(ui->radioSControlSemi, "simple_control_semi_on.svg", "simple_control_semi_off.svg");
     GuiTools::setRadioIcons(ui->radioSControlAuto, "simple_control_auto_on.svg", "simple_control_auto_off.svg");
@@ -39,8 +41,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setPushIcons(ui->btnHelp, "question.png", "question.png", 50, 50);
     GuiTools::setPushIcons(ui->btnRecipe, "sequence.png", "sequence.png", 50, 50);
 
-    GuiTools::setPushIcons(ui->btnAddPackage, "drum.png", "drum.png", 50, 50);
-    GuiTools::setPushIcons(ui->btnRemovePackage, "drum_no.png", "drum_no.png", 50, 50);
+    GuiTools::setCheckIcons(ui->checkAddRemovePackages, "addremove_drum_checked.png", "addremove_drum.png", 50, 50);
 
     GuiTools::setCheckIcons(ui->checkManualFast, "fast.png", "fast_unchecked.png", 100, 100);
     GuiTools::setCheckIcons(ui->checkMovePackage, "btn_move_checked.svg.png", "btn_move.svg.png", 100, 100);
@@ -124,11 +125,13 @@ void FormSimple::showPause(bool is)
     {
         GuiTools::setPushIcons(ui->btnStop, "start.png","", 144, 142);
         GuiTools::setWidgetImage(ui->widgetStop, "emergency_start.png");
+        blink(Qt::red);
     }
     else
     {
         GuiTools::setPushIcons(ui->btnStop, "stop.png", "", 144, 142);
         GuiTools::setWidgetImage(ui->widgetStop, "emergency.png");
+        blinkStop();
     }
 }
 
@@ -180,8 +183,7 @@ void FormSimple::onModeChanged()
     ui->checkMovePackage->setChecked(false);
     ui->listTasks->clear();
 
-    ui->btnAddPackage->setEnabled(mLine->mode() == Line::Mode::Manual);
-    ui->btnRemovePackage->setEnabled(mLine->mode() == Line::Mode::Manual);
+    ui->checkAddRemovePackages->setEnabled(mLine->mode() == Line::Mode::Manual);
     ui->btnCraneGotoInitial->setEnabled(mLine->mode() != Line::Mode::Auto);
     ui->btnCraneGotoInitialCancel->setEnabled(mLine->mode() == Line::Mode::Manual);
 }
@@ -407,6 +409,42 @@ void FormSimple::onNextTask(CraneIndex ci, Task *current)
         delete ui->listTasks->item(0);
 }
 
+void FormSimple::onCraneClick()
+{
+    if( !ui->checkAddRemovePackages->isChecked() ) {
+        return;
+    }
+
+    Crane* c = mLine->crane(gMainWindow->selectedCrane());
+
+    if( c->isEmpty() ) {
+        mLine->addPackage((CraneIndex)c->index());
+    }else {
+        mLine->removePackage((CraneIndex)c->index());
+    }
+}
+
+void FormSimple::onPoolClick()
+{
+    if( !ui->checkAddRemovePackages->isChecked() ) {
+        return;
+    }
+
+    Pool* p = mLine->pool(gMainWindow->selectedPool());
+
+    if( p->operation() == Pool::Operation::Loading) {
+        gMainWindow->msgError("Не можете да конфигурирате вана за зареждане оттук!", false );
+        return;
+    }
+
+
+    if( p->isEmpty() ) {
+        mLine->addPackage(p->index());
+    } else {
+        mLine->removePackage(p->index());
+    }
+}
+
 void FormSimple::onPoolDoubleClick()
 {
     if ( mLine->mode() == Line::Mode::Semi ) {
@@ -420,7 +458,7 @@ void FormSimple::onPoolDoubleClick()
 
 void FormSimple::showHelpArrow()
 {
-    gGuiTools.arrow(ui->btnHelp, 2000);
+    gGuiTools->arrow(ui->btnHelp, 2000);
 }
 
 
@@ -485,7 +523,7 @@ void FormSimple::on_btnHelp_clicked()
     grabMouse();
     setMouseTracking(true);
     setCursor(QPixmap(":/res/cursor_question.png"));
-    gLog.info("Моля сега кликнете върху някой бутон за да получите информация за функцията му!", true);
+    gMainWindow->msgInfo("Моля сега кликнете върху някой бутон за да получите информация за функцията му!", true, -1);
 }
 
 void FormSimple::mousePressEvent(QMouseEvent *event)
@@ -518,6 +556,25 @@ void FormSimple::closeSimulator()
     }
 }
 
+void FormSimple::blink(const QColor &col)
+{
+    if( mIsBlinking ) {
+        blinkStop();
+    }
+
+    QColor color = GuiTools::colorize(mColorBack, col, 0.6);
+    gGuiTools->animBackColor(this, color, 2000 );
+    mIsBlinking = true;
+}
+
+void FormSimple::blinkStop()
+{
+
+    gGuiTools->animBackColorStop(this);
+    GuiTools::setBackColor(this, mColorBack);
+    mIsBlinking = false;
+}
+
 void FormSimple::on_checkSControlGame_toggled(bool checked)
 {
     if( mIsGameModeToggle ) {
@@ -538,123 +595,63 @@ void FormSimple::on_checkSControlGame_toggled(bool checked)
 
 
 
-//////////////////////////////////////////////////////////////////////
-/// Add packages
+///////////////////////////////////////////////////////////////
+/// Add remove package
 ///
 
-void FormSimple::on_btnAddPackage_pressed()
+void FormSimple::on_checkAddRemovePackages_pressed()
 {
-   QTimer::singleShot(BTN_PRESS_TIMEOUT, this, SLOT(onAddToAll()));
+    QTimer::singleShot(BTN_PRESS_TIMEOUT, this, SLOT(onAddRemovePackages()));
+    mIsAddRemoveHold = true;
 }
 
-void FormSimple::onAddToAll()
+void FormSimple::onAddRemovePackages()
 {
-    if( !ui->btnAddPackage->isDown() ) {
-        mIsAddAllDrums = false;
+    if( !ui->checkAddRemovePackages->isDown() || !mIsAddRemoveHold ) {
         return;
     }
 
-    if( !gMainWindow->msgQuestion("Запълване на ЦЯЛАТА линия с барабани?")) {
-        return;
-    }
+    if( !ui->checkAddRemovePackages->isChecked() ) {
 
-    for( int i = 0; i < mLine->poolsCount(); i ++) {
-        Pool* pool = mLine->pool(i);
-        if( pool->isEmpty() ) {
-            mLine->addPackage(pool->index());
+        if( !gMainWindow->msgQuestion("Запълване на ЦЯЛАТА линия с барабани?")) {
+            return;
+        }
+
+        for( int i = 0; i < mLine->poolsCount(); i ++) {
+            Pool* pool = mLine->pool(i);
+            if( pool->isEmpty() ) {
+                mLine->addPackage(pool->index());
+            }
+        }
+    }else {
+
+        if( !gMainWindow->msgQuestion("Премахване на ВСИЧКИ барабани от линията?")) {
+            return;
+        }
+
+        for( int i = 0; i < mLine->poolsCount(); i ++) {
+            Pool* pool = mLine->pool(i);
+            if( !pool->isEmpty() ) {
+                mLine->removePackage(pool->index());
+            }
         }
     }
-
-     mIsAddAllDrums = true;
 }
 
-void FormSimple::on_btnAddPackage_clicked()
+void FormSimple::on_checkAddRemovePackages_toggled(bool checked)
 {
-    if( mIsAddAllDrums ) {
-        // cancel operation if added all drums
-        mIsAddAllDrums = false;
-        return;
-    }
+    mIsAddRemoveHold = false;
 
-    Pool* p = mLine->pool(gMainWindow->selectedPool());
-    Crane* c = mLine->crane(gMainWindow->selectedCrane());
+    ui->btnHelp->setEnabled(!checked);
+    ui->radioSControlAuto->setEnabled(!checked);
+    ui->radioSControlSemi->setEnabled(!checked);
 
-    if( p->isFull() && c->isFull() )
-    {
-        gMainWindow->msgError("И ваната и манипулатора са пълни");
-        return;
-    }
+    if( checked ) {
+        gMainWindow->msgInfo("Сега кликнете в/у вана или манипулатор за да инвертирате състоянието му (зареден/празен)...", true, -1);
 
-    if( !p->isFull() && gMainWindow->msgQuestion("Добавяне на продукция към избраната вана?") )
-    {
-        mLine->addPackage(p->index());
-        return;
-    }
-
-    if( !c->isFull() && gMainWindow->msgQuestion("Добавяне на продукция към манипулатора?") )
-    {
-        mLine->addPackage((CraneIndex)c->index());
-        return;
+    } else {
+        gGuiTools->animBackColorStop(gMainWindow);
+        gMainWindow->msgInfo("Конфигурация на линията деактивирана...");
     }
 }
 
-//////////////////////////////////////////////////////////////////////
-/// Remove packages
-///
-
-void FormSimple::on_btnRemovePackage_clicked()
-{
-    if( mIsRemoveAllDrums ) {
-        // cancel operation if added all drums
-        mIsRemoveAllDrums = false;
-        return;
-    }
-
-    Pool* p = mLine->pool(gMainWindow->selectedPool());
-    Crane* c = mLine->crane(gMainWindow->selectedCrane());
-
-    if( !p->isFull() && !c->isFull() )
-    {
-        gMainWindow->msgError("И ваната и манипулатора са празни");
-        return;
-    }
-
-    if( p->isFull() && gMainWindow->msgQuestion("Премахване на продукция от избраната вана?") )
-    {
-        mLine->removePackage(p->index());
-        return;
-    }
-
-    if( c->isFull() && gMainWindow->msgQuestion("Премахване на продукция от манипулатора?") )
-    {
-        mLine->removePackage((CraneIndex)c->index());
-        return;
-    }
-}
-
-void FormSimple::on_btnRemovePackage_pressed()
-{
-    QTimer::singleShot(BTN_PRESS_TIMEOUT, this, SLOT(onRemoveFromAll()));
-}
-
-
-void FormSimple::onRemoveFromAll()
-{
-    if( !ui->btnRemovePackage->isDown() ) {
-        mIsRemoveAllDrums = false;
-        return;
-    }
-
-    if( !gMainWindow->msgQuestion("Премахване на ВСИЧКИ барабани от линията?")) {
-        return;
-    }
-
-    for( int i = 0; i < mLine->poolsCount(); i ++) {
-        Pool* pool = mLine->pool(i);
-        if( !pool->isEmpty() ) {
-            mLine->removePackage(pool->index());
-        }
-    }
-
-     mIsAddAllDrums = true;
-}
