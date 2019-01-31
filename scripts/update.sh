@@ -120,7 +120,6 @@ echo "   r: Rebooting"
 echo "   q: Quit and run a terminal"
 echo "   <any other key>: Start vmGalva again"
 echo ""
-echo "Press a key:"
 
 waitkey
 
@@ -128,7 +127,7 @@ waitkey
 if [ $key == "a" ]
 then
     echo "Again updating..."
-    ./update.sh
+    ./update.sh $1
 elif [ $key == "r" ]
 then
     echo "Rebooting..."
