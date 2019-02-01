@@ -14,13 +14,15 @@ class DialogLock : public QDialog
 
     QTimer mTimerLock;
     quint32 mInterval = 0;
+    bool mIsPermitted = false;
 public:
-    explicit DialogLock(QWidget *parent, quint32 interval);
+    explicit DialogLock(QWidget *parent);
     ~DialogLock();
 
     void setInterval(quint32 interval);
     void reset();
     void stop();
+    void setPermitted(bool is);
 
 private slots:
     void onLock();

@@ -323,6 +323,10 @@ private slots:
 
     void on_checkConnectLocal_toggled(bool checked);
 
+    void on_checkLockScreen_toggled(bool checked);
+
+    void on_spinLockScreen_valueChanged(int arg1);
+
 private:
 	Ui::MainWindow *ui;
 

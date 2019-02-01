@@ -25,13 +25,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
 {
 	ui->setupUi(this);
 
-    // Auto lock screen dialog setup
-    SaveSettings(s);
-    quint32 interval = s.value("locktime").toUInt();
-    if( !interval ) {
-        interval = LOCK_INTERVAL;
-    }
-    mLock = new DialogLock(this, interval);
+    mDlgLock = new DialogLock(this);
 
     mColorBack = GuiTools::backColor(this);
 
@@ -153,55 +147,55 @@ void FormSimple::on_btnStop_clicked()
 
 void FormSimple::on_btnSimpleManualUp_pressed()
 {
-    mLock->reset();
+    mDlgLock->reset();
     on_btnSimpleManual_pressed ( 0, -1);
 }
 
 void FormSimple::on_btnSimpleManualUp_released()
 {
-    mLock->reset();
+    mDlgLock->reset();
     on_btnSimpleManual_released( 0, -1);
 }
 
 void FormSimple::on_btnSimpleManualDown_pressed()
 {
-    mLock->reset();
+    mDlgLock->reset();
     on_btnSimpleManual_pressed ( 0,  1);
 }
 
 void FormSimple::on_btnSimpleManualDown_released()
 {
-    mLock->reset();
+    mDlgLock->reset();
     on_btnSimpleManual_released( 0,  1);
 }
 
 void FormSimple::on_btnSimpleManualLeft_pressed()
 {
-    mLock->reset();
+    mDlgLock->reset();
     on_btnSimpleManual_pressed (-1,  0);
 }
 
 void FormSimple::on_btnSimpleManualLeft_released()
 {
-    mLock->reset();
+    mDlgLock->reset();
     on_btnSimpleManual_released(-1,  0);
 }
 
 void FormSimple::on_btnSimpleManualRight_pressed()
 {
-    mLock->reset();
+    mDlgLock->reset();
     on_btnSimpleManual_pressed ( 1,  0);
 }
 
 void FormSimple::on_btnSimpleManualRight_released()
 {
-    mLock->reset();
+    mDlgLock->reset();
     on_btnSimpleManual_released( 1,  0);
 }
 
 void FormSimple::on_btnSimpleManual_pressed(int dirh, int dirv)
 {
-    mLock->reset();
+    mDlgLock->reset();
     if( 0 != dirv  )
         mLine->craneMoveV(gMainWindow->selectedCrane(), dirv );
     else
@@ -256,7 +250,7 @@ bool FormSimple::isEnsureVisibleCrane()
 
 void FormSimple::on_radioSControlManual_toggled(bool checked)
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     if( checked )
     {
@@ -266,7 +260,7 @@ void FormSimple::on_radioSControlManual_toggled(bool checked)
 
 void FormSimple::checkAuto(bool checked)
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     if( locked() )
     {
@@ -300,14 +294,14 @@ void FormSimple::on_radioSControlSemi_toggled(bool checked)
 
 void FormSimple::on_radioSControlAuto_toggled(bool checked)
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     checkAuto(checked);
 }
 
 void FormSimple::on_btnSimpleReadyIn_clicked()
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     if( !mLine->addPackage(0) )
         gMainWindow->msgError("Грешка при зареждане на продукция! Свободна ли е ваната за зареждане?", true);
@@ -315,7 +309,7 @@ void FormSimple::on_btnSimpleReadyIn_clicked()
 
 void FormSimple::on_btnSimpleLoad_clicked()
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     if( !mLine->cranePick(gMainWindow->selectedCrane(), 0))
         gMainWindow->msgError("Моля първо заредете продукция!");
@@ -329,7 +323,7 @@ void FormSimple::operationNotAllowed()
 
 void FormSimple::on_btnSimpleSink_clicked()
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     // if loading pool selected
     if( mLine->pool(gMainWindow->selectedPool())->operation() == Pool::Operation::Loading )
@@ -344,7 +338,7 @@ void FormSimple::on_btnSimpleSink_clicked()
 
 void FormSimple::on_btnSimplePick_clicked()
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     if( !mLine->cranePick(gMainWindow->selectedCrane(), gMainWindow->selectedPool()))
         operationNotAllowed();
@@ -352,7 +346,7 @@ void FormSimple::on_btnSimplePick_clicked()
 
 void FormSimple::on_btnSimpleDip_clicked()
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     if( !mLine->craneDropick(gMainWindow->selectedCrane(), gMainWindow->selectedPool(), 5, 6) )
         operationNotAllowed();
@@ -360,7 +354,7 @@ void FormSimple::on_btnSimpleDip_clicked()
 
 void FormSimple::on_btnSimpleReturn_clicked()
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     if( !mLine->craneDropret(gMainWindow->selectedCrane(), 0))
         return;
@@ -368,7 +362,7 @@ void FormSimple::on_btnSimpleReturn_clicked()
 
 void FormSimple::on_btnSimpleReadyOut_clicked()
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     if( !mLine->removePackage(0))
         gMainWindow->msgError("Ваната за зареждане е празна!");
@@ -376,7 +370,7 @@ void FormSimple::on_btnSimpleReadyOut_clicked()
 
 void FormSimple::on_btnCraneGotoInitial_clicked()
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     Crane* c = mLine->crane(gMainWindow->selectedCrane());
     if( !c)
@@ -412,7 +406,7 @@ void FormSimple::on_btnCraneGotoInitial_clicked()
 
 void FormSimple::on_btnCraneGotoInitialCancel_clicked()
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     Crane* c = mLine->crane(gMainWindow->selectedCrane());
     if( !c)
@@ -422,14 +416,14 @@ void FormSimple::on_btnCraneGotoInitialCancel_clicked()
 
 void FormSimple::on_checkCraneM_toggled(bool checked)
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     mLine->showInMM(checked);
 }
 
 void FormSimple::on_btnRecipe_clicked()
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     DialogSimpleRecipe dlg(false, gMainWindow);
     dlg.exec();
@@ -438,7 +432,7 @@ void FormSimple::on_btnRecipe_clicked()
 
 void FormSimple::on_btnSimpleManualFast_pressed()
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     Crane* c = mLine->crane(gMainWindow->selectedCrane());
     if( !c)
@@ -448,7 +442,7 @@ void FormSimple::on_btnSimpleManualFast_pressed()
 
 void FormSimple::on_btnSimpleManualFast_released()
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     Crane* c = mLine->crane(gMainWindow->selectedCrane());
     if( !c)
@@ -459,7 +453,7 @@ void FormSimple::on_btnSimpleManualFast_released()
 
 void FormSimple::on_checkManualFast_toggled(bool checked)
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     Crane* c = mLine->crane(gMainWindow->selectedCrane());
     if( !c)
@@ -505,7 +499,7 @@ void FormSimple::onNextTask(CraneIndex ci, Task *current)
 
 void FormSimple::onCraneClick()
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     if( !ui->checkAddRemovePackages->isChecked() ) {
         return;
@@ -522,7 +516,7 @@ void FormSimple::onCraneClick()
 
 void FormSimple::onPoolClick()
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     if( !ui->checkAddRemovePackages->isChecked() ) {
         return;
@@ -545,7 +539,7 @@ void FormSimple::onPoolClick()
 
 void FormSimple::onPoolDoubleClick()
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     if ( mLine->mode() == Line::Mode::Semi ) {
         if( !ui->checkMovePackage->isChecked()) {
@@ -558,7 +552,7 @@ void FormSimple::onPoolDoubleClick()
 
 void FormSimple::showHelpArrow()
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     gGuiTools->arrow(ui->btnHelp, 2000);
 }
@@ -566,7 +560,7 @@ void FormSimple::showHelpArrow()
 
 void FormSimple::on_checkMovePackage_toggled(bool checked)
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     ui->btnSimpleLoad->setEnabled(!checked);
     ui->btnSimplePick->setEnabled(!checked);
@@ -624,7 +618,7 @@ void FormSimple::on_listTasks_currentItemChanged(QListWidgetItem *current, QList
 
 void FormSimple::on_btnHelp_clicked()
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     grabMouse();
     setMouseTracking(true);
@@ -634,7 +628,7 @@ void FormSimple::on_btnHelp_clicked()
 
 void FormSimple::mousePressEvent(QMouseEvent *event)
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     if( hasMouseTracking() ) {
         releaseMouse();
@@ -686,7 +680,7 @@ void FormSimple::blinkStop()
 
 void FormSimple::on_checkSControlGame_toggled(bool checked)
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     if( mIsGameModeToggle ) {
         return;
@@ -712,7 +706,7 @@ void FormSimple::on_checkSControlGame_toggled(bool checked)
 
 void FormSimple::on_checkAddRemovePackages_pressed()
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     QTimer::singleShot(BTN_PRESS_TIMEOUT, this, SLOT(onAddRemovePackages()));
     mIsAddRemoveHold = true;
@@ -754,10 +748,10 @@ void FormSimple::onAddRemovePackages()
 bool FormSimple::event(QEvent *e)
 {
     if (e->type() == QEvent::Show) {
-        mLock->reset();
+        mDlgLock->reset();
     } else
     if (e->type() == QEvent::Hide) {
-        mLock->stop();
+        mDlgLock->stop();
     }
 
     return QWidget::event(e);
@@ -765,7 +759,7 @@ bool FormSimple::event(QEvent *e)
 
 void FormSimple::on_checkAddRemovePackages_toggled(bool checked)
 {
-    mLock->reset();
+    mDlgLock->reset();
 
     mIsAddRemoveHold = false;
 
