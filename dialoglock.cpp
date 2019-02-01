@@ -29,6 +29,11 @@ DialogLock::~DialogLock()
 void DialogLock::setInterval(quint32 interval)
 {
     mInterval = interval;
+    reset();
+}
+
+void DialogLock::reset()
+{
     mTimerLock.start(mInterval);
 }
 

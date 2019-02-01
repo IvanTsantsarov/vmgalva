@@ -83,14 +83,14 @@ private slots:
     void on_btnStop_clicked();
 
     // Manual controll
-    void on_btnSimpleManualUp_pressed()     { on_btnSimpleManual_pressed ( 0, -1); }
-    void on_btnSimpleManualUp_released()    { on_btnSimpleManual_released( 0, -1); }
-    void on_btnSimpleManualDown_pressed()   { on_btnSimpleManual_pressed ( 0,  1); }
-    void on_btnSimpleManualDown_released()  { on_btnSimpleManual_released( 0,  1); }
-    void on_btnSimpleManualLeft_pressed()   { on_btnSimpleManual_pressed (-1,  0); }
-    void on_btnSimpleManualLeft_released()  { on_btnSimpleManual_released(-1,  0); }
-    void on_btnSimpleManualRight_pressed()  { on_btnSimpleManual_pressed ( 1,  0); }
-    void on_btnSimpleManualRight_released() { on_btnSimpleManual_released( 1,  0); }
+    void on_btnSimpleManualUp_pressed();
+    void on_btnSimpleManualUp_released();
+    void on_btnSimpleManualDown_pressed();
+    void on_btnSimpleManualDown_released();
+    void on_btnSimpleManualLeft_pressed();
+    void on_btnSimpleManualLeft_released();
+    void on_btnSimpleManualRight_pressed();
+    void on_btnSimpleManualRight_released();
 
     void on_radioSControlManual_toggled(bool checked);
 

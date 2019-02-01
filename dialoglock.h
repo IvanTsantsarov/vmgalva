@@ -19,6 +19,7 @@ public:
     ~DialogLock();
 
     void setInterval(quint32 interval);
+    void reset();
 
 private slots:
     void onLock();
