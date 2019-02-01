@@ -37,12 +37,17 @@ void DialogLock::reset()
     mTimerLock.start(mInterval);
 }
 
+void DialogLock::stop()
+{
+    mTimerLock.stop();
+}
+
 void DialogLock::onLock()
 {
     if( isVisible() ) {
         return;
     }
-    mTimerLock.stop();
+    stop();
     exec();
 }
 

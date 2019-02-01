@@ -80,7 +80,8 @@ SOURCES += \
     testunit.cpp \
     dialoghelp.cpp \
     guiarrow.cpp \
-    dialoglock.cpp
+    dialoglock.cpp \
+    dialogconnecting.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -121,7 +122,8 @@ HEADERS += \
     dialoghelp.h \
     macros.h \
     guiarrow.h \
-    dialoglock.h
+    dialoglock.h \
+    dialogconnecting.h
 
 FORMS += \
         mainwindow.ui \
@@ -136,7 +138,8 @@ FORMS += \
     formbattery.ui \
     dialoghelp.ui \
     guiarrow.ui \
-    dialoglock.ui
+    dialoglock.ui \
+    dialogconnecting.ui
 
 RESOURCES += \
     res.qrc

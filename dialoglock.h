@@ -20,6 +20,7 @@ public:
 
     void setInterval(quint32 interval);
     void reset();
+    void stop();
 
 private slots:
     void onLock();

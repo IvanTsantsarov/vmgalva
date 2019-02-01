@@ -121,5 +121,6 @@
         <file>res/addremove_drum_checked.png</file>
         <file>res/addremove_drum.png</file>
         <file>res/key.png</file>
+        <file>res/disconnected.png</file>
     </qresource>
 </RCC>

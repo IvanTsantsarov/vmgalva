@@ -190,13 +190,14 @@ void Controller::update()
             mEther->sendCmd(Cmd::Alive);
             mTimePlcSilence = millis() + PLC_SILENCE_TIMEOUT;
         }
-#ifdef Q_RELEASE
+#ifndef QT_DEBUG
 
         // restart controller if not connected to PC
         // to initialize network libraries
         // beacause they're shit
         if( mTimePcSilenceRestart && (!mIsHello) && (millis() > mTimePcSilenceRestart) )
         {
+            gLog.info("PC silence timeout");
             restart();
             return;
         }

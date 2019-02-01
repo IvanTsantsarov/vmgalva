@@ -751,6 +751,18 @@ void FormSimple::onAddRemovePackages()
     }
 }
 
+bool FormSimple::event(QEvent *e)
+{
+    if (e->type() == QEvent::Show) {
+        mLock->reset();
+    } else
+    if (e->type() == QEvent::Hide) {
+        mLock->stop();
+    }
+
+    return QWidget::event(e);
+}
+
 void FormSimple::on_checkAddRemovePackages_toggled(bool checked)
 {
     mLock->reset();

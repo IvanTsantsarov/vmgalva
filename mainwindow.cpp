@@ -30,6 +30,7 @@
 #include "formbattery.h"
 
 #include "Controller/Arduino/version.h"
+#include "dialogconnecting.h"
 
 MainWindow* gMainWindow = nullptr;
 
@@ -71,8 +72,10 @@ MainWindow::MainWindow(QWidget *parent) :
 	QMainWindow(parent),
 	ui(new Ui::MainWindow)
 {
-    gMainWindow = this;
+    gMainWindow = this;    
     gGuiTools = new GuiTools;
+    mDlgConnecting = new DialogConnecting(this);
+    mDlgConnecting->show();
     gGuiTools->setup();
 
     QList<const QTouchDevice *> touchDevices =  QTouchDevice::devices();
@@ -780,6 +783,7 @@ void MainWindow::onUpdateSerialSetup()
             QString str = QString("Свързан с контролера %1!").arg(mLine->eth()->isLocal() ? "локално" : "отдалечено");
             setStatus(str);
             msgInfo(str);
+            mDlgConnecting->hide();
         }else
             setStatus("");
 	}else
@@ -789,6 +793,7 @@ void MainWindow::onUpdateSerialSetup()
 			onDisconnected();
 			mIsConnected = false;
             setStatus("Прекъсната връзка!");
+            mDlgConnecting->show();
         }else
         {
             setStatus(QString("Свързване с контролера: %1(%2)").arg(mLine->eth()->addr()).arg(EthernetPort::networkName()));
@@ -1055,6 +1060,7 @@ void MainWindow::moveEvent(QMoveEvent *event)
     move(0, 0);
     mIsWindowMoving = false;
 #endif
+    mDlgConnecting->updatePosition();
 }
 
 void MainWindow::resizeEvent(QResizeEvent* event)
@@ -1062,6 +1068,7 @@ void MainWindow::resizeEvent(QResizeEvent* event)
     QMainWindow::resizeEvent(event);
     onSimple(mIsSimpleControlMode);
     ui->viewScene->updateScale();
+    mDlgConnecting->updatePosition();
 }
 
 void MainWindow::keyPressEvent(QKeyEvent *event)

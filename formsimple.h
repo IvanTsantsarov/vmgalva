@@ -139,6 +139,7 @@ private slots:
     void on_checkAddRemovePackages_toggled(bool checked);
     void onAddRemovePackages();
 
+    bool event(QEvent* e);
 private:
 	Ui::FormSimple *ui;
 };

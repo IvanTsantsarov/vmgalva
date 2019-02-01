@@ -13,13 +13,13 @@
 
 #include "Controller/Arduino/defines.h"
 
-class QListWidgetItem;
-class FormBattery;
-
 namespace Ui {
 class MainWindow;
 }
 
+class QListWidgetItem;
+class FormBattery;
+class DialogConnecting;
 class QLabel;
 class QCheckBox;
 class QPushButton;
@@ -158,6 +158,8 @@ class MainWindow : public QMainWindow
     void setupStatusBar(QFont font);
 
     bool mIsClosePermitted = false;
+
+    DialogConnecting* mDlgConnecting;
 public:
 	explicit MainWindow(QWidget *parent = 0);
 	~MainWindow();

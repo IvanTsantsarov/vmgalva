@@ -1,0 +1,29 @@
+#include "dialogconnecting.h"
+#include "ui_dialogconnecting.h"
+#include "guitools.h"
+
+DialogConnecting::DialogConnecting(QWidget *parent) :
+    QDialog(parent),
+    ui(new Ui::DialogConnecting)
+{
+    ui->setupUi(this);
+    QPixmap pixmap(":/res/disconnected.png");
+    ui->labelImage->setPixmap(pixmap);
+
+    setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
+
+    QFont f = font();
+    f.setPointSize(18);
+    setFont(f);
+}
+
+DialogConnecting::~DialogConnecting()
+{
+    delete ui;
+}
+
+void DialogConnecting::updatePosition()
+{
+    QRect r = parentWidget()->rect();
+    move(QPoint(r.right()- width(), r.top()));
+}
