@@ -8,6 +8,7 @@
 #include "mainwindow.h"
 #include "dialogsimplerecipe.h"
 #include "dialoghelp.h"
+#include "dialoglock.h"
 
 #include "ui_formsimple.h"
 
@@ -15,6 +16,7 @@
 #define SIMULATOR_PATH "./" SIMULATOR_NAME
 #define SIMULATOR_CALL SIMULATOR_PATH " 127.0.0.1"
 #define BTN_PRESS_TIMEOUT 2000
+#define LOCK_INTERVAL 5000
 
 FormSimple::FormSimple(Line* line, QWidget *parent) :
     QWidget(parent),
@@ -106,6 +108,14 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
         }
     }
 //#endif
+
+    SaveSettings(s);
+    quint32 interval = s.value("locktime").toUInt();
+    if( !interval ) {
+        interval = LOCK_INTERVAL;
+    }
+
+    mLock = new DialogLock(this, interval);
 }
 
 
@@ -575,6 +585,7 @@ void FormSimple::blinkStop()
     mIsBlinking = false;
 }
 
+
 void FormSimple::on_checkSControlGame_toggled(bool checked)
 {
     if( mIsGameModeToggle ) {
@@ -654,4 +665,3 @@ void FormSimple::on_checkAddRemovePackages_toggled(bool checked)
         gMainWindow->msgInfo("Конфигурация на линията деактивирана...");
     }
 }
-

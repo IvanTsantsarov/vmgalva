@@ -7,6 +7,7 @@
 class Task;
 class QProcess;
 class QListWidgetItem;
+class DialogLock;
 
 namespace Ui {
 class FormSimple;
@@ -50,6 +51,8 @@ class FormSimple : public QWidget
 
     QColor mColorBack;
     bool mIsBlinking = false;
+
+    DialogLock* mLock = nullptr;
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);
 	~FormSimple();
@@ -65,8 +68,6 @@ public:
     void onCraneClick();
     void onPoolClick();
     void onPoolDoubleClick();
-
-
 
     void showHelpArrow();
 
