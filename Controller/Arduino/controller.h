@@ -15,6 +15,7 @@ class Controller
     unsigned long mTimeSendInfo = 0;
     unsigned long mTimePlcSilence = 0;
     unsigned long mTimePcSilence = 0;
+    unsigned long mTimePcSilenceRestart = 0;
 
 	Crane* mCrane[CRANES_COUNT];
 

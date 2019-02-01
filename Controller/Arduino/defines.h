@@ -18,6 +18,7 @@ extern unsigned char ETH_DNS[4];
 #define LOOP_TIMEOUT 10
 #define PLC_SILENCE_TIMEOUT 3000
 #define PC_SILENCE_TIMEOUT 5000
+#define PC_SILENCE_TIMEOUT_RESTART 500000
 
 #define SIM_CRANE_V 0.5f
 

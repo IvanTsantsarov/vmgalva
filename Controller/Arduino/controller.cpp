@@ -57,6 +57,9 @@ void Controller::setup(uint8_t* ip)
     mEther->setup(IS_SERVER, ip);
 
 	mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
+
+    // init restart counter
+    mTimePcSilenceRestart = millis() + PC_SILENCE_TIMEOUT_RESTART;
 }
 
 void Controller::commandReady()
@@ -185,18 +188,33 @@ void Controller::update()
         if( millis() > mTimePlcSilence )
         {
             mEther->sendCmd(Cmd::Alive);
-            mTimePlcSilence = millis() + PLC_SILENCE_TIMEOUT / 2;
+            mTimePlcSilence = millis() + PLC_SILENCE_TIMEOUT;
         }
 #ifdef Q_RELEASE
+
+        // restart controller if not connected to PC
+        // to initialize network libraries
+        // beacause they're shit
+        if( mTimePcSilenceRestart && (!mIsHello) && (millis() > mTimePcSilenceRestart) )
+        {
+            restart();
+            return;
+        }
+
+
         // timeout available only in release build
         // because drops connection while in breakpoint
-        if( mIsHello && millis() > mTimePcSilence )
+        if( mIsHello && millis() > (mTimePcSilence*2) )
         {
-            gLog.info("PC silence timeout!");
+            gLog.info("PC silence timeout");
             mIsHello = false;
             mEther->disconnect();
             mEther->hasClient();
+
+            // init restart counter
+            mTimePcSilenceRestart = millis() + PC_SILENCE_TIMEOUT_RESTART;
         }
+
 #endif
 	}
 
