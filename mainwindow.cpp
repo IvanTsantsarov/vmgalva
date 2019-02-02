@@ -1147,7 +1147,7 @@ void MainWindow::saveSettings()
     ss.setValue("local", ui->checkConnectLocal->isChecked() );
     ss.setValue("simulation", ui->checkSimulation->isChecked() );
 #endif
-    ss.setValue("lock/permitted", ui->checkLockScreen->isChecked() );
+    ss.setValue("lock/start", ui->checkLockScreen->isChecked() );
     ss.setValue("lock/time", ui->spinLockScreen->value() );
 
     int scaleMode;
@@ -1176,7 +1176,7 @@ void MainWindow::loadSettings()
     ui->checkSimulation->setChecked( ss.value("simulation").toBool() );
 #endif
 
-    ui->checkLockScreen->setChecked( ss.value("lock/permitted").toBool() );
+    ui->checkLockScreen->setChecked( ss.value("lock/start").toBool() );
     ui->spinLockScreen->setValue( ss.value("lock/time" ).toInt() );
 
     int scaleMode = ss.value("scale_mode").toInt();
@@ -1214,10 +1214,14 @@ void MainWindow::on_checkConnectLocal_toggled(bool checked)
 
 void MainWindow::on_checkLockScreen_toggled(bool checked)
 {
-    mFormSimple->dlgLock()->setPermitted(checked);
+    if( mIsLoaded ) {
+        mFormSimple->dlgLock()->start(checked );
+    }
 }
 
 void MainWindow::on_spinLockScreen_valueChanged(int arg1)
 {
-    mFormSimple->dlgLock()->setInterval(arg1);
+    if( mIsLoaded ) {
+        mFormSimple->dlgLock()->setInterval( arg1 );
+    }
 }

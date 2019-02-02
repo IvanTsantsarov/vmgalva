@@ -1362,13 +1362,13 @@
                       <item row="1" column="1">
                        <widget class="QSpinBox" name="spinLockScreen">
                         <property name="minimum">
-                         <number>2</number>
+                         <number>5</number>
                         </property>
                         <property name="maximum">
                          <number>10000</number>
                         </property>
                         <property name="value">
-                         <number>20</number>
+                         <number>30</number>
                         </property>
                        </widget>
                       </item>

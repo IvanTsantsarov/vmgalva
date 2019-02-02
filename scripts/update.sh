@@ -9,6 +9,9 @@ then
    exit 1
 fi
 
+cd ~/vmgalva
+echo "Current dir is $PWD"
+
 rootPass=$1
 mountDir="/mnt/update"
 

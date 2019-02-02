@@ -14,18 +14,18 @@ DialogLock::DialogLock(QWidget *parent) :
 
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 
-    // load from settings
-    SaveSettings(s);
-    quint32 interval = s.value("lock/time").toUInt();
-    setInterval(interval);
-    mIsPermitted = s.value("lock/permitted").toBool();
+    QFont f = font();
+    f.setPointSize(18);
+    setFont(f);
+
 
     connect(&mTimerLock, SIGNAL(timeout()), this, SLOT(onLock()) );
     // Auto lock screen dialog setup
 
-    QFont f = font();
-    f.setPointSize(18);
-    setFont(f);
+    // load from settings
+    SaveSettings(s);
+    setInterval(s.value("lock/time").toUInt());
+    start( s.value("lock/start").toBool() );
 }
 
 DialogLock::~DialogLock()
@@ -41,24 +41,42 @@ void DialogLock::setInterval(quint32 interval)
 
 void DialogLock::reset()
 {
-    mTimerLock.start(mInterval*1000);
+    if( mTimerLock.isActive() ) {
+        start(true);
+    }
 }
 
-void DialogLock::stop()
+void DialogLock::start(bool is)
 {
-    mTimerLock.stop();
+    if( is ) {
+        mTimerLock.start(mInterval*1000);
+    } else {
+        mTimerLock.stop();
+    }
 }
 
 void DialogLock::setPermitted(bool is)
 {
     mIsPermitted = is;
+    if( !mIsPermitted ) {
+        if( isVisible() ) {
+            close();
+        }
+    }else {
+        reset();
+    }
+
 }
+
 
 void DialogLock::onLock()
 {
-    if( !mIsPermitted || isVisible() ) {
+    if( !mIsPermitted ) {
         return;
     }
+
+    Q_ASSERT( !isVisible() );
+
     stop();
     exec();
 }
@@ -66,5 +84,5 @@ void DialogLock::onLock()
 void DialogLock::on_btnLock_clicked()
 {
     close();
-    mTimerLock.start(mInterval);
+    start(true);
 }

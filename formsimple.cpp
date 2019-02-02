@@ -748,10 +748,10 @@ void FormSimple::onAddRemovePackages()
 bool FormSimple::event(QEvent *e)
 {
     if (e->type() == QEvent::Show) {
-        mDlgLock->reset();
+        mDlgLock->setPermitted(true);
     } else
     if (e->type() == QEvent::Hide) {
-        mDlgLock->stop();
+        mDlgLock->setPermitted(false);
     }
 
     return QWidget::event(e);
