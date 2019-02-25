@@ -13,7 +13,7 @@ int main(int argc, char *argv[])
     if( argc > 1) {
         QHostAddress addr(QString::fromLatin1(argv[1]));
         QByteArray str = QString("Program argument IP:%1\n").arg(addr.toString()).toLatin1();
-        printf(str.data());
+        printf("%s", str.data());
 
         quint32 addr32 = addr.toIPv4Address();
         gIP[0] = (addr32 >> 24) & 0xFF;

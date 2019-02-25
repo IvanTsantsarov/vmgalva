@@ -48,7 +48,7 @@ void DialogLock::reset()
 
 void DialogLock::start(bool is)
 {
-    if( is ) {
+    if( is && mIsEnabled ) {
         mTimerLock.start(mInterval*1000);
     } else {
         mTimerLock.stop();
@@ -68,10 +68,21 @@ void DialogLock::setPermitted(bool is)
 
 }
 
+void DialogLock::setEnabled(bool is)
+{
+    mIsEnabled = is;
+
+    if( !mIsEnabled ) {
+        mTimerLock.stop();
+    } else {
+        reset();
+    }
+}
+
 
 void DialogLock::onLock()
 {
-    if( !mIsPermitted ) {
+    if( !mIsEnabled || !mIsPermitted ) {
         return;
     }
 
