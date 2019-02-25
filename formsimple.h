@@ -52,7 +52,7 @@ class FormSimple : public QWidget
     QColor mColorBack;
     bool mIsBlinking = false;
 
-    DialogLock* mLock = nullptr;
+    DialogLock* mDlgLock = nullptr;
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);
 	~FormSimple();
@@ -78,6 +78,8 @@ public:
 
     void blink(const QColor& col);
     void blinkStop();
+
+    DialogLock* dlgLock(){ return mDlgLock; }
 
 private slots:
     void on_btnStop_clicked();

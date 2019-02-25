@@ -1,24 +1,31 @@
 #include "guitools.h"
 #include "dialoglock.h"
+#include "settings.h"
 #include "ui_dialoglock.h"
 
 
-DialogLock::DialogLock(QWidget *parent, quint32 interval) :
+DialogLock::DialogLock(QWidget *parent) :
     QDialog(parent),
-    ui(new Ui::DialogLock),
-    mInterval(interval)
+    ui(new Ui::DialogLock)
+
 {
     ui->setupUi(this);
     GuiTools::setPushIcons(ui->btnLock, "key.png", "key.png", 256, 256 );
 
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 
-    connect(&mTimerLock, SIGNAL(timeout()), this, SLOT(onLock()) );
-    setInterval(interval);
-
     QFont f = font();
     f.setPointSize(18);
     setFont(f);
+
+
+    connect(&mTimerLock, SIGNAL(timeout()), this, SLOT(onLock()) );
+    // Auto lock screen dialog setup
+
+    // load from settings
+    SaveSettings(s);
+    setInterval(s.value("lock/time").toUInt());
+    start( s.value("lock/start").toBool() );
 }
 
 DialogLock::~DialogLock()
@@ -34,19 +41,42 @@ void DialogLock::setInterval(quint32 interval)
 
 void DialogLock::reset()
 {
-    mTimerLock.start(mInterval);
+    if( mTimerLock.isActive() ) {
+        start(true);
+    }
 }
 
-void DialogLock::stop()
+void DialogLock::start(bool is)
 {
-    mTimerLock.stop();
+    if( is ) {
+        mTimerLock.start(mInterval*1000);
+    } else {
+        mTimerLock.stop();
+    }
 }
+
+void DialogLock::setPermitted(bool is)
+{
+    mIsPermitted = is;
+    if( !mIsPermitted ) {
+        if( isVisible() ) {
+            close();
+        }
+    }else {
+        reset();
+    }
+
+}
+
 
 void DialogLock::onLock()
 {
-    if( isVisible() ) {
+    if( !mIsPermitted ) {
         return;
     }
+
+    Q_ASSERT( !isVisible() );
+
     stop();
     exec();
 }
@@ -54,5 +84,5 @@ void DialogLock::onLock()
 void DialogLock::on_btnLock_clicked()
 {
     close();
-    mTimerLock.start(mInterval);
+    start(true);
 }

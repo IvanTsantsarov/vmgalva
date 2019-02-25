@@ -25,5 +25,7 @@ DialogConnecting::~DialogConnecting()
 void DialogConnecting::updatePosition()
 {
     QRect r = parentWidget()->rect();
-    move(QPoint(r.right()- width(), r.top()));
+    QPoint p = parentWidget()->pos();
+
+    move(QPoint(p.x() + r.width() - width(), p.y()));
 }
