@@ -51,8 +51,9 @@ bool Manifacture::save()
     ManifSettings(s, mName);
 	s.setValue("count", mSteps.count());
 
-    for( int i = 0; i < mSteps.count(); i ++ )
+    for( int i = 0; i < mSteps.count(); i ++ ) {
         mSteps[i].save(s, static_cast<uint>(i) );
+    }
 
 	calcDuration();
     return true;
