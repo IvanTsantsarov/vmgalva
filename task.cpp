@@ -73,8 +73,12 @@ Task::Status Task::work(Task& lastTask)
                 if( !isNeighbourPool ) {
                     // if it's not a neighbour - remove the crane horizontaly
                     mCrane->pathGotoH( d > cx ? cx + p.mApprH : cx - p.mApprH );
-                    // and goto empty altitude
-                    mCrane->pathGotoV( p.mEmptyV );
+
+                    // and goto empty altitude to run above the drums
+                    // if crane hits drums
+                    // if creane runs freely in lowest position
+                    // this V movement to mEmpty can be commented
+                    // mCrane->pathGotoV( p.mEmptyV );
                 }
             }
 

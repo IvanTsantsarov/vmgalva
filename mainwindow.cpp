@@ -1216,12 +1216,16 @@ void MainWindow::on_checkLockScreen_toggled(bool checked)
 {
     if( mIsLoaded ) {
         mFormSimple->dlgLock()->start(checked );
+        saveSettings();
     }
+
+    mFormSimple->dlgLock()->setEnabled(checked);
 }
 
 void MainWindow::on_spinLockScreen_valueChanged(int arg1)
 {
     if( mIsLoaded ) {
         mFormSimple->dlgLock()->setInterval( arg1 );
+        saveSettings();
     }
 }

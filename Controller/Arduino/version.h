@@ -2,6 +2,6 @@
 #define VERSION_H
 
 #define VERSION_MAJOR 0
-#define VERSION_MINOR 48
+#define VERSION_MINOR 49
 
 #endif // VERSION_H
