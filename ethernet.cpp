@@ -25,7 +25,7 @@ EthernetPort::EthernetPort()
 
     QNetworkAccessManager manager(this);
     QNetworkConfiguration config = manager.activeConfiguration();
-    qDebug() << "Current connection:" << networkName();
+    qDebug() << "Current connection:" << config.name();
 }
 
 void EthernetPort::setup()
