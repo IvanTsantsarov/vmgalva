@@ -48,10 +48,6 @@ Task::Status Task::work(Task& lastTask)
 	if( !check() )
 		return Status::Error;
 
-    bool isNeighbourPool = lastTask.isValid() &&
-            (((lastTask.mPool->index() + 1) == mPool->index()) ||
-            (lastTask.mPool->index() == (mPool->index() + 1)));
-
 	switch(mType)
 	{
 		case Type::Goto:
