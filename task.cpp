@@ -51,11 +51,13 @@ Task::Status Task::work(Task& lastTask)
 	switch(mType)
 	{
 		case Type::Goto:
-		case Type::Pick:
-
+        case Type::Pick:
+        {
             if( (Type::Drop == lastTask.type()) &&
-                (lastTask.mPool == mPool) &&
-                (Type::Pick == mType) )
+                (Type::Pick == mType)  &&
+                (nullptr != mPool) &&
+                (lastTask.mPool == mPool) )
+
 			{
 				// if on the same pool - just move verticaly
                 mCrane->pathGotoV( p.mSqueezV, mPool, true, mMsec1 );
@@ -63,12 +65,15 @@ Task::Status Task::work(Task& lastTask)
                 break;
             }
 
+            // destination height
+            float h = p.mDropV + mPool->offsetV();
 
-            // if this pool is on the different level
+            // if crane is at the different level
             // or it needs to go to the pools
             // approach at specified distance
             if( (Type::Goto == mType) ||
-                (ICAST(mPool->offsetV()) != ICAST(lastTask.pool()->offsetV())) )  {
+                (ICAST(mCrane->pos().y()) != ICAST(h)) )
+            {
                 mCrane->pathGotoH( d > mCrane->pos().x() ? d - p.mApprH : d + p.mApprH );
             }
 
@@ -80,7 +85,7 @@ Task::Status Task::work(Task& lastTask)
             // Here is only Pick:
 
             // make the same altitude as the pool
-            mCrane->pathGotoV( p.mDropV + mPool->offsetV() );
+            mCrane->pathGotoV( h );
 
             // aproach horizontaly
             mCrane->pathGotoH( d );
@@ -90,8 +95,8 @@ Task::Status Task::work(Task& lastTask)
 
             // goto loaded altitude
             mCrane->pathGotoV( p.mLoadV );
-		break;
-
+            break;
+        }
 		case Type::Dropret:
 		case Type::Dropick:
 		case Type::Drop:
