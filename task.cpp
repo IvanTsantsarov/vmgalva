@@ -57,20 +57,20 @@ Task::Status Task::work(Task& lastTask)
 		case Type::Goto:
 		case Type::Pick:
 
-			if( Type::Drop == lastTask.type() )
+            if( (Type::Drop == lastTask.type()) &&
+                (lastTask.mPool == mPool) &&
+                (Type::Pick == mType) )
 			{
-                float cx = mCrane->pos().x();
-
 				// if on the same pool - just move verticaly
-                if( (lastTask.mPool == mPool) && (Type::Pick == mType) )
-				{
-                    mCrane->pathGotoV( p.mSqueezV, mPool, true, mMsec1 );
-                    mCrane->pathGotoV( p.mLoadV );
-					break;
-                }
+                mCrane->pathGotoV( p.mSqueezV, mPool, true, mMsec1 );
+                mCrane->pathGotoV( p.mLoadV );
+                break;
             }
 
 
+            // if this pool is on the different level
+            // or it needs to go to the pools
+            // approach at specified distance
             if( (Type::Goto == mType) ||
                 (ICAST(mPool->offsetV()) != ICAST(lastTask.pool()->offsetV())) )  {
                 mCrane->pathGotoH( d > mCrane->pos().x() ? d - p.mApprH : d + p.mApprH );
