@@ -9,11 +9,13 @@ then
    exit 1
 fi
 
-cd ~/vmgalva
-echo "Current dir is $PWD"
-
 rootPass=$1
 mountDir="/mnt/update"
+appName="vmgalva"
+oldAppName="vmgalva_old"
+
+cd ~/vmgalva
+echo "Current dir is $PWD"
 
 echo "-------------------------"
 echo "vmFalva version"| tr '\n' ' '
@@ -97,7 +99,17 @@ fi
 
 
 # Kill vmgalva process to copy update over it
-killall vmgalva
+killall $appName
+
+#remove old stored version
+if [ ! -f $oldAppName ]
+then
+    rm $oldAppName
+    echoerr "Old version removed"
+fi
+
+#store current as an old version
+mv $appName $oldAppName
 
 echo "Copying $updateDirAll to $PWD"
 result=`cp -f $updateDirAll ./`
@@ -108,7 +120,7 @@ then
 fi
 
 # make executable
-chmod a+x ./vmgalva
+chmod a+x $appName
 
 echo "Unmounting $mountDir"
 echo $rootPass | sudo -S umount $mountDir
