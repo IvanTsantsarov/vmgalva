@@ -15,7 +15,7 @@ class QGraphicsScene;
 class QGraphicsRectItem;
 class QGraphicsSimpleTextItem;
 class EthernetPort;
-class Manifacture;
+class Recipe;
 
 class Line
 {
@@ -77,10 +77,10 @@ public:
 	bool isReadyForAuto();
 
     int addPool(uint op, float distance = -1.0f, float offV = 0.0f);
-	bool addPackage(uint poolIndex, const QString& manifacture = "", uint initialSeconds = 0);
-    bool addPackage(uint poolIndex, Manifacture* manifacture, int initialSeconds = 0);
-	bool addPackage(CraneIndex ci, const QString& manifacture = "", uint initialSeconds = 0);
-    bool addPackage(CraneIndex ci, Manifacture* manifacture, uint initialSeconds = 0);
+    bool addPackage(uint poolIndex, const QString& recipe = "", uint initialSeconds = 0);
+    bool addPackage(uint poolIndex, Recipe* recipe, int initialSeconds = 0);
+    bool addPackage(CraneIndex ci, const QString& recipe = "", uint initialSeconds = 0);
+    bool addPackage(CraneIndex ci, Recipe* recipe, uint initialSeconds = 0);
 
 	bool removePackage(uint poolIndex);
 	bool removePackage(CraneIndex ci);

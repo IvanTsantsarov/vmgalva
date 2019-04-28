@@ -2,8 +2,8 @@
 #include <QSettings>
 #include <QScrollBar>
 
-#include "dialogsimplerecipe.h"
-#include "ui_dialogsimplerecipe.h"
+#include "dialogrecipe.h"
+#include "ui_dialogrecipe.h"
 #include "guitools.h"
 #include "dialogname.h"
 #include "mainwindow.h"
@@ -14,10 +14,10 @@
 
 #define DIALOG_RECIPE_NAME "Рецепта"
 
-DialogSimpleRecipe::DialogSimpleRecipe(bool isChoice, QWidget *parent) :
+DialogRecipe::DialogRecipe(bool isChoice, QWidget *parent) :
     QDialog(parent),
     mIsChoice(isChoice),
-    ui(new Ui::DialogSimpleRecipe)
+    ui(new Ui::DialogRecipe)
 {
     ui->setupUi(this);
 
@@ -65,7 +65,7 @@ DialogSimpleRecipe::DialogSimpleRecipe(bool isChoice, QWidget *parent) :
         ui->horizontalLayoutMenu->removeItem(ui->horizontalSpacerMenu);
 }
 
-void DialogSimpleRecipe::updateWidth()
+void DialogRecipe::updateWidth()
 {
     int border = 4;
     int w = ui->tableSteps->width() -
@@ -78,12 +78,12 @@ void DialogSimpleRecipe::updateWidth()
     //ui->comboRecepies->setMinimumWidth( ui->editName->width() );
 }
 
-DialogSimpleRecipe::~DialogSimpleRecipe()
+DialogRecipe::~DialogRecipe()
 {
     delete ui;
 }
 
-void DialogSimpleRecipe::loadRecipe(const QString &name)
+void DialogRecipe::loadRecipe(const QString &name)
 {
     if( !mRecipe.load(name))
         return;
@@ -95,7 +95,7 @@ void DialogSimpleRecipe::loadRecipe(const QString &name)
     updateWidth();
 }
 
-bool DialogSimpleRecipe::promptName()
+bool DialogRecipe::promptName()
 {
     DialogName dn("Въведете име на рецептата", this);
     if( !dn.run())
@@ -118,7 +118,7 @@ bool DialogSimpleRecipe::promptName()
     return true;
 }
 
-bool DialogSimpleRecipe::saveRecipe(bool isSaveAs)
+bool DialogRecipe::saveRecipe(bool isSaveAs)
 {
     if( ui->tableSteps->rowCount() == 0 )
     {
@@ -135,7 +135,8 @@ bool DialogSimpleRecipe::saveRecipe(bool isSaveAs)
     mRecipe.clear();
     for( int i = 0; i < ui->tableSteps->rowCount(); i ++)
     {
-        Pool::Operation op = (Pool::Operation) ((QComboBox*)ui->tableSteps->cellWidget(i, 0))->currentData().toInt();
+        QComboBox* cb = reinterpret_cast<QComboBox*>( ui->tableSteps->cellWidget(i, 0) );
+        Pool::Operation op = static_cast<Pool::Operation>( cb->currentData().toInt() );
         if( Pool::Operation::None == op )
         {
             setStatus(QString("Стъпка %1 е празна!").arg(i+1));
@@ -144,7 +145,8 @@ bool DialogSimpleRecipe::saveRecipe(bool isSaveAs)
             return false;
         }
 
-        QTime tm = ((QTimeEdit*)ui->tableSteps->cellWidget(i, 1))->time();
+        QTimeEdit* te = reinterpret_cast<QTimeEdit*>( ui->tableSteps->cellWidget(i, 1) );
+        QTime tm = te->time();
         if( !tm.second() && !tm.minute() && Pool::Operation::Loading != op )
         {
             setStatus(QString("Стъпка %1 е с нулево време!").arg(i+1));
@@ -153,14 +155,14 @@ bool DialogSimpleRecipe::saveRecipe(bool isSaveAs)
             return false;
         }
 
-        Manifacture::Step s(Manifacture::Step::Type::None, op, 0, tm.minute()* 60 + tm.second() );
+        Recipe::Step s(Recipe::Step::Type::None, op, 0, static_cast<uint>(tm.minute()* 60 + tm.second()) );
         mRecipe.add(s);
     }
 
     // if last operation is not loading - add one
     if( mRecipe.last().operation() != Pool::Operation::Loading)
     {
-        Manifacture::Step s(Manifacture::Step::Type::None, Pool::Operation::Loading, 0, 0 );
+        Recipe::Step s(Recipe::Step::Type::None, Pool::Operation::Loading, 0, 0 );
         mRecipe.add(s);
     }
 
@@ -181,7 +183,7 @@ bool DialogSimpleRecipe::saveRecipe(bool isSaveAs)
     return result;
 }
 
-void DialogSimpleRecipe::setChanged(bool is)
+void DialogRecipe::setChanged(bool is)
 {
     if( mIsRefreshingRecipies )
         return;
@@ -206,14 +208,14 @@ void DialogSimpleRecipe::setChanged(bool is)
     setWindowTitle(title);
 }
 
-int DialogSimpleRecipe::addStep(Manifacture* m)
+int DialogRecipe::addStep(Recipe* m)
 {
     int row = ui->tableSteps->rowCount();
     ui->tableSteps->setRowCount(row+1);
 
     // fill combo in cell with operations
     ComboOp* combo = new ComboOp(ui->tableSteps);
-    for( int i = (int)Pool::Operation::None; i < (int)Pool::Operation::Last; i ++)
+    for( int i = static_cast<int>(Pool::Operation::None); i < static_cast<int>(Pool::Operation::Last); i ++)
     {
         Pool::Operation op = (Pool::Operation)i;
         combo->addItem(QIcon(Pool::svgName(op)), Pool::opName(op), i);
@@ -231,7 +233,7 @@ int DialogSimpleRecipe::addStep(Manifacture* m)
 
     if( m )
     {
-        Manifacture::Step s = m->at(row);
+        Recipe::Step s = m->at(row);
         combo->setCurrentIndex( (int) s.operation());
         te->setTime(s.toTime());
     }
@@ -240,7 +242,7 @@ int DialogSimpleRecipe::addStep(Manifacture* m)
     return row;
 }
 
-void DialogSimpleRecipe::setStatus(const QString &txt, bool isError)
+void DialogRecipe::setStatus(const QString &txt, bool isError)
 {
     if( isError )
         ui->editStatus->setStyleSheet( "color: red;"
@@ -255,14 +257,14 @@ void DialogSimpleRecipe::setStatus(const QString &txt, bool isError)
 }
 
 
-void DialogSimpleRecipe::on_btnAdd_clicked()
+void DialogRecipe::on_btnAdd_clicked()
 {
     addStep();
     setChanged();
 }
 
 
-void DialogSimpleRecipe::on_btnRemove_clicked()
+void DialogRecipe::on_btnRemove_clicked()
 {
     int row = ui->tableSteps->currentRow();
     if( row < 0)
@@ -283,7 +285,7 @@ void DialogSimpleRecipe::on_btnRemove_clicked()
 }
 
 
-void DialogSimpleRecipe::on_comboRecepies_currentIndexChanged(int index)
+void DialogRecipe::on_comboRecepies_currentIndexChanged(int index)
 {
     ui->btnDeleteRecipe->setEnabled(index >= 0);
 
@@ -305,18 +307,18 @@ void DialogSimpleRecipe::on_comboRecepies_currentIndexChanged(int index)
     setChanged(false);
 }
 
-void DialogSimpleRecipe::on_btnCancel_clicked()
+void DialogRecipe::on_btnCancel_clicked()
 {
     promptSaving();
     close();
 }
 
-void DialogSimpleRecipe::resizeEvent(QResizeEvent *e)
+void DialogRecipe::resizeEvent(QResizeEvent *e)
 {
     updateWidth();
 }
 
-void DialogSimpleRecipe::onUpdateStatus()
+void DialogRecipe::onUpdateStatus()
 {
     if( mTimeStatus && gLog.msecReal() > mTimeStatus)
     {
@@ -325,18 +327,18 @@ void DialogSimpleRecipe::onUpdateStatus()
     }
 }
 
-void DialogSimpleRecipe::onOperationChanged(int index)
+void DialogRecipe::onOperationChanged(int index)
 {
     setChanged();
 }
 
-void DialogSimpleRecipe::onTimeChanged(const QTime &time)
+void DialogRecipe::onTimeChanged(const QTime &time)
 {
     setChanged();
 }
 
 
-bool DialogSimpleRecipe::promptSaving()
+bool DialogRecipe::promptSaving()
 {
     if( mIsChanged && gMainWindow->msgQuestion("Текущата рецепта е променена. Желаете ли да я запазите?"))
         return saveRecipe();
@@ -346,7 +348,7 @@ bool DialogSimpleRecipe::promptSaving()
     return true;
 }
 
-void DialogSimpleRecipe::refreshRecipies(bool saveCurrentIndex)
+void DialogRecipe::refreshRecipies(bool saveCurrentIndex)
 {
     if( mIsRefreshingRecipies )
         return;
@@ -357,7 +359,7 @@ void DialogSimpleRecipe::refreshRecipies(bool saveCurrentIndex)
     ui->comboRecepies->clear();
 
     // load all recepies
-    QStringList all = Manifacture::files();
+    QStringList all = Recipe::files();
 
     foreach(QString file, all)
         ui->comboRecepies->addItem(file);
@@ -370,11 +372,11 @@ void DialogSimpleRecipe::refreshRecipies(bool saveCurrentIndex)
         ui->comboRecepies->setCurrentIndex(currentIndex);
 }
 
-void DialogSimpleRecipe::on_btnDeleteRecipe_clicked()
+void DialogRecipe::on_btnDeleteRecipe_clicked()
 {
     QString name = mRecipe.name();
 
-    QString path = ManifSettingsPath + name + SETTINGS_EXT;
+    QString path = RecipesSettingsPath + name + SETTINGS_EXT;
     QFile f(path);
 
     if( !f.exists() )
@@ -399,17 +401,17 @@ void DialogSimpleRecipe::on_btnDeleteRecipe_clicked()
     refreshRecipies();
 }
 
-void DialogSimpleRecipe::on_btnSaveAs_clicked()
+void DialogRecipe::on_btnSaveAs_clicked()
 {
     saveRecipe(true);
 }
 
-void DialogSimpleRecipe::on_btnSave_clicked()
+void DialogRecipe::on_btnSave_clicked()
 {
     saveRecipe();
 }
 
-void DialogSimpleRecipe::on_btnNew_clicked()
+void DialogRecipe::on_btnNew_clicked()
 {
     if( promptName())
         ui->tableSteps->setRowCount(0);

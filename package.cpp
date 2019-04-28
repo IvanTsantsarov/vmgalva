@@ -3,16 +3,16 @@
 #include <QPainterPath>
 #include "package.h"
 #include "svg.h"
-#include "manifacture.h"
+#include "recipe.h"
 
 #define PACKAGE_PATH_HIGHT 400
 #define PACKAGE_PATH_ARROW_SIZE 100
 
-Package::Package(QPointF pos, QGraphicsScene* scene, Manifacture* m)
+Package::Package(QPointF pos, QGraphicsScene* scene, Recipe* r)
 {
 	mDrum = new Svg(":/res/package_drum.svg", scene);
 	mHandle = new Svg(":/res/package_handle.svg", scene);
-	mManifacture = m;
+    mRecipe = r;
     mScene = scene;
 	setPos(pos);
 }
@@ -23,8 +23,8 @@ Package::~Package()
 
 	delete mDrum;
 	delete mHandle;
-	if( mManifacture )
-		delete mManifacture;
+    if( mRecipe )
+        delete mRecipe;
 
 }
 

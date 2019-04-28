@@ -4,7 +4,7 @@
 #include "crane.h"
 #include "package.h"
 #include "logger.h"
-#include "manifacture.h"
+#include "recipe.h"
 
 
 Manager::Manager(Line* line) :
@@ -37,20 +37,20 @@ Pool*Manager::firstFreePool(const Pool::Operation op, int from, bool isBackward)
 	return nullptr;
 }
 
-bool Manager::addPackage(Manifacture* manifacture)
+bool Manager::addPackage(Recipe* recipe)
 {
 	// add package to the first free pool of type "Loading"
 	Pool* p = firstFreePool(Pool::Operation::Loading, -1);
 	if( !p)
 		return false;
 
-	if( !canPass(manifacture) )
+	if( !canPass(recipe) )
 	{
 		gLog.error("В момента не може да бъде добавен барабан! Ще предизвика задръстване по линията!", true);
 		return false;
 	}
 
-	bool result = mLine->addPackage(p->index(), manifacture);
+	bool result = mLine->addPackage(p->index(), recipe);
 	if( !result )
 		gLog.error("Грешка при зареждане на продукцията! Ваната не е свободна!", true);
 	return result;
@@ -101,13 +101,13 @@ void Manager::update()
 // called from update()
 bool Manager::nextStep(Package* p)
 {
-	if( p->manifacture()->isFinished() )
+	if( p->recipe()->isFinished() )
 		return true; // manifacturing is finished
 
 	// get next step
-	// the will increment when package with manifacture
+	// the will increment when package with recipe
 	// drops at the next pool
-	Manifacture::Step s = p->manifacture()->next();
+	Recipe::Step s = p->recipe()->next();
 	uchar currentPool = p->pool(); // set in Pool::dropPackage()
 	Pool* currentPoolPtr = mLine->pool(currentPool);
 
@@ -116,19 +116,19 @@ bool Manager::nextStep(Package* p)
 	Pool* nextPoolPtr = nullptr;
 	switch( s.type() )
 	{
-		case Manifacture::Step::Type::None:
+		case Recipe::Step::Type::None:
 			// WARNING!!! This kind of step must not persist in the manifacturing process!!
 			return setError(Error::NoneStep, CraneIndex::Invalid, currentPool, -1); // Jam
 		break;
 
-		case Manifacture::Step::Type::Exact:
+		case Recipe::Step::Type::Exact:
 			nextPool = s.pool();
 			nextPoolPtr = mLine->pool(nextPool);
 		break;
 
-		case Manifacture::Step::Type::NextFree:
-		case Manifacture::Step::Type::PrevFree:
-			nextPoolPtr = firstFreePool(s.operation(), currentPool, s.type() == Manifacture::Step::Type::PrevFree);
+		case Recipe::Step::Type::NextFree:
+		case Recipe::Step::Type::PrevFree:
+			nextPoolPtr = firstFreePool(s.operation(), currentPool, s.type() == Recipe::Step::Type::PrevFree);
 			if( !nextPoolPtr)
 				return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Jam
 			nextPool = nextPoolPtr->index();
@@ -169,7 +169,7 @@ bool Manager::nextStep(Package* p)
 		return setError(Error::NextPoolLocked, CraneIndex::Invalid, currentPool, nextPool); // jam
 
 	// make step when crane is available
-	p->manifacture()->makeStep();
+	p->recipe()->makeStep();
 
 	// pick from current pool
 	mLine->cranePick((CraneIndex) crane->index(), currentPool );
@@ -177,7 +177,7 @@ bool Manager::nextStep(Package* p)
 	// drop it in the next pool
 	// if this is the last step - drop and stay away from the pool
 	// probably it's on Loading pool
-	if( p->manifacture()->next().isValid() )
+	if( p->recipe()->next().isValid() )
 		mLine->craneDrop((CraneIndex) crane->index(), nextPool);
 	else
 		mLine->craneDropret((CraneIndex) crane->index(), nextPool);
@@ -216,24 +216,24 @@ bool Manager::nextStep(Package* p)
 
 // this function should decide when the line is capable of
 // inserting another package of production
-bool Manager::canPass(Manifacture* manifacture)
+bool Manager::canPass(Recipe* recipe)
 {
 	// build line
 	uint packCount = mLine->packagesCount() + 1;
-	Manifacture all[packCount];
+	Recipe all[packCount];
 
-	// put tested manifacture in index 0
-	all[0] = *manifacture;
+	// put tested recipe in index 0
+	all[0] = *recipe;
 
-	// start tested manifacture
+	// start tested recipe
 	all[0].makeStep();
 
 	// add other manifactures to the array
 	for( uint i = 1; i < packCount; i ++)
-		all[i] = *mLine->package(i-1)->manifacture();
+		all[i] = *mLine->package(i-1)->recipe();
 
 	// simulate by seconds
-	uint duration = manifacture->duration();
+	uint duration = recipe->duration();
 	uint addSeconds = 1; // jumping interval of simulation
 	for( uint sec = 0; sec < duration; sec += addSeconds)
 	{

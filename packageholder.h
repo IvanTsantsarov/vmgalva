@@ -3,7 +3,7 @@
 
 #include <QByteArray>
 class Package;
-class Manifacture;
+class Recipe;
 
 class PackageHolder
 {
@@ -15,10 +15,10 @@ public:
     virtual ~PackageHolder(){ }
 
     virtual void save(QByteArray& ba);
-    virtual Manifacture *load(QByteArray& ba, int& pos);
+    virtual Recipe *load(QByteArray& ba, int& pos);
 
     Package* package(){ return mPackage; }
-    Manifacture* manifacture();
+    Recipe* recipe();
     bool isFull(){ return nullptr != mPackage; }
     bool isEmpty(){ return nullptr == mPackage; }
     static int recordSizeMin();

@@ -59,8 +59,7 @@ SOURCES += \
     dialogrootpass.cpp \
     logger.cpp \
     os.cpp \
-    dialogmanifacture.cpp \
-    manifacture.cpp \
+    recipe.cpp \
     mainwindowdebug.cpp \
     manager.cpp \
     settings.cpp \
@@ -73,7 +72,6 @@ SOURCES += \
     diranim.cpp \
     guitools.cpp \
     formmeasure.cpp \
-    dialogsimplerecipe.cpp \
     dialogname.cpp \
     packageholder.cpp \
     formbattery.cpp \
@@ -81,7 +79,8 @@ SOURCES += \
     dialoghelp.cpp \
     guiarrow.cpp \
     dialoglock.cpp \
-    dialogconnecting.cpp
+    dialogconnecting.cpp \
+    dialogrecipe.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -103,8 +102,7 @@ HEADERS += \
     logger.h \
     os.h \
     settings.h \
-    dialogmanifacture.h \
-    manifacture.h \
+    recipe.h \
     manager.h \
     formsimple.h \
     ethernet.h \
@@ -113,7 +111,6 @@ HEADERS += \
     diranim.h \
     guitools.h \
     formmeasure.h \
-    dialogsimplerecipe.h \
     dialogname.h \
     macros.h \
     packageholder.h \
@@ -123,23 +120,23 @@ HEADERS += \
     macros.h \
     guiarrow.h \
     dialoglock.h \
-    dialogconnecting.h
+    dialogconnecting.h \
+    dialogrecipe.h
 
 FORMS += \
         mainwindow.ui \
     dialogpooltime.ui \
     dialogpin.ui \
     dialogrootpass.ui \
-    dialogmanifacture.ui \
     formsimple.ui \
     formmeasure.ui \
-    dialogsimplerecipe.ui \
     dialogname.ui \
     formbattery.ui \
     dialoghelp.ui \
     guiarrow.ui \
     dialoglock.ui \
-    dialogconnecting.ui
+    dialogconnecting.ui \
+    dialogrecipe.ui
 
 RESOURCES += \
     res.qrc

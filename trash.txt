@@ -679,7 +679,7 @@ void Line::stateLoad()
 #include "task.h"
 #include "label.h"
 #include "logger.h"
-#include "manifacture.h"
+#include "recipe.h"
 #include "manager.h"
 #include "mainwindow.h"
 #include "dialogpooltime.h"
@@ -859,7 +859,7 @@ void MainWindow::on_btnManualRemovePackage_clicked()
 
 void MainWindow::on_btnManualLoadCrane_clicked()
 {
-        mLine->addPackage(mSelectedCrane, ""); /// TODO: set manual manifacture
+        mLine->addPackage(mSelectedCrane, ""); /// TODO: set manual recipe
 }
 
 
@@ -1045,7 +1045,7 @@ void MainWindow::on_btnLockMode_clicked()
 #include "task.h"
 #include "label.h"
 #include "logger.h"
-#include "manifacture.h"
+#include "recipe.h"
 #include "manager.h"
 #include "mainwindow.h"
 #include "dialogpooltime.h"
@@ -1225,7 +1225,7 @@ void MainWindow::on_btnManualRemovePackage_clicked()
 
 void MainWindow::on_btnManualLoadCrane_clicked()
 {
-        mLine->addPackage(mSelectedCrane, ""); /// TODO: set manual manifacture
+        mLine->addPackage(mSelectedCrane, ""); /// TODO: set manual recipe
 }
 
 

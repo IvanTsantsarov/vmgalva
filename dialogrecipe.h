@@ -2,16 +2,16 @@
 #define DIALOGSIMPLERECIPE_H
 
 #include <QDialog>
-#include "manifacture.h"
+#include "recipe.h"
 #include <QTimer>
 #include <QTimeEdit>
 #include <QComboBox>
 
 class QTableWidgetItem;
-class Manifacture;
+class Recipe;
 
 namespace Ui {
-class DialogSimpleRecipe;
+class DialogRecipe;
 }
 
 class ComboOp : public QComboBox
@@ -29,12 +29,12 @@ public:
 };
 
 
-class DialogSimpleRecipe : public QDialog
+class DialogRecipe : public QDialog
 {
     Q_OBJECT
 
     QTimer mTimer;
-    int addStep(Manifacture* m = nullptr);
+    int addStep(Recipe* m = nullptr);
     bool mIsChanged = false;
     bool mIsReload = false;
     bool mIsRefreshingRecipies = false;
@@ -42,7 +42,7 @@ class DialogSimpleRecipe : public QDialog
     int mLastRecipeIndex = 0;
 
     bool mIsChoice = false;
-    Manifacture mRecipe;
+    Recipe mRecipe;
 
     void setStatus(const QString& txt = "", bool isError = true);
     void updateWidth();
@@ -50,8 +50,8 @@ class DialogSimpleRecipe : public QDialog
     bool promptName();
     void refreshRecipies(bool saveCurrentIndex = true);
 public:
-    explicit DialogSimpleRecipe(bool isChoice, QWidget *parent = nullptr);
-    ~DialogSimpleRecipe();
+    explicit DialogRecipe(bool isChoice, QWidget *parent = nullptr);
+    ~DialogRecipe();
 
     void loadRecipe(const QString& name);
     bool saveRecipe(bool isSaveAs = false);
@@ -70,7 +70,7 @@ private slots:
 
 private:
     void resizeEvent(QResizeEvent *e);
-    Ui::DialogSimpleRecipe *ui;
+    Ui::DialogRecipe *ui;
 private slots:
     void onUpdateStatus();
     void onOperationChanged(int index);

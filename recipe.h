@@ -1,12 +1,12 @@
-#ifndef MANIFACTURE_H
-#define MANIFACTURE_H
+#ifndef RECIPE_H
+#define RECIPE_H
 
 #include <QVector>
 #include <QTime>
 #include "pool.h"
 #include "settings.h"
 
-class Manifacture
+class Recipe
 {
 public:
 	class Step
@@ -61,7 +61,7 @@ private:
 	void calcDuration();
 	uint mDuration = 0;
 public:
-	Manifacture();
+	Recipe();
 	bool load(const QString& name);
     void load(QByteArray& ba, int &pos);
 	bool save();
@@ -93,7 +93,7 @@ public:
 
 	bool isFinished() { return mCurrentStep >= (mSteps.count() - 1);	}
 
-    static Manifacture* createObject(const QString& name);
+    static Recipe* createObject(const QString& name);
 };
 
 #endif // MANIFACTURE_H

@@ -9,13 +9,12 @@
 #include "ui_mainwindow.h"
 #include "guitools.h"
 
-#include "manifacture.h"
-#include "dialogmanifacture.h"
+#include "recipe.h"
 #include "task.h"
 
 void MainWindow::setupConfigTab()
 {
-	mManif = new Manifacture;
+	mManif = new Recipe;
     ui->widgetCraneMeasureH->setParams(&mScene, mLine->eth(), true);
     ui->widgetCraneMeasureV->setParams(&mScene, mLine->eth(), false);
 

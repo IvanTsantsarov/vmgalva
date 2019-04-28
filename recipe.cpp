@@ -1,18 +1,18 @@
 #include <QDir>
 
-#include "manifacture.h"
+#include "recipe.h"
 #include "macros.h"
 
 #define MANIF_NAME_LEN 20
 
-Manifacture::Manifacture()
+Recipe::Recipe()
 {
 
 }
 
 
 
-void Manifacture::Step::save(QSettings& s, uint index)
+void Recipe::Step::save(QSettings& s, uint index)
 {
     s.setValue(QString("%1/type").arg(index), static_cast<int>(mType) );
     s.setValue(QString("%1/op").arg(index), static_cast<int>(mOperation) );
@@ -20,7 +20,7 @@ void Manifacture::Step::save(QSettings& s, uint index)
     s.setValue(QString("%1/sec").arg(index), static_cast<int>(mSeconds) );
 }
 
-void Manifacture::Step::save(QByteArray& ba)
+void Recipe::Step::save(QByteArray& ba)
 {
     BYTE_ARRAY_APPEND(ba, mType);
     BYTE_ARRAY_APPEND(ba, mOperation);
@@ -30,7 +30,7 @@ void Manifacture::Step::save(QByteArray& ba)
 }
 
 
-void Manifacture::Step::load(QByteArray &ba, int& pos)
+void Recipe::Step::load(QByteArray &ba, int& pos)
 {
     BYTE_ARRAY_READ(ba, mType, pos);
     BYTE_ARRAY_READ(ba, mOperation, pos);
@@ -40,7 +40,7 @@ void Manifacture::Step::load(QByteArray &ba, int& pos)
 }
 
 
-bool Manifacture::save()
+bool Recipe::save()
 {
 	if( mName.isEmpty())
 		return false;
@@ -48,7 +48,7 @@ bool Manifacture::save()
 	if( 1 > mSteps.count() )
 		return false;
 
-    ManifSettings(s, mName);
+    RecipesSettings(s, mName);
 	s.setValue("count", mSteps.count());
 
     for( int i = 0; i < mSteps.count(); i ++ ) {
@@ -59,7 +59,7 @@ bool Manifacture::save()
     return true;
 }
 
-void Manifacture::save(QByteArray& ba)
+void Recipe::save(QByteArray& ba)
 {
     BYTE_ARRAY_APPEND(ba, mDuration);
     BYTE_ARRAY_APPEND(ba, mCurrentStep);
@@ -77,7 +77,7 @@ void Manifacture::save(QByteArray& ba)
       mSteps[i].save(ba);
 }
 
-void Manifacture::load(QByteArray &ba, int& pos)
+void Recipe::load(QByteArray &ba, int& pos)
 {
     BYTE_ARRAY_READ(ba, mDuration, pos);
     BYTE_ARRAY_READ(ba, mCurrentStep, pos);
@@ -103,7 +103,7 @@ void Manifacture::load(QByteArray &ba, int& pos)
 
 
 
-Manifacture::Step Manifacture::Step::load(QSettings& s, uint index)
+Recipe::Step Recipe::Step::load(QSettings& s, uint index)
 {
 	Step step(
         static_cast<Step::Type>(s.value(QString("%1/type").arg(index)).toInt()),
@@ -114,30 +114,30 @@ Manifacture::Step Manifacture::Step::load(QSettings& s, uint index)
 	return step;
 }
 
-uint Manifacture::Step::remaining()
+uint Recipe::Step::remaining()
 {
     int rem = static_cast<int>(mSeconds) - static_cast<int>(mElapsed);
     return rem < 0 ? 0 : static_cast<uint>(rem);
 }
 
-QTime Manifacture::Step::toTime()
+QTime Recipe::Step::toTime()
 {
 	QTime t(0, 0, 0);
     return t.addSecs( static_cast<int>(mSeconds) );
 }
 
 // returns true if step elapsed and productoin is ready to move to another step
-bool Manifacture::Step::setElapsed(uint seconds)
+bool Recipe::Step::setElapsed(uint seconds)
 {
 	mElapsed = seconds;
 	return mElapsed >= mSeconds;
 }
 
-bool Manifacture::load(const QString& name)
+bool Recipe::load(const QString& name)
 {
 	mName = name;
 
-    ManifSettings(s, name);
+    RecipesSettings(s, name);
     uint count = s.value("count").toUInt();
 	if( !count)
 		return false;
@@ -153,14 +153,14 @@ bool Manifacture::load(const QString& name)
 	return true;
 }
 
-Manifacture::Step* Manifacture::current()
+Recipe::Step* Recipe::current()
 {
 	if( mCurrentStep < 0 || mSteps.count() <= mCurrentStep )
 		return nullptr;
 	return &mSteps[mCurrentStep];
 }
 
-Manifacture::Step Manifacture::next()
+Recipe::Step Recipe::next()
 {
 	int step = mCurrentStep+1;
 	if( mSteps.count() <= step)
@@ -169,7 +169,7 @@ Manifacture::Step Manifacture::next()
 }
 
 
-bool Manifacture::makeStep()
+bool Recipe::makeStep()
 {
 	if( (mSteps.count() < 1) || (mSteps.count() <= mCurrentStep) )
 		return false;
@@ -182,7 +182,7 @@ bool Manifacture::makeStep()
 	return true;
 }
 
-void Manifacture::add(Manifacture::Step step, int before)
+void Recipe::add(Recipe::Step step, int before)
 {
 	if( before < 0)
 		mSteps.append(step);
@@ -190,7 +190,7 @@ void Manifacture::add(Manifacture::Step step, int before)
 		mSteps.insert(before, step);
 }
 
-bool Manifacture::removeAt(uint index)
+bool Recipe::removeAt(uint index)
 {
     if( static_cast<uint>(mSteps.count()) <= index)
 		return false;
@@ -198,15 +198,15 @@ bool Manifacture::removeAt(uint index)
 	return true;
 }
 
-Manifacture::Step& Manifacture::at(const uint index)
+Recipe::Step& Recipe::at(const uint index)
 {
     Q_ASSERT(index < static_cast<uint>(mSteps.count()) );
     return mSteps[static_cast<int>(index)];
 }
 
-QStringList Manifacture::files()
+QStringList Recipe::files()
 {
-    QDir dir(ManifSettingsPath);
+    QDir dir(RecipesSettingsPath);
 
 	QStringList filter;
 	filter.append("*.*");
@@ -218,7 +218,7 @@ QStringList Manifacture::files()
 	return result;
 }
 
-uint Manifacture::elapsed()
+uint Recipe::elapsed()
 {
 	Q_ASSERT(mCurrentStep >= 0);
     int seconds = 0;
@@ -227,9 +227,9 @@ uint Manifacture::elapsed()
     return static_cast<uint>(seconds);
 }
 
-Manifacture *Manifacture::createObject(const QString &name)
+Recipe *Recipe::createObject(const QString &name)
 {
-    Manifacture* manifactureObject = new Manifacture();
+    Recipe* manifactureObject = new Recipe();
     manifactureObject->load(name);
     if( !manifactureObject->isValid() )
     {
@@ -240,7 +240,7 @@ Manifacture *Manifacture::createObject(const QString &name)
     return manifactureObject;
 }
 
-void Manifacture::calcDuration()
+void Recipe::calcDuration()
 {
 	mDuration = 0;
 	foreach (Step step, mSteps)

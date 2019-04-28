@@ -5,7 +5,7 @@
 #include "logger.h"
 #include "ethernet.h"
 #include "pool.h"
-#include "manifacture.h"
+#include "recipe.h"
 #include "settings.h"
 #include "macros.h"
 #include "Controller/Arduino/device.h"
@@ -94,28 +94,28 @@ int Line::addPool(uint op, float distance, float offV)
 }
 
 
-bool Line::addPackage(CraneIndex ci, const QString& manifacture, uint initialSeconds)
+bool Line::addPackage(CraneIndex ci, const QString& recipe, uint initialSeconds)
 {
 	Crane* c = crane(ci);
-    return addPackage( ci, Manifacture::createObject(manifacture), initialSeconds);
+    return addPackage( ci, Recipe::createObject(recipe), initialSeconds);
 }
 
-bool Line::addPackage(CraneIndex ci, Manifacture *manifacture, uint initialSeconds)
+bool Line::addPackage(CraneIndex ci, Recipe *recipe, uint initialSeconds)
 {
     Crane* c = crane(ci);
     if( c->package())
         return false;
-    Package* package = new Package(c->pos(), mScene, manifacture);
+    Package* package = new Package(c->pos(), mScene, recipe);
     c->attach(package);
     return true;
 }
 
-bool Line::addPackage(uint poolIndex, const QString& manifacture, uint initialSeconds)
+bool Line::addPackage(uint poolIndex, const QString& recipe, uint initialSeconds)
 {
-    return addPackage(poolIndex, Manifacture::createObject(manifacture), initialSeconds );
+    return addPackage(poolIndex, Recipe::createObject(recipe), initialSeconds );
 }
 
-bool Line::addPackage(uint poolIndex, Manifacture* manifacture, int initialSeconds )
+bool Line::addPackage(uint poolIndex, Recipe* recipe, int initialSeconds )
 {
 	if( poolIndex >= (uint)mPools.size() )
 		return false;
@@ -124,7 +124,7 @@ bool Line::addPackage(uint poolIndex, Manifacture* manifacture, int initialSecon
     if(p->isFull() || p->isLocked())
 		return false;
 
-	Package* package = new Package(p->center(), mScene, manifacture);
+    Package* package = new Package(p->center(), mScene, recipe);
 	mPackages.append(package);
 	p->dropPackage(package, initialSeconds);
 
@@ -646,7 +646,7 @@ bool Line::stateLoad()
     mIsLoadingState = true;
     for( quint8 i = 0; i < c; i++ )
     {
-        Manifacture* m = mCranes[i]->load(ba, pos);
+        Recipe* m = mCranes[i]->load(ba, pos);
         if( m )
             addPackage( static_cast<CraneIndex>(mCranes[i]->index()), m );
     }
@@ -661,7 +661,7 @@ bool Line::stateLoad()
 
     for( quint8 i = 0; i < c; i++ )
     {
-        Manifacture* m = mPools[i]->load(ba, pos);
+        Recipe* m = mPools[i]->load(ba, pos);
         if( m )
             addPackage(i, m, -secAgo);// -1 means - do not restart the clock
     }

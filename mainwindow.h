@@ -32,7 +32,7 @@ class Task;
 class SceneMarker;
 class Label;
 class ControlElement;
-class Manifacture;
+class Recipe;
 class Manager;
 class DialogManifacture;
 class FormSimple;
@@ -130,7 +130,7 @@ class MainWindow : public QMainWindow
 	void onPoolSelection();
 	void onCraneSelection();
 
-	Manifacture* mManif = nullptr;
+	Recipe* mManif = nullptr;
 	DialogManifacture* mDlgManifacture = nullptr;
 
 	bool mIsClosing = true;

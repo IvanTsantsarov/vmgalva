@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>DialogSimpleRecipe</class>
- <widget class="QDialog" name="DialogSimpleRecipe">
+ <class>DialogRecipe</class>
+ <widget class="QDialog" name="DialogRecipe">
   <property name="geometry">
    <rect>
     <x>0</x>

@@ -36,7 +36,7 @@ class FormSimple : public QWidget
     bool mIsPaused = false;
     int mPickFromPool = -1;
 
-    void checkAuto(bool checked);
+    bool checkAuto(bool checked);
     void operationNotAllowed();
 
     void mousePressEvent(QMouseEvent *event);

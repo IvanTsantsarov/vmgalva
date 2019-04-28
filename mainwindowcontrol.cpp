@@ -4,11 +4,10 @@
 #include "task.h"
 #include "label.h"
 #include "logger.h"
-#include "manifacture.h"
+#include "recipe.h"
 #include "manager.h"
 #include "mainwindow.h"
 #include "dialogpooltime.h"
-#include "dialogmanifacture.h"
 #include "ui_mainwindow.h"
 #include "formsimple.h"
 

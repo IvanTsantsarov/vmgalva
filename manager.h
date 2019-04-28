@@ -6,7 +6,7 @@
 
 class Line;
 class Package;
-class Manifacture;
+class Recipe;
 
 class Manager
 {
@@ -31,10 +31,10 @@ public:
 	void on(bool is = true);
 	void off(bool is = true);
 	void update();
-	bool addPackage(Manifacture* manifacture);
+	bool addPackage(Recipe* recipe);
 	bool setError(Error err, CraneIndex crane = CraneIndex::Invalid, int poolSrc = -1, int poolDst = -1);
 	QString getErrorString();
-	bool canPass(Manifacture* manifacture);
+	bool canPass(Recipe* recipe);
 };
 
 #endif // MANAGER_H

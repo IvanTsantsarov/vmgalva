@@ -122,5 +122,6 @@
         <file>res/addremove_drum.png</file>
         <file>res/key.png</file>
         <file>res/disconnected.png</file>
+        <file>res/pool_degreasing_electro_water.svg</file>
     </qresource>
 </RCC>

@@ -7,7 +7,7 @@
 class Svg;
 class QGraphicsScene;
 class Pool;
-class Manifacture;
+class Recipe;
 class QGraphicsPathItem;
 class Pool;
 
@@ -24,12 +24,12 @@ class Package
 	Svg* mDrum = nullptr;
 	Svg* mHandle = nullptr;
     QGraphicsScene* mScene = nullptr;
-	Manifacture* mManifacture = nullptr;
+	Recipe* mRecipe = nullptr;
 	int mPoolIndex = -1;
     QList<Step> mSteps;
 public:
-	Package(QPointF pos, QGraphicsScene* scene, Manifacture* m = nullptr);
-	Manifacture* manifacture(){ return mManifacture; }
+    Package(QPointF pos, QGraphicsScene* scene, Recipe* r = nullptr);
+	Recipe* recipe(){ return mRecipe; }
 	~Package();
 	void setPos(QPointF pos);
 	void setRotation(int rpm = true);

@@ -32,6 +32,10 @@ public:
 		YellowPass,
 		BluePass,
 		Zinc,
+        WaterDegreasingEl,
+        WaterPickling,
+        WaterBluePass,
+        WaterZinc,
 		Last
 	};
 
@@ -97,7 +101,7 @@ public:
     void hideAnim();
 
     void save(QByteArray& ba);
-    Manifacture *load(QByteArray& ba, int& pos);
+    Recipe *load(QByteArray& ba, int& pos);
 };
 
 #endif // PRODUCTIONPOOL_H

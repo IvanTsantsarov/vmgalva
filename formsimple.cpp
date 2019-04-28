@@ -6,7 +6,7 @@
 #include "crane.h"
 #include "ethernet.h"
 #include "mainwindow.h"
-#include "dialogsimplerecipe.h"
+#include "dialogrecipe.h"
 #include "dialoghelp.h"
 #include "dialoglock.h"
 
@@ -258,13 +258,13 @@ void FormSimple::on_radioSControlManual_toggled(bool checked)
     }
 }
 
-void FormSimple::checkAuto(bool checked)
+bool FormSimple::checkAuto(bool checked)
 {
     mDlgLock->reset();
 
     if( locked() )
     {
-        return;
+        return false;
     }
 
     if( checked  )
@@ -274,10 +274,12 @@ void FormSimple::checkAuto(bool checked)
             ui->radioSControlManual->setChecked(true);
             gMainWindow->msgInfo("Моля, позиционирайте манипулаторите в съответните им стартови зони докато те изчезнат!");
             mLine->crane(gMainWindow->selectedCrane())->blinkAreaStart(3000);
-            return;
+            return false;
         }
         onModeChanged();
     }
+
+    return true;
 }
 
 
@@ -296,7 +298,13 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
 {
     mDlgLock->reset();
 
-    checkAuto(checked);
+    if( checkAuto(checked) ) {
+        if( mLine->packagesCount() ) {
+            ui->radioSControlManual->setChecked(true);
+            gMainWindow->msgInfo("Моля, освободете линията от продукция!");
+            return;
+        }
+    }
 }
 
 void FormSimple::on_btnSimpleReadyIn_clicked()
@@ -425,7 +433,7 @@ void FormSimple::on_btnRecipe_clicked()
 {
     mDlgLock->reset();
 
-    DialogSimpleRecipe dlg(false, gMainWindow);
+    DialogRecipe dlg(false, gMainWindow);
     dlg.exec();
 }
 

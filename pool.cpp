@@ -5,7 +5,7 @@
 #include <QFontMetrics>
 
 #include "pool.h"
-#include "manifacture.h"
+#include "recipe.h"
 #include "clock.h"
 #include "package.h"
 #include "diranim.h"
@@ -19,12 +19,16 @@ QString Pool::mOperationNames[(int)Pool::Operation::Last] =
 	"Празен",
 	"Зареждане",
     "Обезм.",
-    "Ел. обезм.",
+    "Ел. обезм",
 	"Вода",
 	"Байц",
-	"Жълто пас.",
-	"Синьо пас.",
-	"Цинк"
+    "Жълто пас",
+    "Синьо пас",
+    "Цинк",
+    "Вода об",
+    "Вода бц",
+    "Вода пас",
+    "Вода цинк",
 };
 
 QString Pool::operationName()
@@ -49,11 +53,17 @@ QString Pool::svgName(Pool::Operation op, bool* isGear)
         case Operation::Loading: opSvg = "pool_loading";  if(isGear) *isGear = false; break;
         case Operation::Degreasing: opSvg = "pool_degreasing"; break;
         case Operation::DegreasingElectro: opSvg = "pool_degreasing_electro"; break;
-        case Operation::Water: opSvg = "pool_water"; break;
+
         case Operation::Pickling: opSvg = "pool_pickling"; break;
         case Operation::YellowPass: opSvg = "pool_yellow"; break;
         case Operation::BluePass: opSvg = "pool_blue"; break;
         case Operation::Zinc: opSvg = "pool_zinc"; break;
+        case Operation::WaterDegreasingEl: opSvg = "pool_degreasing_electro_water"; break;
+        case Operation::WaterPickling:
+        case Operation::WaterBluePass:
+        case Operation::WaterZinc:
+        case Operation::Water: opSvg = "pool_water"; break;
+
         default:
             opSvg = "pool"; break;
         break;
@@ -122,13 +132,13 @@ void Pool::dropPackage(Package* package, int secInitial)
 	// set current pool index for using it in Manager
 	mPackage->setPool(index());
 
-	// if there is Manifacture object in the package
+	// if there is Recipe object in the package
 	// must be required seconds downtime
 	uint secRequired = 0;
-	if( mPackage->manifacture() && mPackage->manifacture()->current() )
+	if( mPackage->recipe() && mPackage->recipe()->current() )
 	{
 		// proceed to the next step in manifacturing when package is droped
-		secRequired = mPackage->manifacture()->current()->seconds();
+		secRequired = mPackage->recipe()->current()->seconds();
 	}
 
     // for different then Loading operation pool clock will be used
@@ -214,8 +224,8 @@ void Pool::update()
 	if( mPackage  && mClock )
 	{
 		mClock->update();
-		if( mPackage->manifacture() && !mIsStepReady && mPackage->manifacture()->current() )
-			mIsStepReady = mPackage->manifacture()->current()->setElapsed(mClock->elapsed());
+		if( mPackage->recipe() && !mIsStepReady && mPackage->recipe()->current() )
+			mIsStepReady = mPackage->recipe()->current()->setElapsed(mClock->elapsed());
 	}
 
     mAnimDropPick->update();
@@ -297,7 +307,7 @@ void Pool::save(QByteArray &ba)
     PackageHolder::save(ba);
 }
 
-Manifacture *Pool::load(QByteArray &ba, int &pos)
+Recipe *Pool::load(QByteArray &ba, int &pos)
 {
     mClock->load(ba, pos);
     return PackageHolder::load(ba, pos);
