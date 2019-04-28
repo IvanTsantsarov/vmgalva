@@ -114,26 +114,16 @@ bool Manager::nextStep(Package* p)
 	// decide the next pool
 	uchar nextPool;
 	Pool* nextPoolPtr = nullptr;
-	switch( s.type() )
-	{
-		case Recipe::Step::Type::None:
-			// WARNING!!! This kind of step must not persist in the manifacturing process!!
-			return setError(Error::NoneStep, CraneIndex::Invalid, currentPool, -1); // Jam
-		break;
 
-		case Recipe::Step::Type::Exact:
-			nextPool = s.pool();
-			nextPoolPtr = mLine->pool(nextPool);
-		break;
-
-		case Recipe::Step::Type::NextFree:
-		case Recipe::Step::Type::PrevFree:
-			nextPoolPtr = firstFreePool(s.operation(), currentPool, s.type() == Recipe::Step::Type::PrevFree);
-			if( !nextPoolPtr)
-				return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Jam
-			nextPool = nextPoolPtr->index();
-		break;
-	}
+    if( s.isExact() ) {
+        nextPool = s.pool();
+        nextPoolPtr = mLine->pool(nextPool);
+    } else {
+        nextPoolPtr = firstFreePool(s.operation(), currentPool, s.isPrev() );
+        if( !nextPoolPtr)
+            return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Jam
+        nextPool = nextPoolPtr->index();
+    }
 
 	// find suitable crane to move the package
 	// the crane must reach both source and destination pools
@@ -175,12 +165,7 @@ bool Manager::nextStep(Package* p)
 	mLine->cranePick((CraneIndex) crane->index(), currentPool );
 
 	// drop it in the next pool
-	// if this is the last step - drop and stay away from the pool
-	// probably it's on Loading pool
-	if( p->recipe()->next().isValid() )
-		mLine->craneDrop((CraneIndex) crane->index(), nextPool);
-	else
-		mLine->craneDropret((CraneIndex) crane->index(), nextPool);
+    mLine->craneDrop((CraneIndex) crane->index(), nextPool);
 
 	// Now remove crane if it is in other's crane zone
 	// to the first pool out of the zone

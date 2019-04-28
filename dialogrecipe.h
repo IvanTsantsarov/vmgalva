@@ -33,8 +33,10 @@ class DialogRecipe : public QDialog
 {
     Q_OBJECT
 
+    int mPoolsCount = 0;
+
     QTimer mTimer;
-    int addStep(Recipe* m = nullptr);
+    int addStep(Recipe* r = nullptr);
     bool mIsChanged = false;
     bool mIsReload = false;
     bool mIsRefreshingRecipies = false;
@@ -50,12 +52,13 @@ class DialogRecipe : public QDialog
     bool promptName();
     void refreshRecipies(bool saveCurrentIndex = true);
 public:
-    explicit DialogRecipe(bool isChoice, QWidget *parent = nullptr);
+    explicit DialogRecipe(bool isChoice, int poolsCount, QWidget *parent = nullptr);
     ~DialogRecipe();
 
     void loadRecipe(const QString& name);
     bool saveRecipe(bool isSaveAs = false);
     void setChanged(bool is = true);
+
 
 private slots:
     void on_btnRemove_clicked();
@@ -74,6 +77,8 @@ private:
 private slots:
     void onUpdateStatus();
     void onOperationChanged(int index);
+    void onDirChanged(int index);
+    void onNumChanged(int index);
     void onTimeChanged(const QTime &time);
 
     void on_btnDeleteRecipe_clicked();

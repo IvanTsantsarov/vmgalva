@@ -14,8 +14,9 @@
 
 #define DIALOG_RECIPE_NAME "Рецепта"
 
-DialogRecipe::DialogRecipe(bool isChoice, QWidget *parent) :
+DialogRecipe::DialogRecipe(bool isChoice, int poolsCount, QWidget *parent) :
     QDialog(parent),
+    mPoolsCount(poolsCount),
     mIsChoice(isChoice),
     ui(new Ui::DialogRecipe)
 {
@@ -67,6 +68,7 @@ DialogRecipe::DialogRecipe(bool isChoice, QWidget *parent) :
 
 void DialogRecipe::updateWidth()
 {
+/*
     int border = 4;
     int w = ui->tableSteps->width() -
             border -
@@ -74,7 +76,7 @@ void DialogRecipe::updateWidth()
             ui->tableSteps->verticalHeader()->width() -
             (ui->tableSteps->verticalScrollBar()->isVisible() ? ui->tableSteps->verticalScrollBar()->width() : 0);
     ui->tableSteps->setColumnWidth(0, w);
-
+*/
     //ui->comboRecepies->setMinimumWidth( ui->editName->width() );
 }
 
@@ -89,7 +91,7 @@ void DialogRecipe::loadRecipe(const QString &name)
         return;
 
     ui->tableSteps->setRowCount(0);
-    for( int i = 0; i < mRecipe.count(); i ++ )
+    for( uint i = 0; i < mRecipe.count(); i ++ )
         addStep(&mRecipe);
 
     updateWidth();
@@ -126,7 +128,7 @@ bool DialogRecipe::saveRecipe(bool isSaveAs)
         return false;
     }
 
-    if( isSaveAs )
+    if( isSaveAs || mRecipe.name().isEmpty() )
     {
         if( !promptName() )
             return false;
@@ -135,34 +137,30 @@ bool DialogRecipe::saveRecipe(bool isSaveAs)
     mRecipe.clear();
     for( int i = 0; i < ui->tableSteps->rowCount(); i ++)
     {
-        QComboBox* cb = reinterpret_cast<QComboBox*>( ui->tableSteps->cellWidget(i, 0) );
-        Pool::Operation op = static_cast<Pool::Operation>( cb->currentData().toInt() );
-        if( Pool::Operation::None == op )
-        {
-            setStatus(QString("Стъпка %1 е празна!").arg(i+1));
-            ui->tableSteps->cellWidget(i, 0)->setFocus();
-            mRecipe.clear();
-            return false;
-        }
+        QComboBox* comboPool = reinterpret_cast<QComboBox*>( ui->tableSteps->cellWidget(i, 0) );
+        int pool = comboPool->currentIndex() - 2;
 
-        QTimeEdit* te = reinterpret_cast<QTimeEdit*>( ui->tableSteps->cellWidget(i, 1) );
+        QComboBox* cb = reinterpret_cast<QComboBox*>( ui->tableSteps->cellWidget(i, 1) );
+        Pool::Operation op = static_cast<Pool::Operation>( cb->currentIndex() );
+
+        QTimeEdit* te = reinterpret_cast<QTimeEdit*>( ui->tableSteps->cellWidget(i, 2) );
         QTime tm = te->time();
         if( !tm.second() && !tm.minute() && Pool::Operation::Loading != op )
         {
             setStatus(QString("Стъпка %1 е с нулево време!").arg(i+1));
-            ui->tableSteps->cellWidget(i, 1)->setFocus();
+            ui->tableSteps->cellWidget(i, 2)->setFocus();
             mRecipe.clear();
             return false;
         }
 
-        Recipe::Step s(Recipe::Step::Type::None, op, 0, static_cast<uint>(tm.minute()* 60 + tm.second()) );
+        Recipe::Step s(op, pool, static_cast<uint>(tm.minute()* 60 + tm.second()) );
         mRecipe.add(s);
     }
 
     // if last operation is not loading - add one
     if( mRecipe.last().operation() != Pool::Operation::Loading)
     {
-        Recipe::Step s(Recipe::Step::Type::None, Pool::Operation::Loading, 0, 0 );
+        Recipe::Step s(Pool::Operation::Loading, 0, 0 );
         mRecipe.add(s);
     }
 
@@ -208,33 +206,46 @@ void DialogRecipe::setChanged(bool is)
     setWindowTitle(title);
 }
 
-int DialogRecipe::addStep(Recipe* m)
+int DialogRecipe::addStep(Recipe* r)
 {
     int row = ui->tableSteps->rowCount();
     ui->tableSteps->setRowCount(row+1);
 
+    // add direction column
+    QComboBox* comboPool = new QComboBox();
+    comboPool->addItem("-");
+    comboPool->addItem("+");
+    for( int i = 0; i < mPoolsCount; i ++) {
+        comboPool->addItem(QString("%1").arg(i));
+    }
+
+    ui->tableSteps->setCellWidget(row, 0, comboPool );
+    connect(comboPool, SIGNAL(currentIndexChanged(int)), this, SLOT(onDirChanged(int)) );
+
     // fill combo in cell with operations
-    ComboOp* combo = new ComboOp(ui->tableSteps);
+    ComboOp* comboOp = new ComboOp(ui->tableSteps);
     for( int i = static_cast<int>(Pool::Operation::None); i < static_cast<int>(Pool::Operation::Last); i ++)
     {
-        Pool::Operation op = (Pool::Operation)i;
-        combo->addItem(QIcon(Pool::svgName(op)), Pool::opName(op), i);
-        combo->setEnabled(!mIsChoice);
+        Pool::Operation op = static_cast<Pool::Operation>(i);
+        comboOp->addItem(QIcon(Pool::svgName(op)), Pool::opName(op), i);
+        comboOp->setEnabled(!mIsChoice);
     }
-    ui->tableSteps->setCellWidget(row, 0, combo );
-    connect(combo, SIGNAL(currentIndexChanged(int)), this, SLOT(onOperationChanged(int)) );
+    ui->tableSteps->setCellWidget(row, 1, comboOp );
+    connect(comboOp, SIGNAL(currentIndexChanged(int)), this, SLOT(onOperationChanged(int)) );
 
-
+    // add time column
     TimeEditStep* te = new TimeEditStep(ui->tableSteps);
     te->setDisplayFormat("mm:ss");
-    ui->tableSteps->setCellWidget(row, 1, te );
+    ui->tableSteps->setCellWidget(row, 2, te );
     connect(te, SIGNAL(timeChanged(const QTime)), this, SLOT(onTimeChanged(const QTime)) );
     te->setEnabled(!mIsChoice);
 
-    if( m )
+    if( r )
     {
-        Recipe::Step s = m->at(row);
-        combo->setCurrentIndex( (int) s.operation());
+        // Init from recipe
+        Recipe::Step s = r->at(row);
+        comboPool->setCurrentIndex( static_cast<int>( s.poolRaw() ));
+        comboOp->setCurrentIndex( static_cast<int>( s.operation() ));
         te->setTime(s.toTime());
     }
 
@@ -332,6 +343,17 @@ void DialogRecipe::onOperationChanged(int index)
     setChanged();
 }
 
+void DialogRecipe::onDirChanged(int index)
+{
+    setChanged();
+}
+
+void DialogRecipe::onNumChanged(int index)
+{
+    setChanged();
+}
+
+
 void DialogRecipe::onTimeChanged(const QTime &time)
 {
     setChanged();
@@ -420,4 +442,8 @@ void DialogRecipe::on_btnNew_clicked()
     mIsRefreshingRecipies = true;
     ui->comboRecepies->setCurrentIndex(ui->comboRecepies->findText(mRecipe.name()));
     mIsRefreshingRecipies = false;
+
+    if( !gMainWindow->msgQuestion( QString("Искате ли да се генерира обичайна рецепта?")) )
+            return;
+
 }

@@ -12,24 +12,17 @@ public:
 	class Step
 	{
 	public:
-		enum struct Type
-		{
-			None = 0,	// non valid step
-			Exact,		// exact pool index
-			NextFree,	// next free pool in the line from specified type
-			PrevFree    // previous free pool in the line from specified type
-		};
 	private:
-
-		Type mType;
 		Pool::Operation mOperation;
-		uchar mPool; // in the pool index
-		uint mSeconds; // downtime
+
+        // Pool index when value <= 0, else
+        // -2: prev free, -1: next free
+        int mPool;
+        uint mSeconds; // downtime
 		uint mElapsed; // seconds elapsed, if mElapsed > mSeconds then next step should occure
 	public:
-		Step( Type type = Type::None, Pool::Operation op = Pool::Operation::None, uchar pool = 0, uint seconds = 0)
+        Step( Pool::Operation op = Pool::Operation::None, int pool = -1, uint seconds = 0)
 		{
-			mType = type;
 			mOperation = op;
 			mPool = pool;
 			mSeconds = seconds;
@@ -40,11 +33,14 @@ public:
 		static Step load(QSettings& s, uint index);
         void load(QByteArray& ba, int& pos);
 
-		bool isValid(){ return mType != Type::None; }
-
-		Type type(){ return mType; }
 		Pool::Operation operation(){ return mOperation; }
-		uchar pool(){ return mPool; }
+        bool isExact(){ return 0 <= mPool; }
+        bool isPrev(){ return -2 == mPool ; }
+        bool isNext(){ return -1 == mPool ; }
+
+        uchar pool();
+        int poolRaw(){ return mPool; }
+
 		uint seconds(){ return mSeconds; }
 		uint remaining();
 		QTime toTime();

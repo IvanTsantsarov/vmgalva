@@ -23,21 +23,29 @@ class Pool : public ControlElement,  public PackageHolder
 public:
 	enum struct Operation
 	{
-		None = 0,
-		Loading,
+        None = 0,
+
+        // Operations are ordered by previlege
+        Zinc = 1,
 		Degreasing,
 		DegreasingElectro,
-		Water,
 		Pickling, // beizen
 		YellowPass,
 		BluePass,
-		Zinc,
+
+        // next are waters
+        Water,
         WaterDegreasingEl,
         WaterPickling,
         WaterBluePass,
         WaterZinc,
+
+        // first pool - loading
+        Loading,
+
 		Last
 	};
+
 
 private:
 

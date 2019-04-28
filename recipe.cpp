@@ -14,7 +14,6 @@ Recipe::Recipe()
 
 void Recipe::Step::save(QSettings& s, uint index)
 {
-    s.setValue(QString("%1/type").arg(index), static_cast<int>(mType) );
     s.setValue(QString("%1/op").arg(index), static_cast<int>(mOperation) );
     s.setValue(QString("%1/pool").arg(index), static_cast<int>(mPool) );
     s.setValue(QString("%1/sec").arg(index), static_cast<int>(mSeconds) );
@@ -22,7 +21,6 @@ void Recipe::Step::save(QSettings& s, uint index)
 
 void Recipe::Step::save(QByteArray& ba)
 {
-    BYTE_ARRAY_APPEND(ba, mType);
     BYTE_ARRAY_APPEND(ba, mOperation);
     BYTE_ARRAY_APPEND(ba, mPool);
     BYTE_ARRAY_APPEND(ba, mSeconds);
@@ -32,20 +30,25 @@ void Recipe::Step::save(QByteArray& ba)
 
 void Recipe::Step::load(QByteArray &ba, int& pos)
 {
-    BYTE_ARRAY_READ(ba, mType, pos);
     BYTE_ARRAY_READ(ba, mOperation, pos);
     BYTE_ARRAY_READ(ba, mPool, pos);
     BYTE_ARRAY_READ(ba, mSeconds, pos);
     BYTE_ARRAY_READ(ba, mElapsed, pos);
 }
 
+uchar Recipe::Step::pool()
+{
+    Q_ASSERT( isExact() );
+    return static_cast<uchar>(mPool);
+}
+
 
 bool Recipe::save()
 {
-	if( mName.isEmpty())
-		return false;
+    if( mName.isEmpty())
+        return false;
 
-	if( 1 > mSteps.count() )
+    if( 1 > mSteps.count() )
 		return false;
 
     RecipesSettings(s, mName);
@@ -106,7 +109,6 @@ void Recipe::load(QByteArray &ba, int& pos)
 Recipe::Step Recipe::Step::load(QSettings& s, uint index)
 {
 	Step step(
-        static_cast<Step::Type>(s.value(QString("%1/type").arg(index)).toInt()),
         static_cast<Pool::Operation>(s.value(QString("%1/op").arg(index)).toInt()),
         static_cast<uchar>(s.value(QString("%1/pool").arg(index)).toInt()),
         static_cast<uint>(s.value(QString("%1/sec").arg(index)).toInt()));

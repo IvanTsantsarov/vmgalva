@@ -433,7 +433,7 @@ void FormSimple::on_btnRecipe_clicked()
 {
     mDlgLock->reset();
 
-    DialogRecipe dlg(false, gMainWindow);
+    DialogRecipe dlg(false, mLine->poolsCount(), gMainWindow);
     dlg.exec();
 }
 

@@ -79,6 +79,11 @@
      </column>
      <column>
       <property name="text">
+       <string>Вана</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
        <string>Престой</string>
       </property>
      </column>
