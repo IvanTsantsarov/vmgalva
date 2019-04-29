@@ -127,7 +127,10 @@ void Crane::showArea(bool isShow)
 
 void Crane::Params::Dimension::save(QSettings *s, const QString &section)
 {
-    s->setValue( QString( "%1/speed").arg(section), mSpeed );
+    s->setValue( QString( "%1/speed_sim").arg(section), mSpeedSim );
+    s->setValue( QString( "%1/speed_slow").arg(section), mSpeedSlow );
+    s->setValue( QString( "%1/speed_fast").arg(section), mSpeedFast );
+
     s->setValue( QString( "%1/is_smooth").arg(section), mIsSmoothMeasure);
     s->setValue( QString( "%1/device").arg(section), (int)mDevice);
     s->setValue( QString( "%1/sw_count").arg(section), mSwitches.count());
@@ -155,7 +158,9 @@ void Crane::Params::Dimension::save(QSettings *s, const QString &section)
 
 void Crane::Params::Dimension::load(QSettings *s, const QString &section, QGraphicsScene* scene)
 {
-    mSpeed = s->value( QString( "%1/speed").arg(section)).toUInt();
+    mSpeedSim = s->value( QString( "%1/speed_sim").arg(section)).toUInt();
+    mSpeedSlow = s->value( QString( "%1/speed_slow").arg(section)).toUInt();
+    mSpeedFast = s->value( QString( "%1/speed_fast").arg(section)).toUInt();
     mIsSmoothMeasure = s->value( QString( "%1/is_smooth").arg(section)).toBool();
     mDevice = (Device::Type) s->value( QString( "%1/device").arg(section)).toInt();
     int swCount = s->value( QString( "%1/sw_count").arg(section)).toInt();
@@ -193,7 +198,7 @@ void Crane::Params::Dimension::send( EthernetPort* eth, uint8_t craneIndex,
 {
     eth->sendInt(cmdDistSlow, mDistSlow, craneIndex );
     eth->sendInt(cmdDistStop, mDistStop, craneIndex );
-    eth->sendShort(cmdSpeed, (uint16_t)mSpeed, craneIndex );
+    eth->sendShort(cmdSpeed, (uint16_t)mSpeedSim, craneIndex );
 
     // send andaptive
     eth->setByte(0, (uint8_t)cmdAdaptive);

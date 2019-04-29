@@ -24,36 +24,35 @@ void Manager::off(bool is)
 }
 
 // finds first free pool with specified operation, starting from index in "from" argument
-// isBackward gives the direction
-Pool*Manager::firstFreePool(const Pool::Operation op, int from, bool isBackward)
+// return -1 if not available
+int Manager::firstFreePool(Schedule::Record::TimeInterval interval, const Pool::Operation op, uint from, bool isForward)
 {
-	for( int i = (int)from + (isBackward ? -1 : 1); isBackward ? i >= 0 : i < (int)mLine->poolsCount(); isBackward ? i-- : i++)
-	{
-		Pool* p = mLine->pool(i);
-		if( op == p->operation() && p->isEmpty() && !p->isLocked() )
-			return p;
-	}
+    uint poolsCount = mLine->poolsCount();
 
-	return nullptr;
+    uint i = from;
+    while( isForward ? i < poolsCount : i > 0 ) {
+
+        if( mLine->pool(i)->operation() == op &&
+            mPoolsSchadules[static_cast<int>(i)].isFreeIn(interval) ) {
+            return static_cast<int>(i);
+        }
+
+        isForward ? i ++ : i --;
+    }
+
+    return -1;
 }
 
 bool Manager::addPackage(Recipe* recipe)
 {
-	// add package to the first free pool of type "Loading"
-	Pool* p = firstFreePool(Pool::Operation::Loading, -1);
-    if( !p) {
-        delete recipe;
-		return false;
-    }
-
-	if( !canPass(recipe) )
+    if( !canPass(recipe) )
 	{
         delete recipe;
 		gLog.error("В момента не може да бъде добавен барабан! Ще предизвика задръстване по линията!", true);
 		return false;
 	}
 
-	bool result = mLine->addPackage(p->index(), recipe);
+    bool result = mLine->addPackage(0, recipe);
     if( !result ) {
         delete recipe;
 		gLog.error("Грешка при зареждане на продукцията! Ваната не е свободна!", true);
@@ -95,184 +94,53 @@ void Manager::update()
 		return;
 
 	// check for events
-	for( uint i = 0; i < mLine->poolsCount(); i ++)
-	{
-		Pool* pool = mLine->pool(i);
-		// switch(p->operation())
-		if( pool->isFull() && pool->isStepReady() && !pool->isLocked() )
-			nextStep(pool->package());
+    foreach(const Schedule& s, mPoolsSchadules) {
+
 	}
 }
 
-// called from update()
-bool Manager::nextStep(Package* p)
-{
-	if( p->recipe()->isFinished() )
-		return true; // manifacturing is finished
-
-	// get next step
-	// the will increment when package with recipe
-	// drops at the next pool
-	Recipe::Step s = p->recipe()->next();
-	uchar currentPool = p->pool(); // set in Pool::dropPackage()
-	Pool* currentPoolPtr = mLine->pool(currentPool);
-
-	// decide the next pool
-	uchar nextPool;
-	Pool* nextPoolPtr = nullptr;
-
-    if( s.isExact() ) {
-        nextPool = s.pool();
-        nextPoolPtr = mLine->pool(nextPool);
-    } else {
-        nextPoolPtr = firstFreePool(s.operation(), currentPool, s.isPrev() );
-        if( !nextPoolPtr)
-            return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Jam
-        nextPool = nextPoolPtr->index();
-    }
-
-	// find suitable crane to move the package
-	// the crane must reach both source and destination pools
-	// must be free and empty also
-	Crane* crane = nullptr;
-    for( uchar i = 0; i < mLine->cranesCount(); i ++ )
-	{
-		crane = mLine->crane((CraneIndex)i);
-
-		if( crane->isReachable(currentPoolPtr) &&
-			crane->isReachable(nextPoolPtr) &&
-			crane->isEmpty() &&
-			!crane->isBusy() )
-			break;
-
-		crane = nullptr; // clear crane
-	}
-
-	// if there is no free crane - exit function
-	// next time...
-	if( !crane )
-	{
-		return true;
-	}
-
-
-	// cannot move to next pool
-	if( nextPoolPtr->isFull() )
-		return setError(Error::NextPoolFull, CraneIndex::Invalid, currentPool, nextPool); // jam
-
-	// cannot move to next pool
-	if( nextPoolPtr->isLocked() )
-		return setError(Error::NextPoolLocked, CraneIndex::Invalid, currentPool, nextPool); // jam
-
-	// make step when crane is available
-	p->recipe()->makeStep();
-
-	// pick from current pool
-	mLine->cranePick((CraneIndex) crane->index(), currentPool );
-
-	// drop it in the next pool
-    mLine->craneDrop((CraneIndex) crane->index(), nextPool);
-
-	// Now remove crane if it is in other's crane zone
-	// to the first pool out of the zone
-    for( uchar ci = 0; ci < mLine->cranesCount(); ci ++)
-	{
-		if( ci == crane->index())
-			continue;
-
-		Crane* c = mLine->crane((CraneIndex)ci);
-		if( c->isOutOfArea(nextPoolPtr) )
-			continue; // this pool is not richable by crane "c", continue searching
-
-
-		// if it's one right side of the crane's area center
-		// found next reachable pool that is not reachable for the other crane
-		bool isRightSide = nextPoolPtr->pos().x() > c->params().mArea.center().x();
-		for( uchar pi = nextPool; isRightSide ? (pi < mLine->poolsCount()) : (pi != 0); isRightSide ? pi ++ : pi --)
-		{
-			Pool* p = mLine->pool(pi);
-			if( crane->isReachable(p) && c->isOutOfArea(p))
-			{
-				mLine->craneGoto((CraneIndex)crane->index(), pi);
-				return true;
-			}
-		}
-
-		break; // crane removed I hope..
-	}
-
-	return true;
-}
 
 
 // this function should decide when the line is capable of
 // inserting another package of production
 bool Manager::canPass(Recipe* recipe)
 {
-    // build line
-    uint packCount = mLine->packagesCount() + 1;
-    Recipe all[packCount];
+    QDateTime dt = QDateTime::currentDateTime();
 
-    // put tested recipe in index 0
-    all[0] = *recipe;
+    // starting from loading pool
+    uint poolIndex = 0;
 
-    // start tested recipe
-    all[0].makeStep();
+    for( uint i = 0; i < recipe->count(); i ++) {
+        Recipe::Step& s = recipe->at(i);
 
-    // add other manifactures to the array
-    for( uint i = 1; i < packCount; i ++)
-        all[i] = *mLine->package(i-1)->recipe();
+        Schedule::Record::TimeInterval interval(dt, s.seconds());
 
-    // simulate by seconds
-    uint duration = recipe->duration();
-    uint addSeconds = 1; // jumping interval of simulation
-    for( uint sec = 0; sec < duration; sec += addSeconds)
-    {
-        for( uint i = 0; i < packCount; i ++)
-        {
-            Recipe::Step* s = all[i].current();
-
-            // increment elapsed seconds with jumping interval of simulation
-            s->setElapsed(all[i].current()->elapsed() + addSeconds);
-
-            /// TODO
-            uint pool = s->isExact() ? s->pool() : firstFreePool(s->operation(), )
-
-
-            // find the collision with some other package
-            // in the same pool
-            for( uint ip = 0; ip < packCount; ip ++)
-            {
-                // if this is the same package - continue
-                if( i == ip)
-                    continue;
-
-                // if there other package in this pool
-                // register a collision and return false
-                if( all[ip].current()->pool() == pool)
-                    return false;
+        if( s.isExact() ) {
+            poolIndex = s.pool();
+            if( !mPoolsSchadules[static_cast<int>(poolIndex)].isFreeIn(interval) ) {
+                return false;
             }
-
-
-            // if package should be removed
-            if( !all[i].remaining() )
-                // make a step
-                all[i].makeStep();
+        } else {
+            int index = firstFreePool( interval, s.operation(), poolIndex, s.isNext() );
+            if( index < 0 ) {
+                return false;
+            }
+            poolIndex = static_cast<uint>( index );
         }
 
-
-        // determine simulation step
-        // as closest event in time
-        addSeconds = duration;
-        for( uint i = 0; i < packCount; i ++)
-        {
-            uint rem = all[i].current()->seconds();
-            if( rem < addSeconds )
-                addSeconds = rem;
-        }
+        dt = dt.addSecs( interval.duration() );
     }
-
-    // there is no collision in the pools
 	return true;
 }
 
+
+// Pool is free in specified interval
+bool Manager::Schedule::isFreeIn(const Record::TimeInterval &interval)
+{
+    foreach(const Record& r, mRecords) {
+        if( r.isCollide(interval) )
+            return false;
+    }
+
+    return true;
+}

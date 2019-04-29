@@ -669,3 +669,16 @@ bool Line::stateLoad()
     mIsLoadingState = false;
     return true;
 }
+
+qint64 Line::secondsBetweenPools(uint pool1, uint pool2)
+{
+    float distance = pool(pool1)->distance() - pool(pool2)->distance();
+    if( distance < 0.0f ) {
+        distance = - distance;
+    }
+
+    Crane* c = mCranes[0];
+    // c->params()
+
+    return qRound(distance);
+}

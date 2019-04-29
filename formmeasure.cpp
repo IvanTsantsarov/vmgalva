@@ -109,7 +109,8 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
 {
     dim.mIsSmoothMeasure = ui->radioCraneSmoothMeasure->isChecked();
     dim.mDevice = (Device::Type) ui->comboBoxCraneMeasureDevice->currentData().toInt();
-    dim.mSpeed = ui->spinSpeed->value();
+    dim.mSpeedSim = ui->spinSpeed->value();
+
     int swCount = ui->listCraneSwitches->count();
 
     dim.clearSwitches();

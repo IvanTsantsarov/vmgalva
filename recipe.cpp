@@ -157,31 +157,31 @@ bool Recipe::load(const QString& name)
 
 Recipe::Step* Recipe::current()
 {
-	if( mCurrentStep < 0 || mSteps.count() <= mCurrentStep )
-		return nullptr;
-	return &mSteps[mCurrentStep];
+    if( mCurrentStep < 0 || mSteps.count() <= mCurrentStep )
+        return nullptr;
+    return &mSteps[mCurrentStep];
 }
 
 Recipe::Step Recipe::next()
 {
-	int step = mCurrentStep+1;
-	if( mSteps.count() <= step)
-		return Step();
-	return mSteps[step];
+    int step = mCurrentStep+1;
+    if( mSteps.count() <= step)
+        return Step();
+    return mSteps[step];
 }
 
 
 bool Recipe::makeStep()
 {
-	if( (mSteps.count() < 1) || (mSteps.count() <= mCurrentStep) )
-		return false;
+    if( (mSteps.count() < 1) || (mSteps.count() <= mCurrentStep) )
+        return false;
 
-	mCurrentStep ++;
+    mCurrentStep ++;
 
-	if( mSteps.count() <= mCurrentStep )
-		return false;
+    if( mSteps.count() <= mCurrentStep )
+        return false;
 
-	return true;
+    return true;
 }
 
 void Recipe::add(Recipe::Step step, int before)

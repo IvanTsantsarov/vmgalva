@@ -70,10 +70,11 @@ public:
 	QString name(){ return mName; }
 	bool isValid(){ return !mName.isEmpty() && mSteps.count() > 0; }
 
-	Step* current();
-	Step next();
-	bool makeStep();
-	void add(Step step, int before = -1);
+    Step* current();
+    Step next();
+    bool makeStep();
+
+    void add(Step step, int before = -1);
 	uint count() { return mSteps.count(); }
 	bool removeAt(uint index);
 

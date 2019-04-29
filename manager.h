@@ -23,9 +23,60 @@ class Manager
 
 	Line* mLine = nullptr;
 	bool mIsOn = false;
-	bool nextStep(Package* p);
 
-	Pool* firstFreePool(const Pool::Operation op, int from, bool isBackward = false);
+    // The schedule of a pool
+    class Schedule {
+
+    public:
+        // Record of one drum with production (recipe)
+        // and interval of downtime in that pool
+        class Record {
+
+        public:
+            struct TimeInterval {
+                QDateTime mStart, mEnd;
+                TimeInterval(const QDateTime& start, qint64 secondsDuration) {
+                    mStart = start;
+                    mEnd = mStart.addSecs(secondsDuration);
+                }
+                bool isInside(const QDateTime& dt) const {
+                    return dt > mStart && dt < mEnd;
+                }
+
+                // duration in seconds
+                qint64 duration(){ return mStart.secsTo(mEnd); }
+            };
+        private:
+            TimeInterval mInterval;
+            Recipe* mRecipe = nullptr;
+        public:
+            Record(const QDateTime& start, qint64 durationSeconds, Recipe* r) :
+                mInterval(start, durationSeconds)
+            {
+                Q_ASSERT(r);
+                mRecipe = r;
+            }
+
+            // returns true if this record collides with other record
+            bool isCollide(const TimeInterval& interval) const
+            {
+                return mInterval.isInside(interval.mStart) ||
+                        mInterval.isInside(interval.mEnd);
+            }
+            Recipe* recipe(){ return mRecipe; }
+        };
+
+    private:
+        QList<Record> mRecords;
+
+    public:
+        bool isFreeIn(const Record::TimeInterval &interval);
+        bool canAdd(const QDateTime& start, int secDuration, Recipe* r);
+        bool update();
+    };
+
+    QVector<Schedule> mPoolsSchadules;
+    int firstFreePool(Schedule::Record::TimeInterval interval, const Pool::Operation op, uint from, bool isForward);
 public:
 	Manager(Line* line);
 	void on(bool is = true);
