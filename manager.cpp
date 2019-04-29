@@ -209,9 +209,70 @@ bool Manager::nextStep(Package* p)
 // inserting another package of production
 bool Manager::canPass(Recipe* recipe)
 {
-    recipe->duration(); /// TODO
+    // build line
+    uint packCount = mLine->packagesCount() + 1;
+    Recipe all[packCount];
 
-	// there is no collision in the pools
+    // put tested recipe in index 0
+    all[0] = *recipe;
+
+    // start tested recipe
+    all[0].makeStep();
+
+    // add other manifactures to the array
+    for( uint i = 1; i < packCount; i ++)
+        all[i] = *mLine->package(i-1)->recipe();
+
+    // simulate by seconds
+    uint duration = recipe->duration();
+    uint addSeconds = 1; // jumping interval of simulation
+    for( uint sec = 0; sec < duration; sec += addSeconds)
+    {
+        for( uint i = 0; i < packCount; i ++)
+        {
+            Recipe::Step* s = all[i].current();
+
+            // increment elapsed seconds with jumping interval of simulation
+            s->setElapsed(all[i].current()->elapsed() + addSeconds);
+
+            /// TODO
+            uint pool = s->isExact() ? s->pool() : firstFreePool(s->operation(), )
+
+
+            // find the collision with some other package
+            // in the same pool
+            for( uint ip = 0; ip < packCount; ip ++)
+            {
+                // if this is the same package - continue
+                if( i == ip)
+                    continue;
+
+                // if there other package in this pool
+                // register a collision and return false
+                if( all[ip].current()->pool() == pool)
+                    return false;
+            }
+
+
+            // if package should be removed
+            if( !all[i].remaining() )
+                // make a step
+                all[i].makeStep();
+        }
+
+
+        // determine simulation step
+        // as closest event in time
+        addSeconds = duration;
+        for( uint i = 0; i < packCount; i ++)
+        {
+            uint rem = all[i].current()->seconds();
+            if( rem < addSeconds )
+                addSeconds = rem;
+        }
+    }
+
+    // there is no collision in the pools
 	return true;
 }
 
