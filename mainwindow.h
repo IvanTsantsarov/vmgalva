@@ -227,6 +227,7 @@ public:
 
     void enableGameMode(bool is);
 
+    Manager* manager(){ return mManager; }
 
 private slots:
 	void onUpdate();

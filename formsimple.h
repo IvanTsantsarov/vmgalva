@@ -142,6 +142,8 @@ private slots:
     void onAddRemovePackages();
 
     bool event(QEvent* e);
+    void on_btnAutoFeed_clicked();
+
 private:
 	Ui::FormSimple *ui;
 };

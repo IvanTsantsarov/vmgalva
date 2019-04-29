@@ -9,6 +9,7 @@
 #include "dialogrecipe.h"
 #include "dialoghelp.h"
 #include "dialoglock.h"
+#include "manager.h"
 
 #include "ui_formsimple.h"
 
@@ -432,9 +433,7 @@ void FormSimple::on_checkCraneM_toggled(bool checked)
 void FormSimple::on_btnRecipe_clicked()
 {
     mDlgLock->reset();
-
-    DialogRecipe dlg(false, mLine->poolsCount(), gMainWindow);
-    dlg.exec();
+    DialogRecipe::editRecipe(mLine, gMainWindow);
 }
 
 
@@ -783,3 +782,13 @@ void FormSimple::on_checkAddRemovePackages_toggled(bool checked)
         gMainWindow->msgInfo("Конфигурация на линията деактивирана...");
     }
 }
+
+void FormSimple::on_btnAutoFeed_clicked()
+{
+    Recipe* r = DialogRecipe::getRecipe(mLine, this);
+    if( nullptr != r ) {
+        gMainWindow->manager()->addPackage(r);
+    }
+}
+
+

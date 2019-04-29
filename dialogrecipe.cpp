@@ -8,18 +8,38 @@
 #include "dialogname.h"
 #include "mainwindow.h"
 #include "logger.h"
+#include "line.h"
 
 #define UPDATE_STATUS_INTERVAL 300
 #define STATUS_TIMEOUT 3000
 
 #define DIALOG_RECIPE_NAME "Рецепта"
 
-DialogRecipe::DialogRecipe(bool isChoice, int poolsCount, QWidget *parent) :
+ComboOp::ComboOp(DialogRecipe* dlgRecipe, QWidget *parent) : QComboBox(parent), mDlgRecipe(dlgRecipe)
+{
+    Q_ASSERT(mDlgRecipe);
+
+}
+
+void ComboOp::onPoolChanged(int index)
+{
+    setEnabled(index < 2);
+    mDlgRecipe->setChanged(true);
+}
+
+TimeEditStep::TimeEditStep(QWidget *parent) : QTimeEdit(parent)
+{
+
+}
+
+DialogRecipe::DialogRecipe(bool isChoice, Line* line, QWidget *parent) :
     QDialog(parent),
-    mPoolsCount(poolsCount),
+    mLine(line),
     mIsChoice(isChoice),
     ui(new Ui::DialogRecipe)
 {
+    Q_ASSERT(mLine);
+
     ui->setupUi(this);
 
     ui->btnSave->setIcon(QIcon(":/res/ok.png"));
@@ -64,25 +84,52 @@ DialogRecipe::DialogRecipe(bool isChoice, int poolsCount, QWidget *parent) :
 
     if(!mIsChoice)
         ui->horizontalLayoutMenu->removeItem(ui->horizontalSpacerMenu);
+
+    ui->tableSteps->setEnabled(!mIsChoice);
 }
 
 void DialogRecipe::updateWidth()
 {
-/*
+    int cc = ui->tableSteps->columnCount();
+
+    if( !cc) {
+        return;
+    }
+
     int border = 4;
     int w = ui->tableSteps->width() -
             border -
-            ui->tableSteps->columnWidth(1) -
             ui->tableSteps->verticalHeader()->width() -
             (ui->tableSteps->verticalScrollBar()->isVisible() ? ui->tableSteps->verticalScrollBar()->width() : 0);
-    ui->tableSteps->setColumnWidth(0, w);
-*/
-    //ui->comboRecepies->setMinimumWidth( ui->editName->width() );
+
+    int cw = w / cc;
+
+    for( int i = 0; i < cc; i ++) {
+        ui->tableSteps->setColumnWidth(i, cw);
+    }
+
 }
 
 DialogRecipe::~DialogRecipe()
 {
     delete ui;
+}
+
+void DialogRecipe::editRecipe(Line *line, QWidget *parent)
+{
+    DialogRecipe dlg( false, line, parent );
+    dlg.exec();
+}
+
+Recipe *DialogRecipe::getRecipe(Line *line, QWidget *parent)
+{
+    DialogRecipe dlg( true, line, parent );
+    dlg.exec();
+    if( !dlg.mIsStart ) {
+        return nullptr;
+    }
+
+    return new Recipe( dlg.mRecipe );
 }
 
 void DialogRecipe::loadRecipe(const QString &name)
@@ -211,19 +258,20 @@ int DialogRecipe::addStep(Recipe* r)
     int row = ui->tableSteps->rowCount();
     ui->tableSteps->setRowCount(row+1);
 
-    // add direction column
-    QComboBox* comboPool = new QComboBox();
-    comboPool->addItem("-");
-    comboPool->addItem("+");
-    for( int i = 0; i < mPoolsCount; i ++) {
-        comboPool->addItem(QString("%1").arg(i));
+    // add direction column (column 0)
+    QComboBox* comboPool = new QComboBox( ui->tableSteps );
+    comboPool->addItem("Предишна свободна (-)");
+    comboPool->addItem("Следваща свободна (+)");
+    for( uint i = 0; i < mLine->poolsCount(); i ++) {
+        Pool::Operation op = mLine->pool(i)->operation();
+        comboPool->addItem(QIcon(Pool::svgName(op)),
+                           QString("%1 (%2)").arg(i).arg(Pool::opName(op)));
     }
-
     ui->tableSteps->setCellWidget(row, 0, comboPool );
-    connect(comboPool, SIGNAL(currentIndexChanged(int)), this, SLOT(onDirChanged(int)) );
 
-    // fill combo in cell with operations
-    ComboOp* comboOp = new ComboOp(ui->tableSteps);
+
+    // fill combo in cell with operations (column 1)
+    ComboOp* comboOp = new ComboOp(this, ui->tableSteps);
     for( int i = static_cast<int>(Pool::Operation::None); i < static_cast<int>(Pool::Operation::Last); i ++)
     {
         Pool::Operation op = static_cast<Pool::Operation>(i);
@@ -233,7 +281,10 @@ int DialogRecipe::addStep(Recipe* r)
     ui->tableSteps->setCellWidget(row, 1, comboOp );
     connect(comboOp, SIGNAL(currentIndexChanged(int)), this, SLOT(onOperationChanged(int)) );
 
-    // add time column
+    // connect comboPool from prev column to comboOp
+    connect(comboPool, SIGNAL(currentIndexChanged(int)), comboOp, SLOT(onPoolChanged(int)) );
+
+    // add time widget (column 3)
     TimeEditStep* te = new TimeEditStep(ui->tableSteps);
     te->setDisplayFormat("mm:ss");
     ui->tableSteps->setCellWidget(row, 2, te );
@@ -243,8 +294,8 @@ int DialogRecipe::addStep(Recipe* r)
     if( r )
     {
         // Init from recipe
-        Recipe::Step s = r->at(row);
-        comboPool->setCurrentIndex( static_cast<int>( s.poolRaw() ));
+        Recipe::Step s = r->at( static_cast<uint>(row) );
+        comboPool->setCurrentIndex( s.poolRaw() + 2 );
         comboOp->setCurrentIndex( static_cast<int>( s.operation() ));
         te->setTime(s.toTime());
     }
@@ -320,7 +371,10 @@ void DialogRecipe::on_comboRecepies_currentIndexChanged(int index)
 
 void DialogRecipe::on_btnCancel_clicked()
 {
-    promptSaving();
+    if( !mIsChoice ) {
+        promptSaving();
+    }
+
     close();
 }
 
@@ -446,4 +500,11 @@ void DialogRecipe::on_btnNew_clicked()
     if( !gMainWindow->msgQuestion( QString("Искате ли да се генерира обичайна рецепта?")) )
             return;
 
+}
+
+
+void DialogRecipe::on_btnStart_clicked()
+{
+    mIsStart = true;
+    close();
 }

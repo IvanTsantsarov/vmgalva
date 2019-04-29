@@ -41,19 +41,25 @@ bool Manager::addPackage(Recipe* recipe)
 {
 	// add package to the first free pool of type "Loading"
 	Pool* p = firstFreePool(Pool::Operation::Loading, -1);
-	if( !p)
+    if( !p) {
+        delete recipe;
 		return false;
+    }
 
 	if( !canPass(recipe) )
 	{
+        delete recipe;
 		gLog.error("В момента не може да бъде добавен барабан! Ще предизвика задръстване по линията!", true);
 		return false;
 	}
 
 	bool result = mLine->addPackage(p->index(), recipe);
-	if( !result )
+    if( !result ) {
+        delete recipe;
 		gLog.error("Грешка при зареждане на продукцията! Ваната не е свободна!", true);
-	return result;
+    }
+
+    return result;
 }
 
 bool Manager::setError(Manager::Error err, CraneIndex crane, int poolSrc, int poolDst)
@@ -203,64 +209,7 @@ bool Manager::nextStep(Package* p)
 // inserting another package of production
 bool Manager::canPass(Recipe* recipe)
 {
-	// build line
-	uint packCount = mLine->packagesCount() + 1;
-	Recipe all[packCount];
-
-	// put tested recipe in index 0
-	all[0] = *recipe;
-
-	// start tested recipe
-	all[0].makeStep();
-
-	// add other manifactures to the array
-	for( uint i = 1; i < packCount; i ++)
-		all[i] = *mLine->package(i-1)->recipe();
-
-	// simulate by seconds
-	uint duration = recipe->duration();
-	uint addSeconds = 1; // jumping interval of simulation
-	for( uint sec = 0; sec < duration; sec += addSeconds)
-	{
-		for( uint i = 0; i < packCount; i ++)
-		{
-			// increment elapsed seconds with jumping interval of simulation
-			all[i].current()->setElapsed(all[i].current()->elapsed() + addSeconds);
-
-			uint pool = all[i].current()->pool();
-
-			// find the collision with some other package
-			// in the same pool
-			for( uint ip = 0; ip < packCount; ip ++)
-			{
-				// if this is the same package - continue
-				if( i == ip)
-					continue;
-
-				// if there other package in this pool
-				// register a collision and return false
-				if( all[ip].current()->pool() == pool)
-					return false;
-			}
-
-
-			// if package should be removed
-			if( !all[i].remaining() )
-				// make a step
-				all[i].makeStep();
-		}
-
-
-		// determine simulation step
-		// as closest event in time
-		addSeconds = duration;
-		for( uint i = 0; i < packCount; i ++)
-		{
-			uint rem = all[i].current()->seconds();
-			if( rem < addSeconds )
-				addSeconds = rem;
-		}
-	}
+    recipe->duration(); /// TODO
 
 	// there is no collision in the pools
 	return true;

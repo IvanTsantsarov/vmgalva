@@ -25,29 +25,52 @@ public:
 	{
         None = 0,
 
-        // Operations are ordered by previlege
-        Zinc = 1,
-		Degreasing,
-		DegreasingElectro,
-		Pickling, // beizen
-		YellowPass,
-		BluePass,
-
-        // next are waters
-        Water,
-        WaterDegreasingEl,
-        WaterPickling,
-        WaterBluePass,
-        WaterZinc,
-
         // first pool - loading
         Loading,
 
-		Last
+        // common purpose water
+        Water,
+
+        // Operations are ordered by previlege
+        Degreasing,
+        DegreasingWater,
+
+        DegreasingEl,
+        DegreasingElWater,
+
+		Pickling, // beizen
+        PicklingWater,
+
+        YellowPass,
+        YellowPassWater,
+
+        BluePass,
+        BluePassWater,
+
+        // next are waters
+        Zinc,
+        ZincWater,
+
+        Last
 	};
 
+    class OperationDesc {
+        int mPriv;
+        QString mName;
+    public:
+        OperationDesc(const char* _name, int _priv = 0)
+        {
+            mName = QString::fromUtf8(_name);
+            mPriv = _priv;
+        }
+
+        QString name(){ return mName; }
+        int priv(){ return mPriv; }
+    };
 
 private:
+
+    QGraphicsScene* mScene = nullptr;
 
 	Operation mOperation = Operation::None;
 	QPoint mPos;
@@ -71,15 +94,19 @@ public:
     Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene, float offV);
 	~Pool();
 
-	static QString mOperationNames[(int)Operation::Last];
+    static OperationDesc mOperations[static_cast<int>(Operation::Last)];
+    static OperationDesc& opDesc(Operation op);
+    static inline QString opName(Pool::Operation op){ return opDesc(op).name(); }
+    static inline int opPriv(Pool::Operation op){ return opDesc(op).priv(); }
 
-	QString operationName();
-    static QString opName(Pool::Operation op);
     static QString svgName(Pool::Operation op, bool *isGear = nullptr);
 
 	void setOperation(Operation op);
 	void setDistance(float distance);
     void setOffsetV(float v);
+
+    inline QString operationName(){ return opName(mOperation); }
+    inline int operationPriv(){ return opPriv(mOperation); }
 
     void dropPackage(Package* package, int secInitial = 0);
 	Package* pickPackage();
@@ -89,7 +116,6 @@ public:
     float offsetV(){ return mOffsetV; }
 	Operation operation(){ return mOperation; }
 	void setRotation(int rpm);
-	static QString operationString(Operation op){ return mOperationNames[(int)op]; }
 
 	QPointF pos(){ return mPos; }
     QPointF center(bool isOffsetV = false);

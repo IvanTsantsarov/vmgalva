@@ -14,39 +14,45 @@
 
 #define POOL_TEXT_SIZE 160
 
-QString Pool::mOperationNames[(int)Pool::Operation::Last] =
+Pool::OperationDesc Pool::mOperations[static_cast<int>(Pool::Operation::Last)] =
 {
-	"Празен",
+    { "Празен", 0},
 
-    "Цинк",
-    "Обезм.",
-    "Ел. обезм",
-	"Байц",
-    "Жълто пас",
-    "Синьо пас",
+    { "Зареждане", 0 },
 
-    "Вода",
-    "Вода об",
-    "Вода бц",
-    "Вода пас",
-    "Вода цинк",
+    { "Вода", 0 },
 
-    "Зареждане",
+    {"Обезм", 0 },
+    {"Вода O", 0 },
+
+    {"Ел. O", 0 },
+    {"Вода ЕO", 0 },
+
+    {"Байц", 0 },
+    {"Вода Б", 0 },
+
+    {"Жълто П", 0 },
+    {"Вода ЖП", 0 },
+
+    {"Синьо П", 0 },
+    {"Вода СП", 0 },
+
+    {"Zn", 0 },
+    {"Вода Zn", 0 }
 };
 
-QString Pool::operationName()
+
+Pool::OperationDesc &Pool::opDesc(Pool::Operation op)
 {
-    return opName(mOperation);
+    uint index = static_cast<uint>(op);
+    Q_ASSERT(index < static_cast<uint>(Operation::Last) );
+    return mOperations[static_cast<int>(op)];
 }
 
-QString Pool::opName(Pool::Operation op)
-{
-    return mOperationNames[(int)op];
-}
 
 QString Pool::svgName(Pool::Operation op, bool* isGear)
 {
-    if(isGear) *isGear = true;
+    if(isGear) *isGear = true;/// TODO: here this should be depending on something
 
     QString opSvg;
     // decide witch svg file to open from the resource file for specified operation
@@ -55,20 +61,23 @@ QString Pool::svgName(Pool::Operation op, bool* isGear)
         case Operation::None: opSvg = "pool_none"; if(isGear) *isGear = false; break;
         case Operation::Loading: opSvg = "pool_loading";  if(isGear) *isGear = false; break;
         case Operation::Degreasing: opSvg = "pool_degreasing"; break;
-        case Operation::DegreasingElectro: opSvg = "pool_degreasing_electro"; break;
-
+        case Operation::DegreasingEl: opSvg = "pool_degreasing_electro"; break;
         case Operation::Pickling: opSvg = "pool_pickling"; break;
         case Operation::YellowPass: opSvg = "pool_yellow"; break;
         case Operation::BluePass: opSvg = "pool_blue"; break;
         case Operation::Zinc: opSvg = "pool_zinc"; break;
-        case Operation::WaterDegreasingEl: opSvg = "pool_degreasing_electro_water"; break;
-        case Operation::WaterPickling:
-        case Operation::WaterBluePass:
-        case Operation::WaterZinc:
-        case Operation::Water: opSvg = "pool_water"; break;
+
+        case Operation::DegreasingElWater: opSvg = "pool_degreasing_electro_water"; break;
+        case Operation::DegreasingWater:
+        case Operation::PicklingWater:
+        case Operation::BluePassWater:
+        case Operation::YellowPassWater:
+        case Operation::ZincWater:
+        case Operation::Water: opSvg = "pool_water";
+        break;
 
         default:
-            opSvg = "pool"; break;
+            opSvg = "pool";
         break;
 
     }
@@ -77,24 +86,12 @@ QString Pool::svgName(Pool::Operation op, bool* isGear)
 }
 
 Pool::Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene, float offV ) :
-	ControlElement(scene, ControlElement::Type::Pool, index)
+    ControlElement(scene, ControlElement::Type::Pool, index), mScene(scene)
 {
-    bool isGear;
-    QString poolSvgName = svgName(op, &isGear);
+    Q_ASSERT(mScene);
 
-	if( isGear )
-	{
-		mGear = new Svg(":/res/gear.svg", scene);
-		addSvg(mGear);
-	}
-
-    mPool = new Svg(poolSvgName, scene, 2);
 	mLock = new Svg(":/res/lock.svg", scene, 3);
 	mLock->show(false);
-
-	// add Svgs to ControlElement's list
-	addSvg(mPool);
-
 
 	// at last set type
 	mText = scene->addSimpleText("");
@@ -118,8 +115,12 @@ Pool::Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene, float 
 Pool::~Pool()
 {
 	delete mPool;
-	if( mGear)
+    removeSvg( mPool );
+
+    if( mGear) {
+        removeSvg( mGear );
 		delete mGear;
+    }
 }
 
 // drop package in this pool
@@ -199,10 +200,33 @@ QRectF Pool::rect()
 
 void Pool::setOperation(Pool::Operation op)
 {
-	mOperation = op;
-    QString note = QString("%1 %2").arg(index()).arg(operationString(op));
-	mText->setText(note);
+    bool isGear;
+    QString poolSvgName = svgName(op, &isGear);
 
+    if( isGear )
+    {
+        if( mGear ) {
+            removeSvg(mGear);
+            delete mGear;
+        }
+
+        mGear = new Svg(":/res/gear.svg", mScene);
+        addSvg(mGear);
+    }
+
+    if( mPool ) {
+        removeSvg(mPool);
+        delete mPool;
+    }
+
+    mPool = new Svg(poolSvgName, mScene, 2);
+
+    // add Svgs to ControlElement's list
+    addSvg(mPool);
+
+	mOperation = op;
+    QString note = QString("%1 %2").arg(index()).arg(opName(op));
+	mText->setText(note);
 
 	QFont f = mText->font();
     f.setPixelSize(POOL_TEXT_SIZE);

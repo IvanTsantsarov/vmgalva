@@ -61,11 +61,10 @@ void MainWindow::setupConfigTab()
 	}
 
 	// fill pool types
-	for( int i = (int)Pool::Operation::None; i < (int)Pool::Operation::Last; i ++ )
-	{
-		QString str = Pool::mOperationNames[i];
-		ui->comboLinePoolOp->addItem(str, i);
-	}
+    for( int i = 0; i < static_cast<int>(Pool::Operation::Last); i ++ ) {
+        QString str = Pool::opName( static_cast<Pool::Operation>(i) );
+        ui->comboLinePoolOp->addItem(str, ui->comboLinePoolOp->count());
+    }
 
 	QRegExp re("[0-9][0-9][0-9][0-9]");
 	QRegExpValidator *validator = new QRegExpValidator(re, this);

@@ -162,7 +162,12 @@ bool ControlElement::isPointInside(const QPointF& pt)
 
 void ControlElement::addSvg(Svg* svg)
 {
-	mSvgs.append(svg);
+    mSvgs.append(svg);
+}
+
+void ControlElement::removeSvg(Svg *svg)
+{
+    mSvgs.removeOne(svg);
 }
 
 

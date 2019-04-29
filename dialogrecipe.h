@@ -14,26 +14,33 @@ namespace Ui {
 class DialogRecipe;
 }
 
+class DialogRecipe;
 class ComboOp : public QComboBox
 {
-    void wheelEvent(QWheelEvent *event)    { event->ignore();    }
+    Q_OBJECT
+
+    DialogRecipe* mDlgRecipe = nullptr;
+    void wheelEvent(QWheelEvent *event)    { event->ignore(); }
 public:
-    ComboOp(QWidget* parent = nullptr) : QComboBox(parent) {}
+    ComboOp(DialogRecipe* dlgRecipe, QWidget* parent = nullptr);
+public slots:
+    void onPoolChanged(int index);
 };
 
 class TimeEditStep : public QTimeEdit
 {
-    void wheelEvent(QWheelEvent *event)    { event->ignore();    }
+    void wheelEvent(QWheelEvent *event)    { event->ignore(); }
 public:
-    TimeEditStep(QWidget* parent = nullptr) : QTimeEdit(parent) {}
+    TimeEditStep(QWidget* parent = nullptr);
 };
 
+class Line;
 
 class DialogRecipe : public QDialog
 {
     Q_OBJECT
 
-    int mPoolsCount = 0;
+    Line* mLine = nullptr;
 
     QTimer mTimer;
     int addStep(Recipe* r = nullptr);
@@ -44,6 +51,7 @@ class DialogRecipe : public QDialog
     int mLastRecipeIndex = 0;
 
     bool mIsChoice = false;
+    bool mIsStart = false;
     Recipe mRecipe;
 
     void setStatus(const QString& txt = "", bool isError = true);
@@ -51,29 +59,25 @@ class DialogRecipe : public QDialog
     bool promptSaving();
     bool promptName();
     void refreshRecipies(bool saveCurrentIndex = true);
-public:
-    explicit DialogRecipe(bool isChoice, int poolsCount, QWidget *parent = nullptr);
+
+    explicit DialogRecipe(bool isChoice, Line *line, QWidget *parent = nullptr);
     ~DialogRecipe();
+
+public:
+
+    static void editRecipe(Line* line, QWidget *parent = nullptr);
+    static Recipe* getRecipe(Line* line, QWidget *parent = nullptr);
 
     void loadRecipe(const QString& name);
     bool saveRecipe(bool isSaveAs = false);
     void setChanged(bool is = true);
 
-
-private slots:
-    void on_btnRemove_clicked();
-
-    void on_btnAdd_clicked();
-
-    void on_comboRecepies_currentIndexChanged(int index);
-
-    void on_btnSave_clicked();
-
-    void on_btnCancel_clicked();
+    Recipe* cloneRecipe();
 
 private:
     void resizeEvent(QResizeEvent *e);
     Ui::DialogRecipe *ui;
+
 private slots:
     void onUpdateStatus();
     void onOperationChanged(int index);
@@ -81,9 +85,15 @@ private slots:
     void onNumChanged(int index);
     void onTimeChanged(const QTime &time);
 
+    void on_btnRemove_clicked();
+    void on_btnAdd_clicked();
+    void on_comboRecepies_currentIndexChanged(int index);
+    void on_btnSave_clicked();
+    void on_btnCancel_clicked();
     void on_btnDeleteRecipe_clicked();
     void on_btnSaveAs_clicked();
     void on_btnNew_clicked();
+    void on_btnStart_clicked();
 };
 
 #endif // DIALOGSIMPLERECIPE_H

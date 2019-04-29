@@ -135,7 +135,8 @@ MainWindow::MainWindow(QWidget *parent) :
 	ui->viewScene->setAlignment(Qt::AlignLeft | Qt::AlignTop);
 	mScene.setSceneRect(0, 0, w, h);
 	mBackground = mScene.addRect(0, 0, w, h);
-	mFloor = mScene.addRect( 0, h, w, 5, Qt::NoPen, QBrush(Qt::BDiagPattern));
+
+    mFloor = mScene.addRect( 0, h, w, 200, Qt::NoPen, QBrush(QColor(230, 255, 230)));
 
 	ui->viewScene->setOptimizationFlags(QGraphicsView::DontAdjustForAntialiasing);
 	ui->viewScene->setRenderHint(QPainter::Antialiasing, true);
@@ -657,7 +658,7 @@ void MainWindow::selectControlElement(ControlElement* e)
 	}else
 	if( e->isCrane())
 	{
-		mSelectedCrane = (CraneIndex)e->index();
+        mSelectedCrane = static_cast<CraneIndex>( e->index() );
 		onCraneSelection();
 	}
 

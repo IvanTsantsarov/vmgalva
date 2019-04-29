@@ -16,18 +16,19 @@ public:
 		Pool::Operation mOperation;
 
         // Pool index when value <= 0, else
-        // -2: prev free, -1: next free
-        int mPool;
+        // -3: invalid, -2: previous free pool, -1: next free pool
+        int mPool = -3;
         uint mSeconds; // downtime
 		uint mElapsed; // seconds elapsed, if mElapsed > mSeconds then next step should occure
 	public:
-        Step( Pool::Operation op = Pool::Operation::None, int pool = -1, uint seconds = 0)
+        Step( Pool::Operation op = Pool::Operation::None, int pool = -3, uint seconds = 0)
 		{
 			mOperation = op;
 			mPool = pool;
 			mSeconds = seconds;
 		}
 
+        bool isValid(){ return -3 < mPool; }
 		void save(QSettings& s, uint index);
         void save(QByteArray& ba);
 		static Step load(QSettings& s, uint index);

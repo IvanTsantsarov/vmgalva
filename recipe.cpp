@@ -15,7 +15,7 @@ Recipe::Recipe()
 void Recipe::Step::save(QSettings& s, uint index)
 {
     s.setValue(QString("%1/op").arg(index), static_cast<int>(mOperation) );
-    s.setValue(QString("%1/pool").arg(index), static_cast<int>(mPool) );
+    s.setValue(QString("%1/pool").arg(index), mPool );
     s.setValue(QString("%1/sec").arg(index), static_cast<int>(mSeconds) );
 }
 
@@ -110,7 +110,7 @@ Recipe::Step Recipe::Step::load(QSettings& s, uint index)
 {
 	Step step(
         static_cast<Pool::Operation>(s.value(QString("%1/op").arg(index)).toInt()),
-        static_cast<uchar>(s.value(QString("%1/pool").arg(index)).toInt()),
+        s.value(QString("%1/pool").arg(index)).toInt(),
         static_cast<uint>(s.value(QString("%1/sec").arg(index)).toInt()));
 
 	return step;
@@ -246,6 +246,6 @@ void Recipe::calcDuration()
 {
 	mDuration = 0;
 	foreach (Step step, mSteps)
-		mDuration += step.seconds();
+        mDuration += step.seconds();
 }
 
