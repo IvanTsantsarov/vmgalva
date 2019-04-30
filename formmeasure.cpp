@@ -137,7 +137,11 @@ void FormMeasure::load(Crane::Params::Dimension &dim)
 {
     ui->comboBoxCraneMeasureDevice->setCurrentIndex(ui->comboBoxCraneMeasureDevice->findData((int)dim.mDevice));
 
-    ui->spinSpeed->setValue(dim.mSpeed);
+    ui->spinSimV->setValue(dim.mSimV);
+    ui->spinFastV->setValue(dim.mFastV);
+    ui->spinSlowV->setValue(dim.mFastV);
+
+
     ui->spinCranDistSlow->setValue(dim.mDistSlow);
     ui->spinCranDistStop->setValue(dim.mDistStop);
 

@@ -63,13 +63,14 @@ public:
             uint mAdaptiveStep = 0;
             uint mDistSlow = 0;
             uint mDistStop = 0;
-            uint mSpeedSim = 0; // used for simulation mm/second
-            uint mSpeedSlow = 0; // used for real calculation mm/second
-            uint mSpeedFast = 0; // used for real calculation mm/second
+
+            uint mSlowV = 0; // used for real calculation mm/second
+            uint mFastV = 0; // used for real calculation mm/second
 
             // simulation parameters
             float mSimA = 0.0f;
             float mSimF = 0.0f;
+            uint mSimV = 0; // mm/second
 
             void clearSwitches()
             {
