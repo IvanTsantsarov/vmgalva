@@ -109,7 +109,14 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
 {
     dim.mIsSmoothMeasure = ui->radioCraneSmoothMeasure->isChecked();
     dim.mDevice = (Device::Type) ui->comboBoxCraneMeasureDevice->currentData().toInt();
-    dim.mSpeedSim = ui->spinSpeed->value();
+
+    dim.mFastV = ui->spinFastV->value();
+    dim.mSlowV = ui->spinSlowV->value();
+
+    dim.mSimV = ui->spinSimV->value();
+    dim.mSimA = ui->spinSimA->value();
+    dim.mSimF = ui->spinSimF->value();
+
 
     int swCount = ui->listCraneSwitches->count();
 
@@ -128,14 +135,15 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
     dim.mDistSlow = ui->spinCranDistSlow->value();
     dim.mDistStop = ui->spinCranDistStop->value();
 
-    dim.mSimA = ui->spinA->value();
-    dim.mSimF = ui->spinF->value();
-
 }
 
 void FormMeasure::load(Crane::Params::Dimension &dim)
 {
     ui->comboBoxCraneMeasureDevice->setCurrentIndex(ui->comboBoxCraneMeasureDevice->findData((int)dim.mDevice));
+
+
+    ui->spinFastV->setValue(dim.mFastV);
+    ui->spinSlowV->setValue(dim.mSlowV);
 
     ui->spinSimV->setValue(dim.mSimV);
     ui->spinFastV->setValue(dim.mFastV);
@@ -160,8 +168,6 @@ void FormMeasure::load(Crane::Params::Dimension &dim)
     ui->spinAdaptiveDist->setValue(dim.mAdaptiveDist);
     ui->spinAdaptiveError->setValue(dim.mAdaptiveStep);
 
-    ui->spinA->setValue(dim.mSimA);
-    ui->spinF->setValue(dim.mSimF);
 }
 
 
@@ -178,7 +184,7 @@ void FormMeasure::on_spinA_editingFinished()
     if( !mEth || !mEth->isOK() )
         return;
 
-    mEth->sendFloat(mIsHoriz ? Cmd::CraneSimHA : Cmd::CraneSimVA, ui->spinA->value(), mSelectedCrane);
+    mEth->sendFloat(mIsHoriz ? Cmd::CraneSimHA : Cmd::CraneSimVA, ui->spinSimA->value(), mSelectedCrane);
 }
 
 void FormMeasure::on_spinF_editingFinished()
@@ -186,6 +192,6 @@ void FormMeasure::on_spinF_editingFinished()
     if( !mEth || !mEth->isOK() )
         return;
 
-    mEth->sendFloat(mIsHoriz ? Cmd::CraneSimHF : Cmd::CraneSimVF, ui->spinF->value(), mSelectedCrane);
+    mEth->sendFloat(mIsHoriz ? Cmd::CraneSimHF : Cmd::CraneSimVF, ui->spinSimF->value(), mSelectedCrane);
 }
 #endif

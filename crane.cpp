@@ -127,9 +127,11 @@ void Crane::showArea(bool isShow)
 
 void Crane::Params::Dimension::save(QSettings *s, const QString &section)
 {
-    s->setValue( QString( "%1/speed_sim").arg(section), mSpeedSim );
-    s->setValue( QString( "%1/speed_slow").arg(section), mSpeedSlow );
-    s->setValue( QString( "%1/speed_fast").arg(section), mSpeedFast );
+    s->setValue( QString( "%1/fast_v").arg(section), mFastV );
+    s->setValue( QString( "%1/slow_v").arg(section), mSlowV );
+    s->setValue( QString( "%1/sim_v").arg(section), mSimV );
+    s->setValue( QString( "%1/sim_a").arg(section), mSimA);
+    s->setValue( QString( "%1/sim_f").arg(section), mSimF);
 
     s->setValue( QString( "%1/is_smooth").arg(section), mIsSmoothMeasure);
     s->setValue( QString( "%1/device").arg(section), (int)mDevice);
@@ -152,15 +154,17 @@ void Crane::Params::Dimension::save(QSettings *s, const QString &section)
     s->setValue( QString( "%1/dist_stop").arg(section), mDistStop);
     s->setValue( QString( "%1/dist_slow").arg(section), mDistSlow);
 
-    s->setValue( QString( "%1/sim_a").arg(section), mSimA);
-    s->setValue( QString( "%1/sim_f").arg(section), mSimF);
 }
 
 void Crane::Params::Dimension::load(QSettings *s, const QString &section, QGraphicsScene* scene)
 {
-    mSpeedSim = s->value( QString( "%1/speed_sim").arg(section)).toUInt();
-    mSpeedSlow = s->value( QString( "%1/speed_slow").arg(section)).toUInt();
-    mSpeedFast = s->value( QString( "%1/speed_fast").arg(section)).toUInt();
+    mSlowV = s->value( QString( "%1/slow_v").arg(section)).toUInt();
+    mFastV = s->value( QString( "%1/fast_v").arg(section)).toUInt();
+
+    mSimV = s->value( QString( "%1/sim_v").arg(section)).toUInt();
+    mSimA = s->value(QString( "%1/sim_a").arg(section)).toFloat();
+    mSimF = s->value(QString( "%1/sim_f").arg(section)).toFloat();
+
     mIsSmoothMeasure = s->value( QString( "%1/is_smooth").arg(section)).toBool();
     mDevice = (Device::Type) s->value( QString( "%1/device").arg(section)).toInt();
     int swCount = s->value( QString( "%1/sw_count").arg(section)).toInt();
@@ -182,8 +186,6 @@ void Crane::Params::Dimension::load(QSettings *s, const QString &section, QGraph
     mDistSlow = s->value(QString( "%1/dist_slow").arg(section)).toUInt();
     mDistStop = s->value(QString( "%1/dist_stop").arg(section)).toUInt();
 
-    mSimA = s->value(QString( "%1/sim_a").arg(section)).toFloat();
-    mSimF = s->value(QString( "%1/sim_f").arg(section)).toFloat();
 }
 
 void Crane::Params::Dimension::send( EthernetPort* eth, uint8_t craneIndex,
@@ -198,7 +200,7 @@ void Crane::Params::Dimension::send( EthernetPort* eth, uint8_t craneIndex,
 {
     eth->sendInt(cmdDistSlow, mDistSlow, craneIndex );
     eth->sendInt(cmdDistStop, mDistStop, craneIndex );
-    eth->sendShort(cmdSpeed, (uint16_t)mSpeedSim, craneIndex );
+    eth->sendShort(cmdSpeed, (uint16_t)mSimV, craneIndex );
 
     // send andaptive
     eth->setByte(0, (uint8_t)cmdAdaptive);
