@@ -69,5 +69,6 @@ public:
     bool isPackageBefore(){ return mIsPackageBefore; }
     bool isPackageAfter(){ return mIsPackageAfter; }
     static bool isCompatible(Type t, bool isPackage);
+    float calculateDuration();
 };
 #endif // TASK_H

@@ -105,22 +105,33 @@ void Manager::update()
 // inserting another package of production
 bool Manager::canPass(Recipe* recipe)
 {
+    /// TODO: Add time of transport!!!
+
+    // init with current time
     QDateTime dt = QDateTime::currentDateTime();
 
-    // starting from loading pool
     uint poolIndex = 0;
 
+    // Test all steps from recipe
     for( uint i = 0; i < recipe->count(); i ++) {
         Recipe::Step& s = recipe->at(i);
 
+        // create new interval from current time and duration of the recipe step
         Schedule::Record::TimeInterval interval(dt, s.seconds());
 
+        uint prevPoolIndex = poolIndex;
+
         if( s.isExact() ) {
+            // if production must be placed in exact pool
+            // test this pool for availability in this interval of time
             poolIndex = s.pool();
             if( !mPoolsSchadules[static_cast<int>(poolIndex)].isFreeIn(interval) ) {
+                // if pool is not free
+                // return false
                 return false;
             }
         } else {
+            // on next/prev free pool
             int index = firstFreePool( interval, s.operation(), poolIndex, s.isNext() );
             if( index < 0 ) {
                 return false;

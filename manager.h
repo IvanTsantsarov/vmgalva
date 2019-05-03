@@ -60,9 +60,10 @@ class Manager
             // returns true if this record collides with other record
             bool isCollide(const TimeInterval& interval) const
             {
-                return mInterval.isInside(interval.mStart) ||
-                        mInterval.isInside(interval.mEnd);
+                return mInterval.isInside(interval.mStart) || mInterval.isInside(interval.mEnd) ||
+                        interval.isInside(mInterval.mStart) || interval.isInside(mInterval.mEnd);
             }
+
             Recipe* recipe(){ return mRecipe; }
         };
 

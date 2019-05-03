@@ -238,4 +238,9 @@ bool Task::isCompatible(Type t, bool isPackage)
             (!isPackage && Type::Drop != t);
 }
 
+float Task::calculateDuration()
+{
+
+}
+
 

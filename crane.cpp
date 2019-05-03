@@ -188,6 +188,20 @@ void Crane::Params::Dimension::load(QSettings *s, const QString &section, QGraph
 
 }
 
+float Crane::Params::Dimension::calculateTime(float pos1, float pos2)
+{
+    float sec = 0.0f;
+    float dist = pos2 > pos1 ? pos2 - pos1 : pos1 - pos2;
+
+    if( dist < mDistSlow) {
+        sec = dist / mSlowV;
+    } else {
+        sec = mDistSlow / mSlowV + (dist - mDistSlow) / mFastV;
+    }
+
+    return sec;
+}
+
 void Crane::Params::Dimension::send( EthernetPort* eth, uint8_t craneIndex,
                                      Cmd cmdSwitchesCount,
                                      Cmd cmdSwitch,
@@ -718,6 +732,16 @@ Task::Status Crane::taskNext()
 void Crane::stop()
 {
     mEth->sendCmd(Cmd::CraneStop, index());
+}
+
+float Crane::calculateTimeH(float pos1, float pos2)
+{
+    return mParams.mHoriz.calculateTime(pos1, pos2);
+}
+
+float Crane::calculateTimeV(float pos1, float pos2)
+{
+    return mParams.mVert.calculateTime(pos1, pos2);
 }
 
 void Crane::taskCancelCurrent(bool isWarning)

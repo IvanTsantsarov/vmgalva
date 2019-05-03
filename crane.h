@@ -64,13 +64,13 @@ public:
             uint mDistSlow = 0;
             uint mDistStop = 0;
 
-            uint mSlowV = 0; // used for real calculation mm/second
-            uint mFastV = 0; // used for real calculation mm/second
+            float mSlowV = 0.0f; // used for real calculation mm/second
+            float mFastV = 0.0f; // used for real calculation mm/second
 
             // simulation parameters
             float mSimA = 0.0f;
             float mSimF = 0.0f;
-            uint mSimV = 0; // mm/second
+            float mSimV = 0.0f; // mm/second
 
             void clearSwitches()
             {
@@ -92,6 +92,8 @@ public:
 
             void save(QSettings* s, const QString& section );
             void load(QSettings* s, const QString& section , QGraphicsScene *scene);
+
+            float calculateTime(float pos1, float pos2);
         };
 
         QRectF areaStart();
@@ -249,6 +251,8 @@ public:
 
     bool isFullAfterAllTasks();
 
+    float calculateTimeH(float pos1, float pos2);
+    float calculateTimeV(float pos1, float pos2);
 };
 
 #endif // Crane_H
