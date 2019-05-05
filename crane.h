@@ -29,7 +29,9 @@ class QGraphicsSimpleTextItem;
 class Crane : public ControlElement,  public PackageHolder
 {
 public:
-	struct Params
+
+
+    struct Params
 	{
 		// area of operation of the crane
 		QRectF mArea;
@@ -102,23 +104,26 @@ public:
         uint8_t mPinDriverMinusH, mPinDriverPlusH, mPinDriverMinusV, mPinDriverPlusV, mPinDriverSlow;
 	};
 
+    struct PathNode
+    {
+        float pos;
+        bool isH; // is horizontal or vertical
+        uint msec = 0; // delay after arriving
+        uint when = 0; // when to lieve this position
+        Pool* pool = nullptr; // pool pointer must be specified if package must be picked/dropped
+        bool isPick = false; // pick or drop from specified pool
+        QGraphicsLineItem* line = nullptr; // pointer to visual line
+    };
+
+    typedef QLinkedList<PathNode> Path;
+
 
 private:
 	Params mParams;
 
-	struct PathNode
-	{
-		float pos;
-		bool isH; // is horizontal or vertical
-		uint msec = 0; // delay after arriving
-		uint when = 0; // when to lieve this position
-		Pool* pool = nullptr; // pool pointer must be specified if package must be picked/dropped
-		bool isPick = false; // pick or drop from specified pool
-		QGraphicsLineItem* line = nullptr; // pointer to visual line
-	};
 
-	QLinkedList<PathNode> mPath;
-	QLinkedList<PathNode>::iterator mPathIt;
+    Path mPath;
+    Path::iterator mPathIt;
 
 	QPointF mMarkerPos;
 
@@ -253,6 +258,8 @@ public:
 
     float calculateTimeH(float pos1, float pos2);
     float calculateTimeV(float pos1, float pos2);
+
+    float calculateTime(const Path& path);
 };
 
 #endif // Crane_H

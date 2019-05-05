@@ -40,8 +40,8 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 	mCraneHook = new Svg(":/res/crane_hook.svg", scene);
     mCraneHook->setZValue(1);
 	mScene = scene;
-	mPathIt = mPath.end();
-	mTasksIt = mTasks.end();
+    mPathIt = mPath.end();
+    mTasksIt = mTasks.end();
 
 	QFont f = mScene->font();
 	//f.setBold(true);
@@ -343,9 +343,9 @@ void Crane::updateVisuals()
 		mPackage->setPos(p);
 	}
 
-	if( isPath() && mPathIt != mPath.end() )
+    if( isPath() && mPathIt != mPath.end() )
 	{
-		QLineF line = mPathIt->line->line();
+        QLineF line = mPathIt->line->line();
         QPointF pt = line.p2();
 
         // update position of the second point
@@ -457,7 +457,7 @@ void Crane::pathClear()
 		delete n.line;
 	}
 	mPath.clear();
-	mPathIt = mPath.end();
+    mPathIt = mPath.end();
 	mIsPathFinished = true;
 
 	mVisualProgress->hide();
@@ -519,7 +519,7 @@ bool Crane::onPathNode(bool isH, uint msec)
 	if( !isPath() )
 		return false;
 
-	PathNode& node = *mPathIt;
+    PathNode& node = *mPathIt;
 	if(node.isH != isH)
 		// ups! recieved signal is not for us...
 		return false;
@@ -544,14 +544,14 @@ void Crane::pathUpdate(ulong msec)
 	if( !mPath.count() )
 		return;
 
-	if( mPathIt != mPath.begin() )
+    if( mPathIt != mPath.begin() )
     {
-		mPathIt = mPath.begin();
+        mPathIt = mPath.begin();
         decidePickDrop(true);
     }
 
 
-	PathNode& node = *mPathIt;
+    PathNode& node = *mPathIt;
 	if( mIsPathFinished )
 	{
 		// if path is finished
@@ -614,12 +614,12 @@ bool Crane::nextNode()
     decidePickDrop(false);
 
 	// remove visual path line
-	delete mPathIt->line;
+    delete mPathIt->line;
 
     mPathIt = mPath.erase(mPathIt);
 
 	// if there is no path nodes left - clear the path
-	if(mPathIt == mPath.end())
+    if(mPathIt == mPath.end())
 	{
 		mIsPathFinished = true;
 		mVisualStatus->hide();
@@ -734,16 +734,6 @@ void Crane::stop()
     mEth->sendCmd(Cmd::CraneStop, index());
 }
 
-float Crane::calculateTimeH(float pos1, float pos2)
-{
-    return mParams.mHoriz.calculateTime(pos1, pos2);
-}
-
-float Crane::calculateTimeV(float pos1, float pos2)
-{
-    return mParams.mVert.calculateTime(pos1, pos2);
-}
-
 void Crane::taskCancelCurrent(bool isWarning)
 {
 	pathClear();
@@ -856,3 +846,23 @@ QRectF Crane::Params::areaStart()
     // return QRectF( 400, 0, 23600, 1100 );
 }
 
+
+
+float Crane::calculateTimeH(float pos1, float pos2)
+{
+    return mParams.mHoriz.calculateTime(pos1, pos2);
+}
+
+float Crane::calculateTimeV(float pos1, float pos2)
+{
+    return mParams.mVert.calculateTime(pos1, pos2);
+}
+
+
+float Crane::calculateTime(const Crane::Path &path)
+{
+    float t = 0.0f;
+    foreach( const PathNode& n, path) {
+
+    }
+}
