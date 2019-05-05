@@ -15,16 +15,19 @@ class DialogRecipe;
 }
 
 class DialogRecipe;
-class ComboOp : public QComboBox
+class ComboType : public QComboBox
 {
     Q_OBJECT
 
     DialogRecipe* mDlgRecipe = nullptr;
     void wheelEvent(QWheelEvent *event)    { event->ignore(); }
+
+    QComboBox* mComboOp = nullptr;
+    QComboBox* mComboPool = nullptr;
 public:
-    ComboOp(DialogRecipe* dlgRecipe, QWidget* parent = nullptr);
+    ComboType(DialogRecipe* dlgRecipe, QComboBox* comboOp, QComboBox* comboPool, QWidget* parent = nullptr);
 public slots:
-    void onPoolChanged(int index);
+    void onChanged(int index);
 };
 
 class TimeEditStep : public QTimeEdit

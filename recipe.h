@@ -12,35 +12,41 @@ public:
 	class Step
 	{
 	public:
+        enum struct Type {
+            Invalid = -1,
+            Prev = 0,
+            Exact,
+            Next,
+        };
+
 	private:
 		Pool::Operation mOperation;
-
-        // Pool index when value <= 0, else
-        // -3: invalid, -2: previous free pool, -1: next free pool
-        int mPool = -3;
+        uchar mPoolIndex = 0;
+        Type mType = Type::Invalid;
         uint mSeconds; // downtime
 		uint mElapsed; // seconds elapsed, if mElapsed > mSeconds then next step should occure
 	public:
-        Step( Pool::Operation op = Pool::Operation::None, int pool = -3, uint seconds = 0)
+        Step( Step::Type type = Step::Type::Next, Pool::Operation op = Pool::Operation::Loading, uint poolIndex = 0, uint seconds = 0)
 		{
+            mType = type;
 			mOperation = op;
-			mPool = pool;
+            mPoolIndex = poolIndex;
 			mSeconds = seconds;
 		}
 
-        bool isValid(){ return -3 < mPool; }
+        bool isValid(){ return -3 < mPoolIndex; }
 		void save(QSettings& s, uint index);
         void save(QByteArray& ba);
 		static Step load(QSettings& s, uint index);
         void load(QByteArray& ba, int& pos);
 
 		Pool::Operation operation(){ return mOperation; }
-        bool isExact(){ return 0 <= mPool; }
-        bool isPrev(){ return -2 == mPool ; }
-        bool isNext(){ return -1 == mPool ; }
+        bool isExact(){ return Type::Exact == mType; }
+        bool isPrev(){ return Type::Prev == mType; }
+        bool isNext(){ return Type::Next == mType; }
 
-        uchar pool();
-        int poolRaw(){ return mPool; }
+        uchar poolIndex() { return mPoolIndex; }
+        Type type() { return mType; }
 
 		uint seconds(){ return mSeconds; }
 		uint remaining();

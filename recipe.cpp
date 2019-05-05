@@ -11,18 +11,31 @@ Recipe::Recipe()
 }
 
 
+Recipe::Step Recipe::Step::load(QSettings& s, uint index)
+{
+    Step step(
+        static_cast<Step::Type>(s.value(QString("%1/type").arg(index)).toInt()),
+        static_cast<Pool::Operation>(s.value(QString("%1/op").arg(index)).toInt()),
+        s.value(QString("%1/pool").arg(index)).toInt(),
+        static_cast<uint>(s.value(QString("%1/sec").arg(index)).toInt()));
+
+    return step;
+}
+
 
 void Recipe::Step::save(QSettings& s, uint index)
 {
+    s.setValue(QString("%1/type").arg(index), static_cast<int>(mType) );
     s.setValue(QString("%1/op").arg(index), static_cast<int>(mOperation) );
-    s.setValue(QString("%1/pool").arg(index), mPool );
+    s.setValue(QString("%1/pool").arg(index), mPoolIndex );
     s.setValue(QString("%1/sec").arg(index), static_cast<int>(mSeconds) );
 }
 
 void Recipe::Step::save(QByteArray& ba)
 {
     BYTE_ARRAY_APPEND(ba, mOperation);
-    BYTE_ARRAY_APPEND(ba, mPool);
+    BYTE_ARRAY_APPEND(ba, mType);
+    BYTE_ARRAY_APPEND(ba, mPoolIndex);
     BYTE_ARRAY_APPEND(ba, mSeconds);
     BYTE_ARRAY_APPEND(ba, mElapsed);
 }
@@ -31,15 +44,10 @@ void Recipe::Step::save(QByteArray& ba)
 void Recipe::Step::load(QByteArray &ba, int& pos)
 {
     BYTE_ARRAY_READ(ba, mOperation, pos);
-    BYTE_ARRAY_READ(ba, mPool, pos);
+    BYTE_ARRAY_READ(ba, mType, pos);
+    BYTE_ARRAY_READ(ba, mPoolIndex, pos);
     BYTE_ARRAY_READ(ba, mSeconds, pos);
     BYTE_ARRAY_READ(ba, mElapsed, pos);
-}
-
-uchar Recipe::Step::pool()
-{
-    Q_ASSERT( isExact() );
-    return static_cast<uchar>(mPool);
 }
 
 
@@ -106,16 +114,6 @@ void Recipe::load(QByteArray &ba, int& pos)
 
 
 
-Recipe::Step Recipe::Step::load(QSettings& s, uint index)
-{
-	Step step(
-        static_cast<Pool::Operation>(s.value(QString("%1/op").arg(index)).toInt()),
-        s.value(QString("%1/pool").arg(index)).toInt(),
-        static_cast<uint>(s.value(QString("%1/sec").arg(index)).toInt()));
-
-	return step;
-}
-
 uint Recipe::Step::remaining()
 {
     int rem = static_cast<int>(mSeconds) - static_cast<int>(mElapsed);
@@ -164,7 +162,7 @@ Recipe::Step* Recipe::current()
 
 Recipe::Step Recipe::next()
 {
-    int step = mCurrentStep+1;
+    int step = mCurrentStep + 1;
     if( mSteps.count() <= step)
         return Step();
     return mSteps[step];

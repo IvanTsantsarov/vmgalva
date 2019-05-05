@@ -1,6 +1,7 @@
 #include <QPushButton>
 #include <QSettings>
 #include <QScrollBar>
+#include <QSpinBox>
 
 #include "dialogrecipe.h"
 #include "ui_dialogrecipe.h"
@@ -14,18 +15,6 @@
 #define STATUS_TIMEOUT 3000
 
 #define DIALOG_RECIPE_NAME "Рецепта"
-
-ComboOp::ComboOp(DialogRecipe* dlgRecipe, QWidget *parent) : QComboBox(parent), mDlgRecipe(dlgRecipe)
-{
-    Q_ASSERT(mDlgRecipe);
-
-}
-
-void ComboOp::onPoolChanged(int index)
-{
-    setEnabled(index < 2);
-    mDlgRecipe->setChanged(true);
-}
 
 TimeEditStep::TimeEditStep(QWidget *parent) : QTimeEdit(parent)
 {
@@ -184,30 +173,37 @@ bool DialogRecipe::saveRecipe(bool isSaveAs)
     mRecipe.clear();
     for( int i = 0; i < ui->tableSteps->rowCount(); i ++)
     {
-        QComboBox* comboPool = reinterpret_cast<QComboBox*>( ui->tableSteps->cellWidget(i, 0) );
-        int pool = comboPool->currentIndex() - 2;
+        ComboType* comboType = reinterpret_cast<ComboType*>( ui->tableSteps->cellWidget(i, 0) );
+        Recipe::Step::Type stepType = static_cast<Recipe::Step::Type>( comboType->currentIndex() );
 
         QComboBox* cb = reinterpret_cast<QComboBox*>( ui->tableSteps->cellWidget(i, 1) );
-        Pool::Operation op = static_cast<Pool::Operation>( cb->currentIndex() );
+        Pool::Operation poolOp = static_cast<Pool::Operation>( cb->currentIndex() );
 
-        QTimeEdit* te = reinterpret_cast<QTimeEdit*>( ui->tableSteps->cellWidget(i, 2) );
+        QComboBox* comboPool = reinterpret_cast<ComboType*>( ui->tableSteps->cellWidget(i, 2) );
+        uint poolIndex = comboPool->currentIndex();
+
+        QTimeEdit* te = reinterpret_cast<QTimeEdit*>( ui->tableSteps->cellWidget(i, 3) );
         QTime tm = te->time();
-        if( !tm.second() && !tm.minute() && Pool::Operation::Loading != op )
-        {
-            setStatus(QString("Стъпка %1 е с нулево време!").arg(i+1));
-            ui->tableSteps->cellWidget(i, 2)->setFocus();
-            mRecipe.clear();
-            return false;
+
+
+        if( !tm.second() && !tm.minute() ) {
+            if( (Recipe::Step::Type::Exact == stepType && 0 != poolIndex) ||
+                (Recipe::Step::Type::Exact != stepType && Pool::Operation::Loading != poolOp) ) {
+                setStatus(QString("Стъпка %1 е с нулево време!").arg(i+1));
+                ui->tableSteps->cellWidget(i, 2)->setFocus();
+                mRecipe.clear();
+                return false;
+            }
         }
 
-        Recipe::Step s(op, pool, static_cast<uint>(tm.minute()* 60 + tm.second()) );
+        Recipe::Step s(stepType, poolOp, poolIndex, static_cast<uint>(tm.minute()* 60 + tm.second()) );
         mRecipe.add(s);
     }
 
     // if last operation is not loading - add one
     if( mRecipe.last().operation() != Pool::Operation::Loading)
     {
-        Recipe::Step s(Pool::Operation::Loading, 0, 0 );
+        Recipe::Step s;
         mRecipe.add(s);
     }
 
@@ -258,20 +254,8 @@ int DialogRecipe::addStep(Recipe* r)
     int row = ui->tableSteps->rowCount();
     ui->tableSteps->setRowCount(row+1);
 
-    // add direction column (column 0)
-    QComboBox* comboPool = new QComboBox( ui->tableSteps );
-    comboPool->addItem("Предишна свободна (-)");
-    comboPool->addItem("Следваща свободна (+)");
-    for( uint i = 0; i < mLine->poolsCount(); i ++) {
-        Pool::Operation op = mLine->pool(i)->operation();
-        comboPool->addItem(QIcon(Pool::svgName(op)),
-                           QString("%1 (%2)").arg(i).arg(Pool::opName(op)));
-    }
-    ui->tableSteps->setCellWidget(row, 0, comboPool );
-
-
     // fill combo in cell with operations (column 1)
-    ComboOp* comboOp = new ComboOp(this, ui->tableSteps);
+    QComboBox* comboOp = new QComboBox(ui->tableSteps);
     for( int i = static_cast<int>(Pool::Operation::None); i < static_cast<int>(Pool::Operation::Last); i ++)
     {
         Pool::Operation op = static_cast<Pool::Operation>(i);
@@ -281,13 +265,34 @@ int DialogRecipe::addStep(Recipe* r)
     ui->tableSteps->setCellWidget(row, 1, comboOp );
     connect(comboOp, SIGNAL(currentIndexChanged(int)), this, SLOT(onOperationChanged(int)) );
 
+
+    QComboBox* comboPool = new QComboBox(ui->tableSteps);
+    for( uint i = 0; i < mLine->poolsCount(); i ++) {
+        Pool::Operation op = mLine->pool(i)->operation();
+        comboPool->addItem(QIcon(Pool::svgName(op)),
+                           QString("%1 (%2)").arg(i).arg(Pool::opName(op)));
+    }
+    ui->tableSteps->setCellWidget(row, 2, comboPool );
+
+
+    // add direction column (column 0)
+    ComboType* comboType = new ComboType( this, comboOp, comboPool, ui->tableSteps );
+    comboType->addItem("Предишна (-)");
+    comboType->addItem("Точна");
+    comboType->addItem("Следваща (+)");
+    ui->tableSteps->setCellWidget(row, 0, comboType );
+
+    // connect comboPool from prev column to comboOp
+    connect(comboType, SIGNAL(currentIndexChanged(int)), comboType, SLOT(onChanged(int)) );
+
+
     // connect comboPool from prev column to comboOp
     connect(comboPool, SIGNAL(currentIndexChanged(int)), comboOp, SLOT(onPoolChanged(int)) );
 
     // add time widget (column 3)
     TimeEditStep* te = new TimeEditStep(ui->tableSteps);
     te->setDisplayFormat("mm:ss");
-    ui->tableSteps->setCellWidget(row, 2, te );
+    ui->tableSteps->setCellWidget(row, 3, te );
     connect(te, SIGNAL(timeChanged(const QTime)), this, SLOT(onTimeChanged(const QTime)) );
     te->setEnabled(!mIsChoice);
 
@@ -295,8 +300,9 @@ int DialogRecipe::addStep(Recipe* r)
     {
         // Init from recipe
         Recipe::Step s = r->at( static_cast<uint>(row) );
-        comboPool->setCurrentIndex( s.poolRaw() + 2 );
+        comboType->setCurrentIndex( static_cast<int>(s.type()) );
         comboOp->setCurrentIndex( static_cast<int>( s.operation() ));
+        comboPool->setCurrentIndex( s.poolIndex() );
         te->setTime(s.toTime());
     }
 
@@ -507,4 +513,17 @@ void DialogRecipe::on_btnStart_clicked()
 {
     mIsStart = true;
     close();
+}
+
+ComboType::ComboType(DialogRecipe *dlgRecipe, QComboBox *comboOp, QComboBox *comboPool, QWidget *parent) :
+    mDlgRecipe(dlgRecipe), mComboOp(comboOp), mComboPool(comboPool)
+{
+
+}
+
+void ComboType::onChanged(int index)
+{
+    mComboOp->setEnabled(1 != index );
+    mComboPool->setEnabled(1 == index);
+    mDlgRecipe->setChanged(true);
 }

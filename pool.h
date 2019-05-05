@@ -68,6 +68,7 @@ public:
         int priv(){ return mPriv; }
     };
 
+    bool mIsStepReady = false;
 private:
 
     QGraphicsScene* mScene = nullptr;
@@ -133,6 +134,8 @@ public:
 
     void save(QByteArray& ba);
     Recipe *load(QByteArray& ba, int& pos);
+
+    bool isStepReady(){ return mIsStepReady; }
 };
 
 #endif // PRODUCTIONPOOL_H

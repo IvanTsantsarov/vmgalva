@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>518</width>
+    <width>777</width>
     <height>727</height>
    </rect>
   </property>
@@ -75,6 +75,11 @@
      <column>
       <property name="text">
        <string>Стъпка</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
+       <string>Тип</string>
       </property>
      </column>
      <column>

@@ -148,6 +148,9 @@ void Pool::dropPackage(Package* package, int secInitial)
     // for different then Loading operation pool clock will be used
     if( Operation::Loading < mOperation ) {
 		mClock->start(secRequired, secInitial);
+    } else {
+        // to force manager to pick the package
+        mIsStepReady = true;
     }
 
     mAnimDropPick->setDir(0);
@@ -164,6 +167,7 @@ Package* Pool::pickPackage()
 	mPackage = nullptr;
 	mClock->stop();
     mAnimDropPick->setDir(0);
+    mIsStepReady = false;
 	return p;
 }
 
@@ -244,6 +248,10 @@ void Pool::update()
 {
     if( mPackage  && mClock ) {
 		mClock->update();
+
+        if( mPackage->recipe() && !mIsStepReady && mPackage->recipe()->current() ) {
+            mIsStepReady = mPackage->recipe()->current()->setElapsed(mClock->elapsed());
+        }
 	}
 
     mAnimDropPick->update();
