@@ -8,7 +8,7 @@
 #include "clock.h"
 
 #define TIME_COL QColor(100, 100, 200, 200)
-#define TIME_UP_COL QColor(100, 50, 50, 200)
+#define TIME_UP_COL QColor(200, 100, 100, 200)
 #define TIME_REQ_COL QColor(50, 50, 50, 200)
 #define TIME_ADD_COL QColor(50, 100, 50, 200)
 #define CLOCK_FONT_SIZE 220
@@ -84,6 +84,7 @@ void Clock::start(int secReq, int secInitial)
         mTimeReq->hide();
 
     mTime->show();
+    mTime->setBrushText(TIME_COL);
 
     if( secInitial < 0)
     {
@@ -104,6 +105,7 @@ void Clock::start(int secReq, int secInitial)
 
     mRequiredStr = stringFromSec(mSecReq);
     mTimeReq->setText(mRequiredStr);
+
 
 	update();
 }
@@ -146,7 +148,7 @@ void Clock::update()
         mTimeReq->setPos(QPointF(mPos.x() + (mLenght - w) / 2, mPos.y() - 2.25*h));
 
         if( mSec > mSecReq ) {
-            mTime->setPenText(QPen(Qt::red));
+            mTime->setBrushText(TIME_UP_COL);
         }
     }
 }

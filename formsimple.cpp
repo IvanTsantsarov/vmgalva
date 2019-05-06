@@ -119,7 +119,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     }
 //#endif
 
-    connect( &mTimerInfo, SIGNAL(timeout), this, SLOT(updatePackageInfoAuto) );
+    connect( &mTimerInfo, SIGNAL(timeout()), this, SLOT(updatePackageInfoAuto()) );
     mTimerInfo.start(SIMPLE_UPDATE_TIMER_INFO_INTERVAL);
 
 }
@@ -619,9 +619,16 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
         }
     }
 
+    // if not started
+    if( nullptr == r->current()) {
+        return;
+    }
+
     // update icons
     const int curentStepIndex = r->current()->index();
     for( int i = 0; i <= curentStepIndex; i ++) {
+        const Recipe::Step& s = r->at(i);
+
         QWidget * w = ui->tableRecipe->cellWidget( i, 0 );
         const int status = w->property(RECIPE_STEP_PROPERTY).toInt();
 
@@ -631,7 +638,12 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
                 w->setProperty(RECIPE_STEP_PROPERTY, 2);
             }
         } else if( curentStepIndex == i ) {
-            if( status != 1 ) {
+            if( curentStepIndex >= (r->count()-1) &&
+                    mCurrentPackage->pool() == s.poolIndex() ) {
+                // finished!
+                reinterpret_cast<QLabel*>(w)->setPixmap(QPixmap(":/res/ok.png"));
+                w->setProperty(RECIPE_STEP_PROPERTY, 2);
+            }else if( status != 1 ) {
                 reinterpret_cast<QLabel*>(w)->setPixmap(QPixmap(":/res/okwork.png"));
                 w->setProperty(RECIPE_STEP_PROPERTY, 1);
                 ui->tableRecipe->selectRow(i);
@@ -940,6 +952,6 @@ void FormSimple::on_btnAutoFeed_clicked()
 
 void FormSimple::on_btnAutoClear_clicked()
 {
-    gMainWindow->manager()->clearPackage();
     updatePackageInfo(nullptr);
+    gMainWindow->manager()->clearPackage();
 }

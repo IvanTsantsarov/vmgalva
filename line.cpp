@@ -461,6 +461,10 @@ bool Line::craneTaskCheck(Crane* c, int poolIndex)
 
 bool Line::cranePick(CraneIndex ci, int fromPool)
 {
+    if( isPaused() ) {
+        return false;
+    }
+
 	Crane* c = crane(ci);
 	if( !craneTaskCheck(c, fromPool) )
 		return false;
@@ -474,6 +478,10 @@ bool Line::cranePick(CraneIndex ci, int fromPool)
 
 bool Line::craneDrop(CraneIndex ci, int atPool)
 {
+    if( isPaused() ) {
+        return false;
+    }
+
 	Crane* c = crane(ci);
 	if( !craneTaskCheck(c, atPool) )
 		return false;
@@ -487,6 +495,10 @@ bool Line::craneDrop(CraneIndex ci, int atPool)
 
 bool Line::craneDropick(CraneIndex ci, int atPool, uint secDown, uint secDry)
 {
+    if( isPaused() ) {
+        return false;
+    }
+
 	Crane* c = crane(ci);
 	if( !craneTaskCheck(c, atPool) )
 		return false;
@@ -495,6 +507,10 @@ bool Line::craneDropick(CraneIndex ci, int atPool, uint secDown, uint secDry)
 
 bool Line::craneDropret(CraneIndex ci, int atPool)
 {
+    if( isPaused() ) {
+        return false;
+    }
+
 	Crane* c = crane(ci);
 	if( !craneTaskCheck(c, atPool) )
 		return false;
@@ -506,6 +522,10 @@ bool Line::craneDropret(CraneIndex ci, int atPool)
 
 bool Line::craneGoto(CraneIndex ci, int atPool)
 {
+    if( isPaused() ) {
+        return false;
+    }
+
 	Crane* c = crane(ci);
 	if( !craneTaskCheck(c, atPool) )
 		return false;

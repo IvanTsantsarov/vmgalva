@@ -360,10 +360,6 @@ int DialogRecipe::addStep(Recipe* r)
     // connect comboPool from prev column to comboOp
     connect(comboType, SIGNAL(currentIndexChanged(int)), comboType, SLOT(onChanged(int)) );
 
-
-    // connect comboPool from prev column to comboOp
-    connect(comboPool, SIGNAL(currentIndexChanged(int)), comboOp, SLOT(onPoolChanged(int)) );
-
     // add time widget (column 3)
     TimeEditStep* te = new TimeEditStep(ui->tableSteps);
     te->setDisplayFormat("mm:ss");

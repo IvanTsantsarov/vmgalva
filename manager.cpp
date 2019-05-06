@@ -112,7 +112,7 @@ void Manager::update()
 // called from update()
 bool Manager::nextStep(Package* p)
 {
-    if( p->recipe()->isFinished() )
+    if( p->recipe()->isFinished() || mLine->isPaused() )
 		return true; // manifacturing is finished
 
 	// get next step

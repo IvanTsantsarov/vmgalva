@@ -71,11 +71,13 @@ void Label::setScreenPos(QPoint p)
 void Label::setPenText(const QPen& pen)
 {
 	mPenText = pen;
+    mText->setPen(pen);
 }
 
 void Label::setBrushText(const QBrush& brush)
 {
 	mBrushText = brush;
+    mText->setBrush(brush);
 }
 
 void Label::enableShadow(bool is)
