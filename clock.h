@@ -24,8 +24,8 @@ class Clock
 	float mLenght;
 
     static QString sec2str(int s, int m, int h, bool isPlus = false);
-
     static void rebuildFromSec(int& sec, int& minutes, int& hours);
+
 
     qint64 mMsecStarted = 0;
     int mSecInitial = 0;
@@ -46,6 +46,7 @@ public:
     QPointF pos(){ return mPos; }
     QString toString(bool isPlus = false);
     uint toSec(){ return mSec + mMin * 60 + mHours * (60*60); }
+    static QString stringFromSec(int sec);
 
     void save(QByteArray &ba);
     void load(QByteArray &ba, int& pos);

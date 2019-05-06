@@ -2,12 +2,14 @@
 #define FORMSIMPLE_H
 
 #include <QWidget>
+#include <QTimer>
 #include "Controller/Arduino/defines.h"
 
 class Task;
 class QProcess;
 class QListWidgetItem;
 class DialogLock;
+class Package;
 
 namespace Ui {
 class FormSimple;
@@ -53,6 +55,11 @@ class FormSimple : public QWidget
     bool mIsBlinking = false;
 
     DialogLock* mDlgLock = nullptr;
+    Package* mCurrentPackage = nullptr;
+
+    QTimer mTimerInfo;
+    void updatePackageInfo(Package* package, const QString &info = QString() );
+
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);
 	~FormSimple();
@@ -82,6 +89,9 @@ public:
     DialogLock* dlgLock(){ return mDlgLock; }
 
 private slots:
+
+    void updatePackageInfoAuto();
+
     void on_btnStop_clicked();
 
     // Manual controll
@@ -143,6 +153,8 @@ private slots:
 
     bool event(QEvent* e);
     void on_btnAutoFeed_clicked();
+
+    void on_btnAutoClear_clicked();
 
 private:
 	Ui::FormSimple *ui;

@@ -53,8 +53,11 @@ class DialogRecipe : public QDialog
     unsigned int mTimeStatus = 0;
     int mLastRecipeIndex = 0;
 
+    QList<int> mOperations; // available operations
+
     bool mIsChoice = false;
     bool mIsStart = false;
+    bool mIsLoading = false;
     Recipe mRecipe;
 
     void setStatus(const QString& txt = "", bool isError = true);
@@ -62,6 +65,7 @@ class DialogRecipe : public QDialog
     bool promptSaving();
     bool promptName();
     void refreshRecipies(bool saveCurrentIndex = true);
+    bool checkRecipe();
 
     explicit DialogRecipe(bool isChoice, Line *line, QWidget *parent = nullptr);
     ~DialogRecipe();

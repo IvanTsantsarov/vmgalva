@@ -15,12 +15,12 @@ Manager::Manager(Line* line) :
 
 void Manager::on(bool is)
 {
-	mIsOn = is;
+    mIsOn = is;
 }
 
 void Manager::off(bool is)
 {
-	mIsOn = !is;
+    mIsOn = !is;
 }
 
 // finds first free pool with specified operation, starting from index in "from" argument
@@ -53,7 +53,18 @@ bool Manager::addPackage(Recipe* recipe)
     bool result = mLine->addPackage(p->index(), recipe);
 	if( !result )
 		gLog.error("Грешка при зареждане на продукцията! Ваната не е свободна!", true);
-	return result;
+    return result;
+}
+
+bool Manager::clearPackage()
+{
+    if( mLine->pool(0)->isFull() ) {
+        mLine->removePackage(0);
+        return true;
+    }
+
+    gLog.error("Ваната за зареждане е празна!", true);
+    return false;
 }
 
 bool Manager::setError(Manager::Error err, CraneIndex crane, int poolSrc, int poolDst)

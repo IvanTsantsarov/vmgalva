@@ -33,6 +33,14 @@ void Clock::rebuildFromSec(int &sec, int &minutes, int &hours)
     sec = sec - hs - ms;
 }
 
+QString Clock::stringFromSec(int sec)
+{
+    int s = sec;
+    int m, h;
+    rebuildFromSec(s, m, h);
+    return sec2str(s, m, h);
+}
+
 Clock::Clock(QGraphicsScene* scene, const QPointF& pos, float len)
 {
 	mPos = pos;
@@ -94,10 +102,8 @@ void Clock::start(int secReq, int secInitial)
 	mMin = 0;
     rebuildFromSec(mSec, mMin, mHours);
 
-    int h = 0, m = 0, s = mSecReq;
-    Clock::rebuildFromSec(s, m, h);
-    mRequiredStr = sec2str(s, m, h);
-
+    mRequiredStr = stringFromSec(mSecReq);
+    mTimeReq->setText(mRequiredStr);
 
 	update();
 }
@@ -131,13 +137,17 @@ void Clock::update()
     QString str = toString();
     qreal w = fm.width(str);
     mTime->setText(str);
+
     mTime->setPos(QPointF(mPos.x() + (mLenght - w) / 2, mPos.y() - h));
 
     if( mSecReq )
     {
         w = fm.width(mRequiredStr);
-        mTimeReq->setPos(QPointF(mPos.x() + mLenght - w, mPos.y() - 2*h));
-        mTimeReq->setText(str);
+        mTimeReq->setPos(QPointF(mPos.x() + (mLenght - w) / 2, mPos.y() - 2.25*h));
+
+        if( mSec > mSecReq ) {
+            mTime->setPenText(QPen(Qt::red));
+        }
     }
 }
 

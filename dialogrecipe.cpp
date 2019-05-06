@@ -13,6 +13,7 @@
 
 #define UPDATE_STATUS_INTERVAL 300
 #define STATUS_TIMEOUT 3000
+#define STATUS_TIMEOUT_ERROR 5000
 
 #define DIALOG_RECIPE_NAME "Рецепта"
 
@@ -30,6 +31,18 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, QWidget *parent) :
     Q_ASSERT(mLine);
 
     ui->setupUi(this);
+
+    // Gather available operations
+    for( int op = static_cast<int>(Pool::Operation::None); op < static_cast<int>(Pool::Operation::Last); op ++)
+    {
+        for( int poolIndex = 0; poolIndex < mLine->poolsCount(); poolIndex ++) {
+            if( mLine->pool(poolIndex)->operation() ==  static_cast<Pool::Operation>(op) ) {
+                mOperations.append(op);
+                break;
+            }
+        }
+    }
+
 
     ui->btnSave->setIcon(QIcon(":/res/ok.png"));
     ui->btnSaveAs->setIcon(QIcon(":/res/copy.png"));
@@ -118,6 +131,10 @@ Recipe *DialogRecipe::getRecipe(Line *line, QWidget *parent)
         return nullptr;
     }
 
+    if( !dlg.checkRecipe()) {
+        return nullptr;
+    }
+
     return new Recipe( dlg.mRecipe );
 }
 
@@ -126,11 +143,16 @@ void DialogRecipe::loadRecipe(const QString &name)
     if( !mRecipe.load(name))
         return;
 
+    mIsLoading = true;
     ui->tableSteps->setRowCount(0);
     for( uint i = 0; i < mRecipe.count(); i ++ )
         addStep(&mRecipe);
-
+    mIsLoading = false;
     updateWidth();
+
+    setWindowTitle(mRecipe.name());
+
+    checkRecipe();
 }
 
 bool DialogRecipe::promptName()
@@ -177,7 +199,7 @@ bool DialogRecipe::saveRecipe(bool isSaveAs)
         Recipe::Step::Type stepType = static_cast<Recipe::Step::Type>( comboType->currentIndex() );
 
         QComboBox* cb = reinterpret_cast<QComboBox*>( ui->tableSteps->cellWidget(i, 1) );
-        Pool::Operation poolOp = static_cast<Pool::Operation>( cb->currentIndex() );
+        Pool::Operation poolOp = static_cast<Pool::Operation>( cb->currentData().toInt() );
 
         QComboBox* comboPool = reinterpret_cast<ComboType*>( ui->tableSteps->cellWidget(i, 2) );
         uint poolIndex = comboPool->currentIndex();
@@ -185,18 +207,7 @@ bool DialogRecipe::saveRecipe(bool isSaveAs)
         QTimeEdit* te = reinterpret_cast<QTimeEdit*>( ui->tableSteps->cellWidget(i, 3) );
         QTime tm = te->time();
 
-
-        if( !tm.second() && !tm.minute() ) {
-            if( (Recipe::Step::Type::Exact == stepType && 0 != poolIndex) ||
-                (Recipe::Step::Type::Exact != stepType && Pool::Operation::Loading != poolOp) ) {
-                setStatus(QString("Стъпка %1 е с нулево време!").arg(i+1));
-                ui->tableSteps->cellWidget(i, 2)->setFocus();
-                mRecipe.clear();
-                return false;
-            }
-        }
-
-        Recipe::Step s(stepType, poolOp, poolIndex, static_cast<uint>(tm.minute()* 60 + tm.second()) );
+        Recipe::Step s(i, stepType, poolOp, poolIndex, static_cast<uint>(tm.minute()* 60 + tm.second()) );
         mRecipe.add(s);
     }
 
@@ -207,6 +218,9 @@ bool DialogRecipe::saveRecipe(bool isSaveAs)
         mRecipe.add(s);
     }
 
+    if( !checkRecipe() ) {
+        return false;
+    }
 
     bool result = mRecipe.save();
     if( result )
@@ -224,9 +238,71 @@ bool DialogRecipe::saveRecipe(bool isSaveAs)
     return result;
 }
 
+bool DialogRecipe::checkRecipe()
+{
+    int currentPool = 0;
+    for( int i = 0; i < ui->tableSteps->rowCount(); i ++)
+    {
+        ComboType* comboType = reinterpret_cast<ComboType*>( ui->tableSteps->cellWidget(i, 0) );
+        Recipe::Step::Type stepType = static_cast<Recipe::Step::Type>( comboType->currentIndex() );
+
+        QComboBox* cb = reinterpret_cast<QComboBox*>( ui->tableSteps->cellWidget(i, 1) );
+        Pool::Operation poolOp = static_cast<Pool::Operation>( cb->currentData().toInt() );
+
+        QComboBox* comboPool = reinterpret_cast<ComboType*>( ui->tableSteps->cellWidget(i, 2) );
+        uint poolIndex = comboPool->currentIndex();
+
+        QTimeEdit* te = reinterpret_cast<QTimeEdit*>( ui->tableSteps->cellWidget(i, 3) );
+        QTime tm = te->time();
+
+
+        if( Recipe::Step::Type::Exact != stepType && -1 == mOperations.indexOf(static_cast<int>(poolOp)) ) {
+            setStatus(QString("Стъпка %1 е с несъществуваща операция в линията!").arg(i+1));
+            ui->tableSteps->cellWidget(i, 1)->setFocus();
+            return false;
+        }
+
+        if( Recipe::Step::Type::Exact != stepType ) {
+            bool isPool = false;
+            bool isBackward = Recipe::Step::Type::Prev == stepType;
+            for( int i = currentPool + (isBackward ? -1 : 1);
+                 isBackward ? i >= 0 : i < (int)mLine->poolsCount();
+                 isBackward ? i-- : i++)
+            {
+                Pool* p = mLine->pool(i);
+                if( p->operation() == poolOp ) {
+                    isPool = true;
+                    currentPool = i;
+                    break;
+                }
+            }
+
+            if( !isPool ) {
+                setStatus(QString("Стъпка %1 не може да бъде осъществена в тази посока на движение!").arg(i+1));
+                ui->tableSteps->cellWidget(i, 0)->setFocus();
+                return false;
+            }
+        } else {
+            currentPool = poolIndex;
+        }
+
+
+        if( !tm.second() && !tm.minute() ) {
+            if( (Recipe::Step::Type::Exact == stepType && 0 != poolIndex) ||
+                (Recipe::Step::Type::Exact != stepType && Pool::Operation::Loading != poolOp) ) {
+                setStatus(QString("Стъпка %1 е с нулево време!").arg(i+1));
+                ui->tableSteps->cellWidget(i, 2)->setFocus();
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
 void DialogRecipe::setChanged(bool is)
 {
-    if( mIsRefreshingRecipies )
+    if( mIsLoading || mIsRefreshingRecipies )
         return;
 
     if( is == mIsChanged)
@@ -256,7 +332,7 @@ int DialogRecipe::addStep(Recipe* r)
 
     // fill combo in cell with operations (column 1)
     QComboBox* comboOp = new QComboBox(ui->tableSteps);
-    for( int i = static_cast<int>(Pool::Operation::None); i < static_cast<int>(Pool::Operation::Last); i ++)
+    foreach(int i, mOperations)
     {
         Pool::Operation op = static_cast<Pool::Operation>(i);
         comboOp->addItem(QIcon(Pool::svgName(op)), Pool::opName(op), i);
@@ -264,7 +340,6 @@ int DialogRecipe::addStep(Recipe* r)
     }
     ui->tableSteps->setCellWidget(row, 1, comboOp );
     connect(comboOp, SIGNAL(currentIndexChanged(int)), this, SLOT(onOperationChanged(int)) );
-
 
     QComboBox* comboPool = new QComboBox(ui->tableSteps);
     for( uint i = 0; i < mLine->poolsCount(); i ++) {
@@ -301,12 +376,17 @@ int DialogRecipe::addStep(Recipe* r)
         // Init from recipe
         Recipe::Step s = r->at( static_cast<uint>(row) );
         comboType->setCurrentIndex( static_cast<int>(s.type()) );
-        comboOp->setCurrentIndex( static_cast<int>( s.operation() ));
+        comboOp->setCurrentIndex( comboOp->findData( static_cast<int>(s.operation())) );
         comboPool->setCurrentIndex( s.poolIndex() );
         te->setTime(s.toTime());
     }
 
+    int index = comboType->currentIndex();
+    comboOp->setEnabled(1 != index );
+    comboPool->setEnabled(1 == index);
+
     updateWidth();
+
     return row;
 }
 
@@ -320,7 +400,7 @@ void DialogRecipe::setStatus(const QString &txt, bool isError)
                                        "border:0px" );
 
 
-    mTimeStatus = gLog.msecReal() + STATUS_TIMEOUT;
+    mTimeStatus = gLog.msecReal() + (isError ? STATUS_TIMEOUT_ERROR : STATUS_TIMEOUT);
     ui->editStatus->setText(txt);
 }
 
@@ -453,6 +533,7 @@ void DialogRecipe::refreshRecipies(bool saveCurrentIndex)
     if( saveCurrentIndex )
         ui->comboRecepies->setCurrentIndex(currentIndex);
 }
+
 
 void DialogRecipe::on_btnDeleteRecipe_clicked()
 {

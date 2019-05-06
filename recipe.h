@@ -20,39 +20,42 @@ public:
         };
 
 	private:
+        int mIndex = -2;
 		Pool::Operation mOperation;
         uchar mPoolIndex = 0;
         Type mType = Type::Invalid;
         uint mSeconds; // downtime
 		uint mElapsed; // seconds elapsed, if mElapsed > mSeconds then next step should occure
 	public:
-        Step( Step::Type type = Step::Type::Next, Pool::Operation op = Pool::Operation::Loading, uint poolIndex = 0, uint seconds = 0)
+        Step( int index = -1, Step::Type type = Step::Type::Next, Pool::Operation op = Pool::Operation::Loading, uint poolIndex = 0, uint seconds = 0)
 		{
+            mIndex = index;
             mType = type;
 			mOperation = op;
             mPoolIndex = poolIndex;
 			mSeconds = seconds;
 		}
 
-        bool isValid(){ return -3 < mPoolIndex; }
+        bool isValid(){ return 0 <= mIndex; }
 		void save(QSettings& s, uint index);
         void save(QByteArray& ba);
 		static Step load(QSettings& s, uint index);
         void load(QByteArray& ba, int& pos);
 
-		Pool::Operation operation(){ return mOperation; }
-        bool isExact(){ return Type::Exact == mType; }
-        bool isPrev(){ return Type::Prev == mType; }
-        bool isNext(){ return Type::Next == mType; }
+        Pool::Operation operation() const { return mOperation; }
+        bool isExact() const { return Type::Exact == mType; }
+        bool isPrev() const { return Type::Prev == mType; }
+        bool isNext() const { return Type::Next == mType; }
 
-        uchar poolIndex() { return mPoolIndex; }
-        Type type() { return mType; }
+        uchar poolIndex() const { return mPoolIndex; }
+        Type type() const  { return mType; }
 
-		uint seconds(){ return mSeconds; }
+        uint seconds()const { return mSeconds; }
 		uint remaining();
 		QTime toTime();
 		bool setElapsed(uint seconds);
-		uint elapsed(){ return mElapsed; }
+        uint elapsed() const { return mElapsed; }
+        int index(){ return mIndex; }
 	};
 
 

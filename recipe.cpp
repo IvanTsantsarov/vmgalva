@@ -14,6 +14,7 @@ Recipe::Recipe()
 Recipe::Step Recipe::Step::load(QSettings& s, uint index)
 {
     Step step(
+        static_cast<int>(index),
         static_cast<Step::Type>(s.value(QString("%1/type").arg(index)).toInt()),
         static_cast<Pool::Operation>(s.value(QString("%1/op").arg(index)).toInt()),
         s.value(QString("%1/pool").arg(index)).toInt(),

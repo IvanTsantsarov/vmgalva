@@ -123,5 +123,7 @@
         <file>res/key.png</file>
         <file>res/disconnected.png</file>
         <file>res/pool_degreasing_electro_water.svg</file>
+        <file>res/okwork.png</file>
+        <file>res/package_star.svg</file>
     </qresource>
 </RCC>

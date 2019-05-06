@@ -3,6 +3,9 @@
 #include "guitools.h"
 #include "formsimple.h"
 #include "line.h"
+#include "clock.h"
+#include "package.h"
+#include "recipe.h"
 #include "crane.h"
 #include "ethernet.h"
 #include "mainwindow.h"
@@ -18,6 +21,10 @@
 #define SIMULATOR_CALL SIMULATOR_PATH " 127.0.0.1"
 #define BTN_PRESS_TIMEOUT 2000
 #define LOCK_INTERVAL 10000
+
+#define SIMPLE_UPDATE_TIMER_INFO_INTERVAL 1000
+
+#define RECIPE_STEP_PROPERTY "s"
 
 FormSimple::FormSimple(Line* line, QWidget *parent) :
     QWidget(parent),
@@ -99,7 +106,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     if( !simulatorExec.exists() ) {
         qDebug() << "Simulator doesn't exists: " << SIMULATOR_PATH;
     }else
-    if( !(simulatorExec.permissions() && QFile::ExeUser) ) {
+    if( !(simulatorExec.permissions() & QFile::ExeUser) ) {
         qDebug() << "Simulator not executable permission: " << SIMULATOR_PATH;
     }else {
         mSimulator = gOS.runProcess(SIMULATOR_CALL);
@@ -111,6 +118,9 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
         }
     }
 //#endif
+
+    connect( &mTimerInfo, SIGNAL(timeout), this, SLOT(updatePackageInfoAuto) );
+    mTimerInfo.start(SIMPLE_UPDATE_TIMER_INFO_INTERVAL);
 
 }
 
@@ -221,16 +231,19 @@ void FormSimple::onModeChanged()
     {
         ui->tabWidget->addTab(ui->tabManual, "Ръчно");
         mLine->setMode(Line::Mode::Manual);
+        gMainWindow->manager()->off();
     }else
     if( ui->radioSControlSemi->isChecked() )
     {
         ui->tabWidget->addTab(ui->tabSemi, "Полуавтоматично");
         mLine->setMode(Line::Mode::Semi);
+        gMainWindow->manager()->off();
     }else
     if( ui->radioSControlAuto->isChecked() )
     {
         ui->tabWidget->addTab(ui->tabAuto, "Автоматично");
         mLine->setMode(Line::Mode::Auto);
+        gMainWindow->manager()->on();
     }
 
 
@@ -493,6 +506,8 @@ void FormSimple::onNewTask(CraneIndex ci, Task *t)
     QListWidgetItem* item = new QListWidgetItem( icon, t->makeInfo());
     ui->listTasks->addItem(item);
     ui->listTasks->setCurrentRow(0);
+
+    updatePackageInfoAuto();
 }
 
 void FormSimple::onNextTask(CraneIndex ci, Task *current)
@@ -502,17 +517,24 @@ void FormSimple::onNextTask(CraneIndex ci, Task *current)
 
     if( ui->listTasks->item(0) )
         delete ui->listTasks->item(0);
+
+    if( nullptr != mCurrentPackage ) {
+        return;
+    }
+
+    updatePackageInfoAuto();
 }
 
 void FormSimple::onCraneClick()
 {
     mDlgLock->reset();
 
+    Crane* c = mLine->crane(gMainWindow->selectedCrane());
+
     if( !ui->checkAddRemovePackages->isChecked() ) {
+        updatePackageInfo(c->package(), "Манип.");
         return;
     }
-
-    Crane* c = mLine->crane(gMainWindow->selectedCrane());
 
     if( c->isEmpty() ) {
         mLine->addPackage((CraneIndex)c->index());
@@ -521,15 +543,139 @@ void FormSimple::onCraneClick()
     }
 }
 
+void FormSimple::updatePackageInfo(Package* package, const QString& info)
+{
+    if( !mLine->isAuto() || nullptr == package || nullptr == package->recipe() ) {
+        ui->labelRecipe->setUserData(0, nullptr);
+        ui->tableRecipe->setRowCount(0);
+        ui->labelRecipe->clear();
+
+        if( mCurrentPackage ) {
+            mCurrentPackage->setSelected(false);
+            mCurrentPackage = nullptr;
+        }
+
+        return;
+    }
+
+    Recipe* r = package->recipe();
+
+    QString labelString = QString("%1 %2").arg(r->name()).arg(info.isEmpty() ? "" : info);
+    ui->labelRecipe->setText(labelString);
+
+
+    if( mCurrentPackage != package ) {
+        mCurrentPackage = package;
+        mCurrentPackage->setSelected(true);
+
+        ui->tableRecipe->setRowCount(0);
+        ui->labelRecipe->clear();
+
+        QFont f = font();
+        f.setPointSize(18);
+
+        ui->labelRecipe->setFont(f);
+
+        ui->tableRecipe->verticalHeader()->setFont(f);
+        ui->tableRecipe->verticalHeader()->setDefaultAlignment(Qt::AlignRight | Qt::AlignVCenter);
+
+        ui->tableRecipe->setColumnWidth(0, 60);
+        ui->tableRecipe->setColumnWidth(1, 60);
+
+        QLabel* label = nullptr;
+        for( uint i = 0; i < r->count(); i ++) {
+            const Recipe::Step& s = r->at(i);
+
+            int row = ui->tableRecipe->rowCount();
+            ui->tableRecipe->setRowCount(row + 1);
+
+            ui->tableRecipe->setRowHeight(row, 55);
+
+            // status
+            label = new QLabel(ui->tableRecipe);
+            ui->tableRecipe->setCellWidget(row, 0, label );
+            label->setProperty(RECIPE_STEP_PROPERTY, 0);
+
+            // icon
+            label = new QLabel(ui->tableRecipe);
+            QPixmap pm = QIcon(Pool::svgName(s.operation())).pixmap(QSize(50, 50));
+            label->setPixmap( pm );
+            ui->tableRecipe->setCellWidget(row, 1, label );
+
+            // operation
+            label = new QLabel(ui->tableRecipe);
+            QString opString = QString("%1").arg(Pool::opName(s.operation()));
+            label->setText( opString );
+            label->setText( QString("%1").arg(Pool::opName(s.operation())) );
+            ui->tableRecipe->setCellWidget(row, 2, label );
+            label->setFont(f);
+
+            // time
+            label = new QLabel(ui->tableRecipe);
+            QString timeString = QString("%1").arg(Clock::stringFromSec(s.seconds()));
+            label->setText( timeString );
+            ui->tableRecipe->setCellWidget(row, 3, label );
+            label->setFont(f);
+        }
+    }
+
+    // update icons
+    const int curentStepIndex = r->current()->index();
+    for( int i = 0; i <= curentStepIndex; i ++) {
+        QWidget * w = ui->tableRecipe->cellWidget( i, 0 );
+        const int status = w->property(RECIPE_STEP_PROPERTY).toInt();
+
+        if( curentStepIndex > i ) {
+            if( status != 2 ) {
+                reinterpret_cast<QLabel*>(w)->setPixmap(QPixmap(":/res/ok.png"));
+                w->setProperty(RECIPE_STEP_PROPERTY, 2);
+            }
+        } else if( curentStepIndex == i ) {
+            if( status != 1 ) {
+                reinterpret_cast<QLabel*>(w)->setPixmap(QPixmap(":/res/okwork.png"));
+                w->setProperty(RECIPE_STEP_PROPERTY, 1);
+                ui->tableRecipe->selectRow(i);
+            }
+        }
+    }
+}
+
+void FormSimple::updatePackageInfoAuto()
+{
+    if( mLine->isAuto() ) {
+        Crane* c = mLine->crane(gMainWindow->selectedCrane());
+        Pool* p = mLine->pool(gMainWindow->selectedPool());
+
+        if( nullptr == mCurrentPackage ) {
+            if( c->package() ) {
+                updatePackageInfo(c->package(), "Кран");
+            } else if( p->package() ) {
+                updatePackageInfo(p->package(), "Вана");
+            }
+        } else {
+            updatePackageInfo( mCurrentPackage );
+        }
+    }else if( mCurrentPackage ){
+        updatePackageInfo(nullptr);
+    }
+}
+
+
 void FormSimple::onPoolClick()
 {
     mDlgLock->reset();
 
-    if( !ui->checkAddRemovePackages->isChecked() ) {
+    Pool* p = mLine->pool(gMainWindow->selectedPool());
+
+    if( nullptr == p ) {
         return;
     }
 
-    Pool* p = mLine->pool(gMainWindow->selectedPool());
+    if( !ui->checkAddRemovePackages->isChecked() ) {
+        updatePackageInfo(p->package(), "Вана");
+        return;
+    }
+
 
     if( p->operation() == Pool::Operation::Loading) {
         gMainWindow->msgError("Не можете да конфигурирате вана за зареждане оттук!", false );
@@ -678,7 +824,6 @@ void FormSimple::blink(const QColor &col)
 
 void FormSimple::blinkStop()
 {
-
     gGuiTools->animBackColorStop(this);
     GuiTools::setBackColor(this, mColorBack);
     mIsBlinking = false;
@@ -792,3 +937,9 @@ void FormSimple::on_btnAutoFeed_clicked()
 }
 
 
+
+void FormSimple::on_btnAutoClear_clicked()
+{
+    gMainWindow->manager()->clearPackage();
+    updatePackageInfo(nullptr);
+}

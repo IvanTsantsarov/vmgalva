@@ -18,7 +18,7 @@ Pool::OperationDesc Pool::mOperations[static_cast<int>(Pool::Operation::Last)] =
 {
     { "Празен", 0},
 
-    { "Зареждане", 0 },
+    { "Зарежд", 0 },
 
     { "Вода", 0 },
 

@@ -25,13 +25,14 @@ class Manager
 	bool mIsOn = false;
 	bool nextStep(Package* p);
 
-	Pool* firstFreePool(const Pool::Operation op, int from, bool isBackward = false);
+    Pool* firstFreePool(const Pool::Operation op, int from, bool isBackward = false);
 public:
-	Manager(Line* line);
-	void on(bool is = true);
+    Manager(Line* line);
+    void on(bool is = true);
 	void off(bool is = true);
-	void update();
+    void update();
     bool addPackage(Recipe *recipe);
+    bool clearPackage();
 	bool setError(Error err, CraneIndex crane = CraneIndex::Invalid, int poolSrc = -1, int poolDst = -1);
 	QString getErrorString();
     bool canPass(Recipe *recipe);

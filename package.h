@@ -23,6 +23,7 @@ class Package
 
 	Svg* mDrum = nullptr;
 	Svg* mHandle = nullptr;
+    Svg* mStar = nullptr;
     QGraphicsScene* mScene = nullptr;
 	Recipe* mRecipe = nullptr;
 	int mPoolIndex = -1;
@@ -40,6 +41,7 @@ public:
     bool removeStep(int poolIndex);
     void removeAllSteps();
     void showSteps(bool is);
+    void setSelected(bool is = true);
 };
 
 #endif // PRODUCTIONPACKAGE_H

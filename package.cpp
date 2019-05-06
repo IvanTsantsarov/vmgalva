@@ -12,8 +12,10 @@ Package::Package(QPointF pos, QGraphicsScene* scene, Recipe* r)
 {
 	mDrum = new Svg(":/res/package_drum.svg", scene);
 	mHandle = new Svg(":/res/package_handle.svg", scene);
+    mStar = new Svg(":/res/package_star.svg", scene);
     mRecipe = r;
     mScene = scene;
+    setSelected(false);
 	setPos(pos);
 }
 
@@ -26,12 +28,17 @@ Package::~Package()
     if( mRecipe )
         delete mRecipe;
 
+    delete mStar;
+
 }
 
 void Package::setPos(QPointF pos)
 {
 	QRectF r = mHandle->rect();
-	mHandle->setPos( QPointF(pos.x() - r.center().x(), pos.y() - r.height()) );
+
+    QPointF posHandle = QPointF(pos.x() - r.center().x(), pos.y() - r.height());
+    mHandle->setPos( posHandle );
+    mStar->setPos(posHandle);
 	mDrum->setPos(pos);
 	mDrum->rotate(0);
 }
@@ -138,5 +145,10 @@ void Package::showSteps(bool is)
         if( s.mArrow )
             s.mArrow->setVisible(is);
     }
+}
+
+void Package::setSelected(bool is)
+{
+    mStar->show(is);
 }
 
