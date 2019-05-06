@@ -56,6 +56,7 @@ public:
 		bool setElapsed(uint seconds);
         uint elapsed() const { return mElapsed; }
         int index(){ return mIndex; }
+        void setPoolIndex(uchar poolIdx){ mPoolIndex = poolIdx; }
 	};
 
 
@@ -101,6 +102,7 @@ public:
 	bool isFinished() { return mCurrentStep >= (mSteps.count() - 1);	}
 
     static Recipe* createObject(const QString& name);
+    void setNextStepPoolIndex(uchar poolIndex);
 };
 
 #endif // MANIFACTURE_H

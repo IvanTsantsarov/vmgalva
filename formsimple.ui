@@ -781,6 +781,11 @@
              </column>
              <column>
               <property name="text">
+               <string>Време</string>
+              </property>
+             </column>
+             <column>
+              <property name="text">
                <string/>
               </property>
              </column>

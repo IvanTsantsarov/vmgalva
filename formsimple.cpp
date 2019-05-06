@@ -22,7 +22,7 @@
 #define BTN_PRESS_TIMEOUT 2000
 #define LOCK_INTERVAL 10000
 
-#define SIMPLE_UPDATE_TIMER_INFO_INTERVAL 1000
+#define SIMPLE_UPDATE_TIMER_INFO_INTERVAL 800
 
 #define RECIPE_STEP_PROPERTY "s"
 
@@ -579,6 +579,7 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
         ui->tableRecipe->verticalHeader()->setFont(f);
         ui->tableRecipe->verticalHeader()->setDefaultAlignment(Qt::AlignRight | Qt::AlignVCenter);
 
+        ui->tableRecipe->setColumnCount(5);
         ui->tableRecipe->setColumnWidth(0, 60);
         ui->tableRecipe->setColumnWidth(1, 60);
 
@@ -616,6 +617,11 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
             label->setText( timeString );
             ui->tableRecipe->setCellWidget(row, 3, label );
             label->setFont(f);
+
+            // actual time
+            label = new QLabel(ui->tableRecipe);
+            ui->tableRecipe->setCellWidget(row, 4, label );
+            label->setFont(f);
         }
     }
 
@@ -630,23 +636,47 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
         const Recipe::Step& s = r->at(i);
 
         QWidget * w = ui->tableRecipe->cellWidget( i, 0 );
+        QLabel* label = reinterpret_cast<QLabel*>(w);
         const int status = w->property(RECIPE_STEP_PROPERTY).toInt();
 
         if( curentStepIndex > i ) {
-            if( status != 2 ) {
-                reinterpret_cast<QLabel*>(w)->setPixmap(QPixmap(":/res/ok.png"));
-                w->setProperty(RECIPE_STEP_PROPERTY, 2);
+            if( status != 3 ) {
+                label->setPixmap(QPixmap(":/res/ok.png"));
+                w->setProperty(RECIPE_STEP_PROPERTY, 3);
             }
         } else if( curentStepIndex == i ) {
             if( curentStepIndex >= (r->count()-1) &&
                     mCurrentPackage->pool() == s.poolIndex() ) {
                 // finished!
-                reinterpret_cast<QLabel*>(w)->setPixmap(QPixmap(":/res/ok.png"));
-                w->setProperty(RECIPE_STEP_PROPERTY, 2);
-            }else if( status != 1 ) {
-                reinterpret_cast<QLabel*>(w)->setPixmap(QPixmap(":/res/okwork.png"));
+                label->setPixmap(QPixmap(":/res/ok.png"));
+                w->setProperty(RECIPE_STEP_PROPERTY, 3);
+            }else if( status == 0 ) {
+                label->setPixmap(QPixmap(":/res/okmove.png"));
                 w->setProperty(RECIPE_STEP_PROPERTY, 1);
                 ui->tableRecipe->selectRow(i);
+            }else if( status == 1 && mCurrentPackage->pool() == s.poolIndex() ) {
+                label->setPixmap(QPixmap(":/res/okwork.png"));
+                w->setProperty(RECIPE_STEP_PROPERTY, 2);
+                ui->tableRecipe->selectRow(i);
+            }
+
+            if( mCurrentPackage->pool() == s.poolIndex() ) {
+                Clock* clock = mLine->pool(s.poolIndex())->clock();
+                QLabel* label = reinterpret_cast<QLabel*>( ui->tableRecipe->cellWidget( i, 4 ) );
+
+                QPalette palette = label->palette();
+                int overtimeSec = clock->secondsOvertime();
+
+                if( overtimeSec ) {
+                     palette.setColor(label->foregroundRole(), Qt::red);
+                     label->setText( QString("+%1").arg(Clock::stringFromSec(overtimeSec)) );
+                }else {
+                    palette.setColor(label->foregroundRole(), Qt::black);
+                    label->setText( clock->toString() );
+                }
+
+                label->setPalette(palette);
+
             }
         }
     }

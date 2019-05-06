@@ -125,5 +125,6 @@
         <file>res/pool_degreasing_electro_water.svg</file>
         <file>res/okwork.png</file>
         <file>res/package_star.svg</file>
+        <file>res/okmove.png</file>
     </qresource>
 </RCC>

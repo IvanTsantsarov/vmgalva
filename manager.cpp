@@ -139,6 +139,9 @@ bool Manager::nextStep(Package* p)
         if( !nextPoolPtr)
             return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Jam
         nextPool = nextPoolPtr->index();
+
+        // store it
+        p->recipe()->setNextStepPoolIndex(nextPool);
     }
 
 

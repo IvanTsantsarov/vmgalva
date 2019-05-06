@@ -136,6 +136,8 @@ public:
     Recipe *load(QByteArray& ba, int& pos);
 
     bool isStepReady(){ return mIsStepReady; }
+
+    Clock* clock(){ return mClock; }
 };
 
 #endif // PRODUCTIONPOOL_H

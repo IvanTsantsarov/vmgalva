@@ -169,6 +169,14 @@ Recipe::Step Recipe::next()
     return mSteps[step];
 }
 
+void Recipe::setNextStepPoolIndex(uchar poolIndex)
+{
+    int step = mCurrentStep + 1;
+    if( mSteps.count() <= step)
+        return;
+    mSteps[step].setPoolIndex(poolIndex);
+}
+
 
 bool Recipe::makeStep()
 {

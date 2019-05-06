@@ -186,3 +186,16 @@ void Clock::load(QByteArray &ba, int &pos)
         BYTE_ARRAY_READ(ba, mSec, pos);
     }
 }
+
+int Clock::secondsOvertime()
+{
+    if( !mSecReq ) {
+        return 0;
+    }
+
+    if( mSec > mSecReq ) {
+        return mSec - mSecReq;
+    }
+
+    return 0;
+}
