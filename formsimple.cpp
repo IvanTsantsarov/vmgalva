@@ -605,9 +605,10 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
 
             // operation
             label = new QLabel(ui->tableRecipe);
-            QString opString = QString("%1").arg(Pool::opName(s.operation()));
+            QString opString = s.isExact() ? QString("%1").arg(Pool::opName(s.operation())) :
+                                             QString("%1").arg(s.poolIndex());
             label->setText( opString );
-            label->setText( QString("%1").arg(Pool::opName(s.operation())) );
+
             ui->tableRecipe->setCellWidget(row, 2, label );
             label->setFont(f);
 

@@ -256,13 +256,14 @@ bool DialogRecipe::checkRecipe()
         QTime tm = te->time();
 
 
-        if( Recipe::Step::Type::Exact != stepType && -1 == mOperations.indexOf(static_cast<int>(poolOp)) ) {
-            setStatus(QString("Стъпка %1 е с несъществуваща операция в линията!").arg(i+1));
-            ui->tableSteps->cellWidget(i, 1)->setFocus();
-            return false;
-        }
-
         if( Recipe::Step::Type::Exact != stepType ) {
+
+            if( -1 == mOperations.indexOf(static_cast<int>(poolOp)) ) {
+                setStatus(QString("Стъпка %1 е с несъществуваща операция в линията!").arg(i+1));
+                ui->tableSteps->cellWidget(i, 1)->setFocus();
+                return false;
+            }
+
             bool isPool = false;
             bool isBackward = Recipe::Step::Type::Prev == stepType;
             for( int i = currentPool + (isBackward ? -1 : 1);
@@ -282,8 +283,30 @@ bool DialogRecipe::checkRecipe()
                 ui->tableSteps->cellWidget(i, 0)->setFocus();
                 return false;
             }
+
+            if( (i+1) == ui->tableSteps->rowCount() &&
+                poolOp != Pool::Operation::Loading ) {
+                setStatus(QString("Последната стъпка %1 трябва да е във изходната вана!").arg(i+1));
+                ui->tableSteps->cellWidget(i, 0)->setFocus();
+                return false;
+            }
+
         } else {
             currentPool = poolIndex;
+
+            if( poolIndex < 0 || poolIndex >= mLine->poolsCount() ) {
+                setStatus(QString("Стъпка %1 е с невалиден индекс на вана!").arg(i+1));
+                ui->tableSteps->cellWidget(i, 0)->setFocus();
+                return false;
+            }
+
+            if( (i+1) == ui->tableSteps->rowCount() &&
+                    mLine->pool(poolIndex)->operation() != Pool::Operation::Loading ) {
+                setStatus(QString("Последната стъпка %1 трябва да е във изходната вана!").arg(i+1));
+                ui->tableSteps->cellWidget(i, 0)->setFocus();
+                return false;
+            }
+
         }
 
 
