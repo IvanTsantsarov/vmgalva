@@ -122,6 +122,9 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     connect( &mTimerInfo, SIGNAL(timeout()), this, SLOT(updatePackageInfoAuto()) );
     mTimerInfo.start(SIMPLE_UPDATE_TIMER_INFO_INTERVAL);
 
+    QFont f = font();
+    f.setPointSize(18);
+    ui->comboDipSeconds->setFont(f);
 }
 
 
@@ -370,7 +373,8 @@ void FormSimple::on_btnSimpleDip_clicked()
 {
     mDlgLock->reset();
 
-    if( !mLine->craneDropick(gMainWindow->selectedCrane(), gMainWindow->selectedPool(), 5, 6) )
+    int secondsDown = ui->comboDipSeconds->currentIndex() * 5 + 10;
+    if( !mLine->craneDropick(gMainWindow->selectedCrane(), gMainWindow->selectedPool(), secondsDown, 6) )
         operationNotAllowed();
 }
 
@@ -493,7 +497,7 @@ void FormSimple::onNewTask(CraneIndex ci, Task *t)
     case Task::Type::Drop: name = "btn_sink.svg"; break; // drop production to pool
     case Task::Type::Dropick: name = "btn_dip.svg"; break; // drop and pick
     case Task::Type::Dropret: name = "btn_return.svg";break; // return to loading pool
-    case Task::Type::Goto: name = "crane_move.svg";break; // return to loading pool
+    case Task::Type::Goto: name = "craner_move.svg";break; // return to loading pool
     default:
         name = "";
         break;

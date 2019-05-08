@@ -65,6 +65,11 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 										VISUAL_PROGRESS_BRUSH );
 	mVisualProgress->hide();
 
+
+    mVisualProgressSec = mScene->addText( "", f );
+    // mVisualProgressSec. VISUAL_PROGRESS_PEN, VISUAL_PROGRESS_BRUSH );
+    mVisualProgressSec->hide();
+
 	setVisualX(pos.x());
 	setVisualY(pos.y());
 
@@ -372,11 +377,12 @@ void Crane::updateVisuals()
 	}
 
 
-	mVisualProgress->setPos( QPointF(mCraneHook->pos().x() + mCraneHook->rect().width() * 0.5f, mCraneHook->pos().y() + len() - VISUAL_PROGRESS_RADIUS*6) );
+    QPointF vp = QPointF(mCraneHook->pos().x() + mCraneHook->rect().width() * 0.5f, mCraneHook->pos().y() + len() - VISUAL_PROGRESS_RADIUS*6);
+    mVisualProgress->setPos( vp );
+    mVisualProgressSec->setPos( QPointF(vp.x(), vp.y() - VISUAL_PROGRESS_RADIUS*2) );
 
 	if( mVisualArrowH )
     {
-
         QString posStr = mShowInMM ? QString("%1").arg((int)pos().x()) : formatDistance( pos().x() );
 
         if( (uchar)CraneIndex::Front == index() )
@@ -461,6 +467,8 @@ void Crane::pathClear()
 	mIsPathFinished = true;
 
 	mVisualProgress->hide();
+    mVisualProgressSec->hide();
+
 
     stop();
 }
@@ -567,7 +575,7 @@ void Crane::pathUpdate(ulong msec)
 
 	if( msec < (node.when + node.msec) )
 		// show progress of waiting
-		setVisualProgress( (float)(msec-node.when) / (float)node.msec );
+        setVisualProgress( (float)(msec-node.when) / (float)node.msec, QString("%1").arg((msec-node.when) / 1000) );
 	else
         nextNode(); // if delay expired - move to next path node
 }
@@ -578,15 +586,17 @@ void Crane::setVisualStatus(const QString& text)
 	mVisualStatus->setText(text);
 }
 
-void Crane::setVisualProgress(float pr)
+void Crane::setVisualProgress(float pr, const QString& txt)
 {
-	if( pr > 0.99f )
+    if( pr > 0.99f ) {
 		mVisualProgress->hide();
-	else
-	{
+        mVisualProgressSec->hide();
+    } else {
 		mVisualProgress->show();
 		mVisualProgress->setSpanAngle(pr * (360.0f * 16.0f));
-	}
+        mVisualProgressSec->show();
+        mVisualProgressSec->setPlainText( QString("%1").arg(txt) );
+    }
 }
 
 void Crane::decidePickDrop(bool isStartingNode)

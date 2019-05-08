@@ -302,3 +302,8 @@ void MainWindow::on_btnLinePoolCraneHPlus_released()
 {
     mLine->craneMoveH(mSelectedCrane, 0);
 }
+
+void MainWindow::on_checHelpArrow_stateChanged(int arg1)
+{
+    saveSettings();
+}

@@ -1,5 +1,5 @@
 <RCC>
-    <qresource prefix="/">
+    <qresource prefix="/"> 
         <file>res/gear.svg</file>
         <file>res/pool.svg</file>
         <file>res/crane.svg</file>

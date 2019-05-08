@@ -22,10 +22,17 @@ class ComboType : public QComboBox
     DialogRecipe* mDlgRecipe = nullptr;
     void wheelEvent(QWheelEvent *event)    { event->ignore(); }
 
-    QComboBox* mComboOp = nullptr;
-    QComboBox* mComboPool = nullptr;
+    ComboType* mComboOp = nullptr;
+    ComboType* mComboPool = nullptr;
+    bool mIsVisibleBug = true;
+    void paintEvent(QPaintEvent * e);
 public:
-    ComboType(DialogRecipe* dlgRecipe, QComboBox* comboOp, QComboBox* comboPool, QWidget* parent = nullptr);
+    ComboType(DialogRecipe* dlgRecipe = nullptr, ComboType *comboOp = nullptr, ComboType *comboPool = nullptr, QWidget* parent = nullptr);
+    void setVisibleBug(bool is)
+    {
+        QWidget::setVisible(is);
+        mIsVisibleBug = is;
+    }
 public slots:
     void onChanged(int index);
 };
@@ -46,7 +53,7 @@ class DialogRecipe : public QDialog
     Line* mLine = nullptr;
 
     QTimer mTimer;
-    int addStep(Recipe* r = nullptr);
+    int addStep(int insertAfter = -1, Recipe* r = nullptr);
     bool mIsChanged = false;
     bool mIsReload = false;
     bool mIsRefreshingRecipies = false;

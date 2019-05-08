@@ -172,7 +172,7 @@
         </sizepolicy>
        </property>
        <property name="currentIndex">
-        <number>2</number>
+        <number>1</number>
        </property>
        <widget class="QWidget" name="tabManual">
         <attribute name="title">
@@ -391,6 +391,9 @@
         <layout class="QGridLayout" name="gridLayout_3">
          <item row="0" column="0">
           <layout class="QGridLayout" name="gridLayout_2">
+           <property name="horizontalSpacing">
+            <number>6</number>
+           </property>
            <item row="0" column="6">
             <widget class="QPushButton" name="btnSimpleReadyOut">
              <property name="minimumSize">
@@ -481,39 +484,6 @@
              <property name="icon">
               <iconset resource="res.qrc">
                <normaloff>:/res/btn_pick.svg</normaloff>:/res/btn_pick.svg</iconset>
-             </property>
-             <property name="iconSize">
-              <size>
-               <width>100</width>
-               <height>100</height>
-              </size>
-             </property>
-            </widget>
-           </item>
-           <item row="0" column="4">
-            <widget class="QPushButton" name="btnSimpleDip">
-             <property name="minimumSize">
-              <size>
-               <width>100</width>
-               <height>100</height>
-              </size>
-             </property>
-             <property name="maximumSize">
-              <size>
-               <width>100</width>
-               <height>100</height>
-              </size>
-             </property>
-             <property name="toolTip">
-              <string>Потапяне в избраната вана за кратко и вдигане</string>
-             </property>
-             <property name="text">
-              <string/>
-             </property>
-             <property name="icon">
-              <iconset>
-               <normalon>:/res/btn_dip.svg.png</normalon>
-              </iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -646,6 +616,72 @@
               <bool>true</bool>
              </property>
             </widget>
+           </item>
+           <item row="0" column="4">
+            <layout class="QVBoxLayout" name="verticalLayout_5">
+             <item>
+              <widget class="QComboBox" name="comboDipSeconds">
+               <property name="minimumSize">
+                <size>
+                 <width>0</width>
+                 <height>50</height>
+                </size>
+               </property>
+               <item>
+                <property name="text">
+                 <string>10 сек</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>15 сек</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>20 сек</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>25 сек</string>
+                </property>
+               </item>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnSimpleDip">
+               <property name="minimumSize">
+                <size>
+                 <width>100</width>
+                 <height>50</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>100</width>
+                 <height>50</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string>Потапяне в избраната вана за кратко и вдигане</string>
+               </property>
+               <property name="text">
+                <string/>
+               </property>
+               <property name="icon">
+                <iconset resource="res.qrc">
+                 <normaloff>:/res/btn_dip.svg</normaloff>:/res/btn_dip.svg</iconset>
+               </property>
+               <property name="iconSize">
+                <size>
+                 <width>100</width>
+                 <height>50</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
            </item>
           </layout>
          </item>

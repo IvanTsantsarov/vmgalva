@@ -25,6 +25,7 @@ class QSettings;
 class QGraphicsLineItem;
 class QGraphicsEllipseItem;
 class QGraphicsSimpleTextItem;
+class QGraphicsTextItem;
 
 class Crane : public ControlElement,  public PackageHolder
 {
@@ -129,6 +130,7 @@ private:
 
 	Label* mVisualStatus = nullptr;
 	QGraphicsEllipseItem* mVisualProgress;
+    QGraphicsTextItem* mVisualProgressSec;
 
 	Arrow* mVisualArrowH = nullptr;
 	Arrow* mVisualArrowV = nullptr;
@@ -223,7 +225,7 @@ public:
 
 	void setVisualStatus(const QString& text = QString());
 
-	void setVisualProgress(float pr); // 0..1
+    void setVisualProgress(float pr, const QString& txt); // 0..1
 
 	bool tasksAvailable();
 	QVector<Task> tasksAll();

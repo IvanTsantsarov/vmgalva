@@ -383,7 +383,9 @@ void MainWindow::onConnected()
 
     mFormSimple->lock(false);
 
-    mFormSimple->showHelpArrow();
+    if( ui->checkHelpArrow->isChecked() ) {
+        mFormSimple->showHelpArrow();
+    }
 
     selectControlElement(mLine->pool(0));
 
@@ -1150,6 +1152,8 @@ void MainWindow::saveSettings()
 #endif
     ss.setValue("lock/start", ui->checkLockScreen->isChecked() );
     ss.setValue("lock/time", ui->spinLockScreen->value() );
+    ss.setValue("help_arrow", ui->checkHelpArrow->isChecked());
+
 
     int scaleMode;
 
@@ -1179,6 +1183,7 @@ void MainWindow::loadSettings()
 
     ui->checkLockScreen->setChecked( ss.value("lock/start").toBool() );
     ui->spinLockScreen->setValue( ss.value("lock/time" ).toInt() );
+    ui->checkHelpArrow->setChecked( ss.value("help_arrow").toBool() );
 
     int scaleMode = ss.value("scale_mode").toInt();
 
@@ -1230,3 +1235,4 @@ void MainWindow::on_spinLockScreen_valueChanged(int arg1)
         saveSettings();
     }
 }
+

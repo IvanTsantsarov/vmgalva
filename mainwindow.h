@@ -328,6 +328,8 @@ private slots:
 
     void on_spinLockScreen_valueChanged(int arg1);
 
+    void on_checHelpArrow_stateChanged(int arg1);
+
 private:
 	Ui::MainWindow *ui;
 

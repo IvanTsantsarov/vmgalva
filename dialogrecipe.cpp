@@ -146,7 +146,7 @@ void DialogRecipe::loadRecipe(const QString &name)
     mIsLoading = true;
     ui->tableSteps->setRowCount(0);
     for( uint i = 0; i < mRecipe.count(); i ++ )
-        addStep(&mRecipe);
+        addStep(-1, &mRecipe);
     mIsLoading = false;
     updateWidth();
 
@@ -348,13 +348,13 @@ void DialogRecipe::setChanged(bool is)
     setWindowTitle(title);
 }
 
-int DialogRecipe::addStep(Recipe* r)
+int DialogRecipe::addStep(int insertAfter, Recipe* r)
 {
-    int row = ui->tableSteps->rowCount();
-    ui->tableSteps->setRowCount(row+1);
+    int row = insertAfter < 0 ? ui->tableSteps->rowCount() : insertAfter + 1;
+    ui->tableSteps->insertRow(row);
 
     // fill combo in cell with operations (column 1)
-    QComboBox* comboOp = new QComboBox(ui->tableSteps);
+    ComboType* comboOp = new ComboType();
     foreach(int i, mOperations)
     {
         Pool::Operation op = static_cast<Pool::Operation>(i);
@@ -364,7 +364,7 @@ int DialogRecipe::addStep(Recipe* r)
     ui->tableSteps->setCellWidget(row, 1, comboOp );
     connect(comboOp, SIGNAL(currentIndexChanged(int)), this, SLOT(onOperationChanged(int)) );
 
-    QComboBox* comboPool = new QComboBox(ui->tableSteps);
+    ComboType* comboPool = new ComboType();
     for( uint i = 0; i < mLine->poolsCount(); i ++) {
         Pool::Operation op = mLine->pool(i)->operation();
         comboPool->addItem(QIcon(Pool::svgName(op)),
@@ -398,11 +398,13 @@ int DialogRecipe::addStep(Recipe* r)
         comboOp->setCurrentIndex( comboOp->findData( static_cast<int>(s.operation())) );
         comboPool->setCurrentIndex( s.poolIndex() );
         te->setTime(s.toTime());
+    }else {
+        comboType->setFocus();
     }
 
     int index = comboType->currentIndex();
-    comboOp->setEnabled(1 != index );
-    comboPool->setEnabled(1 == index);
+    comboOp->setVisibleBug(1 != index );
+    comboPool->setVisibleBug(1 == index);
 
     updateWidth();
 
@@ -426,7 +428,7 @@ void DialogRecipe::setStatus(const QString &txt, bool isError)
 
 void DialogRecipe::on_btnAdd_clicked()
 {
-    addStep();
+    addStep(ui->tableSteps->currentRow());
     setChanged();
 }
 
@@ -615,7 +617,17 @@ void DialogRecipe::on_btnStart_clicked()
     close();
 }
 
-ComboType::ComboType(DialogRecipe *dlgRecipe, QComboBox *comboOp, QComboBox *comboPool, QWidget *parent) :
+void ComboType::paintEvent(QPaintEvent *e)
+{
+    if( !mIsVisibleBug ) {
+        e->ignore();
+        setVisible(false);
+    } else {
+        QComboBox::paintEvent(e);
+    }
+}
+
+ComboType::ComboType(DialogRecipe *dlgRecipe, ComboType *comboOp, ComboType *comboPool, QWidget *parent) :
     mDlgRecipe(dlgRecipe), mComboOp(comboOp), mComboPool(comboPool)
 {
 
@@ -623,7 +635,10 @@ ComboType::ComboType(DialogRecipe *dlgRecipe, QComboBox *comboOp, QComboBox *com
 
 void ComboType::onChanged(int index)
 {
-    mComboOp->setEnabled(1 != index );
-    mComboPool->setEnabled(1 == index);
+    if( !mComboOp || !mComboPool) {
+        return;
+    }
+    mComboOp->setVisibleBug(1 != index );
+    mComboPool->setVisibleBug(1 == index);
     mDlgRecipe->setChanged(true);
 }
