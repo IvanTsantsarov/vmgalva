@@ -54,6 +54,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setPushIcons(ui->btnRecipe, "sequence.png", "sequence.png", 50, 50);
 
     GuiTools::setCheckIcons(ui->checkAddRemovePackages, "addremove_drum_checked.png", "addremove_drum.png", 50, 50);
+    GuiTools::setPushIcons(ui->btnLock, "btn_key.png",  "btn_key.png", 50, 50);
 
     GuiTools::setCheckIcons(ui->checkManualFast, "fast.png", "fast_unchecked.png", 100, 100);
     GuiTools::setCheckIcons(ui->checkMovePackage, "btn_move_checked.svg.png", "btn_move.svg.png", 100, 100);
@@ -65,6 +66,8 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setPushIcons( ui->btnSimpleManualDown, "simpe_arrow_down_on.svg",  "simpe_arrow_down_off.svg", 80, 80);
     GuiTools::setPushIcons( ui->btnSimpleManualLeft, "simpe_arrow_left_on.svg",  "simpe_arrow_left_off.svg", 80, 80);
     GuiTools::setPushIcons( ui->btnSimpleManualRight, "simpe_arrow_right_on.svg",  "simpe_arrow_right_off.svg", 80, 80);
+
+
 
 
     bool isBtnManualFast = gMainWindow->isTouchscreen() && gMainWindow->isMultitouchScreen();
@@ -123,7 +126,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     mTimerInfo.start(SIMPLE_UPDATE_TIMER_INFO_INTERVAL);
 
     QFont f = font();
-    f.setPointSize(18);
+    f.setPointSize(14);
     ui->comboDipSeconds->setFont(f);
 }
 
@@ -336,8 +339,15 @@ void FormSimple::on_btnSimpleLoad_clicked()
 {
     mDlgLock->reset();
 
-    if( !mLine->cranePick(gMainWindow->selectedCrane(), 0))
-        gMainWindow->msgError("Моля първо заредете продукция!");
+    if( !mLine->cranePick(gMainWindow->selectedCrane(), 0)) {
+        if( mLine->crane(gMainWindow->selectedCrane())->isFull() ) {
+            gMainWindow->msgError("Крана не е свободен!");
+        } else  if( mLine->pool(0)->isEmpty() ) {
+            gMainWindow->msgError("Моля, първо заредете продукция!");
+        } else {
+            gMainWindow->msgError("Грешка при взимането от ваната за зареждане!");
+        }
+    }
 }
 
 void FormSimple::operationNotAllowed()
@@ -989,4 +999,31 @@ void FormSimple::on_btnAutoClear_clicked()
 {
     updatePackageInfo(nullptr);
     gMainWindow->manager()->clearPackage();
+}
+
+void FormSimple::on_btnSimpleDip_pressed()
+{
+    QTimer::singleShot(1000, this, SLOT(onIncrementDipTime()) );
+}
+
+void FormSimple::onIncrementDipTime()
+{
+    if( !ui->btnSimpleDip->isDown() ) {
+        return;
+    }
+
+    int index = ui->comboDipSeconds->currentIndex() + 1;
+
+    if( index >= ui->comboDipSeconds->count()) {
+        index = 0;
+    }
+
+    ui->comboDipSeconds->setCurrentIndex(index);
+
+    QTimer::singleShot(1000, this, SLOT(onIncrementDipTime()) );
+}
+
+void FormSimple::on_btnLock_clicked()
+{
+    mDlgLock->lock();
 }

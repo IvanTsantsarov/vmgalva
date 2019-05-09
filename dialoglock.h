@@ -17,6 +17,8 @@ class DialogLock : public QDialog
     bool mIsPermitted = true;
     bool mIsEnabled = false;
 
+    bool mIsSimpleLock = false;
+
 public:
     explicit DialogLock(QWidget *parent);
     ~DialogLock();
@@ -28,6 +30,8 @@ public:
     void setPermitted(bool is);
 
     void setEnabled(bool is);
+
+    void lock();
 
 private slots:
     void onLock();

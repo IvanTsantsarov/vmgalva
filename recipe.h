@@ -25,7 +25,7 @@ public:
         uchar mPoolIndex = 0;
         Type mType = Type::Invalid;
         uint mSeconds; // downtime
-		uint mElapsed; // seconds elapsed, if mElapsed > mSeconds then next step should occure
+        uint mElapsed = 0; // seconds elapsed, if mElapsed > mSeconds then next step should occure
 	public:
         Step( int index = -1, Step::Type type = Step::Type::Next, Pool::Operation op = Pool::Operation::Loading, uint poolIndex = 0, uint seconds = 0)
 		{

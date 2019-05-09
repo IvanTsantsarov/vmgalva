@@ -71,18 +71,39 @@ void Label::setScreenPos(QPoint p)
 void Label::setPenText(const QPen& pen)
 {
 	mPenText = pen;
-    mText->setPen(pen);
+    if( mText ) {
+        mText->setPen(pen);
+    }
+}
+
+void Label::setPenBack(const QPen &pen)
+{
+    mPenBack = pen;
+    if( mPath ) {
+        mPath->setPen(pen);
+    }
+
 }
 
 void Label::setBrushText(const QBrush& brush)
 {
-	mBrushText = brush;
-    mText->setBrush(brush);
+    mBrushText = brush;
+    if( mText ) {
+        mText->setBrush(brush);
+    }
+}
+
+void Label::setBrushBack(const QBrush &brush)
+{
+    mBrushBack = brush;
+    if( mPath ) {
+        mPath->setBrush(brush);
+    }
 }
 
 void Label::enableShadow(bool is)
 {
-	mIsShadow = is;
+    mIsShadow = is;
 }
 
 void Label::show(bool is)
@@ -206,7 +227,25 @@ QRect Label::screenRect()
 
 void Label::updateScreenPos()
 {
-	setPos( view()->mapToScene(mScreenPos) );
+    setPos( view()->mapToScene(mScreenPos) );
+}
+
+QString Label::text()
+{
+    return mText->text();
+}
+
+int Label::textWidth()
+{
+    QFontMetrics fm( mText->font() );
+    return fm.width(mText->text());
+
+}
+
+int Label::textHeight()
+{
+    QFontMetrics fm( mText->font() );
+    return fm.height();
 }
 
 #include <QPainter>
@@ -214,9 +253,6 @@ void Label::updateScreenPos()
 
 void Label::update()
 {
-	if( mPath)
-		delete mPath;
-
 	QPainterPath path;
 	QRectF r = mText->boundingRect();// 0, mTextSize.width(), mTextSize.height());
 
@@ -236,7 +272,12 @@ void Label::update()
 	path.setFillRule(Qt::WindingFill);
 	path.addRoundRect( mRect, LABEL_ROUND_SIZE);
 	path.closeSubpath();
-	mPath = mScene->addPath(path, mPenBack, mBrushBack);
+
+    if(!mPath) {
+        mPath = mScene->addPath(path, mPenBack, mBrushBack);
+    }else {
+        mPath->setPath(path);
+    }
 
 	if( mIsShadow )
 	{

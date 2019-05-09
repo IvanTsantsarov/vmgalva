@@ -26,13 +26,13 @@ void Arrow::update(const QPointF& p1, float len, QString str)
 	mLine->setLine(l);
 
 
-	if( str.isEmpty() )
-		str = QString("%1").arg((int)l.length());
+    if( str.isEmpty() )
+        str = QString("%1").arg((int)l.length());
 
 	QPointF pt;
 
-	mText->setText( str );
-	float strW = mText->rect().width();
+    mText->setText( str );
+    float strW = mText->rect().width();
 	float strH = mText->rect().height();
     float chW = strH;
 
@@ -61,5 +61,5 @@ void Arrow::update(const QPointF& p1, float len, QString str)
 	}
 
 
-	mText->setPos(pt);
+    mText->setPos(pt);
 }

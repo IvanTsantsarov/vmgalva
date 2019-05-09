@@ -79,6 +79,12 @@ void DialogLock::setEnabled(bool is)
     }
 }
 
+void DialogLock::lock()
+{
+    mIsSimpleLock = true;
+    exec();
+}
+
 
 void DialogLock::onLock()
 {
@@ -95,5 +101,8 @@ void DialogLock::onLock()
 void DialogLock::on_btnLock_clicked()
 {
     close();
-    start(true);
+
+    if( !mIsSimpleLock) {
+        start(true);
+    }
 }

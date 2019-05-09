@@ -66,9 +66,12 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 	mVisualProgress->hide();
 
 
-    mVisualProgressSec = mScene->addText( "", f );
-    // mVisualProgressSec. VISUAL_PROGRESS_PEN, VISUAL_PROGRESS_BRUSH );
-    mVisualProgressSec->hide();
+    mVisualProgressTxt = new Label(scene, f );
+    mVisualProgressTxt->setPenText( Qt::NoPen );
+    mVisualProgressTxt->setBrushText( VISUAL_PROGRESS_PEN.color() );
+    mVisualProgressTxt->setPenBack( VISUAL_PROGRESS_PEN );
+    mVisualProgressTxt->setBrushBack( VISUAL_BRUSH_STATUS_BACK );
+    mVisualProgressTxt->hide();
 
 	setVisualX(pos.x());
 	setVisualY(pos.y());
@@ -377,10 +380,6 @@ void Crane::updateVisuals()
 	}
 
 
-    QPointF vp = QPointF(mCraneHook->pos().x() + mCraneHook->rect().width() * 0.5f, mCraneHook->pos().y() + len() - VISUAL_PROGRESS_RADIUS*6);
-    mVisualProgress->setPos( vp );
-    mVisualProgressSec->setPos( QPointF(vp.x(), vp.y() - VISUAL_PROGRESS_RADIUS*2) );
-
 	if( mVisualArrowH )
     {
         QString posStr = mShowInMM ? QString("%1").arg((int)pos().x()) : formatDistance( pos().x() );
@@ -418,7 +417,15 @@ void Crane::updateVisuals()
 	mNameText->setRotation(90);
     mNameText->setPos(mCrane->pos() + QPointF(100, 200));
 
-
+    // Progress
+    if( mVisualProgress->isVisible() ) {
+        QPointF vp = QPointF(mCraneHook->pos().x() + mCraneHook->rect().width() * 0.5f, mCraneHook->pos().y() + len() - VISUAL_PROGRESS_RADIUS*6);
+        mVisualProgress->setPos( vp );
+        qreal offsX = mVisualProgressTxt->rect().width() * 0.5;
+        qreal offsY = mVisualProgressTxt->rect().height() + VISUAL_PROGRESS_RADIUS * 1.3;
+        QPointF vpt = QPointF(vp.x() - offsX, vp.y() - offsY );
+        mVisualProgressTxt->setPos( vpt );
+    }
 
     // update area blinkin
     if( mAreaStartBlinkTime && gLog.msecReal() > mAreaStartBlinkTime)
@@ -467,7 +474,7 @@ void Crane::pathClear()
 	mIsPathFinished = true;
 
 	mVisualProgress->hide();
-    mVisualProgressSec->hide();
+    mVisualProgressTxt->hide();
 
 
     stop();
@@ -573,11 +580,14 @@ void Crane::pathUpdate(ulong msec)
 		return;
 
 
-	if( msec < (node.when + node.msec) )
+    if( msec < (node.when + node.msec) ) {
 		// show progress of waiting
-        setVisualProgress( (float)(msec-node.when) / (float)node.msec, QString("%1").arg((msec-node.when) / 1000) );
-	else
+        ulong msecCurrent = msec-node.when;
+        float progress = (float)msecCurrent / (float)node.msec;
+        setVisualProgress( progress, QString("%1/%2").arg(msecCurrent/1000).arg(node.msec/1000) );
+    } else {
         nextNode(); // if delay expired - move to next path node
+    }
 }
 
 void Crane::setVisualStatus(const QString& text)
@@ -589,13 +599,19 @@ void Crane::setVisualStatus(const QString& text)
 void Crane::setVisualProgress(float pr, const QString& txt)
 {
     if( pr > 0.99f ) {
-		mVisualProgress->hide();
-        mVisualProgressSec->hide();
+        if( mVisualProgress->isVisible() ) {
+            mVisualProgress->hide();
+            mVisualProgressTxt->hide();
+        }
     } else {
-		mVisualProgress->show();
-		mVisualProgress->setSpanAngle(pr * (360.0f * 16.0f));
-        mVisualProgressSec->show();
-        mVisualProgressSec->setPlainText( QString("%1").arg(txt) );
+        mVisualProgress->setSpanAngle(pr * (360.0f * 16.0f));
+        mVisualProgressTxt->setText( txt );
+
+        if( !mVisualProgress->isVisible() ){
+            mVisualProgress->show();
+            mVisualProgressTxt->show();
+        }
+
     }
 }
 

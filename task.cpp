@@ -10,7 +10,7 @@ QString Task::mTypeNames[(int)Task::Type::Last] =
 	"Празна",
 	"Взимане от",
 	"Поставяне в",
-	"За кратко в",
+    "За ",
 	"Изход в",
 	"Отиване до"
 };
@@ -229,7 +229,12 @@ QString Task::makeInfo(bool newLines)
 	if( !isValid())
 		QString("Невалидна");
 
-    return QString("%1 %2%4(%3)").arg(mTypeNames[(int)mType]).arg(mPool->index()).arg(mPool->operationName()).arg(newLines ? "\n" : " ");
+    return QString("%1%2 %3%4(%5)")
+            .arg(mTypeNames[(int)mType])
+            .arg( Type::Dropick == mType ? QString(" %1 сек в").arg(mMsec2/1000) : " ")
+            .arg(mPool->index())
+            .arg(newLines ? "\n" : " ")
+            .arg(mPool->operationName());
 }
 
 bool Task::isCompatible(Type t, bool isPackage)

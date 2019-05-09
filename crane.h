@@ -129,8 +129,8 @@ private:
 	QPointF mMarkerPos;
 
 	Label* mVisualStatus = nullptr;
-	QGraphicsEllipseItem* mVisualProgress;
-    QGraphicsTextItem* mVisualProgressSec;
+    QGraphicsEllipseItem* mVisualProgress = nullptr;
+    Label* mVisualProgressTxt = nullptr;
 
 	Arrow* mVisualArrowH = nullptr;
 	Arrow* mVisualArrowV = nullptr;

@@ -107,7 +107,7 @@ void Recipe::load(QByteArray &ba, int& pos)
     BYTE_ARRAY_READ(ba, c, pos);
     for( int i = 0; i < c; i ++ )
     {
-        Step s;
+        Step s(i);
         s.load(ba, pos);
         mSteps.append(s);
     }

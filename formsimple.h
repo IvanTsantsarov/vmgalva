@@ -91,6 +91,7 @@ public:
 private slots:
 
     void updatePackageInfoAuto();
+    void onIncrementDipTime();
 
     void on_btnStop_clicked();
 
@@ -155,6 +156,10 @@ private slots:
     void on_btnAutoFeed_clicked();
 
     void on_btnAutoClear_clicked();
+
+    void on_btnSimpleDip_pressed();
+
+    void on_btnLock_clicked();
 
 private:
 	Ui::FormSimple *ui;

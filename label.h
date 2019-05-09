@@ -46,9 +46,9 @@ public:
 	void setPos(QPointF p);
 	void setScreenPos(QPoint p);
 	void setPenText(const QPen& pen);
-	void setPenBack(const QPen& pen) { mPenBack = pen; }
+    void setPenBack(const QPen& pen);
 	void setBrushText(const QBrush& brush);
-	void setBrushBack(const QBrush& brush){ mBrushBack = brush; }
+    void setBrushBack(const QBrush& brush);
 	void enableShadow(bool is);
 	void setShadowOffset(float offset);
 	void show(bool is = true);
@@ -65,6 +65,9 @@ public:
 	QRect screenRect();
 
 	void updateScreenPos();
+    QString text();
+    int textWidth();
+    int textHeight();
 };
 
 #endif // LABEL_H
