@@ -20,6 +20,7 @@ class QGraphicsScene;
 class Arrow;
 class Label;
 class EthernetPort;
+class Line;
 class DirAnim;
 class QSettings;
 class QGraphicsLineItem;
@@ -91,7 +92,8 @@ public:
 
             Device::Type mDevice = Device::Type::None;
 
-            void send(EthernetPort* eth , uint8_t index, Cmd cmdSwitchesCount, Cmd cmdSwitch, Cmd cmdDistSlow, Cmd cmdDistStop, Cmd cmdAdaptive, Cmd cmdSpeed, Cmd cmdSimA, Cmd cmdSimF );
+            void send( EthernetPort* eth, uint8_t index, Cmd cmdSwitchesCount, Cmd cmdSwitch,
+                       Cmd cmdDistSlow, Cmd cmdDistStop, Cmd cmdAdaptive, Cmd cmdSpeed, Cmd cmdSimA, Cmd cmdSimF );
 
             void save(QSettings* s, const QString& section );
             void load(QSettings* s, const QString& section , QGraphicsScene *scene);
@@ -138,7 +140,7 @@ private:
     DirAnim* mDirAnimH = nullptr;
     DirAnim* mDirAnimV = nullptr;
 
-    EthernetPort* mEth;
+    Line* mLine = nullptr;
 
 	// crane's tool position
 	QPointF mPosition;
@@ -186,7 +188,7 @@ private:
 
 public:
 
-    Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene, EthernetPort* eth);
+    Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene, Line* line);
 	QString name(){ return mName; }
 	Params params(){ return mParams; }
 	Task currentTask(){ return mCurrentTask; }

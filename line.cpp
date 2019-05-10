@@ -30,7 +30,7 @@ Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool)
     for( uint8_t i = 0; i < CRANES_COUNT; i ++)
     {
         bool isOdd = i % 2;
-        mCranes.append( new Crane("Преден манип.", isOdd ? CRANE_FRONT_COLOR : CRANE_BACK_COLOR, i, QPointF(50, 0), scene, mEth) );
+        mCranes.append( new Crane("Преден манип.", isOdd ? CRANE_FRONT_COLOR : CRANE_BACK_COLOR, i, QPointF(50, 0), scene, this) );
     }
 }
 

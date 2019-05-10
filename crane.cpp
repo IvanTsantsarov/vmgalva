@@ -4,6 +4,7 @@
 #include "package.h"
 #include "svg.h"
 #include "ethernet.h"
+#include "line.h"
 #include "scenemarker.h"
 #include "logger.h"
 #include "pool.h"
@@ -29,9 +30,9 @@
 
 #define CRANE_AREA_START_BLINK_INTERVAL 300
 
-Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene, EthernetPort *eth) :
+Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene, Line *line) :
     ControlElement(scene, ControlElement::Type::Crane, index),
-    mEth(eth)
+    mLine(line)
 {
 	mName = name;
 	mColor = color;
@@ -210,7 +211,8 @@ float Crane::Params::Dimension::calculateTime(float pos1, float pos2)
     return sec;
 }
 
-void Crane::Params::Dimension::send( EthernetPort* eth, uint8_t craneIndex,
+void Crane::Params::Dimension::send( EthernetPort* eth,
+                                        uint8_t craneIndex,
                                      Cmd cmdSwitchesCount,
                                      Cmd cmdSwitch,
                                      Cmd cmdDistSlow,
@@ -258,23 +260,23 @@ void Crane::Params::Dimension::send( EthernetPort* eth, uint8_t craneIndex,
 
 void Crane::sendParams()
 {
-    mEth->sendFloat(Cmd::CraneMinH, mParams.mArea.left(), index());
-    mEth->sendFloat(Cmd::CraneMaxH, mParams.mArea.right(), index());
-    mEth->sendFloat(Cmd::CraneMinV, mParams.mArea.top(), index());
-    mEth->sendFloat(Cmd::CraneMaxV, mParams.mArea.bottom(), index());
+    mLine->eth()->sendFloat(Cmd::CraneMinH, mParams.mArea.left(), index());
+    mLine->eth()->sendFloat(Cmd::CraneMaxH, mParams.mArea.right(), index());
+    mLine->eth()->sendFloat(Cmd::CraneMinV, mParams.mArea.top(), index());
+    mLine->eth()->sendFloat(Cmd::CraneMaxV, mParams.mArea.bottom(), index());
 
-    mParams.mHoriz.send(mEth, index(), Cmd::CraneSwitchesCountH, Cmd::CraneSwitchH, Cmd::CraneDistSlowH, Cmd::CraneDistStopH, Cmd::CraneAdaptiveH, Cmd::CraneSpeedH, Cmd::CraneSimHA, Cmd::CraneSimHF);
-    mParams.mVert.send(mEth, index(), Cmd::CraneSwitchesCountV, Cmd::CraneSwitchV, Cmd::CraneDistSlowV, Cmd::CraneDistStopV, Cmd::CraneAdaptiveV, Cmd::CraneSpeedV, Cmd::CraneSimVA, Cmd::CraneSimVF);
+    mParams.mHoriz.send(mLine->eth(), index(), Cmd::CraneSwitchesCountH, Cmd::CraneSwitchH, Cmd::CraneDistSlowH, Cmd::CraneDistStopH, Cmd::CraneAdaptiveH, Cmd::CraneSpeedH, Cmd::CraneSimHA, Cmd::CraneSimHF);
+    mParams.mVert.send(mLine->eth(), index(), Cmd::CraneSwitchesCountV, Cmd::CraneSwitchV, Cmd::CraneDistSlowV, Cmd::CraneDistStopV, Cmd::CraneAdaptiveV, Cmd::CraneSpeedV, Cmd::CraneSimVA, Cmd::CraneSimVF);
 
     // send control pins
-    mEth->setByte(0, (uint8_t)Cmd::CraneDrivers );
-    mEth->setByte(1, index());
-    mEth->setByte(2, (uint8_t)mParams.mPinDriverMinusH);
-    mEth->setByte(3, (uint8_t)mParams.mPinDriverPlusH);
-    mEth->setByte(4, (uint8_t)mParams.mPinDriverMinusV);
-    mEth->setByte(5, (uint8_t)mParams.mPinDriverPlusV);
-    mEth->setByte(6, (uint8_t)mParams.mPinDriverSlow);
-    mEth->sendBuffer();
+    mLine->eth()->setByte(0, (uint8_t)Cmd::CraneDrivers );
+    mLine->eth()->setByte(1, index());
+    mLine->eth()->setByte(2, (uint8_t)mParams.mPinDriverMinusH);
+    mLine->eth()->setByte(3, (uint8_t)mParams.mPinDriverPlusH);
+    mLine->eth()->setByte(4, (uint8_t)mParams.mPinDriverMinusV);
+    mLine->eth()->setByte(5, (uint8_t)mParams.mPinDriverPlusV);
+    mLine->eth()->setByte(6, (uint8_t)mParams.mPinDriverSlow);
+    mLine->eth()->sendBuffer();
 }
 
 
@@ -347,7 +349,15 @@ void Crane::updateVisuals()
 	if( mPackage)
 	{
 		QPointF p = posHook();
-		p.setY( p.y() + mPackage->hookHeight() );
+        float y = p.y() + mPackage->hookHeight();
+        if( mCurrentTask.isValid() && mCurrentTask.pool() ) {
+            float poolY = mCurrentTask.pool()->center().y() + mCurrentTask.pool()->offsetV();
+            if( y > poolY ) {
+                y = poolY;
+            }
+        }
+
+        p.setY( y );
 		mPackage->setPos(p);
 	}
 
@@ -572,7 +582,7 @@ void Crane::pathUpdate(ulong msec)
 		// if path is finished
 		// crane is stopped, so it must started again
 		mIsPathFinished = false;
-        mEth->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos, index());
+        mLine->eth()->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos, index());
 		return;
 	}
 
@@ -656,7 +666,7 @@ bool Crane::nextNode()
 
     decidePickDrop(true);
 
-    mEth->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos, index());
+    mLine->eth()->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos, index());
 
 	return false;
 }
@@ -757,7 +767,7 @@ Task::Status Crane::taskNext()
 
 void Crane::stop()
 {
-    mEth->sendCmd(Cmd::CraneStop, index());
+    mLine->eth()->sendCmd(Cmd::CraneStop, index());
 }
 
 void Crane::taskCancelCurrent(bool isWarning)
@@ -853,12 +863,12 @@ void Crane::showInMM(bool is)
 
 void Crane::goFast(bool is)
 {
-    mEth->sendBool(Cmd::CraneMoveFast, is, index());
+    mLine->eth()->sendBool(Cmd::CraneMoveFast, is, index());
 }
 
 void Crane::setFast(bool is)
 {
-    mEth->sendBool(Cmd::CraneSetFast, is, index());
+    mLine->eth()->sendBool(Cmd::CraneSetFast, is, index());
 }
 
 QRectF Crane::Params::areaStart()
