@@ -60,6 +60,8 @@ class FormSimple : public QWidget
     QTimer mTimerInfo;
     void updatePackageInfo(Package* package, const QString &info = QString() );
 
+    QTimer mTimerTestRecipe;
+
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);
 	~FormSimple();
@@ -71,6 +73,8 @@ public:
 
     void onNewTask(CraneIndex ci, Task* t);
     void onNextTask(CraneIndex ci, Task* current);
+    void onEndTask(CraneIndex ci, Task* current);
+
 
     void onCraneClick();
     void onPoolClick();

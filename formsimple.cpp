@@ -128,6 +128,14 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     QFont f = font();
     f.setPointSize(14);
     ui->comboDipSeconds->setFont(f);
+
+    // fill comboRecipe
+    f.setPointSize(16);
+    ui->comboRecipe->setFont(f);
+    QStringList recipies = Recipe::files();
+    foreach( QString recipe, recipies) {
+        ui->comboRecipe->addItem(recipe);
+    }
 }
 
 
@@ -318,6 +326,12 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
 {
     mDlgLock->reset();
 
+    /// TODO: Remove this when full automation is done
+#ifndef Q_DEBUG
+    ui->radioSControlManual->setChecked(true);
+    gMainWindow->msgInfo("Пълната автоматизация е в процес на разработка!");
+    return;
+#endif
     if( checkAuto(checked) ) {
         if( mLine->packagesCount() ) {
             ui->radioSControlManual->setChecked(true);
@@ -537,6 +551,12 @@ void FormSimple::onNextTask(CraneIndex ci, Task *current)
     }
 
     updatePackageInfoAuto();
+}
+
+void FormSimple::onEndTask(CraneIndex ci, Task *current)
+{
+    /// TODO: check if selected in comboRecipe recipe canPass
+
 }
 
 void FormSimple::onCraneClick()

@@ -101,7 +101,7 @@ public:
 
     static QString svgName(Pool::Operation op, bool *isGear = nullptr);
 
-	void setOperation(Operation op);
+    void setOperation(Operation op);
 	void setDistance(float distance);
     void setOffsetV(float v);
 

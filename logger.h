@@ -44,6 +44,8 @@ public:
 
 	void taskAdd(CraneIndex ci, Task* t);
 	void taskNew(CraneIndex ci, Task* current);
+    void taskEnd(CraneIndex ci, Task* current);
+
 };
 
 extern Logger gLog;

@@ -202,6 +202,7 @@ public:
 
 	void addTask(CraneIndex ci, Task* t);
 	void onNextTask(CraneIndex ci, Task* current = nullptr);
+    void onEndTask(CraneIndex ci, Task* current = nullptr);
 
 	void onConnected();
 	void onDisconnected();

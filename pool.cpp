@@ -52,7 +52,7 @@ Pool::OperationDesc &Pool::opDesc(Pool::Operation op)
 
 QString Pool::svgName(Pool::Operation op, bool* isGear)
 {
-    if(isGear) *isGear = true;/// TODO: here this should be depending on something
+    if(isGear) *isGear = false;/// TODO: here this should be depending on something
 
     QString opSvg;
     // decide witch svg file to open from the resource file for specified operation

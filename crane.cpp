@@ -732,6 +732,8 @@ Task::Status Crane::taskNext()
 
 	if( mTasks.end() == mTasksIt )
 	{
+        gLog.taskEnd((CraneIndex)index(), &mCurrentTask);
+
 		// clear current task
 		mCurrentTask = Task();
 		gLog.taskNew((CraneIndex)index(), &mCurrentTask);

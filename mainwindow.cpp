@@ -1097,6 +1097,11 @@ void MainWindow::onNextTask(CraneIndex ci, Task* current)
     mFormSimple->onNextTask(ci, current);
 }
 
+void MainWindow::onEndTask(CraneIndex ci, Task *current)
+{
+    mFormSimple->onEndTask(ci, current);
+}
+
 void MainWindow::addTask(CraneIndex ci, Task* t)
 {
     if( ci != mSelectedCrane )

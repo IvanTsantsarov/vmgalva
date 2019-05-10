@@ -116,5 +116,10 @@ void Logger::taskAdd(CraneIndex ci, Task* t)
 
 void Logger::taskNew(CraneIndex ci, Task* current)
 {
-	gMainWindow->onNextTask(ci, current);
+    gMainWindow->onNextTask(ci, current);
+}
+
+void Logger::taskEnd(CraneIndex ci, Task *current)
+{
+    gMainWindow->onEndTask(ci, current);
 }
