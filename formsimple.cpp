@@ -639,9 +639,15 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
 
             // operation
             label = new QLabel(ui->tableRecipe);
-            QString opString = s.isExact() ? QString("%1").arg(Pool::opName(s.operation())) :
-                                             QString("%1").arg(s.poolIndex());
-            label->setText( opString );
+
+            QString poolIndex = s.isExact() ? QString("%1").arg(s.poolIndex()) :
+                                              s.isPrev() ? "+" : "-" ;
+
+            QString opString = s.isExact() ?
+                        Pool::opName( mLine->pool(s.poolIndex())->operation() ) :
+                        Pool::opName( s.operation() );
+
+            label->setText( QString( "%1 %2").arg(poolIndex).arg(opString) );
 
             ui->tableRecipe->setCellWidget(row, 2, label );
             label->setFont(f);
@@ -1007,7 +1013,7 @@ void FormSimple::on_checkAddRemovePackages_toggled(bool checked)
 
 void FormSimple::on_btnAutoFeed_clicked()
 {
-    Recipe* r = DialogRecipe::getRecipe(mLine, this);
+    Recipe* r = DialogRecipe::getRecipe(mLine, this, ui->comboRecipe->currentText() );
     if( nullptr != r ) {
         gMainWindow->manager()->addPackage(r);
     }
@@ -1046,4 +1052,10 @@ void FormSimple::onIncrementDipTime()
 void FormSimple::on_btnLock_clicked()
 {
     mDlgLock->lock();
+}
+
+void FormSimple::on_comboRecipe_activated(const QString &name)
+{
+    /// TODO: implement this
+    // gMainWindow->manager()->canPass(name).
 }

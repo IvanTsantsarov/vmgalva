@@ -247,5 +247,3 @@ float Task::calculateDuration()
 {
 
 }
-
-

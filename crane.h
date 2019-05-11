@@ -160,8 +160,9 @@ private:
 	float len();
 
 	// Tasks
-	QLinkedList<Task> mTasks;
-	QLinkedList<Task>::Iterator mTasksIt;
+    typedef QLinkedList<Task> TaskList;
+    TaskList mTasks;
+    TaskList::Iterator mTasksIt;
 	Task mTaskLast;
 
     bool taskNew(Task::Type t, Pool* p, uint msec1 = 0, uint msec2 = 0);

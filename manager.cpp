@@ -41,8 +41,10 @@ bool Manager::addPackage(Recipe* recipe)
 {
 	// add package to the first free pool of type "Loading"
 	Pool* p = firstFreePool(Pool::Operation::Loading, -1);
-	if( !p)
+    if( !p) {
+        gLog.error("Ваната за зареждане не е свободна или налична!", true);
 		return false;
+    }
 
     if( !canPass(recipe) )
 	{
@@ -288,6 +290,11 @@ bool Manager::canPass(Recipe* recipe)
 	}
 
 	// there is no collision in the pools
-	return true;
+    return true;
+}
+
+bool Manager::canPass(const QString &name)
+{
+    Recipe r;
 }
 

@@ -22,7 +22,7 @@ TimeEditStep::TimeEditStep(QWidget *parent) : QTimeEdit(parent)
 
 }
 
-DialogRecipe::DialogRecipe(bool isChoice, Line* line, QWidget *parent) :
+DialogRecipe::DialogRecipe(bool isChoice, Line* line, QWidget *parent, const QString &name) :
     QDialog(parent),
     mLine(line),
     mIsChoice(isChoice),
@@ -88,6 +88,10 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, QWidget *parent) :
         ui->horizontalLayoutMenu->removeItem(ui->horizontalSpacerMenu);
 
     ui->tableSteps->setEnabled(!mIsChoice);
+
+    if( !name.isEmpty() ) {
+        ui->comboRecepies->setCurrentText(name);
+    }
 }
 
 void DialogRecipe::updateWidth()
@@ -123,16 +127,17 @@ void DialogRecipe::editRecipe(Line *line, QWidget *parent)
     dlg.exec();
 }
 
-Recipe *DialogRecipe::getRecipe(Line *line, QWidget *parent)
+Recipe *DialogRecipe::getRecipe(Line *line, QWidget *parent, const QString& name )
 {
-    DialogRecipe dlg( true, line, parent );
+    DialogRecipe dlg( true, line, parent, name );
     dlg.exec();
     if( !dlg.mIsStart ) {
         return nullptr;
     }
 
     if( !dlg.checkRecipe()) {
-        return nullptr;
+        gLog.error( QString("В рецепта %1 съществуват грешки и няма да бъде издадена!")
+                    .arg(dlg.mRecipe.name()) );
     }
 
     return new Recipe( dlg.mRecipe );
@@ -284,13 +289,6 @@ bool DialogRecipe::checkRecipe()
                 return false;
             }
 
-            if( (i+1) == ui->tableSteps->rowCount() &&
-                poolOp != Pool::Operation::Loading ) {
-                setStatus(QString("Последната стъпка %1 трябва да е във изходната вана!").arg(i+1));
-                ui->tableSteps->cellWidget(i, 0)->setFocus();
-                return false;
-            }
-
         } else {
             currentPool = poolIndex;
 
@@ -299,16 +297,7 @@ bool DialogRecipe::checkRecipe()
                 ui->tableSteps->cellWidget(i, 0)->setFocus();
                 return false;
             }
-
-            if( (i+1) == ui->tableSteps->rowCount() &&
-                    mLine->pool(poolIndex)->operation() != Pool::Operation::Loading ) {
-                setStatus(QString("Последната стъпка %1 трябва да е във изходната вана!").arg(i+1));
-                ui->tableSteps->cellWidget(i, 0)->setFocus();
-                return false;
-            }
-
         }
-
 
         if( !tm.second() && !tm.minute() ) {
             if( (Recipe::Step::Type::Exact == stepType && 0 != poolIndex) ||
@@ -317,6 +306,13 @@ bool DialogRecipe::checkRecipe()
                 ui->tableSteps->cellWidget(i, 2)->setFocus();
                 return false;
             }
+        }
+
+        if( (i+1) == ui->tableSteps->rowCount() &&
+                mLine->pool(poolIndex)->operation() != Pool::Operation::Loading ) {
+            setStatus(QString("Последната стъпка %1 трябва да е във изходната вана!").arg(i+1));
+            ui->tableSteps->cellWidget(i, 0)->setFocus();
+            return false;
         }
     }
 
@@ -604,10 +600,6 @@ void DialogRecipe::on_btnNew_clicked()
     mIsRefreshingRecipies = true;
     ui->comboRecepies->setCurrentIndex(ui->comboRecepies->findText(mRecipe.name()));
     mIsRefreshingRecipies = false;
-
-    if( !gMainWindow->msgQuestion( QString("Искате ли да се генерира обичайна рецепта?")) )
-            return;
-
 }
 
 

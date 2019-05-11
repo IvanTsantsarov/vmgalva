@@ -165,6 +165,8 @@ private slots:
 
     void on_btnLock_clicked();
 
+    void on_comboRecipe_activated(const QString &name);
+
 private:
 	Ui::FormSimple *ui;
 };
