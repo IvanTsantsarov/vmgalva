@@ -61,6 +61,7 @@ class FormSimple : public QWidget
     void updatePackageInfo(Package* package, const QString &info = QString() );
 
     QTimer mTimerTestRecipe;
+    void updateComboRecipe();
 
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);

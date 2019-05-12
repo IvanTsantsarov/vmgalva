@@ -1,3 +1,5 @@
+#include <qlineedit.h>
+
 #include "os.h"
 #include "logger.h"
 #include "guitools.h"
@@ -555,8 +557,8 @@ void FormSimple::onNextTask(CraneIndex ci, Task *current)
 
 void FormSimple::onEndTask(CraneIndex ci, Task *current)
 {
-    /// TODO: check if selected in comboRecipe recipe canPass
-
+    // Check if selected in comboRecipe recipe canPass
+    updateComboRecipe();
 }
 
 void FormSimple::onCraneClick()
@@ -722,6 +724,7 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
         }
     }
 }
+
 
 void FormSimple::updatePackageInfoAuto()
 {
@@ -1056,6 +1059,24 @@ void FormSimple::on_btnLock_clicked()
 
 void FormSimple::on_comboRecipe_activated(const QString &name)
 {
-    /// TODO: implement this
-    // gMainWindow->manager()->canPass(name).
+    updateComboRecipe();
+}
+
+void FormSimple::updateComboRecipe()
+{
+    bool isOk = true;
+    Recipe r;
+    QString name = ui->comboRecipe->currentText();
+    if( !r.load(name) ) {
+        gLog.error(QString("Грешка при зареждането на рецепта \"%1\"!").arg(name) );
+        isOk = false;
+    } else if( !gMainWindow->manager()->canPass(&r) ) {
+        isOk = false;
+    };
+
+    if( isOk ) {
+        ui->comboRecipe->setStyleSheet("background: white; color: black");
+    } else {
+        ui->comboRecipe->setStyleSheet("background: red; color: white");
+    }
 }

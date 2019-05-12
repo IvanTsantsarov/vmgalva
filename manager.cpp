@@ -258,15 +258,15 @@ bool Manager::canPass(Recipe* recipe)
 
 			// find the collision with some other package
 			// in the same pool
-			for( uint ip = 0; ip < packCount; ip ++)
+            for( uint ipack = 0; ipack < packCount; ipack ++)
 			{
 				// if this is the same package - continue
-				if( i == ip)
+                if( i == ipack)
 					continue;
 
 				// if there other package in this pool
 				// register a collision and return false
-                if( all[ip].current()->poolIndex() == poolIndex)
+                if( all[ipack].current()->poolIndex() == poolIndex)
 					return false;
 			}
 
@@ -291,10 +291,5 @@ bool Manager::canPass(Recipe* recipe)
 
 	// there is no collision in the pools
     return true;
-}
-
-bool Manager::canPass(const QString &name)
-{
-    Recipe r;
 }
 

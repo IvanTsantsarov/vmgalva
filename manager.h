@@ -36,7 +36,6 @@ public:
 	bool setError(Error err, CraneIndex crane = CraneIndex::Invalid, int poolSrc = -1, int poolDst = -1);
 	QString getErrorString();
     bool canPass(Recipe *recipe);
-    bool canPass(const QString& name);
 };
 
 #endif // MANAGER_H
