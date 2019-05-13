@@ -62,7 +62,7 @@ public:
 
 private:
 	QVector<Step> mSteps;
-	int mCurrentStep = -1;
+    int mCurrentStep = -2;
     QString mName;
 
 	void calcDuration();

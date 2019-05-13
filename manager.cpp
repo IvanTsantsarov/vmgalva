@@ -8,8 +8,7 @@
 
 
 Manager::Manager(Line* line) :
-	mLine (line )
-{
+	mLine (line ){
 
 }
 
@@ -30,11 +29,16 @@ Pool*Manager::firstFreePool(const Pool::Operation op, int from, bool isBackward)
 	for( int i = (int)from + (isBackward ? -1 : 1); isBackward ? i >= 0 : i < (int)mLine->poolsCount(); isBackward ? i-- : i++)
 	{
 		Pool* p = mLine->pool(i);
-		if( op == p->operation() && p->isEmpty() && !p->isLocked() )
+        if( op == p->operation() && p->isFree() )
 			return p;
 	}
 
-	return nullptr;
+    return nullptr;
+}
+
+Pool *Manager::freeLoadingPool()
+{
+    return firstFreePool(Pool::Operation::Loading, -1, false);
 }
 
 bool Manager::addPackage(Recipe* recipe)
@@ -102,23 +106,36 @@ void Manager::update()
 		return;
 
 	// check for events
+    Pool* choosenPool = nullptr;
 	for( uint i = 0; i < mLine->poolsCount(); i ++)
 	{
 		Pool* pool = mLine->pool(i);
-		// switch(p->operation())
-		if( pool->isFull() && pool->isStepReady() && !pool->isLocked() )
-			nextStep(pool->package());
+        if( pool->isFull() && pool->isStepReady() && !pool->isLocked() ) {
+            if( nullptr == choosenPool || pool->privilege() >= choosenPool->privilege() ) {
+
+                // just check if it's possible to make this move
+                if( nextStep(pool->package(), false) ) {
+                    choosenPool = pool;
+                }
+            }
+        }
 	}
+
+    if( nullptr != choosenPool ) {
+        nextStep(choosenPool->package(), true );
+    }
 }
 
 // called from update()
-bool Manager::nextStep(Package* p)
+// if justCheck is true - do not make this step, just check if
+// it's possible to make it
+bool Manager::nextStep(Package* p, bool isMakeStep )
 {
     if( p->recipe()->isFinished() || mLine->isPaused() )
-		return true; // manifacturing is finished
+        return false; // manifacturing is finished
 
 	// get next step
-	// the will increment when package with manifacture
+    // the will increment when package with recipe
 	// drops at the next pool
     Recipe::Step s = p->recipe()->next();
 	uchar currentPool = p->pool(); // set in Pool::dropPackage()
@@ -129,23 +146,22 @@ bool Manager::nextStep(Package* p)
 	Pool* nextPoolPtr = nullptr;
     if( !s.isValid() )
 	{
-        // WARNING!!! This kind of step must not persist in the manifacturing process!!
+        // WARNING!!! This kind of step must not persist in the recipe!!
         return setError(Error::NoneStep, CraneIndex::Invalid, currentPool, -1); // Jam
     }
 
     if( s.isExact() ) {
-        nextPool = s.poolIndex();
-        nextPoolPtr = mLine->pool(nextPool);
+        nextPoolPtr = mLine->pool(s.poolIndex());
     } else {
         nextPoolPtr = firstFreePool(s.operation(), currentPool, s.isPrev() );
-        if( !nextPoolPtr)
-            return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Jam
-        nextPool = nextPoolPtr->index();
-
-        // store it
-        p->recipe()->setNextStepPoolIndex(nextPool);
     }
 
+    if( nullptr == nextPoolPtr || !nextPoolPtr->isFree() )
+        return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Jam
+
+    // store it
+    nextPool = nextPoolPtr->index();
+    p->recipe()->setNextStepPoolIndex(nextPool);
 
 	// find suitable crane to move the package
 	// the crane must reach both source and destination pools
@@ -166,19 +182,13 @@ bool Manager::nextStep(Package* p)
 
 	// if there is no free crane - exit function
 	// next time...
-	if( !crane )
-	{
-		return true;
-	}
-
-
-	// cannot move to next pool
-	if( nextPoolPtr->isFull() )
-		return setError(Error::NextPoolFull, CraneIndex::Invalid, currentPool, nextPool); // jam
-
-	// cannot move to next pool
-	if( nextPoolPtr->isLocked() )
-		return setError(Error::NextPoolLocked, CraneIndex::Invalid, currentPool, nextPool); // jam
+    if( !crane ) {
+        return false;
+    } else if( !isMakeStep ) {
+        // if this is only test
+        // return that test is succesfull
+        return true;
+    }
 
 	// make step when crane is available
     p->recipe()->makeStep();
@@ -266,7 +276,8 @@ bool Manager::canPass(Recipe* recipe)
 
 				// if there other package in this pool
 				// register a collision and return false
-                if( all[ipack].current()->poolIndex() == poolIndex)
+                Recipe::Step* step = all[ipack].current();
+                if( nullptr == step || step->poolIndex() == poolIndex)
 					return false;
 			}
 

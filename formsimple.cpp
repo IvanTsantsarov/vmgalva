@@ -340,6 +340,8 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
             gMainWindow->msgInfo("Моля, освободете линията от продукция!");
             return;
         }
+
+        updateComboRecipe();
     }
 }
 
@@ -551,8 +553,6 @@ void FormSimple::onNextTask(CraneIndex ci, Task *current)
     if( nullptr != mCurrentPackage ) {
         return;
     }
-
-    updatePackageInfoAuto();
 }
 
 void FormSimple::onEndTask(CraneIndex ci, Task *current)
@@ -762,14 +762,12 @@ void FormSimple::onPoolClick()
         return;
     }
 
-
-    if( p->operation() == Pool::Operation::Loading) {
-        gMainWindow->msgError("Не можете да конфигурирате вана за зареждане оттук!", false );
-        return;
-    }
-
-
     if( p->isEmpty() ) {
+        if( p->operation() == Pool::Operation::Loading) {
+            gMainWindow->msgError("Не можете да слагате продукция във вана за зареждане по този начин!", false );
+            return;
+        }
+
         mLine->addPackage(p->index());
     } else {
         mLine->removePackage(p->index());
@@ -1018,7 +1016,9 @@ void FormSimple::on_btnAutoFeed_clicked()
 {
     Recipe* r = DialogRecipe::getRecipe(mLine, this, ui->comboRecipe->currentText() );
     if( nullptr != r ) {
-        gMainWindow->manager()->addPackage(r);
+        if( gMainWindow->manager()->addPackage(r) ) {
+            updateComboRecipe();
+        }
     }
 }
 
@@ -1026,8 +1026,13 @@ void FormSimple::on_btnAutoFeed_clicked()
 
 void FormSimple::on_btnAutoClear_clicked()
 {
+    // first update package info
     updatePackageInfo(nullptr);
+    // then remove it, or it will crash
     gMainWindow->manager()->clearPackage();
+
+    // update recipies status
+    updateComboRecipe();
 }
 
 void FormSimple::on_btnSimpleDip_pressed()
@@ -1057,26 +1062,34 @@ void FormSimple::on_btnLock_clicked()
     mDlgLock->lock();
 }
 
-void FormSimple::on_comboRecipe_activated(const QString &name)
-{
-    updateComboRecipe();
-}
-
 void FormSimple::updateComboRecipe()
 {
-    bool isOk = true;
-    Recipe r;
-    QString name = ui->comboRecipe->currentText();
-    if( !r.load(name) ) {
-        gLog.error(QString("Грешка при зареждането на рецепта \"%1\"!").arg(name) );
-        isOk = false;
-    } else if( !gMainWindow->manager()->canPass(&r) ) {
-        isOk = false;
-    };
+    QIcon iconYes = QIcon(":/res/ok.png");
+    QIcon iconNo = QIcon(":/res/cancel.png");
 
-    if( isOk ) {
-        ui->comboRecipe->setStyleSheet("background: white; color: black");
-    } else {
-        ui->comboRecipe->setStyleSheet("background: red; color: white");
+    for( int i = 0; i < ui->comboRecipe->count(); i ++ ) {
+
+        bool isOk = true;
+        Recipe r;
+        QString name = ui->comboRecipe->itemText(i);
+
+        if( !gMainWindow->manager()->freeLoadingPool() ) {
+            isOk = false;
+        }
+
+        if( isOk ) {
+            if( !r.load(name) ) {
+                gLog.error(QString("Грешка при зареждането на рецепта \"%1\"!").arg(name) );
+                isOk = false;
+            } else if( !gMainWindow->manager()->canPass(&r) ) {
+                isOk = false;
+            };
+        }
+
+        if( isOk ) {
+            ui->comboRecipe->setItemIcon(i, iconYes);
+        } else {
+            ui->comboRecipe->setItemIcon(i, iconNo);
+        }
     }
 }

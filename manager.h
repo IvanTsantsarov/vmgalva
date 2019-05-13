@@ -23,9 +23,10 @@ class Manager
 
 	Line* mLine = nullptr;
 	bool mIsOn = false;
-	bool nextStep(Package* p);
+    bool nextStep(Package* p, bool isMakeStep );
 
     Pool* firstFreePool(const Pool::Operation op, int from, bool isBackward = false);
+
 public:
     Manager(Line* line);
     void on(bool is = true);
@@ -36,6 +37,7 @@ public:
 	bool setError(Error err, CraneIndex crane = CraneIndex::Invalid, int poolSrc = -1, int poolDst = -1);
 	QString getErrorString();
     bool canPass(Recipe *recipe);
+    Pool* freeLoadingPool();
 };
 
 #endif // MANAGER_H

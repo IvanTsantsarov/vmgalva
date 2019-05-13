@@ -2421,3 +2421,11 @@ bool Manager::Schedule::isFreeIn(const Record::TimeInterval &interval)
     return true;
 }
 
+
+
+// ui->comboRecipe->setStyleSheet("background: white; color: black");
+
+
+QList<Package*> packages;
+
+packages.reserve( mLine->packagesCount() );

@@ -127,6 +127,7 @@ public:
 	bool isLockedByCrane(Crane* byCrane);
     bool isLocked(){ return nullptr != mCraneLock; }
     bool unlock(Crane* byCrane);
+    bool isFree() { return isEmpty() && !isLocked(); }
 
     void showDropAnim();
     void showPickAnim();
@@ -138,6 +139,8 @@ public:
     bool isStepReady(){ return mIsStepReady; }
 
     Clock* clock(){ return mClock; }
+
+    int privilege(){ return opPriv(mOperation); }
 };
 
 #endif // PRODUCTIONPOOL_H
