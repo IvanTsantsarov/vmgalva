@@ -323,9 +323,11 @@ void FormSimple::on_radioSControlSemi_toggled(bool checked)
     checkAuto(checked);
 }
 
+bool mIsAutoModeQuestion = false;
 
 void FormSimple::on_radioSControlAuto_toggled(bool checked)
 {
+
     mDlgLock->reset();
 
     /// TODO: Remove this when full automation is done
@@ -334,6 +336,22 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
     gMainWindow->msgInfo("Пълната автоматизация е в процес на разработка!");
     return;
 #endif
+
+
+    if( mIsAutoModeQuestion ) {
+        return;
+    }
+
+    if(!checked && mLine->isAuto()) {
+        mIsAutoModeQuestion = true;
+        if( !gMainWindow->msgQuestion("Сигурни ли сте, че искате излезете от автоматичен режим?")) {
+            ui->radioSControlAuto->setChecked(true);
+            mIsAutoModeQuestion = false;
+            return;
+        }
+        mIsAutoModeQuestion = false;
+    }
+
     if( checkAuto(checked) ) {
         if( mLine->packagesCount() ) {
             ui->radioSControlManual->setChecked(true);
@@ -549,10 +567,6 @@ void FormSimple::onNextTask(CraneIndex ci, Task *current)
 
     if( ui->listTasks->item(0) )
         delete ui->listTasks->item(0);
-
-    if( nullptr != mCurrentPackage ) {
-        return;
-    }
 }
 
 void FormSimple::onEndTask(CraneIndex ci, Task *current)
@@ -601,8 +615,15 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
 
 
     if( mCurrentPackage != package ) {
+        if( mCurrentPackage ) {
+            mCurrentPackage->setSelected(false);
+        }
+
         mCurrentPackage = package;
-        mCurrentPackage->setSelected(true);
+
+        if( mCurrentPackage ) {
+            mCurrentPackage->setSelected(true);
+        }
 
         ui->tableRecipe->setRowCount(0);
         ui->labelRecipe->clear();
