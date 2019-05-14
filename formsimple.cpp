@@ -358,7 +358,9 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
             gMainWindow->msgInfo("Моля, освободете линията от продукция!");
             return;
         }
+    }
 
+    if( checked) {
         updateComboRecipe();
     }
 }
@@ -1049,11 +1051,12 @@ void FormSimple::on_btnAutoClear_clicked()
 {
     // first update package info
     updatePackageInfo(nullptr);
-    // then remove it, or it will crash
-    gMainWindow->manager()->clearPackage();
 
     // update recipies status
     updateComboRecipe();
+
+    // then remove it, or it will crash
+    gMainWindow->manager()->clearPackage();
 }
 
 void FormSimple::on_btnSimpleDip_pressed()

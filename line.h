@@ -92,9 +92,9 @@ public:
 	int selectedPool();
 	bool hoverPool(const uint index);
 
-    uint cranesCount();
-	uint poolsCount();
-	int packagesCount();
+    inline uint cranesCount() { return static_cast<uint> (mCranes.count()); }
+    inline uint poolsCount() { return static_cast<uint> (mPools.count()); }
+    inline int packagesCount() { return mPackages.size(); }
 	Pool* pool(const uint index = 0);
 	Package* package(const uint index = 0);
 	Crane* crane(CraneIndex index);

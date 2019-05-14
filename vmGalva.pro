@@ -121,7 +121,8 @@ HEADERS += \
     guiarrow.h \
     dialoglock.h \
     dialogconnecting.h \
-    dialogrecipe.h
+    dialogrecipe.h \
+    schedule.h
 
 FORMS += \
         mainwindow.ui \

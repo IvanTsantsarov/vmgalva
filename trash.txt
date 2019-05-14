@@ -2429,3 +2429,143 @@ bool Manager::Schedule::isFreeIn(const Record::TimeInterval &interval)
 QList<Package*> packages;
 
 packages.reserve( mLine->packagesCount() );
+
+
+
+//////////////////////////////////////////////////////////////////
+// this function should decide when the line is capable of
+// inserting another package of production
+bool Manager::canPass(Recipe* recipe)
+{
+        // build line
+        uint packCount = mLine->packagesCount() + 1;
+    Recipe all[packCount];
+
+        // put tested manifacture in index 0
+    all[0] = *recipe;
+
+        // start tested manifacture
+        all[0].makeStep();
+
+        // add other manifactures to the array
+        for( uint i = 1; i < packCount; i ++)
+        all[i] = *mLine->package(i-1)->recipe();
+
+        // simulate by seconds
+    uint duration = recipe->duration();
+        uint addSeconds = 1; // jumping interval of simulation
+        for( uint sec = 0; sec < duration; sec += addSeconds)
+        {
+                for( uint i = 0; i < packCount; i ++)
+                {
+                        // increment elapsed seconds with jumping interval of simulation
+                        all[i].current()->setElapsed(all[i].current()->elapsed() + addSeconds);
+
+            uint poolIndex = all[i].current()->poolIndex();
+
+                        // find the collision with some other package
+                        // in the same pool
+            for( uint ipack = 0; ipack < packCount; ipack ++)
+                        {
+                                // if this is the same package - continue
+                if( i == ipack)
+                                        continue;
+
+                                // if there other package in this pool
+                                // register a collision and return false
+                Recipe::Step* step = all[ipack].current();
+                if( nullptr == step || step->poolIndex() == poolIndex)
+                                        return false;
+                        }
+
+
+                        // if package should be removed
+                        if( !all[i].remaining() )
+                                // make a step
+                                all[i].makeStep();
+                }
+
+
+                // determine simulation step
+                // as closest event in time
+                addSeconds = duration;
+                for( uint i = 0; i < packCount; i ++)
+                {
+                        uint rem = all[i].current()->seconds();
+                        if( rem < addSeconds )
+                                addSeconds = rem;
+                }
+        }
+
+        // there is no collision in the pools
+    return true;
+}
+//////////////////////////////////////////////////////////////////
+
+
+
+class Schedule {
+public:
+    class Record {
+        QDateTime mStart, mEnd;
+        int mPoolIndex = -1;
+    public:
+        Record(const QDateTime& start, qint64 secondsDuration, int poolIndex) {
+            mPoolIndex = poolIndex;
+            mStart = start;
+            mEnd = mStart.addSecs(secondsDuration);
+        }
+        bool isInside(const QDateTime& dt) const {
+            return dt > mStart && dt < mEnd;
+        }
+        // duration in seconds
+        qint64 duration(){ return mStart.secsTo(mEnd); }
+    };
+};
+
+
+typename RecordList::iterator it = mRecords.begin();
+while( it != mRecords.end()) {
+
+}
+
+
+
+
+
+
+// init with current time
+QDateTime dt = QDateTime::currentDateTime();
+
+uint poolIndex = 0;
+
+// Test all steps from recipe
+for( uint i = 0; i < recipe->count(); i ++) {
+    Recipe::Step& s = recipe->at(i);
+
+    // create new interval from current time and duration of the recipe step
+    //Schedule<Pool>::Record record(dt, s.seconds(), recipe);
+
+    uint prevPoolIndex = poolIndex;
+
+    if( s.isExact() ) {
+        // if production must be placed in exact pool
+        // test this pool for availability in this interval of time
+        poolIndex = s.poolIndex();
+        if( !mLine->pool(poolIndex)].isFreeIn(interval) ) {
+            // if pool is not free
+            // return false
+            return false;
+        }
+    } else {
+        // on next/prev free pool
+        int index = firstFreePool( interval, s.operation(), poolIndex, s.isNext() );
+        if( index < 0 ) {
+            return false;
+        }
+        poolIndex = static_cast<uint>( index );
+    }
+
+    dt = dt.addSecs( interval.duration() );
+}
+

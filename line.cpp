@@ -220,20 +220,11 @@ bool Line::hoverPool(const uint index)
     return true;
 }
 
-uint Line::cranesCount()
-{
-    return (uint)mCranes.count();
-}
 
-uint Line::poolsCount()
-{
-    return (uint) mPools.count();
-}
 
-int Line::packagesCount()
-{
-	return mPackages.size();
-}
+
+
+
 
 Pool* Line::pool(const uint index)
 {

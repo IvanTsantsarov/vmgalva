@@ -8,8 +8,12 @@
 
 
 Manager::Manager(Line* line) :
-	mLine (line ){
-
+    mLine (line )
+{
+    mPoolsSchedules.reserve( mLine->poolsCount() );
+    for( int i = 0; i < mLine->poolsCount(); i ++ ) {
+        mPoolsSchedules.append(PoolSchedule());
+    }
 }
 
 void Manager::on(bool is)
@@ -236,71 +240,74 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
 }
 
 
-// this function should decide when the line is capable of
-// inserting another package of production
-bool Manager::canPass(Recipe* recipe)
+bool Manager::fillSchedule(Recipe* recipe)
 {
-	// build line
-	uint packCount = mLine->packagesCount() + 1;
-    Recipe all[packCount];
+    Q_ASSERT(recipe);
 
-	// put tested manifacture in index 0
-    all[0] = *recipe;
+    int poolIndex = 0;
+    int poolsCount = static_cast<int>(mLine->poolsCount());
 
-	// start tested manifacture
-	all[0].makeStep();
+    QDateTime dt = QDateTime::currentDateTime();
 
-	// add other manifactures to the array
-	for( uint i = 1; i < packCount; i ++)
-        all[i] = *mLine->package(i-1)->recipe();
+    // Test all steps from recipe
+    for( int si = recipe->current() ? recipe->current()->index() : 0; si < recipe->count(); si ++) {
 
-	// simulate by seconds
-    uint duration = recipe->duration();
-	uint addSeconds = 1; // jumping interval of simulation
-	for( uint sec = 0; sec < duration; sec += addSeconds)
-	{
-		for( uint i = 0; i < packCount; i ++)
-		{
-			// increment elapsed seconds with jumping interval of simulation
-			all[i].current()->setElapsed(all[i].current()->elapsed() + addSeconds);
+        Recipe::Step& s = recipe->at(si);
 
-            uint poolIndex = all[i].current()->poolIndex();
+        // create new interval from current time and duration of the recipe step
+        PoolSchedule::Record rec(dt.addSecs(s.elapsed()), s.remaining(), recipe );
 
-			// find the collision with some other package
-			// in the same pool
-            for( uint ipack = 0; ipack < packCount; ipack ++)
-			{
-				// if this is the same package - continue
-                if( i == ipack)
-					continue;
+        if( s.isExact() ) {
+            // if production must be placed in exact pool
+            // test this pool for availability in this interval of time
+            poolIndex = s.poolIndex();
+            if( !mPoolsSchedules[poolIndex].addRecord(rec) ){
+                return false;
+            }
 
-				// if there other package in this pool
-				// register a collision and return false
-                Recipe::Step* step = all[ipack].current();
-                if( nullptr == step || step->poolIndex() == poolIndex)
-					return false;
-			}
+        } else {
+            // on next/prev free pool
+            int pi = poolIndex + (s.isPrev() ? -1 : 1);
+            for(; s.isPrev() ? pi >= 0 : pi < poolsCount; s.isPrev() ? pi-- : pi++)
+            {
+                Pool* p = mLine->pool(pi);
+                if( s.operation() == p->operation() ) {
+                    if( !mPoolsSchedules[pi].addRecord(rec)) {
+                        return false;
+                    }else {
+                        poolIndex = pi;
+                        break;
+                    }
+                }
+            }
 
+            if( pi != poolIndex) {
+                return false;
+            }
+        }
 
-			// if package should be removed
-			if( !all[i].remaining() )
-				// make a step
-				all[i].makeStep();
-		}
+        dt = dt.addSecs( s.remaining() );
+    }
 
-
-		// determine simulation step
-		// as closest event in time
-		addSeconds = duration;
-		for( uint i = 0; i < packCount; i ++)
-		{
-			uint rem = all[i].current()->seconds();
-			if( rem < addSeconds )
-				addSeconds = rem;
-		}
-	}
-
-	// there is no collision in the pools
     return true;
 }
 
+//////////////////////////////////////////////////////////////////
+bool Manager::canPass(Recipe* recipe)
+{
+    /// TODO: Add time of transport!!!
+    ///
+
+    // clear all pools schedule
+    for( int i = 0; i < mLine->poolsCount(); i ++) {
+        mPoolsSchedules[i].clear();
+    }
+
+    for( int i = 0; i < mLine->packagesCount(); i ++) {
+        if( !fillSchedule( mLine->package(i)->recipe()) ) {
+            return false;
+        }
+    }
+
+    return fillSchedule(recipe);
+}

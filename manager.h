@@ -27,6 +27,9 @@ class Manager
 
     Pool* firstFreePool(const Pool::Operation op, int from, bool isBackward = false);
 
+    typedef Schedule<Recipe> PoolSchedule;
+    QVector<PoolSchedule> mPoolsSchedules;
+    bool fillSchedule(Recipe* recipe);
 public:
     Manager(Line* line);
     void on(bool is = true);

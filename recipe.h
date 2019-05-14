@@ -24,8 +24,9 @@ public:
 		Pool::Operation mOperation;
         uchar mPoolIndex = 0;
         Type mType = Type::Invalid;
-        uint mSeconds; // downtime
+        uint mSeconds = 0; // downtime
         uint mElapsed = 0; // seconds elapsed, if mElapsed > mSeconds then next step should occure
+
 	public:
         Step( int index = -1, Step::Type type = Step::Type::Next, Pool::Operation op = Pool::Operation::Loading, uint poolIndex = 0, uint seconds = 0)
 		{
@@ -43,9 +44,9 @@ public:
         void load(QByteArray& ba, int& pos);
 
         Pool::Operation operation() const { return mOperation; }
-        bool isExact() const { return Type::Exact == mType; }
-        bool isPrev() const { return Type::Prev == mType; }
-        bool isNext() const { return Type::Next == mType; }
+        inline bool isExact() const { return Type::Exact == mType; }
+        inline bool isPrev() const { return Type::Prev == mType; }
+        inline bool isNext() const { return Type::Next == mType; }
 
         uchar poolIndex() const { return mPoolIndex; }
         Type type() const  { return mType; }
@@ -58,7 +59,6 @@ public:
         int index(){ return mIndex; }
         void setPoolIndex(uchar poolIdx){ mPoolIndex = poolIdx; }
 	};
-
 
 private:
 	QVector<Step> mSteps;

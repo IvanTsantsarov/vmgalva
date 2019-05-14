@@ -8,6 +8,7 @@
 
 #include "controlelement.h"
 #include "packageholder.h"
+#include "schedule.h"
 
 class Package;
 class Svg;
@@ -69,6 +70,8 @@ public:
     };
 
     bool mIsStepReady = false;
+
+
 private:
 
     QGraphicsScene* mScene = nullptr;
@@ -90,6 +93,8 @@ private:
 
 	Crane* mCraneLock = nullptr;
     void updateVisuals();
+
+
 public:
     Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene, float offV);
 	~Pool();
