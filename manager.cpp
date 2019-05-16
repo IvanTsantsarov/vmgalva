@@ -119,7 +119,16 @@ void Manager::update()
 
                 // just check if it's possible to make this move
                 if( nextStep(pool->package(), false) ) {
-                    choosenPool = pool;
+                    if( nullptr == choosenPool ) {
+                        choosenPool = pool;
+                    } else if ( pool->privilege() > choosenPool->privilege()  ) {
+                        choosenPool = pool;
+                    } else if( pool->package()->recipe()->current() &&
+                        choosenPool->package()->recipe()->current() &&
+                        pool->package()->recipe()->current()->overtime() > choosenPool->package()->recipe()->current()->overtime() ) {
+                        // on equal privilege - get a pool with biggest overtime
+                         choosenPool = pool;
+                    }
                 }
             }
         }

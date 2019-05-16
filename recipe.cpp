@@ -121,6 +121,15 @@ uint Recipe::Step::remaining()
     return rem < 0 ? 0 : static_cast<uint>(rem);
 }
 
+uint Recipe::Step::overtime()
+{
+    int rem = static_cast<int>(mSeconds) - static_cast<int>(mElapsed);
+    if( rem < 0) {
+         return static_cast<uint>(-rem);
+    }
+    return 0;
+}
+
 QTime Recipe::Step::toTime()
 {
 	QTime t(0, 0, 0);
@@ -233,7 +242,10 @@ QStringList Recipe::files()
 
 uint Recipe::elapsed()
 {
-	Q_ASSERT(mCurrentStep >= 0);
+    if( mCurrentStep < 0) {
+        return 0;
+    }
+
     int seconds = 0;
     for( int i = 0; i <= mCurrentStep; i++ )
 		seconds += mSteps[i].elapsed();

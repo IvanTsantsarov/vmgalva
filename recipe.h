@@ -53,6 +53,7 @@ public:
 
         uint seconds()const { return mSeconds; }
 		uint remaining();
+        uint overtime();
 		QTime toTime();
 		bool setElapsed(uint seconds);
         uint elapsed() const { return mElapsed; }
@@ -97,7 +98,7 @@ public:
 	// all in seconds
 	uint duration(){ return mDuration; }
 	uint elapsed();
-	uint remaining(){ return duration() - elapsed(); }
+    int remaining(){ return static_cast<int>(duration()) - static_cast<int>(elapsed()); }
 
 	bool isFinished() { return mCurrentStep >= (mSteps.count() - 1);	}
 
