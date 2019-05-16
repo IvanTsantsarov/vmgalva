@@ -18,7 +18,8 @@ Recipe::Step Recipe::Step::load(QSettings& s, uint index)
         static_cast<Step::Type>(s.value(QString("%1/type").arg(index)).toInt()),
         static_cast<Pool::Operation>(s.value(QString("%1/op").arg(index)).toInt()),
         s.value(QString("%1/pool").arg(index)).toInt(),
-        static_cast<uint>(s.value(QString("%1/sec").arg(index)).toInt()));
+        static_cast<uint>(s.value(QString("%1/sec").arg(index)).toInt()),
+        s.value(QString("%1/is_dip").arg(index)).toBool() );
 
     return step;
 }
@@ -30,6 +31,7 @@ void Recipe::Step::save(QSettings& s, uint index)
     s.setValue(QString("%1/op").arg(index), static_cast<int>(mOperation) );
     s.setValue(QString("%1/pool").arg(index), mPoolIndex );
     s.setValue(QString("%1/sec").arg(index), static_cast<int>(mSeconds) );
+    s.setValue(QString("%1/is_dip").arg(index), mIsDip );
 }
 
 void Recipe::Step::save(QByteArray& ba)
@@ -39,6 +41,7 @@ void Recipe::Step::save(QByteArray& ba)
     BYTE_ARRAY_APPEND(ba, mPoolIndex);
     BYTE_ARRAY_APPEND(ba, mSeconds);
     BYTE_ARRAY_APPEND(ba, mElapsed);
+    BYTE_ARRAY_APPEND(ba, mIsDip);
 }
 
 
@@ -49,6 +52,7 @@ void Recipe::Step::load(QByteArray &ba, int& pos)
     BYTE_ARRAY_READ(ba, mPoolIndex, pos);
     BYTE_ARRAY_READ(ba, mSeconds, pos);
     BYTE_ARRAY_READ(ba, mElapsed, pos);
+    BYTE_ARRAY_READ(ba, mIsDip, pos);
 }
 
 

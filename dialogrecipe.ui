@@ -92,6 +92,11 @@
        <string>Престой</string>
       </property>
      </column>
+     <column>
+      <property name="text">
+       <string>Потапяне</string>
+      </property>
+     </column>
     </widget>
    </item>
    <item>

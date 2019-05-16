@@ -212,7 +212,10 @@ bool DialogRecipe::saveRecipe(bool isSaveAs)
         QTimeEdit* te = reinterpret_cast<QTimeEdit*>( ui->tableSteps->cellWidget(i, 3) );
         QTime tm = te->time();
 
-        Recipe::Step s(i, stepType, poolOp, poolIndex, static_cast<uint>(tm.minute()* 60 + tm.second()) );
+        CheckBoxType* cdip = reinterpret_cast<CheckBoxType*>( ui->tableSteps->cellWidget(i, 4) );
+        bool isDip = cdip->isChecked();
+
+        Recipe::Step s(i, stepType, poolOp, poolIndex, static_cast<uint>(tm.minute()* 60 + tm.second()), isDip );
         mRecipe.add(s);
     }
 
@@ -260,6 +263,8 @@ bool DialogRecipe::checkRecipe()
         QTimeEdit* te = reinterpret_cast<QTimeEdit*>( ui->tableSteps->cellWidget(i, 3) );
         QTime tm = te->time();
 
+        CheckBoxType* cdip = reinterpret_cast<CheckBoxType*>( ui->tableSteps->cellWidget(i, 4) );
+        bool idDip = cdip->isChecked();
 
         if( Recipe::Step::Type::Exact != stepType ) {
 
@@ -386,6 +391,11 @@ int DialogRecipe::addStep(int insertAfter, Recipe* r)
     connect(te, SIGNAL(timeChanged(const QTime)), this, SLOT(onTimeChanged(const QTime)) );
     te->setEnabled(!mIsChoice);
 
+    CheckBoxType* cdip = new CheckBoxType(this);
+    cdip->setText("<-- -->");
+    ui->tableSteps->setCellWidget(row, 4, cdip );
+    connect(cdip, SIGNAL(stateChanged(int)), cdip, SLOT(onStateChanged(int)) );
+
     if( r )
     {
         // Init from recipe
@@ -394,6 +404,7 @@ int DialogRecipe::addStep(int insertAfter, Recipe* r)
         comboOp->setCurrentIndex( comboOp->findData( static_cast<int>(s.operation())) );
         comboPool->setCurrentIndex( s.poolIndex() );
         te->setTime(s.toTime());
+        cdip->setChecked( s.isDip() );
     }else {
         comboType->setFocus();
     }
@@ -516,6 +527,11 @@ void DialogRecipe::onTimeChanged(const QTime &time)
     setChanged();
 }
 
+void DialogRecipe::onIsDipChanged(int state)
+{
+    setChanged();
+}
+
 
 bool DialogRecipe::promptSaving()
 {
@@ -632,5 +648,21 @@ void ComboType::onChanged(int index)
     }
     mComboOp->setVisibleBug(1 != index );
     mComboPool->setVisibleBug(1 == index);
+    mDlgRecipe->setChanged(true);
+}
+
+CheckBoxType::CheckBoxType(DialogRecipe *dlgRecipe, QWidget *parent) :  QCheckBox (parent),  mDlgRecipe( dlgRecipe )
+{
+
+}
+
+void CheckBoxType::onStateChanged(int state)
+{
+    if( Qt::Checked == state) {
+        setText("Потопи");
+    } else {
+        setText("<-- -->");
+    }
+
     mDlgRecipe->setChanged(true);
 }

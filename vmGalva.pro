@@ -151,4 +151,6 @@ DISTFILES += \
     res/splash/Kubuntu18.04/small/howto.txt \
     scripts/update.sh \
     scripts/update.sh \
-    res/gui_arrow.png
+    res/gui_arrow.png \
+    res/move.png \
+    res/wait.png

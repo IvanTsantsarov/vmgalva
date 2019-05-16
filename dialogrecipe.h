@@ -6,6 +6,7 @@
 #include <QTimer>
 #include <QTimeEdit>
 #include <QComboBox>
+#include <QCheckBox>
 
 class QTableWidgetItem;
 class Recipe;
@@ -36,6 +37,18 @@ public:
 public slots:
     void onChanged(int index);
 };
+
+class CheckBoxType : public QCheckBox
+{
+    Q_OBJECT
+
+    DialogRecipe* mDlgRecipe = nullptr;
+public:
+    CheckBoxType(DialogRecipe* dlgRecipe, QWidget* parent = nullptr);
+public slots:
+    void onStateChanged(int state);
+};
+
 
 class TimeEditStep : public QTimeEdit
 {
@@ -98,6 +111,7 @@ private slots:
     void onDirChanged(int index);
     void onNumChanged(int index);
     void onTimeChanged(const QTime &time);
+    void onIsDipChanged(int state);
 
     void on_btnRemove_clicked();
     void on_btnAdd_clicked();

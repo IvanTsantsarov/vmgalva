@@ -26,15 +26,17 @@ public:
         Type mType = Type::Invalid;
         uint mSeconds = 0; // downtime
         uint mElapsed = 0; // seconds elapsed, if mElapsed > mSeconds then next step should occure
+        bool mIsDip = false;
 
 	public:
-        Step( int index = -1, Step::Type type = Step::Type::Next, Pool::Operation op = Pool::Operation::Loading, uint poolIndex = 0, uint seconds = 0)
+        Step( int index = -1, Step::Type type = Step::Type::Next, Pool::Operation op = Pool::Operation::Loading, uint poolIndex = 0, uint seconds = 0, bool _isDip = false)
 		{
             mIndex = index;
             mType = type;
 			mOperation = op;
             mPoolIndex = poolIndex;
 			mSeconds = seconds;
+            mIsDip = _isDip;
 		}
 
         bool isValid(){ return 0 <= mIndex; }
@@ -47,6 +49,7 @@ public:
         inline bool isExact() const { return Type::Exact == mType; }
         inline bool isPrev() const { return Type::Prev == mType; }
         inline bool isNext() const { return Type::Next == mType; }
+        inline bool isDip() const { return mIsDip; }
 
         uchar poolIndex() const { return mPoolIndex; }
         Type type() const  { return mType; }
