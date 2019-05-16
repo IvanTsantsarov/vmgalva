@@ -63,6 +63,8 @@ class FormSimple : public QWidget
     QTimer mTimerTestRecipe;
     void updateComboRecipe();
 
+    bool mIsAutoModeBlock = false;
+
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);
 	~FormSimple();

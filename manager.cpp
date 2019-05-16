@@ -121,7 +121,7 @@ void Manager::update()
                 if( nextStep(pool->package(), false) ) {
                     if( nullptr == choosenPool ) {
                         choosenPool = pool;
-                    } else if ( pool->privilege() > choosenPool->privilege()  ) {
+                    } else if ( pool->privilege() > choosenPool->privilege() ) {
                         choosenPool = pool;
                     } else if( pool->package()->recipe()->current() &&
                         choosenPool->package()->recipe()->current() &&

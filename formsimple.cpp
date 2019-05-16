@@ -323,8 +323,6 @@ void FormSimple::on_radioSControlSemi_toggled(bool checked)
     checkAuto(checked);
 }
 
-bool mIsAutoModeQuestion = false;
-
 void FormSimple::on_radioSControlAuto_toggled(bool checked)
 {
 
@@ -338,31 +336,44 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
 #endif
 
 
-    if( mIsAutoModeQuestion ) {
+    if( mIsAutoModeBlock ) {
         return;
     }
 
     if(!checked && mLine->isAuto()) {
-        mIsAutoModeQuestion = true;
+
         if( !gMainWindow->msgQuestion("Сигурни ли сте, че искате излезете от автоматичен режим?")) {
+            mIsAutoModeBlock = true;
             ui->radioSControlAuto->setChecked(true);
-            mIsAutoModeQuestion = false;
+            mIsAutoModeBlock = false;
             return;
         }
-        mIsAutoModeQuestion = false;
     }
 
-    if( checkAuto(checked) ) {
-        if( mLine->packagesCount() ) {
+    if( !checked || !checkAuto(true)) {
+        return;
+    }
+
+    // Auto mode
+
+    for( int i = 0; i < mLine->packagesCount(); i ++) {
+        if( nullptr == mLine->package(i)->recipe() ) {
+            gMainWindow->msgInfo("В линията съществува продукция без рецепта и автоматичният режим е невъзможен!");
+            mIsAutoModeBlock = true;
             ui->radioSControlManual->setChecked(true);
-            gMainWindow->msgInfo("Моля, освободете линията от продукция!");
+            mIsAutoModeBlock = false;
             return;
         }
     }
 
-    if( checked) {
-        updateComboRecipe();
+    if( !gMainWindow->msgQuestion("Автоматичен режим?") ) {
+        mIsAutoModeBlock = true;
+        ui->radioSControlManual->setChecked(true);
+        mIsAutoModeBlock = false;
+        return;
     }
+
+    updateComboRecipe();
 }
 
 void FormSimple::on_btnSimpleReadyIn_clicked()
