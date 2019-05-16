@@ -212,7 +212,7 @@ bool DialogRecipe::saveRecipe(bool isSaveAs)
         QTimeEdit* te = reinterpret_cast<QTimeEdit*>( ui->tableSteps->cellWidget(i, 3) );
         QTime tm = te->time();
 
-        CheckBoxType* cdip = reinterpret_cast<CheckBoxType*>( ui->tableSteps->cellWidget(i, 4) );
+        PushButtonType* cdip = reinterpret_cast<PushButtonType*>( ui->tableSteps->cellWidget(i, 4) );
         bool isDip = cdip->isChecked();
 
         Recipe::Step s(i, stepType, poolOp, poolIndex, static_cast<uint>(tm.minute()* 60 + tm.second()), isDip );
@@ -263,7 +263,7 @@ bool DialogRecipe::checkRecipe()
         QTimeEdit* te = reinterpret_cast<QTimeEdit*>( ui->tableSteps->cellWidget(i, 3) );
         QTime tm = te->time();
 
-        CheckBoxType* cdip = reinterpret_cast<CheckBoxType*>( ui->tableSteps->cellWidget(i, 4) );
+        PushButtonType* cdip = reinterpret_cast<PushButtonType*>( ui->tableSteps->cellWidget(i, 4) );
         bool idDip = cdip->isChecked();
 
         if( Recipe::Step::Type::Exact != stepType ) {
@@ -391,10 +391,11 @@ int DialogRecipe::addStep(int insertAfter, Recipe* r)
     connect(te, SIGNAL(timeChanged(const QTime)), this, SLOT(onTimeChanged(const QTime)) );
     te->setEnabled(!mIsChoice);
 
-    CheckBoxType* cdip = new CheckBoxType(this);
+    PushButtonType* cdip = new PushButtonType(this);
+    cdip->setCheckable(true);
     cdip->setText("<-- -->");
     ui->tableSteps->setCellWidget(row, 4, cdip );
-    connect(cdip, SIGNAL(stateChanged(int)), cdip, SLOT(onStateChanged(int)) );
+    connect(cdip, SIGNAL(toggled(bool)), cdip, SLOT(onToggled(bool)) );
 
     if( r )
     {
@@ -651,14 +652,15 @@ void ComboType::onChanged(int index)
     mDlgRecipe->setChanged(true);
 }
 
-CheckBoxType::CheckBoxType(DialogRecipe *dlgRecipe, QWidget *parent) :  QCheckBox (parent),  mDlgRecipe( dlgRecipe )
+PushButtonType::PushButtonType(DialogRecipe *dlgRecipe, QWidget *parent) :
+    QPushButton (parent),  mDlgRecipe( dlgRecipe )
 {
 
 }
 
-void CheckBoxType::onStateChanged(int state)
+void PushButtonType::onToggled(bool checked)
 {
-    if( Qt::Checked == state) {
+    if( checked ) {
         setText("Потопи");
     } else {
         setText("<-- -->");

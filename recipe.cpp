@@ -184,6 +184,16 @@ Recipe::Step Recipe::next()
     return mSteps[step];
 }
 
+Recipe::Step Recipe::nextNext()
+{
+    int step = mCurrentStep + 2;
+    Q_ASSERT( 0 <= step );
+
+    if( mSteps.count() <= step)
+        return Step();
+    return mSteps[step];
+}
+
 void Recipe::setNextStepPoolIndex(uchar poolIndex)
 {
     int step = mCurrentStep + 1;

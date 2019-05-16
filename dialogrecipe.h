@@ -6,7 +6,7 @@
 #include <QTimer>
 #include <QTimeEdit>
 #include <QComboBox>
-#include <QCheckBox>
+#include <QPushButton>
 
 class QTableWidgetItem;
 class Recipe;
@@ -38,15 +38,15 @@ public slots:
     void onChanged(int index);
 };
 
-class CheckBoxType : public QCheckBox
+class PushButtonType : public QPushButton
 {
     Q_OBJECT
 
     DialogRecipe* mDlgRecipe = nullptr;
 public:
-    CheckBoxType(DialogRecipe* dlgRecipe, QWidget* parent = nullptr);
+    PushButtonType(DialogRecipe* dlgRecipe, QWidget* parent = nullptr);
 public slots:
-    void onStateChanged(int state);
+    void onToggled(bool checked);
 };
 
 

@@ -86,6 +86,7 @@ public:
 
     Step* current();
     Step next();
+    Step nextNext();
     bool makeStep();
 
     void add(Step step, int before = -1);

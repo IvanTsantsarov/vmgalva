@@ -170,7 +170,30 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
     }
 
     if( nullptr == nextPoolPtr || !nextPoolPtr->isFree() )
-        return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Jam
+        return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Next pool is not free
+
+
+    Pool* nextNextPoolPtr = nullptr;
+    if( s.isDip() ) {
+        Recipe::Step sNext = p->recipe()->nextNext();
+
+        if( !sNext.isValid() ) {
+            return setError(Error::NoneStep, CraneIndex::Invalid, currentPool, -1); // Next next pool is not free
+        }
+
+        if( sNext.isExact() ) {
+            nextNextPoolPtr = mLine->pool(sNext.poolIndex());
+        } else {
+            if( nextPoolPtr ) {
+                nextNextPoolPtr = firstFreePool(sNext.operation(), nextPoolPtr->index(), s.isPrev() );
+            }
+        }
+
+        if( nullptr == nextNextPoolPtr || !nextNextPoolPtr->isFree() ) {
+            return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Next next pool is not free
+        }
+    }
+
 
     // store it
     nextPool = nextPoolPtr->index();
@@ -184,10 +207,10 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
 	{
 		crane = mLine->crane((CraneIndex)i);
 
-		if( crane->isReachable(currentPoolPtr) &&
-			crane->isReachable(nextPoolPtr) &&
-			crane->isEmpty() &&
-			!crane->isBusy() )
+        if( crane->isEmpty() &&
+            !crane->isBusy() &&
+            crane->isReachable(currentPoolPtr) &&
+            crane->isReachable(nextPoolPtr) )
 			break;
 
 		crane = nullptr; // clear crane
@@ -212,8 +235,13 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
 	// drop it in the next pool
 	// if this is the last step - drop and stay away from the pool
 	// probably it's on Loading pool
-    if( p->recipe()->next().isValid() )
-		mLine->craneDrop((CraneIndex) crane->index(), nextPool);
+    if( p->recipe()->next().isValid() ) {
+        if( p->recipe()->next().isDip()) {
+            mLine->craneDropick((CraneIndex) crane->index(), nextPool, s.seconds(), 6);
+        } else {
+            mLine->craneDrop((CraneIndex) crane->index(), nextPool);
+        }
+    }
 	else
 		mLine->craneDropret((CraneIndex) crane->index(), nextPool);
 
