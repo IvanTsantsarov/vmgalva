@@ -127,5 +127,9 @@
         <file>res/package_star.svg</file>
         <file>res/okmove.png</file>
         <file>res/btn_key.png</file>
+        <file>res/btn_magnifier.png</file>
+        <file>res/btn_key_sel.png</file>
+        <file>res/btn_magnifier_sel.png</file>
+        <file>res/btn_magnifier_check.png</file>
     </qresource>
 </RCC>

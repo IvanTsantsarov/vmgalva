@@ -19,6 +19,7 @@ class DialogLock : public QDialog
 
     bool mIsSimpleLock = false;
 
+
 public:
     explicit DialogLock(QWidget *parent);
     ~DialogLock();
@@ -35,6 +36,7 @@ public:
 
 private slots:
     void onLock();
+
     void on_btnLock_clicked();
 
 private:

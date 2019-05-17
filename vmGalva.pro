@@ -80,7 +80,8 @@ SOURCES += \
     guiarrow.cpp \
     dialoglock.cpp \
     dialogconnecting.cpp \
-    dialogrecipe.cpp
+    dialogrecipe.cpp \
+    dialogmagnifier.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -122,7 +123,8 @@ HEADERS += \
     dialoglock.h \
     dialogconnecting.h \
     dialogrecipe.h \
-    schedule.h
+    schedule.h \
+    dialogmagnifier.h
 
 FORMS += \
         mainwindow.ui \
@@ -137,7 +139,8 @@ FORMS += \
     guiarrow.ui \
     dialoglock.ui \
     dialogconnecting.ui \
-    dialogrecipe.ui
+    dialogrecipe.ui \
+    dialogmagnifier.ui
 
 RESOURCES += \
     res.qrc

@@ -34,7 +34,6 @@ class Label;
 class ControlElement;
 class Recipe;
 class Manager;
-class DialogManifacture;
 class FormSimple;
 class QComboBox;
 class OS;
@@ -131,7 +130,6 @@ class MainWindow : public QMainWindow
 	void onCraneSelection();
 
 	Recipe* mManif = nullptr;
-	DialogManifacture* mDlgManifacture = nullptr;
 
 	bool mIsClosing = true;
 	bool mIsScrolling = false;

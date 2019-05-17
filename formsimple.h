@@ -9,6 +9,7 @@ class Task;
 class QProcess;
 class QListWidgetItem;
 class DialogLock;
+class DialogMagnifier;
 class Package;
 
 namespace Ui {
@@ -64,6 +65,8 @@ class FormSimple : public QWidget
     void updateComboRecipe();
 
     bool mIsAutoModeBlock = false;
+
+    DialogMagnifier* mDlgMagnifier = nullptr;
 
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);
@@ -167,6 +170,8 @@ private slots:
     void on_btnSimpleDip_pressed();
 
     void on_btnLock_clicked();
+
+    void on_checkMagnifier_toggled(bool checked);
 
 private:
 	Ui::FormSimple *ui;

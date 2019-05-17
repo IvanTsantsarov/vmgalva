@@ -3,29 +3,27 @@
 #include "settings.h"
 #include "ui_dialoglock.h"
 
-
 DialogLock::DialogLock(QWidget *parent) :
     QDialog(parent),
     ui(new Ui::DialogLock)
 
 {
     ui->setupUi(this);
-    GuiTools::setPushIcons(ui->btnLock, "key.png", "key.png", 256, 256 );
 
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
+
+    GuiTools::setPushIcons(ui->btnLock, "key.png", "key.png", 256, 256);
 
     QFont f = font();
     f.setPointSize(18);
     setFont(f);
 
-
-    connect(&mTimerLock, SIGNAL(timeout()), this, SLOT(onLock()) );
-    // Auto lock screen dialog setup
-
     // load from settings
     SaveSettings(s);
     setInterval(s.value("lock/time").toUInt());
     start( s.value("lock/start").toBool() );
+
+    connect(&mTimerLock, SIGNAL(timeout()), this, SLOT(onLock()) );
 }
 
 DialogLock::~DialogLock()
@@ -81,10 +79,8 @@ void DialogLock::setEnabled(bool is)
 
 void DialogLock::lock()
 {
-    mIsSimpleLock = true;
     exec();
 }
-
 
 void DialogLock::onLock()
 {
@@ -97,6 +93,7 @@ void DialogLock::onLock()
     stop();
     exec();
 }
+
 
 void DialogLock::on_btnLock_clicked()
 {

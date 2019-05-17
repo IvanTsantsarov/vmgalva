@@ -14,6 +14,7 @@
 #include "dialogrecipe.h"
 #include "dialoghelp.h"
 #include "dialoglock.h"
+#include "dialogmagnifier.h"
 #include "manager.h"
 
 #include "ui_formsimple.h"
@@ -35,7 +36,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
 {
 	ui->setupUi(this);
 
-    mDlgLock = new DialogLock(this);
+    mDlgLock = new DialogLock(gMainWindow);
 
     mColorBack = GuiTools::backColor(this);
 
@@ -50,7 +51,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setCheckIcons(ui->checkCraneEnsureVisible, "ensure_visible_on.png", "ensure_visible_off.png", 50, 50);
     GuiTools::setCheckIcons(ui->checkCraneM, "mm.png", "m.png", 50, 50);
     GuiTools::setPushIcons(ui->btnCraneGotoInitial, "crane_in_area.png", "crane_in_area.png", 50, 50);
-    GuiTools::setPushIcons(ui->btnCraneGotoInitialCancel, "crane_in_area_cancel.png", "crane_in_area_cancel.png", 50, 50);
+    GuiTools::setCheckIcons(ui->checkMagnifier, "btn_magnifier_check.png", "btn_magnifier.png", 50, 50);
 
     GuiTools::setPushIcons(ui->btnHelp, "question.png", "question.png", 50, 50);
     GuiTools::setPushIcons(ui->btnRecipe, "sequence.png", "sequence.png", 50, 50);
@@ -68,8 +69,6 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setPushIcons( ui->btnSimpleManualDown, "simpe_arrow_down_on.svg",  "simpe_arrow_down_off.svg", 80, 80);
     GuiTools::setPushIcons( ui->btnSimpleManualLeft, "simpe_arrow_left_on.svg",  "simpe_arrow_left_off.svg", 80, 80);
     GuiTools::setPushIcons( ui->btnSimpleManualRight, "simpe_arrow_right_on.svg",  "simpe_arrow_right_off.svg", 80, 80);
-
-
 
 
     bool isBtnManualFast = gMainWindow->isTouchscreen() && gMainWindow->isMultitouchScreen();
@@ -138,6 +137,8 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     foreach( QString recipe, recipies) {
         ui->comboRecipe->addItem(recipe);
     }
+
+    mDlgMagnifier = new DialogMagnifier( gMainWindow );
 }
 
 
@@ -269,7 +270,6 @@ void FormSimple::onModeChanged()
 
     ui->checkAddRemovePackages->setEnabled(mLine->mode() == Line::Mode::Manual);
     ui->btnCraneGotoInitial->setEnabled(mLine->mode() != Line::Mode::Auto);
-    ui->btnCraneGotoInitialCancel->setEnabled(mLine->mode() == Line::Mode::Manual);
 }
 
 bool FormSimple::isEnsureVisibleCrane()
@@ -585,7 +585,9 @@ void FormSimple::onNextTask(CraneIndex ci, Task *current)
 void FormSimple::onEndTask(CraneIndex ci, Task *current)
 {
     // Check if selected in comboRecipe recipe canPass
-    updateComboRecipe();
+    if( mLine->isAuto()) {
+        updateComboRecipe();
+    }
 }
 
 void FormSimple::onCraneClick()
@@ -1127,4 +1129,9 @@ void FormSimple::updateComboRecipe()
             ui->comboRecipe->setItemIcon(i, iconNo);
         }
     }
+}
+
+void FormSimple::on_checkMagnifier_toggled(bool checked)
+{
+    mDlgMagnifier->setVisible(checked);
 }
