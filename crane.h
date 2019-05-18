@@ -8,6 +8,7 @@
 #include "task.h"
 #include "packageholder.h"
 #include "Controller/Arduino/device.h"
+#include "Controller/Arduino/defines.h"
 #include "Controller/Arduino/commands.h"
 
 class Pool;
@@ -265,6 +266,8 @@ public:
     float calculateTimeV(float pos1, float pos2);
 
     float calculateTime(const Path& path);
+
+    inline CraneIndex craneIndex(){ return static_cast<CraneIndex>(index()); }
 };
 
 #endif // Crane_H

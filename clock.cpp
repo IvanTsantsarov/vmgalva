@@ -76,15 +76,19 @@ Clock::~Clock()
 	delete mTimeAdd;
 }
 
-void Clock::start(int secReq, int secInitial)
+void Clock::start(bool isShow, int secReq, int secInitial)
 {
-    if( secReq )
+    if( secReq && isShow )
         mTimeReq->show();
     else
         mTimeReq->hide();
 
-    mTime->show();
-    mTime->setBrushText(TIME_COL);
+    if( isShow ) {
+        mTime->show();
+        mTime->setBrushText(TIME_COL);
+    }else {
+        mTime->hide();
+    }
 
     if( secInitial < 0)
     {
@@ -133,7 +137,7 @@ void Clock::update()
 	QFontMetricsF fm(mTime->font());
     qreal h = fm.height();
 
-    mSec = (static_cast<int>(gLog.msec()) - mMsecStarted) / 1000;
+    mSec = qRound( static_cast<float>(gLog.msec() - mMsecStarted) * 0.001f );
     rebuildFromSec(mSec, mMin, mHours);
 
     QString str = toString();

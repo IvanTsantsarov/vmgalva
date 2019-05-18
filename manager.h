@@ -17,6 +17,7 @@ class Manager
 		NoFreePool, // no free pool (jam)
 		NextPoolFull, // Next pool is full (jam)
 		NextPoolLocked, // Next pool is locked (jam)
+        PackageNowere, // Package is not the crane and not in the pool
 	};
 
 	Error mError = Error::Ok;

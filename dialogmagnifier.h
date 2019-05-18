@@ -34,7 +34,7 @@ class DialogMagnifier : public QDialog
 {
     Q_OBJECT
 
-    float mMagnify = 1.0f;
+    float mMagnify = 1.8f;
     QPoint mDragPos;
     DialogMagnifierLens mField;
 

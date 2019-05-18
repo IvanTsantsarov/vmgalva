@@ -98,6 +98,7 @@ QString Manager::getErrorString()
 		case Error::NoFreePool: str = "Няма свободна вана"; break;
 		case Error::NextPoolFull: str = "Следващата вана е заета"; break;
 		case Error::NextPoolLocked: str = "Следващата вана е заключена"; break;
+        case Error::PackageNowere: str = "Барабана е никъде"; break;
 	}
 
 	return str;
@@ -108,6 +109,17 @@ void Manager::update()
 {
 	if( !mIsOn || !mLine->isReadyForAuto() )
 		return;
+
+    // only packages not in pool (end of the dip step)
+    for( uint i = 0; i < mLine->packagesCount(); i ++) {
+        Package* pack = mLine->package(i);
+        if( pack->recipe()->current() &&
+            pack->recipe()->current()->isDip() &&
+            pack->recipe()->current()->remaining() < 1 ) {
+            nextStep(pack, true );
+        }
+    }
+
 
 	// check for events
     Pool* choosenPool = nullptr;
@@ -134,9 +146,11 @@ void Manager::update()
         }
 	}
 
+
     if( nullptr != choosenPool ) {
         nextStep(choosenPool->package(), true );
     }
+
 }
 
 // called from update()
@@ -151,7 +165,18 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
     // the will increment when package with recipe
 	// drops at the next pool
     Recipe::Step s = p->recipe()->next();
-	uchar currentPool = p->pool(); // set in Pool::dropPackage()
+    uchar currentPool = 0;
+
+    // get current pool
+    if( p->isInPool() ) {
+        currentPool = p->pool(); // set in Pool::dropPackage()
+    }else if( p->isOnCrane() ) {
+        // it will be on the crane after isDip (drop-pick) operation
+        currentPool = mLine->nearbyPool( p->crane() )->index();
+    } else {
+        // Error: package is not on the crane and not in the pool
+        return setError(Error::PackageNowere, CraneIndex::Invalid, currentPool, -1);
+    }
 	Pool* currentPoolPtr = mLine->pool(currentPool);
 
 	// decide the next pool
@@ -173,6 +198,8 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
         return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Next pool is not free
 
 
+    // if it's dip (drop&pick) operation - look one step ahead
+    // for free pool
     Pool* nextNextPoolPtr = nullptr;
     if( s.isDip() ) {
         Recipe::Step sNext = p->recipe()->nextNext();
@@ -199,22 +226,29 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
     nextPool = nextPoolPtr->index();
     p->recipe()->setNextStepPoolIndex(nextPool);
 
-	// find suitable crane to move the package
-	// the crane must reach both source and destination pools
-	// must be free and empty also
-	Crane* crane = nullptr;
-    for( uint i = 0; i < mLine->cranesCount(); i ++ )
-	{
-		crane = mLine->crane((CraneIndex)i);
+    // now select crane to do the next step
+    Crane* crane = nullptr;
 
-        if( crane->isEmpty() &&
-            !crane->isBusy() &&
-            crane->isReachable(currentPoolPtr) &&
-            crane->isReachable(nextPoolPtr) )
-			break;
+    // if it's on crane - use it
+    if( p->isOnCrane() ) {
+        crane = mLine->crane( p->crane() );
+    } else {
+        // find suitable crane to move the package
+        // the crane must reach both source and destination pools
+        // must be free and empty also
+        for( uint i = 0; i < mLine->cranesCount(); i ++ )
+        {
+            crane = mLine->crane((CraneIndex)i);
 
-		crane = nullptr; // clear crane
-	}
+            if( crane->isEmpty() &&
+                !crane->isBusy() &&
+                crane->isReachable(currentPoolPtr) &&
+                crane->isReachable(nextPoolPtr) )
+                break;
+
+            crane = nullptr; // clear crane
+        }
+    }
 
 	// if there is no free crane - exit function
 	// next time...

@@ -49,7 +49,7 @@ public:
 	~ControlElement();
 
 	Type type(){ return mType; }
-	uint index(){ return mIndex; }
+    inline uint index(){ return mIndex; }
 	bool isCrane(){ return mType == Type::Crane; }
 	bool isPool(){ return mType == Type::Pool; }
 	static void enableMultipleSelection(bool is = true);

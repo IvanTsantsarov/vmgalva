@@ -810,9 +810,11 @@ void MainWindow::onUpdateSerialSetup()
 
 void MainWindow::onUpdateManager()
 {
-	mManager->update();
-    if( mLine )
+    if( mLine && mLine->isAuto() ) {
+        mManager->update();
         mLine->stateSave();
+    }
+
 }
 
 void MainWindow::onUpdateBatteries()

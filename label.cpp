@@ -110,12 +110,17 @@ void Label::show(bool is)
 {
 	mIsVisible = is;
 
-	if( mPath)
+    if( mPath ) {
 		mPath->setVisible(is);
-	if( mText)
+    }
+
+    if( mText) {
 		mText->setVisible(is);
-	if( mIcon)
+    }
+
+    if( mIcon ) {
 		mIcon->show(is);
+    }
 }
 
 QPixmap Label::mulAlpha(const QPixmap& pixmap, float alpha)
@@ -253,7 +258,7 @@ int Label::textHeight()
 
 void Label::update()
 {
-	QPainterPath path;
+    QPainterPath path;
 	QRectF r = mText->boundingRect();// 0, mTextSize.width(), mTextSize.height());
 
 	if( !r.width() && mTextSize.width() )
@@ -279,6 +284,9 @@ void Label::update()
         mPath->setPath(path);
     }
 
+    if( !mText->isVisible() )  {
+        mPath->setVisible(false);
+    } else
 	if( mIsShadow )
 	{
 		QGraphicsDropShadowEffect* shadow = new QGraphicsDropShadowEffect();

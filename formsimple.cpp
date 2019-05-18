@@ -350,14 +350,15 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
         }
     }
 
-    if( !checked || !checkAuto(true)) {
+    if( !checked ) {
         return;
     }
 
     // Auto mode
 
     for( int i = 0; i < mLine->packagesCount(); i ++) {
-        if( nullptr == mLine->package(i)->recipe() ) {
+        Package* p = mLine->package(i);
+        if( nullptr == p->recipe() || !p->recipe()->isValid() ) {
             gMainWindow->msgInfo("В линията съществува продукция без рецепта и автоматичният режим е невъзможен!");
             mIsAutoModeBlock = true;
             ui->radioSControlManual->setChecked(true);
@@ -370,6 +371,10 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
         mIsAutoModeBlock = true;
         ui->radioSControlManual->setChecked(true);
         mIsAutoModeBlock = false;
+        return;
+    }
+
+    if( !checkAuto(checked) ) {
         return;
     }
 
@@ -679,7 +684,7 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
             label = new QLabel(ui->tableRecipe);
 
             QString poolIndex = s.isExact() ? QString("%1").arg(s.poolIndex()) :
-                                              s.isPrev() ? "+" : "-" ;
+                                              s.isPrev() ? "-" : "+" ;
 
             QString opString = s.isExact() ?
                         Pool::opName( mLine->pool(s.poolIndex())->operation() ) :

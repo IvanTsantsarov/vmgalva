@@ -9,6 +9,7 @@
 #include "controlelement.h"
 #include "packageholder.h"
 #include "schedule.h"
+#include "Controller/Arduino/defines.h"
 
 class Package;
 class Svg;
@@ -113,8 +114,8 @@ public:
     inline QString operationName(){ return opName(mOperation); }
     inline int operationPriv(){ return opPriv(mOperation); }
 
-    void dropPackage(Package* package, int secInitial = 0);
-	Package* pickPackage();
+    void dropPackage(Package* package, int secInitial = 0, bool isShowClock = true);
+    Package* pickPackage(CraneIndex ci = CraneIndex::Invalid);
 	Package* package(){ return mPackage; }
 
 	float distance(){ return mPos.x(); }

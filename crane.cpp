@@ -558,6 +558,9 @@ bool Crane::onPathNode(bool isH, uint msec)
 		return true;
 	}
 
+    // for drop-pick
+    decidePickDrop(false);
+
 	// store when it started waiting
 	node.when = msec;
 	return false;
@@ -590,7 +593,7 @@ void Crane::pathUpdate(ulong msec)
 		return;
 
 
-    if( msec < (node.when + node.msec) ) {
+    if( msec <= (node.when + node.msec) ) {
 		// show progress of waiting
         ulong msecCurrent = msec-node.when;
         float progress = (float)msecCurrent / (float)node.msec;
@@ -634,13 +637,13 @@ void Crane::decidePickDrop(bool isStartingNode)
 
     if( !node.isPick && !isStartingNode )
     {
-        node.pool->dropPackage(mPackage);
+        node.pool->dropPackage(mPackage, 0, !node.msec );
         detach();
         node.pool = nullptr;
     }else
     if( node.isPick )
     {
-        attach( node.pool->pickPackage() );
+        attach( node.pool->pickPackage(craneIndex()) );
         node.pool = nullptr;
     }
 }

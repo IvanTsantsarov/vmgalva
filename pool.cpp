@@ -125,7 +125,7 @@ Pool::~Pool()
 
 // drop package in this pool
 // secInitial is used in configuration mode only, not in real production
-void Pool::dropPackage(Package* package, int secInitial)
+void Pool::dropPackage(Package* package, int secInitial, bool isShowClock )
 {
 	Q_ASSERT(package);
 	mPackage = package;
@@ -135,6 +135,9 @@ void Pool::dropPackage(Package* package, int secInitial)
 
 	// set current pool index for using it in Manager
 	mPackage->setPool(index());
+
+    // remove package from crane
+    mPackage->removeCrane();
 
 	// if there is Recipe object in the package
 	// must be required seconds downtime
@@ -147,7 +150,7 @@ void Pool::dropPackage(Package* package, int secInitial)
 
     // for different then Loading operation pool clock will be used
     if( Operation::Loading < mOperation ) {
-		mClock->start(secRequired, secInitial);
+        mClock->start(isShowClock, secRequired, secInitial);
     } else {
         // to force manager to pick the package
         mIsStepReady = true;
@@ -156,19 +159,27 @@ void Pool::dropPackage(Package* package, int secInitial)
     mAnimDropPick->setDir(0);
 }
 
-Package* Pool::pickPackage()
+Package* Pool::pickPackage(CraneIndex ci)
 {
     mAnimDropPick->setDir(0);
 
     if( !mPackage)
         return nullptr;
-	Package* p = mPackage;
+
+    if( mPackage->recipe() && mPackage->recipe()->current() ) {
+        mPackage->recipe()->current()->setElapsed(mClock->elapsed());
+    }
+
+    mPackage->removePool();
 	mPackage->setRotation(0);
-	mPackage = nullptr;
 	mClock->stop();
     mAnimDropPick->setDir(0);
     mIsStepReady = false;
-	return p;
+    mPackage->setCrane(ci);
+
+    Package* p = mPackage;
+    mPackage = nullptr;
+    return p;
 }
 
 void Pool::setRotation(int rpm)
@@ -246,7 +257,7 @@ void Pool::setOffsetV(float v)
 
 void Pool::update()
 {
-    if( mPackage  && mClock ) {
+    if( mPackage && mClock ) {
 		mClock->update();
 
         if( mPackage->recipe() && !mIsStepReady && mPackage->recipe()->current() ) {

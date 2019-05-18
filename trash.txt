@@ -2575,3 +2575,44 @@ GuiTools::setRadioIcons(ui->radioKey, "btn_key_sel.png", "btn_key.png", 50, 50);
 GuiTools::setRadioIcons(ui->radioMagnifier, "btn_magnifier_sel.png", "btn_magnifier.png", 50, 50);
 
 // setStyleSheet("background-image:url(:/res/magnifier_window.png);");
+
+
+
+
+// must be called periodicaly
+void Manager::update()
+{
+        if( !mIsOn || !mLine->isReadyForAuto() )
+                return;
+
+
+        // check for events
+    Pool* choosenPool = nullptr;
+        for( uint i = 0; i < mLine->poolsCount(); i ++)
+        {
+                Pool* pool = mLine->pool(i);
+        if( pool->isFull() && pool->isStepReady() && !pool->isLocked() ) {
+            if( nullptr == choosenPool || pool->privilege() >= choosenPool->privilege() ) {
+
+                // just check if it's possible to make this move
+                if( nextStep(pool->package(), false) ) {
+                    if( nullptr == choosenPool ) {
+                        choosenPool = pool;
+                    } else if ( pool->privilege() > choosenPool->privilege() ) {
+                        choosenPool = pool;
+                    } else if( pool->package()->recipe()->current() &&
+                        choosenPool->package()->recipe()->current() &&
+                        pool->package()->recipe()->current()->overtime() > choosenPool->package()->recipe()->current()->overtime() ) {
+                        // on equal privilege - get a pool with biggest overtime
+                         choosenPool = pool;
+                    }
+                }
+            }
+        }
+        }
+
+
+    if( nullptr != choosenPool ) {
+        nextStep(choosenPool->package(), true );
+    }
+}

@@ -1,8 +1,11 @@
 #ifndef PRODUCTIONPACKAGE_H
 #define PRODUCTIONPACKAGE_H
 
+
 #include <QPointF>
 #include <QList>
+
+#include "Controller/Arduino/defines.h"
 
 class Svg;
 class QGraphicsScene;
@@ -28,14 +31,25 @@ class Package
 	Recipe* mRecipe = nullptr;
 	int mPoolIndex = -1;
     QList<Step> mSteps;
+    CraneIndex mCraneIndex = CraneIndex::Invalid;
 public:
     Package(QPointF pos, QGraphicsScene* scene, Recipe* r = nullptr);
 	Recipe* recipe(){ return mRecipe; }
 	~Package();
 	void setPos(QPointF pos);
 	void setRotation(int rpm = true);
+
     void setPool(uchar poolIndex);
+    void removePool(){ mPoolIndex = -1;}
+    bool isInPool(){ return 0 <= mPoolIndex; }
     int pool();
+
+    void setCrane(CraneIndex ci){ mCraneIndex = ci; }
+    void removeCrane(){ mCraneIndex = CraneIndex::Invalid; }
+    bool isOnCrane(){ return CraneIndex::Invalid != mCraneIndex;}
+    CraneIndex crane(){ return mCraneIndex; }
+
+
 	float hookHeight();
     void addNextStep(Pool *pool);
     bool removeStep(int poolIndex);

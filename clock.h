@@ -38,7 +38,7 @@ class Clock
 public:
 	Clock(QGraphicsScene* scene, const QPointF& pos, float len);
 	~Clock();
-    void start(int secReq = 0, int secInitial = 0);
+    void start(bool isShow = true, int secReq = 0, int secInitial = 0);
 	uint elapsed(); // elapsed seconds
 	void stop();
 	void update();
