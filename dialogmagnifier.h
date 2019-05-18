@@ -8,26 +8,41 @@ namespace Ui {
 class DialogMagnifier;
 }
 
+class DialogMagnifier;
+
+class DialogMagnifierLens : public QDialog
+{
+    Q_OBJECT
+
+    QTimer mTimerMangifier;
+    DialogMagnifier* mMonitor = nullptr;
+public:
+    DialogMagnifierLens(DialogMagnifier* monitor);
+    void setVisible(bool is);
+private:
+    void mousePressEvent(QMouseEvent *event);
+    void mouseMoveEvent(QMouseEvent *event);
+    void mouseReleaseEvent(QMouseEvent *event);
+private slots:
+    void onMagnify();
+};
+
 class DialogMagnifier : public QDialog
 {
     Q_OBJECT
 
     float mMagnify = 2.0;
     QPoint mDragPos;
-    QDialog mField;
-    QSize mFieldSize;
-
-    QTimer mTimerMangifier;
-
-    void updateMagnify();
+    DialogMagnifierLens mField;
 
 public:
     explicit DialogMagnifier(QWidget *parent = nullptr);
     ~DialogMagnifier();
     void setVisible(bool is);
 
+    void updateMagnify();
+
 private slots:
-    void onMagnify();
     void on_btn_pressed();
 
 private:
@@ -35,6 +50,7 @@ private:
 
     void mouseMoveEvent(QMouseEvent *event);
     void mouseReleaseEvent(QMouseEvent *event);
+    bool event(QEvent* e);
 };
 
 #endif // DIALOGMAGNIFIER_H

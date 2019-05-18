@@ -19,12 +19,7 @@ DialogMagnifier::DialogMagnifier(QWidget *parent) :
     ui->setupUi(this);
 
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
-
-    connect(&mTimerMangifier, SIGNAL(timeout()), this, SLOT(onMagnify()) );
-
-    updateMagnify();
-
-    setStyleSheet("background-color:red;");
+    ui->btn->setStyleSheet("border:0px;");
 }
 
 DialogMagnifier::~DialogMagnifier()
@@ -32,13 +27,27 @@ DialogMagnifier::~DialogMagnifier()
     delete ui;
 }
 
+bool DialogMagnifier::event(QEvent* e)
+{
+    switch( e->type() )
+    {
+        case QEvent::KeyRelease:
+        case QEvent::KeyPress:
+        case QEvent::Close:
+        case QEvent::Quit:
+            e->ignore();
+            return false;
+        default: break;
+    }
+
+    return QDialog::event(e);
+}
+
 void DialogMagnifier::setVisible(bool is)
 {
     if( is ) {
-        mTimerMangifier.start(MAGNIFY_UPDATE_TIMEOUT);
         mField.show();
     } else {
-        mTimerMangifier.stop();
         mField.hide();
     }
 
@@ -54,7 +63,6 @@ void DialogMagnifier::mouseMoveEvent(QMouseEvent *event)
     QPoint newPos = event->globalPos() - mDragPos;
     move( newPos );
     mField.move(newPos + QPoint(-1.5f * MAGNIFY_BORDER, size().height() -1.5f * MAGNIFY_BORDER) );
-    onMagnify();
 }
 
 void DialogMagnifier::on_btn_pressed()
@@ -75,11 +83,50 @@ void DialogMagnifier::mouseReleaseEvent(QMouseEvent *event)
 
 void DialogMagnifier::updateMagnify()
 {
-    mFieldSize.setWidth( static_cast<float>(ui->btn->size().width()) / mMagnify );
-    mFieldSize.setHeight( static_cast<float>(ui->btn->size().height()) / mMagnify );
+    QScreen *screen = QGuiApplication::primaryScreen();
+    if (!screen)
+        return;
 
-    int w = mFieldSize.width();
-    int h = mFieldSize.height();
+    int wBig = ui->btn->size().width();
+    int hBig = ui->btn->size().height();
+    int wSmall = qRound( static_cast<float>(wBig) / mMagnify );
+    int hSmall = qRound( static_cast<float>(hBig) / mMagnify );
+
+    QSize szSmall = QSize(wSmall, hSmall);
+    mField.setMinimumSize(szSmall);
+    mField.setMaximumSize(szSmall);
+
+
+    QPoint p = mField.pos();
+    QPixmap pixmapScreen = screen->grabWindow(0, p.x(), p.y(), wSmall, hSmall );
+    pixmapScreen = pixmapScreen.scaled(QSize(wBig, hBig));
+
+    QPalette palette;
+    palette.setBrush(ui->btn->backgroundRole(), QBrush(pixmapScreen));
+    ui->btn->setPalette(palette);
+    ui->btn->setFlat(true);
+    ui->btn->setAutoFillBackground(true);
+}
+
+
+DialogMagnifierLens::DialogMagnifierLens(DialogMagnifier *monitor) :
+    QDialog(monitor), mMonitor(monitor)
+{
+    setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
+
+    connect(&mTimerMangifier, SIGNAL(timeout()), this, SLOT(onMagnify()) );
+}
+
+void DialogMagnifierLens::onMagnify()
+{
+    mMonitor->updateMagnify();
+}
+
+
+void DialogMagnifierLens::mousePressEvent(QMouseEvent *event)
+{
+    int w = size().width();
+    int h = size().height();
 
     QPixmap pixmap(w + 2*MAGNIFY_BORDER, h + 2*MAGNIFY_BORDER);
     pixmap.fill(QColor(0, 0, 0, 0));
@@ -88,29 +135,33 @@ void DialogMagnifier::updateMagnify()
     painter.setPen( QPen(QColor(50, 50, 100, 255), MAGNIFY_BORDER));
     painter.drawRect(MAGNIFY_BORDER, MAGNIFY_BORDER, w, h);
     painter.end();
-    mField.window()->setMask(pixmap.mask());
-    mField.setMinimumSize(pixmap.size());
-    mField.setMaximumSize(pixmap.size());
+    window()->setMask(pixmap.mask());
+    setMinimumSize(pixmap.size());
+    setMaximumSize(pixmap.size());
 }
 
-
-void DialogMagnifier::onMagnify()
+void DialogMagnifierLens::mouseMoveEvent(QMouseEvent *event)
 {
-    QScreen *screen = QGuiApplication::primaryScreen();
-    if (!screen)
-        return;
+    mMonitor->updateMagnify();
+}
 
-    updateMagnify();
-
-    QSize sz = ui->btn->size();
-    QPoint p = pos() + QPoint(0, size().height() );
-
-    QPixmap pixmap = screen->grabWindow(0, p.x(), p.y(), mFieldSize.width() * mMagnify, mFieldSize.height() * mMagnify);
-    pixmap = pixmap.scaled(sz * mMagnify);
+void DialogMagnifierLens::mouseReleaseEvent(QMouseEvent *event)
+{
+    QBitmap bm(":/res/btn_magnifier.png");
+    window()->setMask(bm);
 
     QPalette palette;
-    palette.setBrush(ui->btn->backgroundRole(), QBrush(pixmap));
-    ui->btn->setPalette(palette);
-    ui->btn->setFlat(true);
-    ui->btn->setAutoFillBackground(true);
+    palette.setBrush(backgroundRole(), QBrush(bm));
+    setPalette(palette);
+}
+
+void DialogMagnifierLens::setVisible(bool is)
+{
+    if( is ) {
+        mTimerMangifier.start(MAGNIFY_UPDATE_TIMEOUT);
+    } else {
+        mTimerMangifier.stop();
+    }
+
+    QWidget::setVisible(is);
 }
