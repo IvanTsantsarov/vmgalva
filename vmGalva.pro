@@ -156,4 +156,6 @@ DISTFILES += \
     scripts/update.sh \
     res/gui_arrow.png \
     res/move.png \
-    res/wait.png
+    res/wait.png \
+    res/manifier_window.png \
+    res/manifier_window.png

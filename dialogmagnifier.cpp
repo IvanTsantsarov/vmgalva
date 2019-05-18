@@ -1,5 +1,6 @@
 #include <QBitmap>
 #include <QPainter>
+#include <QPixmap>
 #include <QScreen>
 #include <QMouseEvent>
 
@@ -21,6 +22,9 @@ DialogMagnifier::DialogMagnifier(QWidget *parent) :
 
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
     ui->btn->setStyleSheet("border:0px;");
+    ui->slider->setValue(50);
+
+    move(parent->width() - width(), 0);
 }
 
 DialogMagnifier::~DialogMagnifier()
@@ -100,9 +104,12 @@ void DialogMagnifier::updateMagnify()
     mField.setMinimumSize(szSmall);
     mField.setMaximumSize(szSmall);
 
-
+    QWidget* prn = mField.parentWidget();
     QPoint p = mField.pos();
-    QPixmap pixmapScreen = screen->grabWindow(0, p.x(), p.y(), wSmall, hSmall );
+    // THIS HERE IS A QT BUG ! Coordinates must not be calculated like this!
+    p = gMainWindow->mapFromGlobal(p);
+    QPixmap pixmapScreen = gMainWindow->grab( QRect(p.x() + MAGNIFY_BORDER, p.y() + MAGNIFY_BORDER,
+                                                    wSmall - MAGNIFY_BORDER*2, hSmall - MAGNIFY_BORDER*2) );
     pixmapScreen = pixmapScreen.scaled(QSize(wBig, hBig));
 
     QPalette palette;
@@ -125,11 +132,13 @@ DialogMagnifierLens::DialogMagnifierLens(DialogMagnifier *monitor) :
 
 void DialogMagnifierLens::returnBackground()
 {
-    window()->setMask(QBitmap());
+    window()->clearMask();
 
     QPalette palette;
-    QBitmap bm(":/res/btn_magnifier.png");
-    palette.setBrush(backgroundRole(), QBrush(bm));
+    QPixmap pixmap = QPixmap(":/res/magnifier_window.png").scaled(size());
+    palette.setBrush(backgroundRole(), QBrush(pixmap));
+
+    window()->setMask(pixmap.createMaskFromColor(QColor(0,0,0), Qt::MaskMode::MaskInColor));
     setPalette(palette);
 }
 
@@ -145,16 +154,21 @@ void DialogMagnifierLens::mousePressEvent(QMouseEvent *event)
     int w = size().width();
     int h = size().height();
 
-    QPixmap pixmap(w + 2*MAGNIFY_BORDER, h + 2*MAGNIFY_BORDER);
+    QPixmap pixmap(w, h);
     pixmap.fill(QColor(0, 0, 0, 0));
     QPainter painter;
     painter.begin(&pixmap);
     painter.setPen( QPen(QColor(50, 50, 100, 255), MAGNIFY_BORDER));
-    painter.drawRect(MAGNIFY_BORDER, MAGNIFY_BORDER, w, h);
+    painter.drawRect(MAGNIFY_BORDER, MAGNIFY_BORDER, w - MAGNIFY_BORDER, h - MAGNIFY_BORDER);
     painter.end();
     window()->setMask(pixmap.mask());
     setMinimumSize(pixmap.size());
     setMaximumSize(pixmap.size());
+
+
+    QPalette palette;
+    palette.setBrush(backgroundRole(), QBrush(QColor("#f183c2")));
+    setPalette(palette);
 
     mDragPos = mapFromGlobal( cursor().pos() );
     grabMouse();
@@ -183,4 +197,10 @@ void DialogMagnifierLens::setVisible(bool is)
     }
 
     QWidget::setVisible(is);
+}
+
+void DialogMagnifier::on_slider_valueChanged(int value)
+{
+    mMagnify = 1.0f + 5.0f * static_cast<float>(value) * 0.01f;
+    mField.returnBackground();
 }

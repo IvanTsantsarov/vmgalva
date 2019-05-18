@@ -2573,3 +2573,5 @@ for( uint i = 0; i < recipe->count(); i ++) {
 
 GuiTools::setRadioIcons(ui->radioKey, "btn_key_sel.png", "btn_key.png", 50, 50);
 GuiTools::setRadioIcons(ui->radioMagnifier, "btn_magnifier_sel.png", "btn_magnifier.png", 50, 50);
+
+// setStyleSheet("background-image:url(:/res/magnifier_window.png);");

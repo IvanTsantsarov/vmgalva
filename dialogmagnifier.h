@@ -34,7 +34,7 @@ class DialogMagnifier : public QDialog
 {
     Q_OBJECT
 
-    float mMagnify = 2.0;
+    float mMagnify = 1.0f;
     QPoint mDragPos;
     DialogMagnifierLens mField;
 
@@ -47,6 +47,8 @@ public:
 
 private slots:
     void on_btn_pressed();
+
+    void on_slider_valueChanged(int value);
 
 private:
     Ui::DialogMagnifier *ui;
