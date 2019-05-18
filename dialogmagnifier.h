@@ -14,11 +14,14 @@ class DialogMagnifierLens : public QDialog
 {
     Q_OBJECT
 
+    QPoint mDragPos;
     QTimer mTimerMangifier;
     DialogMagnifier* mMonitor = nullptr;
+
 public:
     DialogMagnifierLens(DialogMagnifier* monitor);
     void setVisible(bool is);
+    void returnBackground();
 private:
     void mousePressEvent(QMouseEvent *event);
     void mouseMoveEvent(QMouseEvent *event);

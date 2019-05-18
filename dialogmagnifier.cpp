@@ -11,6 +11,7 @@
 #define MAGNIFY_BORDER 2
 
 
+
 DialogMagnifier::DialogMagnifier(QWidget *parent) :
     QDialog(parent),
     mField(this),
@@ -67,9 +68,12 @@ void DialogMagnifier::mouseMoveEvent(QMouseEvent *event)
 
 void DialogMagnifier::on_btn_pressed()
 {
+    mField.returnBackground();
     mDragPos = mapFromGlobal( cursor().pos() );
     grabMouse();
     setMouseTracking(true);
+
+
 }
 
 
@@ -107,15 +111,28 @@ void DialogMagnifier::updateMagnify()
     ui->btn->setFlat(true);
     ui->btn->setAutoFillBackground(true);
 }
-
+////////////////////////////////////////////////////////////////////////
+/// DialogMagnifierLens
+////////////////////////////////////////////////////////////////////////
 
 DialogMagnifierLens::DialogMagnifierLens(DialogMagnifier *monitor) :
     QDialog(monitor), mMonitor(monitor)
 {
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
-
+    returnBackground();
     connect(&mTimerMangifier, SIGNAL(timeout()), this, SLOT(onMagnify()) );
 }
+
+void DialogMagnifierLens::returnBackground()
+{
+    window()->setMask(QBitmap());
+
+    QPalette palette;
+    QBitmap bm(":/res/btn_magnifier.png");
+    palette.setBrush(backgroundRole(), QBrush(bm));
+    setPalette(palette);
+}
+
 
 void DialogMagnifierLens::onMagnify()
 {
@@ -138,21 +155,23 @@ void DialogMagnifierLens::mousePressEvent(QMouseEvent *event)
     window()->setMask(pixmap.mask());
     setMinimumSize(pixmap.size());
     setMaximumSize(pixmap.size());
+
+    mDragPos = mapFromGlobal( cursor().pos() );
+    grabMouse();
+    setMouseTracking(true);
 }
 
 void DialogMagnifierLens::mouseMoveEvent(QMouseEvent *event)
 {
+    QPoint newPos = event->globalPos() - mDragPos;
+    move( newPos );
     mMonitor->updateMagnify();
 }
 
 void DialogMagnifierLens::mouseReleaseEvent(QMouseEvent *event)
 {
-    QBitmap bm(":/res/btn_magnifier.png");
-    window()->setMask(bm);
-
-    QPalette palette;
-    palette.setBrush(backgroundRole(), QBrush(bm));
-    setPalette(palette);
+    releaseMouse();
+    setMouseTracking(false);
 }
 
 void DialogMagnifierLens::setVisible(bool is)
