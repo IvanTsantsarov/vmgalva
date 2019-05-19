@@ -173,6 +173,8 @@ private slots:
 
     void on_checkMagnifier_toggled(bool checked);
 
+    void on_comboRecipe_currentIndexChanged(const QString &recipeName);
+
 private:
 	Ui::FormSimple *ui;
 };

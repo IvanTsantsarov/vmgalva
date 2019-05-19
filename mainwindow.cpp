@@ -1202,7 +1202,6 @@ void MainWindow::loadSettings()
     default :  ui->radioZoomFree->setChecked(true); break;
    }
 
-
     qDebug() << "Settings saved.";
 }
 

@@ -26,7 +26,8 @@ class Manager
 	bool mIsOn = false;
     bool nextStep(Package* p, bool isMakeStep );
 
-    Pool* firstFreePool(const Pool::Operation op, int from, bool isBackward = false);
+    Pool* firstFreePool(const Pool::Operation op, int from,
+                        bool isBackward = false, Package *excludePackage = nullptr);
 
     typedef Schedule<Recipe> PoolSchedule;
     QVector<PoolSchedule> mPoolsSchedules;

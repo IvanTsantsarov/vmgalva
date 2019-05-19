@@ -28,13 +28,28 @@ void Manager::off(bool is)
 
 // finds first free pool with specified operation, starting from index in "from" argument
 // isBackward gives the direction
-Pool*Manager::firstFreePool(const Pool::Operation op, int from, bool isBackward)
+Pool*Manager::firstFreePool(const Pool::Operation op, int from,
+                            bool isBackward, Package* excludePackage )
 {
 	for( int i = (int)from + (isBackward ? -1 : 1); isBackward ? i >= 0 : i < (int)mLine->poolsCount(); isBackward ? i-- : i++)
 	{
 		Pool* p = mLine->pool(i);
-        if( op == p->operation() && p->isFree() )
-			return p;
+
+        if( op != p->operation() ) {
+            continue;
+        }
+
+        if( p->isFree() ) {
+            return p;
+        }
+
+      // if there is exclude package
+      // and the pool is with it
+      // mark it as free
+      if( excludePackage && p->package() == excludePackage ) {
+          return p;
+      }
+
 	}
 
     return nullptr;
@@ -117,6 +132,7 @@ void Manager::update()
             pack->recipe()->current()->isDip() &&
             pack->recipe()->current()->remaining() < 1 ) {
             nextStep(pack, true );
+            return;
         }
     }
 
@@ -191,7 +207,7 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
     if( s.isExact() ) {
         nextPoolPtr = mLine->pool(s.poolIndex());
     } else {
-        nextPoolPtr = firstFreePool(s.operation(), currentPool, s.isPrev() );
+        nextPoolPtr = firstFreePool( s.operation(), currentPool, s.isPrev(), p );
     }
 
     if( nullptr == nextPoolPtr || !nextPoolPtr->isFree() )
@@ -212,11 +228,11 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
             nextNextPoolPtr = mLine->pool(sNext.poolIndex());
         } else {
             if( nextPoolPtr ) {
-                nextNextPoolPtr = firstFreePool(sNext.operation(), nextPoolPtr->index(), s.isPrev() );
+                nextNextPoolPtr = firstFreePool(sNext.operation(), nextPoolPtr->index(), sNext.isPrev(), p );
             }
         }
 
-        if( nullptr == nextNextPoolPtr || !nextNextPoolPtr->isFree() ) {
+        if( nullptr == nextNextPoolPtr || nextNextPoolPtr->isLocked() ) {
             return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Next next pool is not free
         }
     }
@@ -270,7 +286,7 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
 	// if this is the last step - drop and stay away from the pool
 	// probably it's on Loading pool
     if( p->recipe()->next().isValid() ) {
-        if( p->recipe()->next().isDip()) {
+        if( p->recipe()->current()->isDip()) {
             mLine->craneDropick((CraneIndex) crane->index(), nextPool, s.seconds(), 6);
         } else {
             mLine->craneDrop((CraneIndex) crane->index(), nextPool);

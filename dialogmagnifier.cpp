@@ -4,6 +4,7 @@
 #include <QScreen>
 #include <QMouseEvent>
 
+#include "settings.h"
 #include "mainwindow.h"
 #include "dialogmagnifier.h"
 #include "ui_dialogmagnifier.h"
@@ -25,6 +26,12 @@ DialogMagnifier::DialogMagnifier(QWidget *parent) :
     ui->slider->setValue(50);
 
     move(parent->width() - width(), 0);
+
+    SaveSettings(ss);
+    mMagnify = ss.value("magnify").toFloat();
+    if( mMagnify < 1.0f) {
+        mMagnify = 1.8f;
+    }
 }
 
 DialogMagnifier::~DialogMagnifier()
@@ -203,4 +210,7 @@ void DialogMagnifier::on_slider_valueChanged(int value)
 {
     mMagnify = 1.0f + 5.0f * static_cast<float>(value) * 0.01f;
     mField.returnBackground();
+
+    SaveSettings(ss);
+    ss.setValue("magnify", mMagnify);
 }

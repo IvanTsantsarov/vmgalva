@@ -2616,3 +2616,7 @@ void Manager::update()
         nextStep(choosenPool->package(), true );
     }
 }
+
+
+// ss.setValue("fsimple/recipe", mFormSimple->selectedRecipe() );
+// mFormSimple->selectRecipe( ss.value("fsimple/recipe").toString() );

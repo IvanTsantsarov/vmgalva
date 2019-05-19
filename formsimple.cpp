@@ -139,6 +139,9 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     }
 
     mDlgMagnifier = new DialogMagnifier( gMainWindow );
+
+    SaveSettings(ss);
+    ui->comboRecipe->setCurrentText( ss.value("fsimple/recipe").toString() );
 }
 
 
@@ -954,7 +957,6 @@ void FormSimple::blinkStop()
     mIsBlinking = false;
 }
 
-
 void FormSimple::on_checkSControlGame_toggled(bool checked)
 {
     mDlgLock->reset();
@@ -1139,4 +1141,12 @@ void FormSimple::updateComboRecipe()
 void FormSimple::on_checkMagnifier_toggled(bool checked)
 {
     mDlgMagnifier->setVisible(checked);
+}
+
+void FormSimple::on_comboRecipe_currentIndexChanged(const QString &recipeName)
+{
+    SaveSettings(ss);
+    ss.setValue("fsimple/recipe", recipeName );
+
+
 }
