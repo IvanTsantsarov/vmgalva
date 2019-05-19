@@ -907,3 +907,37 @@ float Crane::calculateTime(const Crane::Path &path)
 
     }
 }
+
+void Crane::save(QByteArray &ba)
+{
+    // Save tasks
+    quint8 tc = mTasks.count();
+    BYTE_ARRAY_APPEND(ba, tc);
+
+    foreach( Task t,  mTasks ) {
+        t.save(ba);
+    }
+
+    PackageHolder::save(ba);
+}
+
+Recipe *Crane::load(QByteArray &ba, int &pos)
+{
+    taskCancelAll();
+
+    // Load tasks
+    quint8 tc;
+    BYTE_ARRAY_READ(ba, tc, pos);
+    for( quint8 ti = 0; ti < tc; ti ++ ) {
+        Task t;
+        t.load(ba, pos, mLine);
+        mTasks.append(t);
+    }
+
+    if( mTasks.count()) {
+        mTasksIt = mTasks.begin();
+        mCurrentTask = *mTasksIt;
+    }
+
+    return PackageHolder::load(ba, pos);
+}

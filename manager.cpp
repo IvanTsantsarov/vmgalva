@@ -214,25 +214,30 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
         return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Next pool is not free
 
 
-    // if it's dip (drop&pick) operation - look one step ahead
-    // for free pool
-    Pool* nextNextPoolPtr = nullptr;
     if( s.isDip() ) {
-        Recipe::Step sNext = p->recipe()->nextNext();
 
-        if( !sNext.isValid() ) {
-            return setError(Error::NoneStep, CraneIndex::Invalid, currentPool, -1); // Next next pool is not free
-        }
+        // find first pool after the dipping sequence
+        Pool* endPoolPtr = nextPoolPtr;
 
-        if( sNext.isExact() ) {
-            nextNextPoolPtr = mLine->pool(sNext.poolIndex());
-        } else {
-            if( nextPoolPtr ) {
-                nextNextPoolPtr = firstFreePool(sNext.operation(), nextPoolPtr->index(), sNext.isPrev(), p );
+        int index = 0;
+        for( Recipe::Step sNext = p->recipe()->next(index); sNext.isDip(); index ++) {
+
+            if( !sNext.isValid() ) {
+                return setError(Error::NoneStep, CraneIndex::Invalid, currentPool, -1); // Next next pool is not free
             }
+
+            if( sNext.isExact() ) {
+                endPoolPtr = mLine->pool(sNext.poolIndex());
+            } else {
+                if( nextPoolPtr ) {
+                    endPoolPtr = firstFreePool(sNext.operation(), endPoolPtr->index(), sNext.isPrev(), p );
+                }
+            }
+
+            sNext = p->recipe()->next(index);
         }
 
-        if( nullptr == nextNextPoolPtr || nextNextPoolPtr->isLocked() ) {
+        if( nullptr == endPoolPtr || !endPoolPtr->isFree() ) {
             return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Next next pool is not free
         }
     }

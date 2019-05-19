@@ -6,6 +6,7 @@
 
 class Pool;
 class Crane;
+class Line;
 
 class Task
 {
@@ -55,8 +56,10 @@ public:
 	Task(){}
     Task(Type t, Crane* c, Pool* p, bool isPackage, uint msec1, uint msec2);
 
-	Type type(){ return mType; }
-	Pool *pool(){ return mPool; }
+    inline Type type(){ return mType; }
+    inline Pool *pool(){ return mPool; }
+    inline Crane *crane(){ return mCrane; }
+
 	Status work(Task& lastTask);
 	bool check();
 	Error error(){ return mError; }
@@ -70,5 +73,9 @@ public:
     bool isPackageAfter(){ return mIsPackageAfter; }
     static bool isCompatible(Type t, bool isPackage);
     float calculateDuration();
+
+    void save(QByteArray &ba);
+    void load(QByteArray& ba, int& pos, Line* line);
+
 };
 #endif // TASK_H

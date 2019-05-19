@@ -88,8 +88,7 @@ public:
 	bool isValid(){ return !mName.isEmpty() && mSteps.count() > 0; }
 
     Step* current();
-    Step next();
-    Step nextNext();
+    Step next(int ahead = 0);
     bool makeStep();
 
     void add(Step step, int before = -1);

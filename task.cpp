@@ -1,3 +1,5 @@
+#include "crane.h"
+#include "line.h"
 #include "task.h"
 #include "crane.h"
 #include "pool.h"
@@ -246,4 +248,34 @@ bool Task::isCompatible(Type t, bool isPackage)
 float Task::calculateDuration()
 {
 
+}
+
+void Task::save(QByteArray &ba)
+{
+    BYTE_ARRAY_APPEND(ba, mType);
+
+    qint8 idx =  mPool ? mPool->index() : -1;
+    BYTE_ARRAY_APPEND(ba, idx);
+    idx =  mCrane ? mCrane->index() : -1;
+    BYTE_ARRAY_APPEND(ba, idx);
+
+    BYTE_ARRAY_APPEND(ba, mMsec1);
+    BYTE_ARRAY_APPEND(ba, mMsec2);
+    BYTE_ARRAY_APPEND(ba, mIsPackageBefore);
+    BYTE_ARRAY_APPEND(ba, mIsPackageAfter);
+}
+
+void Task::load(QByteArray &ba, int &pos, Line *line)
+{
+    BYTE_ARRAY_READ(ba, mType, pos);
+    qint8 idx;
+
+    BYTE_ARRAY_READ(ba, idx, pos);
+    mPool = 0 <= idx ? line->pool(idx) : nullptr;
+    BYTE_ARRAY_READ(ba, idx, pos);
+    mCrane = 0 <= idx ? line->crane(static_cast<CraneIndex>(idx)) : nullptr;
+    BYTE_ARRAY_READ(ba, mMsec1, pos);
+    BYTE_ARRAY_READ(ba, mMsec2, pos);
+    BYTE_ARRAY_READ(ba, mIsPackageBefore, pos);
+    BYTE_ARRAY_READ(ba, mIsPackageAfter, pos);
 }

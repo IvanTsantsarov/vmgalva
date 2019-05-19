@@ -268,6 +268,10 @@ public:
     float calculateTime(const Path& path);
 
     inline CraneIndex craneIndex(){ return static_cast<CraneIndex>(index()); }
+
+    void save(QByteArray &ba);
+    Recipe *load(QByteArray& ba, int& pos);
+
 };
 
 #endif // Crane_H

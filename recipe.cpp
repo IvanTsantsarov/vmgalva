@@ -179,9 +179,9 @@ Recipe::Step* Recipe::current()
     return &mSteps[mCurrentStep];
 }
 
-Recipe::Step Recipe::next()
+Recipe::Step Recipe::next(int ahead)
 {
-    int step = mCurrentStep + 1;
+    int step = mCurrentStep + 1 + ahead;
     Q_ASSERT( 0 <= step );
 
     if( mSteps.count() <= step)
@@ -189,15 +189,6 @@ Recipe::Step Recipe::next()
     return mSteps[step];
 }
 
-Recipe::Step Recipe::nextNext()
-{
-    int step = mCurrentStep + 2;
-    Q_ASSERT( 0 <= step );
-
-    if( mSteps.count() <= step)
-        return Step();
-    return mSteps[step];
-}
 
 void Recipe::setNextStepPoolIndex(uchar poolIndex)
 {
