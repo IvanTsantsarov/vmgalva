@@ -6,6 +6,8 @@
 #include "pool.h"
 #include "settings.h"
 
+#define DEFAULT_DRY_SECONDS 5
+
 class Recipe
 {
 public:
@@ -68,6 +70,7 @@ private:
 	QVector<Step> mSteps;
     int mCurrentStep = -2;
     QString mName;
+    uint mDrySeconds = DEFAULT_DRY_SECONDS;
 
 	void calcDuration();
 	uint mDuration = 0;
@@ -108,6 +111,8 @@ public:
 
     static Recipe* createObject(const QString& name);
     void setNextStepPoolIndex(uchar poolIndex);
+    uint drySeconds(){ return mDrySeconds; }
+    void setDrySeconds(uint secs){ mDrySeconds = secs; }
 };
 
 #endif // MANIFACTURE_H

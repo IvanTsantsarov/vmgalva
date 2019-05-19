@@ -146,6 +146,20 @@
        </property>
       </spacer>
      </item>
+     <item>
+      <widget class="QLabel" name="label">
+       <property name="text">
+        <string>Секунди изцеждане :</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QSpinBox" name="spinDrySec">
+       <property name="maximum">
+        <number>99</number>
+       </property>
+      </widget>
+     </item>
     </layout>
    </item>
    <item>

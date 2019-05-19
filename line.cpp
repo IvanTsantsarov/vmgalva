@@ -1,3 +1,5 @@
+#include <QFileInfo>
+
 #include "line.h"
 #include "task.h"
 #include "package.h"
@@ -9,6 +11,7 @@
 #include "settings.h"
 #include "macros.h"
 #include "Controller/Arduino/device.h"
+#include "Controller/Arduino/version.h"
 
 
 #define LINE_STATE_PATH "state.bin"
@@ -450,7 +453,7 @@ bool Line::craneTaskCheck(Crane* c, int poolIndex)
 	return c && isReadyForAuto() && pool(poolIndex);
 }
 
-bool Line::cranePick(CraneIndex ci, int fromPool)
+bool Line::cranePick(CraneIndex ci, int fromPool, uint secDry)
 {
     if( isPaused() ) {
         return false;
@@ -460,7 +463,7 @@ bool Line::cranePick(CraneIndex ci, int fromPool)
 	if( !craneTaskCheck(c, fromPool) )
 		return false;
 
-    if( !c->taskPick(pool(fromPool), pool(fromPool)->operation() == Pool::Operation::Loading ? 0 : 5000))
+    if( !c->taskPick(pool(fromPool), pool(fromPool)->operation() == Pool::Operation::Loading ? 0 : secDry * 1000))
         return false;
 
     pool(fromPool)->showPickAnim();
@@ -561,6 +564,12 @@ bool Line::stateSave()
     QByteArray ba;
     quint8 c;
 
+    // add version first
+    c = VERSION_MAJOR;
+    BYTE_ARRAY_APPEND(ba, c);
+    c = VERSION_MINOR;
+    BYTE_ARRAY_APPEND(ba, c);
+
     c = static_cast<quint8>(cranesCount());
     BYTE_ARRAY_APPEND(ba, c);
     for( quint8 i = 0; i < c; i++ )
@@ -595,8 +604,6 @@ bool Line::stateSave()
     return true;
 }
 
-#include <QFileInfo>
-
 bool Line::stateLoad()
 {
     QFile f(LINE_STATE_PATH);
@@ -626,7 +633,7 @@ bool Line::stateLoad()
         return false;
     }
 
-    int minSz = mPools.count() * Pool::recordSizeMin() +
+    int minSz = 2 + mPools.count() * Pool::recordSizeMin() +
                 mCranes.count() * Crane::recordSizeMin() +
                 static_cast<int>(sizeof(quint8));
 
@@ -645,6 +652,13 @@ bool Line::stateLoad()
     {
         gLog.error("Line state load file invalid checksum");
         return false;
+    }
+
+    quint8 vMajor, vMinor;
+    BYTE_ARRAY_READ(ba, vMajor, pos);
+    BYTE_ARRAY_READ(ba, vMinor, pos);
+    if( VERSION_MAJOR != vMajor || VERSION_MINOR != vMinor ) {
+        gLog.info("Version changed. Loading state skipped...");
     }
 
     BYTE_ARRAY_READ(ba, c, pos);

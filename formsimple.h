@@ -68,6 +68,8 @@ class FormSimple : public QWidget
 
     DialogMagnifier* mDlgMagnifier = nullptr;
 
+    bool mIsInitialized = false;
+
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);
 	~FormSimple();
@@ -174,6 +176,8 @@ private slots:
     void on_checkMagnifier_toggled(bool checked);
 
     void on_comboRecipe_currentIndexChanged(const QString &recipeName);
+
+    void on_spinDrySeconds_valueChanged(int drySecs);
 
 private:
 	Ui::FormSimple *ui;

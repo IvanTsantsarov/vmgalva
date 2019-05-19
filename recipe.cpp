@@ -55,30 +55,11 @@ void Recipe::Step::load(QByteArray &ba, int& pos)
     BYTE_ARRAY_READ(ba, mIsDip, pos);
 }
 
-
-bool Recipe::save()
-{
-    if( mName.isEmpty())
-        return false;
-
-    if( 1 > mSteps.count() )
-		return false;
-
-    RecipesSettings(s, mName);
-	s.setValue("count", mSteps.count());
-
-    for( int i = 0; i < mSteps.count(); i ++ ) {
-        mSteps[i].save(s, static_cast<uint>(i) );
-    }
-
-	calcDuration();
-    return true;
-}
-
 void Recipe::save(QByteArray& ba)
 {
     BYTE_ARRAY_APPEND(ba, mDuration);
     BYTE_ARRAY_APPEND(ba, mCurrentStep);
+    BYTE_ARRAY_APPEND(ba, mDrySeconds);
 
     QByteArray utf8 = mName.toUtf8();
     int sz = utf8.size();
@@ -92,11 +73,11 @@ void Recipe::save(QByteArray& ba)
     for( int i = 0; i < c; i ++ )
       mSteps[i].save(ba);
 }
-
 void Recipe::load(QByteArray &ba, int& pos)
 {
     BYTE_ARRAY_READ(ba, mDuration, pos);
     BYTE_ARRAY_READ(ba, mCurrentStep, pos);
+    BYTE_ARRAY_READ(ba, mDrySeconds, pos);
 
     int sz;
     BYTE_ARRAY_READ(ba, sz, pos);
@@ -116,6 +97,49 @@ void Recipe::load(QByteArray &ba, int& pos)
         mSteps.append(s);
     }
 }
+
+bool Recipe::save()
+{
+    if( mName.isEmpty())
+        return false;
+
+    if( 1 > mSteps.count() )
+        return false;
+
+    RecipesSettings(s, mName);
+    s.setValue("count", mSteps.count());
+    s.setValue("dry_sec", mDrySeconds );
+
+    for( int i = 0; i < mSteps.count(); i ++ ) {
+        mSteps[i].save(s, static_cast<uint>(i) );
+    }
+
+    calcDuration();
+    return true;
+}
+
+
+bool Recipe::load(const QString& name)
+{
+    mName = name;
+
+    RecipesSettings(s, name);
+    mDrySeconds = s.value("dry_sec").toUInt();
+    uint count = s.value("count").toUInt();
+    if( !count)
+        return false;
+
+    mSteps.clear();
+    mSteps.reserve(static_cast<int>(count) );
+
+    for( uint i = 0; i < count; i ++ )
+        mSteps.append(Step::load(s, i));
+
+    calcDuration();
+    mCurrentStep = -1;
+    return true;
+}
+
 
 
 
@@ -147,25 +171,6 @@ bool Recipe::Step::setElapsed(uint seconds)
 	return mElapsed >= mSeconds;
 }
 
-bool Recipe::load(const QString& name)
-{
-	mName = name;
-
-    RecipesSettings(s, name);
-    uint count = s.value("count").toUInt();
-	if( !count)
-		return false;
-
-	mSteps.clear();
-    mSteps.reserve(static_cast<int>(count) );
-
-	for( uint i = 0; i < count; i ++ )
-		mSteps.append(Step::load(s, i));
-
-	calcDuration();
-	mCurrentStep = -1;
-	return true;
-}
 
 Recipe::Step* Recipe::current()
 {

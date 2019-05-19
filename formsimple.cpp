@@ -142,6 +142,9 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
 
     SaveSettings(ss);
     ui->comboRecipe->setCurrentText( ss.value("fsimple/recipe").toString() );
+    ui->spinDrySeconds->setValue( ss.value("fsimple/dry_sec").toUInt() );
+
+    mIsInitialized = true;
 }
 
 
@@ -396,7 +399,7 @@ void FormSimple::on_btnSimpleLoad_clicked()
 {
     mDlgLock->reset();
 
-    if( !mLine->cranePick(gMainWindow->selectedCrane(), 0)) {
+    if( !mLine->cranePick(gMainWindow->selectedCrane(), 0, ui->spinDrySeconds->value())) {
         if( mLine->crane(gMainWindow->selectedCrane())->isFull() ) {
             gMainWindow->msgError("Крана не е свободен!");
         } else  if( mLine->pool(0)->isEmpty() ) {
@@ -432,7 +435,7 @@ void FormSimple::on_btnSimplePick_clicked()
 {
     mDlgLock->reset();
 
-    if( !mLine->cranePick(gMainWindow->selectedCrane(), gMainWindow->selectedPool()))
+    if( !mLine->cranePick(gMainWindow->selectedCrane(), gMainWindow->selectedPool(), ui->spinDrySeconds->value()))
         operationNotAllowed();
 }
 
@@ -441,7 +444,7 @@ void FormSimple::on_btnSimpleDip_clicked()
     mDlgLock->reset();
 
     int secondsDown = ui->comboDipSeconds->currentIndex() * 5 + 10;
-    if( !mLine->craneDropick(gMainWindow->selectedCrane(), gMainWindow->selectedPool(), secondsDown, 6) )
+    if( !mLine->craneDropick(gMainWindow->selectedCrane(), gMainWindow->selectedPool(), secondsDown, ui->spinDrySeconds->value()) )
         operationNotAllowed();
 }
 
@@ -693,7 +696,12 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
                         Pool::opName( mLine->pool(s.poolIndex())->operation() ) :
                         Pool::opName( s.operation() );
 
-            label->setText( QString( "%1 %2").arg(poolIndex).arg(opString) );
+            opString = QString( "%1 %2").arg(poolIndex).arg(opString);
+            if( s.isDip() ) {
+                opString.append("*");
+            }
+
+            label->setText( opString );
 
             ui->tableRecipe->setCellWidget(row, 2, label );
             label->setFont(f);
@@ -873,7 +881,7 @@ void FormSimple::on_checkMovePackage_toggled(bool checked)
             gMainWindow->msgError("Ваната дестинация е пълна!");
         else
         {
-            if( !mLine->cranePick(gMainWindow->selectedCrane(), mPickFromPool))
+            if( !mLine->cranePick(gMainWindow->selectedCrane(), mPickFromPool, ui->spinDrySeconds->value()) )
                 operationNotAllowed();
 
             // if loading pool selected
@@ -1072,11 +1080,11 @@ void FormSimple::on_btnAutoClear_clicked()
     // first update package info
     updatePackageInfo(nullptr);
 
-    // update recipies status
-    updateComboRecipe();
-
     // then remove it, or it will crash
     gMainWindow->manager()->clearPackage();
+
+    // update recipies status
+    updateComboRecipe();
 }
 
 void FormSimple::on_btnSimpleDip_pressed()
@@ -1145,8 +1153,16 @@ void FormSimple::on_checkMagnifier_toggled(bool checked)
 
 void FormSimple::on_comboRecipe_currentIndexChanged(const QString &recipeName)
 {
-    SaveSettings(ss);
-    ss.setValue("fsimple/recipe", recipeName );
+    if( mIsInitialized ) {
+        SaveSettings(ss);
+        ss.setValue("fsimple/recipe", recipeName );
+    }
+}
 
-
+void FormSimple::on_spinDrySeconds_valueChanged(int drySecs)
+{
+    if( mIsInitialized ) {
+        SaveSettings(ss);
+        ss.setValue("fsimple/dry_sec", drySecs );
+    }
 }

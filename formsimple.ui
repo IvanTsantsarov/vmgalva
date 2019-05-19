@@ -172,7 +172,7 @@
         </sizepolicy>
        </property>
        <property name="currentIndex">
-        <number>2</number>
+        <number>1</number>
        </property>
        <widget class="QWidget" name="tabManual">
         <attribute name="title">
@@ -446,6 +446,11 @@
                <string>25 сек</string>
               </property>
              </item>
+             <item>
+              <property name="text">
+               <string>30 сек</string>
+              </property>
+             </item>
             </widget>
            </item>
            <item row="3" column="4">
@@ -700,6 +705,13 @@
                <width>100</width>
                <height>100</height>
               </size>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="2">
+            <widget class="QSpinBox" name="spinDrySeconds">
+             <property name="toolTip">
+              <string>Изцеждане секунди</string>
              </property>
             </widget>
            </item>

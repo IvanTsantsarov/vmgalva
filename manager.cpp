@@ -280,14 +280,14 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
     p->recipe()->makeStep();
 
 	// pick from current pool
-	mLine->cranePick((CraneIndex) crane->index(), currentPool );
+    mLine->cranePick((CraneIndex) crane->index(), currentPool, p->recipe()->drySeconds() );
 
 	// drop it in the next pool
 	// if this is the last step - drop and stay away from the pool
 	// probably it's on Loading pool
     if( p->recipe()->next().isValid() ) {
         if( p->recipe()->current()->isDip()) {
-            mLine->craneDropick((CraneIndex) crane->index(), nextPool, s.seconds(), 6);
+            mLine->craneDropick((CraneIndex) crane->index(), nextPool, s.seconds(), p->recipe()->drySeconds() );
         } else {
             mLine->craneDrop((CraneIndex) crane->index(), nextPool);
         }

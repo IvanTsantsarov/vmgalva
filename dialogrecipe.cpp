@@ -88,6 +88,7 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, QWidget *parent, const QSt
         ui->horizontalLayoutMenu->removeItem(ui->horizontalSpacerMenu);
 
     ui->tableSteps->setEnabled(!mIsChoice);
+    ui->spinDrySec->setEnabled(!mIsChoice);
 
     if( !name.isEmpty() ) {
         ui->comboRecepies->setCurrentText(name);
@@ -155,6 +156,8 @@ void DialogRecipe::loadRecipe(const QString &name)
     mIsLoading = false;
     updateWidth();
 
+    ui->spinDrySec->setValue( mRecipe.drySeconds() );
+
     setWindowTitle(mRecipe.name());
 
     checkRecipe();
@@ -197,7 +200,11 @@ bool DialogRecipe::saveRecipe(bool isSaveAs)
             return false;
     }
 
+
     mRecipe.clear();
+
+    mRecipe.setDrySeconds( ui->spinDrySec->value() );
+
     for( int i = 0; i < ui->tableSteps->rowCount(); i ++)
     {
         ComboType* comboType = reinterpret_cast<ComboType*>( ui->tableSteps->cellWidget(i, 0) );
@@ -289,7 +296,7 @@ bool DialogRecipe::checkRecipe()
             }
 
             if( !isPool ) {
-                setStatus(QString("Стъпка %1 не може да бъде осъществена в тази посока на движение!").arg(i+1));
+                setStatus(QString("Стъпка %1 не може да бъде осъществена в тази посока на движение!").arg(i+1) );
                 ui->tableSteps->cellWidget(i, 0)->setFocus();
                 return false;
             }
@@ -667,4 +674,9 @@ void PushButtonType::onToggled(bool checked)
     }
 
     mDlgRecipe->setChanged(true);
+}
+
+void DialogRecipe::on_spinDrySec_valueChanged(int arg1)
+{
+    setChanged(true);
 }

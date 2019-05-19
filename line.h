@@ -115,7 +115,7 @@ public:
 	void craneMoveV(CraneIndex ci, int dir = 0);
 
 	// pick package from the pool
-	bool cranePick(CraneIndex ci, int fromPool);
+    bool cranePick(CraneIndex ci, int fromPool, uint secDry);
 
 	// drop package from the pool
 	bool craneDrop(CraneIndex ci, int atPool);

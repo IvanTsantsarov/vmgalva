@@ -122,6 +122,7 @@ private slots:
     void on_btnSaveAs_clicked();
     void on_btnNew_clicked();
     void on_btnStart_clicked();
+    void on_spinDrySec_valueChanged(int arg1);
 };
 
 #endif // DIALOGSIMPLERECIPE_H
