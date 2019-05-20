@@ -130,6 +130,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     QFont f = font();
     f.setPointSize(14);
     ui->comboDipSeconds->setFont(f);
+    ui->spinDrySeconds->setFont(f);
 
     refreshRecipes();
 
@@ -138,7 +139,10 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     SaveSettings(ss);
     ui->comboRecipe->setCurrentText( ss.value("fsimple/recipe").toString() );
     ui->spinDrySeconds->setValue( ss.value("fsimple/dry_sec").toUInt() );
-
+    QFile fileCss(":/res/spinbox.css");
+    fileCss.open(QIODevice::ReadOnly);
+    QString spinBoxCSS = QString::fromUtf8( fileCss.readAll() );
+    ui->spinDrySeconds->setStyleSheet(spinBoxCSS);
 
     // deal with the table
 
@@ -361,14 +365,14 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
 {
 
     mDlgLock->reset();
-
+/*
     /// TODO: Remove this when full automation is done
 #ifndef Q_DEBUG
     ui->radioSControlManual->setChecked(true);
     gMainWindow->msgInfo("Пълната автоматизация е в процес на разработка!");
     return;
 #endif
-
+*/
 
     if( mIsAutoModeBlock ) {
         return;

@@ -111,7 +111,7 @@ public:
     char* data()
     {
         mLocalStr = mString.toLocal8Bit();
-        mLocalStr.append(1, 0);
+        mLocalStr.append('\0');
         return mLocalStr.data();
     }
 

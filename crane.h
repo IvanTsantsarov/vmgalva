@@ -1,6 +1,7 @@
 #ifndef Crane_H
 #define Crane_H
 
+#include <QRectF>
 #include <QPointF>
 #include <QLinkedList>
 #include <QColor>

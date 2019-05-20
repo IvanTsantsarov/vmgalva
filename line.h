@@ -4,6 +4,7 @@
 #include <QList>
 #include <QVector>
 #include <QTimer>
+#include <QSize>
 
 #include "Controller/Arduino/defines.h"
 

@@ -1,0 +1,37 @@
+QSpinBox
+{
+    border: 1px solid grey;
+    padding-right: 4ex;
+    height: 4ex;
+}
+
+QSpinBox::up-button
+{
+    subcontrol-position: right; right: 4ex;
+    width: 3ex;
+    height: 3ex;
+    border: 1px solid gray;
+    image: url(:/res/plus.png);
+    background: solid lightgray;
+}
+
+QSpinBox::up-button:pressed
+{
+    background: solid gray;
+}
+
+
+QSpinBox::down-button
+{
+    subcontrol-position: right; right: 2px;
+    width: 3ex;
+    height: 3ex;
+    border: 1px solid gray;
+    image: url(:/res/minus.png);
+    background: solid lightgray;
+}
+
+QSpinBox::down-button:pressed
+{
+    background: solid gray;
+}

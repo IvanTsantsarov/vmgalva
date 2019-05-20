@@ -123,19 +123,6 @@ void Label::show(bool is)
     }
 }
 
-QPixmap Label::mulAlpha(const QPixmap& pixmap, float alpha)
-{
-	QImage image = pixmap.toImage();
-	for( int x = 0; x < image.width(); x ++)
-	for( int y = 0; y < image.height(); y ++)
-	{
-		QColor rgba = image.pixelColor(x, y);
-		rgba.setAlpha((float)rgba.alpha() * alpha);
-		image.setPixelColor(x, y, rgba);
-	}
-
-	return QPixmap::fromImage(image);
-}
 
 
 void Label::setOpacity(float v)

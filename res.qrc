@@ -132,5 +132,6 @@
         <file>res/btn_key_sel.png</file>
         <file>res/btn_magnifier_sel.png</file>
         <file>res/btn_magnifier_check.png</file>
+        <file>res/spinbox.css</file>
     </qresource>
 </RCC>

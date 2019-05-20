@@ -1,7 +1,10 @@
+#include <QPainter>
+#include <QRectF>
+
 #include "formbattery.h"
 #include "macros.h"
 #include "ui_formbattery.h"
-#include <QPainter>
+
 
 #define FB_BAT_HW 1.5
 #define FB_BORDER 0.2
@@ -51,7 +54,8 @@ void FormBattery::setBarsCount(int barsCount)
 void FormBattery::update()
 {
     bool isRepaint = false;
-    if( qFloatDistance(mBattery->charge(), mCharge) > 0.01f )
+    float floatDist = qAbs<float>(mBattery->charge() - mCharge);
+    if( floatDist > 0.01f )
     {
         mCharge = mBattery->charge();
         mBarsAvailable = qRound(QFCAST(mCharge) / FB_BAR_CHARGE);
@@ -108,7 +112,8 @@ void FormBattery::paintEvent(QPaintEvent *)
     qreal plusW = rectBat.width() * FB_PLUS_W;
     qreal plusH = rectBat.height() * FB_PLUS_H;
     qreal plusY = rectBat.top() + (rectBat.height() - plusH) * 0.5;
-    rectBat = rectBat.marginsAdded(QMarginsF(0, 0, -plusW, 0));
+    // rectBat = rectBat.marginsAdded(QMarginsF(0, 0, -plusW, 0));
+    rectBat.setWidth(rectBat.width() - plusW);
     qreal plusX = rectBat.right();
 
 

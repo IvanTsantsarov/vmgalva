@@ -36,8 +36,6 @@ class Label
 
 	QGraphicsView* view();
 
-	QPixmap mulAlpha(const QPixmap& pixmap, float alpha);
-
 	int mMaxWidth = 0;
 
 public:

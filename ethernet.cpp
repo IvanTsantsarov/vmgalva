@@ -31,7 +31,8 @@ EthernetPort::EthernetPort()
 void EthernetPort::setup()
 {
 	mSocket = new QTcpSocket();
-
+    /// TODO
+/*
 	connect(mSocket, QOverload<QAbstractSocket::SocketError>::of(&QAbstractSocket::error),
 		  [=](QAbstractSocket::SocketError socketError)
 	{
@@ -79,6 +80,7 @@ void EthernetPort::setup()
 			case QAbstractSocket::ClosingState: qDebug() << "QAbstractSocket::ClosingState"; break;
 		};
 	});
+    */
 }
 
 EthernetPort::~EthernetPort()

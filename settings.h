@@ -6,7 +6,7 @@
 #define APPLICATION_NAME "vmGalva"
 
 #define SETTINGS_EXT ".conf"
-#define SETTINGS_DIR "/"
+#define SETTINGS_DIR "vmgalva/"
 #define SETTINGS_LINE_FILE "line"
 #define SETTINGS_LINE_PATH SETTINGS_DIR SETTINGS_LINE_FILE SETTINGS_EXT
 

@@ -2,6 +2,7 @@
 #include <QMap>
 #include <QSound>
 #include <QDebug>
+#include <QFile>
 
 #include "os.h"
 #include "logger.h"
@@ -340,7 +341,7 @@ Battery::Battery(const QString &name)
     });
 
 
-    connect(mProc, static_cast<void(QProcess::*)(QProcess::ProcessError)>(&QProcess::errorOccurred),
+    connect(mProc, static_cast<void(QProcess::*)(QProcess::ProcessError)>(&QProcess::error),
           [=](QProcess::ProcessError errorCode){
         QString errorString;
         switch(errorCode)

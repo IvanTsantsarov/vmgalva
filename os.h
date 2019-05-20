@@ -1,6 +1,8 @@
 #ifndef OS_H
 #define OS_H
 
+#include <QMap>
+#include <QSound>
 #include <QString>
 #include <QList>
 #include <QTimer>

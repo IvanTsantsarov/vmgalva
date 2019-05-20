@@ -1,6 +1,7 @@
 #ifndef MANAGER_H
 #define MANAGER_H
 
+#include <QVector>
 #include "pool.h"
 #include "Controller/Arduino/defines.h"
 

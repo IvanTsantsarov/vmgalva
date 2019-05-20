@@ -1,6 +1,7 @@
 #ifndef DIALOGSIMPLERECIPE_H
 #define DIALOGSIMPLERECIPE_H
 
+#include <QWheelEvent>
 #include <QDialog>
 #include "recipe.h"
 #include <QTimer>
