@@ -812,9 +812,9 @@ void MainWindow::onUpdateManager()
 {
     if( mLine && mLine->isAuto() ) {
         mManager->update();
-        mLine->stateSave();
     }
 
+    mLine->stateSave();
 }
 
 void MainWindow::onUpdateBatteries()
