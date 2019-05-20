@@ -33,7 +33,6 @@ class FormSimple : public QWidget
 
     void onModeChanged();
 
-
     QWidget* mTabs[3];
     bool mModeCanceled = false;
     bool mIsPaused = false;
@@ -99,6 +98,8 @@ public:
     void blinkStop();
 
     DialogLock* dlgLock(){ return mDlgLock; }
+
+    void refreshRecipes();
 
 private slots:
 

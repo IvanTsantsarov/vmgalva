@@ -1,4 +1,5 @@
-#include <qlineedit.h>
+#include <QLineEdit>
+#include <QScrollBar>
 
 #include "os.h"
 #include "logger.h"
@@ -130,19 +131,46 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     f.setPointSize(14);
     ui->comboDipSeconds->setFont(f);
 
-    // fill comboRecipe
-    f.setPointSize(16);
-    ui->comboRecipe->setFont(f);
-    QStringList recipies = Recipe::files();
-    foreach( QString recipe, recipies) {
-        ui->comboRecipe->addItem(recipe);
-    }
+    refreshRecipes();
 
     mDlgMagnifier = new DialogMagnifier( gMainWindow );
 
     SaveSettings(ss);
     ui->comboRecipe->setCurrentText( ss.value("fsimple/recipe").toString() );
     ui->spinDrySeconds->setValue( ss.value("fsimple/dry_sec").toUInt() );
+
+
+    // deal with the table
+
+    f.setPointSize(14);
+    ui->labelRecipe->setFont(f);
+    ui->tableRecipe->setFont(f);
+    ui->tableRecipe->verticalHeader()->setFont(f);
+    ui->tableRecipe->verticalHeader()->setDefaultAlignment(Qt::AlignRight | Qt::AlignVCenter);
+
+    QFontMetrics fm(f);
+    int border = fm.width('_');
+
+    int c2w = 0;
+    for( Pool::Operation op = Pool::Operation::None; op < Pool::Operation::Last; op ++ ) {
+        int w = fm.width(Pool::opDesc(op).name());
+        if( w > c2w) {
+            c2w = w;
+        }
+    }
+    int c34w = fm.width("0:00:00");
+
+    ui->tableRecipe->setColumnCount(5);
+    ui->tableRecipe->setColumnWidth(0, 60 + border);
+    ui->tableRecipe->setColumnWidth(1, 60  + border);
+    ui->tableRecipe->setColumnWidth(2, c2w + border);
+    ui->tableRecipe->setColumnWidth(3, c34w + border);
+    ui->tableRecipe->setColumnWidth(4, c34w  + border);
+
+    int tableWidth = 5*border + 120 + c2w + 2*c34w +
+            ui->tableRecipe->verticalHeader()->width() +
+            ui->tableRecipe->verticalScrollBar()->width();
+    ui->tableRecipe->setMinimumWidth(tableWidth);
 
     mIsInitialized = true;
 }
@@ -520,7 +548,9 @@ void FormSimple::on_checkCraneM_toggled(bool checked)
 void FormSimple::on_btnRecipe_clicked()
 {
     mDlgLock->reset();
-    DialogRecipe::editRecipe(mLine, gMainWindow);
+    if( DialogRecipe::editRecipe(mLine, gMainWindow) ) {
+        refreshRecipes();
+    }
 }
 
 
@@ -653,18 +683,7 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
 
         ui->tableRecipe->setRowCount(0);
         ui->labelRecipe->clear();
-
-        QFont f = font();
-        f.setPointSize(18);
-
-        ui->labelRecipe->setFont(f);
-
-        ui->tableRecipe->verticalHeader()->setFont(f);
-        ui->tableRecipe->verticalHeader()->setDefaultAlignment(Qt::AlignRight | Qt::AlignVCenter);
-
-        ui->tableRecipe->setColumnCount(5);
-        ui->tableRecipe->setColumnWidth(0, 60);
-        ui->tableRecipe->setColumnWidth(1, 60);
+        QFont f = ui->tableRecipe->font();
 
         QLabel* label = nullptr;
         for( uint i = 0; i < r->count(); i ++) {
@@ -963,6 +982,21 @@ void FormSimple::blinkStop()
     gGuiTools->animBackColorStop(this);
     GuiTools::setBackColor(this, mColorBack);
     mIsBlinking = false;
+}
+
+void FormSimple::refreshRecipes()
+{
+    QFont f = font();
+    f.setPointSize(14);
+    ui->comboDipSeconds->setFont(f);
+
+    // fill comboRecipe
+    ui->comboRecipe->clear();
+    ui->comboRecipe->setFont(f);
+    QStringList recipies = Recipe::files();
+    foreach( QString recipe, recipies) {
+        ui->comboRecipe->addItem(recipe);
+    }
 }
 
 void FormSimple::on_checkSControlGame_toggled(bool checked)

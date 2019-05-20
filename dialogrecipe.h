@@ -78,6 +78,7 @@ class DialogRecipe : public QDialog
     bool mIsChoice = false;
     bool mIsStart = false;
     bool mIsLoading = false;
+    bool mIsRecipeNameChanged = false;
     Recipe mRecipe;
 
     void setStatus(const QString& txt = "", bool isError = true);
@@ -92,7 +93,7 @@ class DialogRecipe : public QDialog
 
 public:
 
-    static void editRecipe(Line* line, QWidget *parent = nullptr);
+    static bool editRecipe(Line* line, QWidget *parent = nullptr);
     static Recipe* getRecipe(Line* line, QWidget *parent = nullptr, const QString &name = QString() );
 
     void loadRecipe(const QString& name);

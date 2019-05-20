@@ -2620,3 +2620,8 @@ void Manager::update()
 
 // ss.setValue("fsimple/recipe", mFormSimple->selectedRecipe() );
 // mFormSimple->selectRecipe( ss.value("fsimple/recipe").toString() );
+
+
+Operation operator ++(int op) {
+    return static_cast<Operation>( ++ op );
+}

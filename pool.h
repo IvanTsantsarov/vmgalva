@@ -149,4 +149,7 @@ public:
     int privilege(){ return opPriv(mOperation); }
 };
 
+INCREMENT_ENUM_OPERATOR(Pool::Operation);
+
+
 #endif // PRODUCTIONPOOL_H

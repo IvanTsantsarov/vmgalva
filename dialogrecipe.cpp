@@ -46,11 +46,17 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, QWidget *parent, const QSt
 
     ui->btnSave->setIcon(QIcon(":/res/ok.png"));
     ui->btnSaveAs->setIcon(QIcon(":/res/copy.png"));
-    ui->btnCancel->setIcon(QIcon(":/res/cancel.png"));
+
     ui->btnNew->setIcon(QIcon(":/res/empty.png"));
 
+    if( mIsChoice) {
+        GuiTools::setPushIcons( ui->btnCancel, "cancel.png", "cancel.png", 100, 100 );
+    } else {
+        ui->btnCancel->setIcon(QIcon(":/res/cancel.png"));
+    }
 
-    GuiTools::setPushIcons( ui->btnStart, "start_flag.png", "start_flag.png", 50, 50 );
+
+    GuiTools::setPushIcons( ui->btnStart, "start_flag.png", "start_flag.png", 100, 100 );
     GuiTools::setPushIcons( ui->btnAdd, "plus.png", "plus.png", 50, 50 );
     GuiTools::setPushIcons( ui->btnRemove, "minus.png", "minus.png", 50, 50 );
 
@@ -90,6 +96,7 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, QWidget *parent, const QSt
     ui->tableSteps->setEnabled(!mIsChoice);
     ui->spinDrySec->setEnabled(!mIsChoice);
 
+
     if( !name.isEmpty() ) {
         ui->comboRecepies->setCurrentText(name);
     }
@@ -122,10 +129,12 @@ DialogRecipe::~DialogRecipe()
     delete ui;
 }
 
-void DialogRecipe::editRecipe(Line *line, QWidget *parent)
+bool DialogRecipe::editRecipe(Line *line, QWidget *parent)
 {
     DialogRecipe dlg( false, line, parent );
     dlg.exec();
+
+    return dlg.mIsRecipeNameChanged;
 }
 
 Recipe *DialogRecipe::getRecipe(Line *line, QWidget *parent, const QString& name )
@@ -182,6 +191,7 @@ bool DialogRecipe::promptName()
         return false;
     }
 
+    mIsRecipeNameChanged = true;
     mRecipe.create(name);
     return true;
 }
@@ -601,8 +611,9 @@ void DialogRecipe::on_btnDeleteRecipe_clicked()
         ui->btnDeleteRecipe->setEnabled(true);
     }
 
-
     refreshRecipies();
+
+    mIsRecipeNameChanged = true;
 }
 
 void DialogRecipe::on_btnSaveAs_clicked()

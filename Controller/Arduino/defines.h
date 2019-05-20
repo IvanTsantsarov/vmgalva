@@ -54,6 +54,15 @@ enum CraneIndex
 
 #define SPACE F(" ")
 
+// use it outside of the class
+#define INCREMENT_ENUM_OPERATOR(__type__) \
+inline __type__& operator ++(__type__& op, int) { \
+    int i = static_cast<int>(op) + 1; \
+    op = static_cast<__type__>(i); \
+    return op; \
+}
+
+
 #endif // DEFINES_H
 
 
