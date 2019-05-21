@@ -11,6 +11,7 @@
 int main(int argc, char *argv[])
 {
     qDebug() << APPLICATION_NAME << VERSION_MAJOR << "." << VERSION_MINOR << " is starting in current dir:" << QDir::currentPath();
+    qDebug() << "Qt version:"  << QT_VERSION_STR;
     qDebug() << "Config dir is:" << LineSettingsPath;
 
 	QApplication a(argc, argv);

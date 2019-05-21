@@ -111,6 +111,7 @@ QString Manager::getErrorString()
 		case Error::Ok: str = ""; break;
 		case Error::NoneStep: str = "Невалидна стъпка"; break;
 		case Error::NoFreePool: str = "Няма свободна вана"; break;
+        case Error::NoFreePoolDipSeq: str = "Няма свободна вана след поредица от потапяния"; break;
 		case Error::NextPoolFull: str = "Следващата вана е заета"; break;
 		case Error::NextPoolLocked: str = "Следващата вана е заключена"; break;
         case Error::PackageNowere: str = "Барабана е никъде"; break;
@@ -124,6 +125,24 @@ void Manager::update()
 {
 	if( !mIsOn || !mLine->isReadyForAuto() )
 		return;
+
+    // get remaining seconds for end of recipe
+    mSecondsRemaining = INT_MAX;
+
+    for( uint i = 0; i < mLine->packagesCount(); i ++) {
+        Package* pack = mLine->package(i);
+        if( pack->recipe() ) {
+            const int rem = pack->recipe()->remaining();
+             if( rem < mSecondsRemaining ) {
+                 mSecondsRemaining = rem;
+             }
+        }
+    }
+
+    if( mSecondsRemaining == INT_MAX ) {
+        mSecondsRemaining = 0;
+    }
+
 
     // only packages not in pool (end of the dip step)
     for( uint i = 0; i < mLine->packagesCount(); i ++) {
@@ -204,23 +223,15 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
         return setError(Error::NoneStep, CraneIndex::Invalid, currentPool, -1); // Jam
     }
 
-    if( s.isExact() ) {
-        nextPoolPtr = mLine->pool(s.poolIndex());
-    } else {
-        nextPoolPtr = firstFreePool( s.operation(), currentPool, s.isPrev(), p );
-    }
-
-    if( nullptr == nextPoolPtr || !nextPoolPtr->isFree() )
-        return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Next pool is not free
-
-
+    // Check for free pool after the dipping sequence
+    // if it's dip (drop and pick) operation
     if( s.isDip() ) {
-
-        // find first pool after the dipping sequence
-        Pool* endPoolPtr = nextPoolPtr;
+        Pool* endPoolPtr = currentPoolPtr;
 
         int index = 0;
-        for( Recipe::Step sNext = p->recipe()->next(index); sNext.isDip(); index ++) {
+        for( Recipe::Step sNext = p->recipe()->next(index);
+             endPoolPtr && sNext.isValid() && sNext.isDip();
+             sNext = p->recipe()->next(index ++)) {
 
             if( !sNext.isValid() ) {
                 return setError(Error::NoneStep, CraneIndex::Invalid, currentPool, -1); // Next next pool is not free
@@ -233,14 +244,23 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
                     endPoolPtr = firstFreePool(sNext.operation(), endPoolPtr->index(), sNext.isPrev(), p );
                 }
             }
-
-            sNext = p->recipe()->next(index);
         }
 
         if( nullptr == endPoolPtr || !endPoolPtr->isFree() ) {
             return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Next next pool is not free
         }
     }
+
+
+    if( s.isExact() ) {
+        nextPoolPtr = mLine->pool(s.poolIndex());
+    } else {
+        // find first free pool
+        nextPoolPtr = firstFreePool( s.operation(), currentPool, s.isPrev(), p );
+    }
+
+    if( nullptr == nextPoolPtr || !nextPoolPtr->isFree() )
+        return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Next pool is not free
 
 
     // store it

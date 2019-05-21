@@ -488,7 +488,10 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed, float frameSeconds)
     // update position
     if( isSimulation )
     {
-        simulate(mSpeed * frameSeconds);
+        int itt = qRound(simSpeed);
+        for( int i = 0; i < itt; i ++ ) {
+            simulate(mSpeed * frameSeconds);
+        }
     }else
     {
         // if there is an error updating laser

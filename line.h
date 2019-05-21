@@ -56,6 +56,7 @@ private:
     bool mIsPaused = false;
     bool mIsLoadingState = false;
 
+
 public:
 
 	Line(QGraphicsScene* scene, float width, float height, float minDistPool);

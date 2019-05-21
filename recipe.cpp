@@ -262,6 +262,23 @@ uint Recipe::elapsed()
     return static_cast<uint>(seconds);
 }
 
+int Recipe::remaining()
+{
+    if( mCurrentStep < 0) {
+        return duration();
+    }
+
+    int sec = 0;
+    for( int i = mCurrentStep; i < mSteps.count() ; i++ )
+        sec += mSteps[i].seconds() - mSteps[i].elapsed();
+
+    if( sec < 0) {
+        sec = 0;
+    }
+    return static_cast<uint>(sec);
+}
+
+
 Recipe *Recipe::createObject(const QString &name)
 {
     Recipe* manifactureObject = new Recipe();
@@ -281,4 +298,3 @@ void Recipe::calcDuration()
 	foreach (Step step, mSteps)
         mDuration += step.seconds();
 }
-

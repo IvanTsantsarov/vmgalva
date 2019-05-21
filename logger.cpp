@@ -123,3 +123,18 @@ void Logger::taskEnd(CraneIndex ci, Task *current)
 {
     gMainWindow->onEndTask(ci, current);
 }
+
+void Logger::onAddToPool(uint poolIndex)
+{
+    gMainWindow->onAddToPool(poolIndex);
+}
+
+void Logger::onRemoveFromPool(uint poolIndex)
+{
+    gMainWindow->onRemoveFromPool(poolIndex);
+}
+
+void Logger::onLockPool(uint poolIndex, bool isLock)
+{
+    gMainWindow->onLockPool(poolIndex, isLock);
+}

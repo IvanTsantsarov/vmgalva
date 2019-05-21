@@ -81,7 +81,8 @@ SOURCES += \
     dialoglock.cpp \
     dialogconnecting.cpp \
     dialogrecipe.cpp \
-    dialogmagnifier.cpp
+    dialogmagnifier.cpp \
+    formschedules.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -124,7 +125,8 @@ HEADERS += \
     dialogconnecting.h \
     dialogrecipe.h \
     schedule.h \
-    dialogmagnifier.h
+    dialogmagnifier.h \
+    formschedules.h
 
 FORMS += \
         mainwindow.ui \
@@ -140,7 +142,8 @@ FORMS += \
     dialoglock.ui \
     dialogconnecting.ui \
     dialogrecipe.ui \
-    dialogmagnifier.ui
+    dialogmagnifier.ui \
+    formschedules.ui
 
 RESOURCES += \
     res.qrc

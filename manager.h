@@ -16,6 +16,7 @@ class Manager
 		Ok = 0, // not an error
 		NoneStep, // step is type None
 		NoFreePool, // no free pool (jam)
+        NoFreePoolDipSeq, // no free pool after dipping sequence (jam)
 		NextPoolFull, // Next pool is full (jam)
 		NextPoolLocked, // Next pool is locked (jam)
         PackageNowere, // Package is not the crane and not in the pool
@@ -33,6 +34,7 @@ class Manager
     typedef Schedule<Recipe> PoolSchedule;
     QVector<PoolSchedule> mPoolsSchedules;
     bool fillSchedule(Recipe* recipe);
+    int mSecondsRemaining = 0;
 public:
     Manager(Line* line);
     void on(bool is = true);
@@ -44,6 +46,8 @@ public:
 	QString getErrorString();
     bool canPass(Recipe *recipe);
     Pool* freeLoadingPool();
+
+    int secondsRemaining(){ return mSecondsRemaining; }
 };
 
 #endif // MANAGER_H

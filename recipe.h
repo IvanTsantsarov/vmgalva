@@ -104,7 +104,7 @@ public:
 	// all in seconds
 	uint duration(){ return mDuration; }
 	uint elapsed();
-    int remaining(){ return static_cast<int>(duration()) - static_cast<int>(elapsed()); }
+    int remaining();
 
 	bool isFinished() { return mCurrentStep >= (mSteps.count() - 1);	}
 
@@ -113,5 +113,7 @@ public:
     uint drySeconds(){ return mDrySeconds; }
     void setDrySeconds(uint secs){ mDrySeconds = secs; }
 };
+
+
 
 #endif // MANIFACTURE_H

@@ -101,6 +101,10 @@ public:
 
     void refreshRecipes();
 
+    void onAddToPool(uint poolIndex);
+    void onRemoveFromPool(uint poolIndex);
+    void onLockPool(uint poolIndex, bool isLock);
+
 private slots:
 
     void updatePackageInfoAuto();

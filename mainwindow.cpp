@@ -1114,7 +1114,7 @@ void MainWindow::addTask(CraneIndex ci, Task* t)
 
 void MainWindow::on_sliderSimSpeed_valueChanged(int value)
 {
-    float simSpeed = 1.0f + (float)ui->sliderSimSpeed->value() * 0.01f * 4.0f;
+    float simSpeed = (float)ui->sliderSimSpeed->value();
     mLine->simSetSpeed(simSpeed);
 }
 
@@ -1211,6 +1211,21 @@ void MainWindow::enableGameMode(bool is)
 {
     ui->checkConnectLocal->setChecked(is);
     ui->checkSimulation->setChecked(is);
+}
+
+void MainWindow::onAddToPool(uint poolIndex)
+{
+    mFormSimple->onAddToPool(poolIndex);
+}
+
+void MainWindow::onRemoveFromPool(uint poolIndex)
+{
+    mFormSimple->onRemoveFromPool(poolIndex);
+}
+
+void MainWindow::onLockPool(uint poolIndex, bool isLock)
+{
+    mFormSimple->onLockPool(poolIndex, isLock);
 }
 
 void MainWindow::on_checkSimulation_toggled(bool checked)

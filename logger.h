@@ -46,6 +46,9 @@ public:
 	void taskNew(CraneIndex ci, Task* current);
     void taskEnd(CraneIndex ci, Task* current);
 
+    void onAddToPool(uint poolIndex);
+    void onRemoveFromPool(uint poolIndex);
+    void onLockPool(uint poolIndex, bool isLock);
 };
 
 extern Logger gLog;

@@ -228,6 +228,10 @@ public:
 
     Manager* manager(){ return mManager; }
 
+    void onAddToPool(uint poolIndex);
+    void onRemoveFromPool(uint poolIndex);
+    void onLockPool(uint poolIndex, bool isLock);
+
 private slots:
 	void onUpdate();
 	void onUpdateSerialSetup();

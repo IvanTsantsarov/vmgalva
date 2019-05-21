@@ -83,8 +83,6 @@ void DialogMagnifier::on_btn_pressed()
     mDragPos = mapFromGlobal( cursor().pos() );
     grabMouse();
     setMouseTracking(true);
-
-
 }
 
 

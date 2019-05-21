@@ -177,6 +177,10 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     ui->tableRecipe->setMinimumWidth(tableWidth);
 
     mIsInitialized = true;
+
+    QPalette palette;
+    palette.setBrush(QPalette::WindowText, QColor(200, 100, 100));
+    ui->lcdRemains->setPalette(palette);
 }
 
 
@@ -625,14 +629,12 @@ void FormSimple::onNextTask(CraneIndex ci, Task *current)
 
     if( ui->listTasks->item(0) )
         delete ui->listTasks->item(0);
+
+    updatePackageInfoAuto();
 }
 
 void FormSimple::onEndTask(CraneIndex ci, Task *current)
 {
-    // Check if selected in comboRecipe recipe canPass
-    if( mLine->isAuto()) {
-        updateComboRecipe();
-    }
 }
 
 void FormSimple::onCraneClick()
@@ -819,6 +821,9 @@ void FormSimple::updatePackageInfoAuto()
     }else if( mCurrentPackage ){
         updatePackageInfo(nullptr);
     }
+
+    QString strRem = Clock::stringFromSec(gMainWindow->manager()->secondsRemaining());
+    ui->lcdRemains->display(strRem);
 }
 
 
@@ -1003,6 +1008,60 @@ void FormSimple::refreshRecipes()
     }
 }
 
+void FormSimple::onAddToPool(uint poolIndex)
+{
+    if( mLine->pool(poolIndex)->operation() == Pool::Operation::Loading ) {
+        ui->btnAutoFeed->setEnabled(false);
+        ui->btnAutoClear->setEnabled(true);
+        ui->btnSimpleReadyIn->setEnabled(false);
+        ui->btnSimpleReadyOut->setEnabled(false);
+    }
+
+    // Check if selected in comboRecipe recipe canPass
+    if( mLine->isAuto()) {
+        updateComboRecipe();
+    }
+}
+
+void FormSimple::onRemoveFromPool(uint poolIndex)
+{
+    if( mLine->pool(poolIndex)->operation() == Pool::Operation::Loading ) {
+        ui->btnAutoFeed->setEnabled(true);
+        ui->btnAutoClear->setEnabled(false);
+
+        ui->btnSimpleReadyIn->setEnabled(true);
+        ui->btnSimpleReadyOut->setEnabled(false);
+    }
+
+    // Check if selected in comboRecipe recipe canPass
+    if( mLine->isAuto()) {
+        updateComboRecipe();
+    }
+}
+
+void FormSimple::onLockPool(uint poolIndex, bool isLock)
+{
+    Pool* pool = mLine->pool(poolIndex);
+
+    if( pool->operation() != Pool::Operation::Loading ) {
+        return;
+    }
+
+    if( isLock ) {
+        ui->btnAutoFeed->setEnabled(false);
+        ui->btnAutoClear->setEnabled(false);
+
+        ui->btnSimpleReadyIn->setEnabled(false);
+        ui->btnSimpleReadyOut->setEnabled(false);
+    } else {
+        ui->btnAutoFeed->setEnabled(!pool->isFull());
+        ui->btnAutoClear->setEnabled(pool->isFull());
+
+        ui->btnSimpleReadyIn->setEnabled(!pool->isFull());
+        ui->btnSimpleReadyOut->setEnabled(pool->isFull());
+    }
+}
+
 void FormSimple::on_checkSControlGame_toggled(bool checked)
 {
     mDlgLock->reset();
@@ -1105,9 +1164,7 @@ void FormSimple::on_btnAutoFeed_clicked()
 {
     Recipe* r = DialogRecipe::getRecipe(mLine, this, ui->comboRecipe->currentText() );
     if( nullptr != r ) {
-        if( gMainWindow->manager()->addPackage(r) ) {
-            updateComboRecipe();
-        }
+        gMainWindow->manager()->addPackage(r);
     }
 }
 
@@ -1120,9 +1177,6 @@ void FormSimple::on_btnAutoClear_clicked()
 
     // then remove it, or it will crash
     gMainWindow->manager()->clearPackage();
-
-    // update recipies status
-    updateComboRecipe();
 }
 
 void FormSimple::on_btnSimpleDip_pressed()

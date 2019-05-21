@@ -172,7 +172,7 @@
         </sizepolicy>
        </property>
        <property name="currentIndex">
-        <number>1</number>
+        <number>2</number>
        </property>
        <widget class="QWidget" name="tabManual">
         <attribute name="title">
@@ -877,8 +877,42 @@
          <item row="0" column="2">
           <layout class="QVBoxLayout" name="verticalLayout_5">
            <item>
+            <widget class="QLCDNumber" name="lcdRemains">
+             <property name="sizePolicy">
+              <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+               <horstretch>0</horstretch>
+               <verstretch>0</verstretch>
+              </sizepolicy>
+             </property>
+             <property name="frameShape">
+              <enum>QFrame::NoFrame</enum>
+             </property>
+             <property name="frameShadow">
+              <enum>QFrame::Plain</enum>
+             </property>
+             <property name="lineWidth">
+              <number>2</number>
+             </property>
+             <property name="midLineWidth">
+              <number>2</number>
+             </property>
+             <property name="digitCount">
+              <number>7</number>
+             </property>
+             <property name="segmentStyle">
+              <enum>QLCDNumber::Flat</enum>
+             </property>
+             <property name="value" stdset="0">
+              <double>0.000000000000000</double>
+             </property>
+             <property name="intValue" stdset="0">
+              <number>0</number>
+             </property>
+            </widget>
+           </item>
+           <item>
             <layout class="QGridLayout" name="gridLayout_4">
-             <item row="2" column="0">
+             <item row="1" column="0">
               <widget class="QPushButton" name="btnAutoFeed">
                <property name="minimumSize">
                 <size>
@@ -891,6 +925,9 @@
                  <width>100</width>
                  <height>100</height>
                 </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
                </property>
                <property name="toolTip">
                 <string>Зареждане на барабан</string>
@@ -913,7 +950,7 @@
                </property>
               </widget>
              </item>
-             <item row="2" column="1">
+             <item row="1" column="1">
               <spacer name="horizontalSpacer_6">
                <property name="orientation">
                 <enum>Qt::Horizontal</enum>
@@ -926,7 +963,7 @@
                </property>
               </spacer>
              </item>
-             <item row="2" column="2">
+             <item row="1" column="2">
               <widget class="QPushButton" name="btnAutoClear">
                <property name="minimumSize">
                 <size>
@@ -939,6 +976,9 @@
                  <width>100</width>
                  <height>100</height>
                 </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
                </property>
                <property name="toolTip">
                 <string>Изпразване на ваната за зареждане</string>

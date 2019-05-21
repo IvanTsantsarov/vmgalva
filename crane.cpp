@@ -307,7 +307,7 @@ bool Crane::checkAreaStart()
 
 bool Crane::attach(Package* p)
 {
-	if( mPackage )
+    if( mPackage || !p )
 		return false;
 
 	mPackage = p;

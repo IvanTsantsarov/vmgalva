@@ -4,6 +4,7 @@
 #include <QGraphicsProxyWidget>
 #include <QFontMetrics>
 
+#include "logger.h"
 #include "pool.h"
 #include "recipe.h"
 #include "clock.h"
@@ -157,6 +158,9 @@ void Pool::dropPackage(Package* package, int secInitial, bool isShowClock )
     }
 
     mAnimDropPick->setDir(0);
+
+    // notify log
+    gLog.onAddToPool(index());
 }
 
 Package* Pool::pickPackage(CraneIndex ci)
@@ -179,6 +183,9 @@ Package* Pool::pickPackage(CraneIndex ci)
 
     Package* p = mPackage;
     mPackage = nullptr;
+
+    // notify log
+    gLog.onRemoveFromPool(index());
     return p;
 }
 
@@ -275,6 +282,7 @@ bool Pool::lock(Crane* byCrane)
 		return false;
 	mCraneLock = byCrane;
 	mLock->show(true);
+    gLog.onLockPool(index(), true);
 	return true;
 }
 
@@ -289,6 +297,7 @@ bool Pool::unlock(Crane* byCrane)
 		return false;
 	mCraneLock = nullptr;
 	mLock->show(false);
+    gLog.onLockPool(index(), false);
     return true;
 }
 
