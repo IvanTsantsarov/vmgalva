@@ -154,15 +154,15 @@ bool Line::removePackage(uint poolIndex)
 {
 	Package* pack = nullptr;
 	Q_ASSERT( pool(poolIndex) );
-    pack = pool(poolIndex)->pickPackage();
+    pack = pool(poolIndex)->package();
 
 	if( !pack )
 		return false;
 
 	mPackages.removeOne(pack);
-	delete pack;
-
-	return true;
+    pool(poolIndex)->pickPackage();
+    delete pack;
+    return true;
 }
 
 bool Line::removePool(uint index)
