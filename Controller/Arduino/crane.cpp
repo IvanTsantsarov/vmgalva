@@ -488,7 +488,7 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed, float frameSeconds)
     // update position
     if( isSimulation )
     {
-        int itt = qRound(simSpeed);
+        int itt = static_cast<int>(simSpeed);
         for( int i = 0; i < itt; i ++ ) {
             simulate(mSpeed * frameSeconds);
         }
