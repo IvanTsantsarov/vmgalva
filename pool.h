@@ -82,8 +82,9 @@ private:
     float mOffsetV =  0.0f;
 	ulong mDowntime = 0; // in milliseconds
 	ulong mDowntimeAdd = 0; // additional downtime in milliseconds
+    bool mIsBlocked = false;
 
-    Svg *mPool = nullptr, *mGear = nullptr, *mLock = nullptr;
+    Svg *mPool = nullptr, *mGear = nullptr, *mLock = nullptr, *mBlock = nullptr;
     DirAnim* mAnimDropPick = nullptr;
 	QGraphicsSimpleTextItem* mText = nullptr;
 
@@ -131,9 +132,12 @@ public:
 
     bool lock(Crane* byCrane);
 	bool isLockedByCrane(Crane* byCrane);
-    bool isLocked(){ return nullptr != mCraneLock; }
+    inline bool isLocked(){ return nullptr != mCraneLock; }
     bool unlock(Crane* byCrane);
-    bool isFree() { return isEmpty() && !isLocked(); }
+    void block(bool is = true);
+    inline bool isBlocked(){ return mIsBlocked; }
+
+    bool isFree() { return isEmpty() && !isLocked() && !isBlocked(); }
 
     void showDropAnim();
     void showPickAnim();

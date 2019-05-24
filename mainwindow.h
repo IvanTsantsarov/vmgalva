@@ -211,7 +211,9 @@ public:
     bool isLoaded(){ return mIsLoaded; }
 
     CraneIndex selectedCrane(){ return mSelectedCrane; }
+    Crane* selectedCranePtr();
     uint selectedPool(){ return mSelectedPool; }
+    Pool* selectedPoolPtr();
     Line* line(){ return mLine; }
 
     bool isTouchscreen(){ return mIsTouchscreen; }

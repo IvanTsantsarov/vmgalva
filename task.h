@@ -37,7 +37,8 @@ public:
 		PoolEmpty,
 		PoolFull,
 		AutsideArea,
-		PoolLocked
+        PoolLocked,
+        PoolBlocked
 	};
 
 private:

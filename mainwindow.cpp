@@ -1026,6 +1026,16 @@ void MainWindow::updateLabels()
     }
 }
 
+Crane *MainWindow::selectedCranePtr()
+{
+    return mLine->crane(mSelectedCrane);
+}
+
+Pool *MainWindow::selectedPoolPtr()
+{
+    return mLine->pool(mSelectedPool);
+}
+
 bool MainWindow::event(QEvent* e)
 {
     switch( e->type() )

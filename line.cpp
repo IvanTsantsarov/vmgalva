@@ -124,7 +124,7 @@ bool Line::addPackage(uint poolIndex, Recipe* recipe, int initialSeconds )
 		return false;
 
 	Pool* p = pool(poolIndex);
-    if(p->isFull() || p->isLocked())
+    if(p->isFull() || p->isLocked() || p->isBlocked())
 		return false;
 
     Package* package = new Package(p->center(), mScene, recipe);
@@ -659,6 +659,7 @@ bool Line::stateLoad()
     BYTE_ARRAY_READ(ba, vMinor, pos);
     if( VERSION_MAJOR != vMajor || VERSION_MINOR != vMinor ) {
         gLog.info("Version changed. Loading state skipped...");
+        return true;
     }
 
     BYTE_ARRAY_READ(ba, c, pos);

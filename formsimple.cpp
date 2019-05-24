@@ -58,7 +58,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setPushIcons(ui->btnRecipe, "sequence.png", "sequence.png", 50, 50);
 
     GuiTools::setCheckIcons(ui->checkAddRemovePackages, "addremove_drum_checked.png", "addremove_drum.png", 50, 50);
-    GuiTools::setPushIcons(ui->btnLock, "btn_key.png",  "btn_key.png", 50, 50);
+    GuiTools::setPushIcons(ui->btnBlock, "btn_block.png",  "btn_block.png", 50, 50);
 
     GuiTools::setCheckIcons(ui->checkManualFast, "fast.png", "fast_unchecked.png", 100, 100);
     GuiTools::setCheckIcons(ui->checkMovePackage, "btn_move_checked.svg.png", "btn_move.svg.png", 100, 100);
@@ -397,17 +397,6 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
     }
 
     // Auto mode
-
-    for( int i = 0; i < mLine->packagesCount(); i ++) {
-        Package* p = mLine->package(i);
-        if( nullptr == p->recipe() || !p->recipe()->isValid() ) {
-            gMainWindow->msgInfo("В линията съществува продукция без рецепта и автоматичният режим е невъзможен!");
-            mIsAutoModeBlock = true;
-            ui->radioSControlManual->setChecked(true);
-            mIsAutoModeBlock = false;
-            return;
-        }
-    }
 
     if( !gMainWindow->msgQuestion("Автоматичен режим?") ) {
         mIsAutoModeBlock = true;
@@ -1201,11 +1190,6 @@ void FormSimple::onIncrementDipTime()
     QTimer::singleShot(1000, this, SLOT(onIncrementDipTime()) );
 }
 
-void FormSimple::on_btnLock_clicked()
-{
-    mDlgLock->lock();
-}
-
 void FormSimple::updateComboRecipe()
 {
     QIcon iconYes = QIcon(":/res/ok.png");
@@ -1257,4 +1241,24 @@ void FormSimple::on_spinDrySeconds_valueChanged(int drySecs)
         SaveSettings(ss);
         ss.setValue("fsimple/dry_sec", drySecs );
     }
+}
+
+void FormSimple::on_btnBlock_clicked()
+{
+    Pool* p = gMainWindow->selectedPoolPtr();
+
+    QString poolInfo = QString("%1 (%2)").arg(p->index()).arg(p->operationName());
+
+    if( !p->isBlocked() ) {
+        if( gMainWindow->msgQuestion( QString("Блокиране на вана %1?").arg(poolInfo)) ) {
+            p->block(true);
+        }
+    }else {
+        if( gMainWindow->msgQuestion( QString("Разблокиране на вана %1?").arg(poolInfo)) ) {
+            p->block(false);
+        }
+    }
+
+
+
 }

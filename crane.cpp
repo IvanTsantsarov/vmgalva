@@ -693,6 +693,8 @@ bool Crane::taskNew(Task::Type t, Pool* p, uint msec1, uint msec2)
     else
         isPackageBefore = isFull();
 
+    if( p && p->isBlocked() )
+        return false;
 
     if( !Task::isCompatible(t, isPackageBefore))
         return false;

@@ -139,6 +139,12 @@ bool Task::check()
 		return false;
 	}
 
+    if( mPool->isBlocked() )
+    {
+        mError = Error::PoolBlocked;
+        return false;
+    }
+
 	if( !mCrane->params().mArea.contains(mPool->pos()) )
 	{
 		mError = Error::AutsideArea;
@@ -197,6 +203,7 @@ QString Task::errorString()
 		case Error::PoolFull: result = "Ваната е пълна";  break;
 		case Error::AutsideArea: result = "Манип. извън зоната";  break;
 		case Error::PoolLocked: result = "Ваната е заключена";  break;
+        case Error::PoolBlocked: result = "Ваната е блокирана";  break;
 	}
 
 	return result;

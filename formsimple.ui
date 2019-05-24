@@ -1151,7 +1151,7 @@
            </widget>
           </item>
           <item row="2" column="1">
-           <widget class="QPushButton" name="btnLock">
+           <widget class="QPushButton" name="btnBlock">
             <property name="minimumSize">
              <size>
               <width>50</width>
@@ -1165,7 +1165,7 @@
              </size>
             </property>
             <property name="toolTip">
-             <string>Заключване на екрана от случайни докосвания</string>
+             <string>Блокиране/разблокиране на избраната вана</string>
             </property>
             <property name="text">
              <string/>

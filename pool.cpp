@@ -10,6 +10,7 @@
 #include "clock.h"
 #include "package.h"
 #include "diranim.h"
+#include "macros.h"
 
 #include "svg.h"
 
@@ -93,6 +94,10 @@ Pool::Pool(uchar index, Operation op, QPointF pos, QGraphicsScene* scene, float 
 
 	mLock = new Svg(":/res/lock.svg", scene, 3);
 	mLock->show(false);
+
+    mBlock = new Svg(":/res/pool_block.svg", scene, 4);
+    mBlock->show(false);
+
 
 	// at last set type
 	mText = scene->addSimpleText("");
@@ -301,6 +306,15 @@ bool Pool::unlock(Crane* byCrane)
     return true;
 }
 
+void Pool::block(bool is)
+{
+    if( mBlock ) {
+        mBlock->show(is);
+    }
+
+    mIsBlocked = is;
+}
+
 void Pool::showDropAnim()
 {
     mAnimDropPick->setDir(1);
@@ -324,6 +338,7 @@ void Pool::updateVisuals()
     QPointF posPool = QPointF(mPos.x() - r.width() * 0.5f,  mPos.y() - r.height() + mOffsetV);
     mPool->setPos( posPool );
     mLock->setPos( posPool );
+    mBlock->setPos( posPool );
     if( mGear )
     {
         mGear->setPos( QPointF(mPos.x(), mPos.y() - r.height() * 0.5f + mOffsetV) );
@@ -346,15 +361,18 @@ void Pool::updateVisuals()
 }
 
 
-
 void Pool::save(QByteArray &ba)
 {
     mClock->save(ba);
+    BYTE_ARRAY_APPEND(ba, mIsBlocked);
     PackageHolder::save(ba);
 }
 
 Recipe *Pool::load(QByteArray &ba, int &pos)
 {
     mClock->load(ba, pos);
+    bool is;
+    BYTE_ARRAY_READ(ba, is, pos);
+    block(is);
     return PackageHolder::load(ba, pos);
 }

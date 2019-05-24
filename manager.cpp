@@ -131,7 +131,7 @@ void Manager::update()
 
     for( uint i = 0; i < mLine->packagesCount(); i ++) {
         Package* pack = mLine->package(i);
-        if( pack->recipe() ) {
+        if( pack->recipe() && pack->recipe()->isValid() ) {
             const int rem = pack->recipe()->remaining();
              if( rem < mSecondsRemaining ) {
                  mSecondsRemaining = rem;
@@ -147,7 +147,9 @@ void Manager::update()
     // only packages not in pool (end of the dip step)
     for( uint i = 0; i < mLine->packagesCount(); i ++) {
         Package* pack = mLine->package(i);
-        if( pack->recipe()->current() &&
+        if( pack->recipe() &&
+            pack->recipe()->isValid() &&
+            pack->recipe()->current() &&
             pack->recipe()->current()->isDip() &&
             pack->recipe()->current()->remaining() < 1 ) {
             nextStep(pack, true );
@@ -161,23 +163,37 @@ void Manager::update()
 	for( uint i = 0; i < mLine->poolsCount(); i ++)
 	{
 		Pool* pool = mLine->pool(i);
-        if( pool->isFull() && pool->isStepReady() && !pool->isLocked() ) {
-            if( nullptr == choosenPool || pool->privilege() >= choosenPool->privilege() ) {
 
-                // just check if it's possible to make this move
-                if( nextStep(pool->package(), false) ) {
-                    if( nullptr == choosenPool ) {
-                        choosenPool = pool;
-                    } else if ( pool->privilege() > choosenPool->privilege() ) {
-                        choosenPool = pool;
-                    } else if( pool->package()->recipe()->current() &&
-                        choosenPool->package()->recipe()->current() &&
-                        pool->package()->recipe()->current()->overtime() > choosenPool->package()->recipe()->current()->overtime() ) {
-                        // on equal privilege - get a pool with biggest overtime
-                         choosenPool = pool;
-                    }
-                }
-            }
+        if( !pool->isFull() ||
+            pool->isLocked() ||
+            pool->isBlocked() ||
+            nullptr == pool->package()->recipe() ||
+            !pool->package()->recipe()->isValid() ||
+            !pool->isStepReady()) {
+            continue;
+        }
+
+
+        // check pool privilege
+        if( choosenPool && pool->privilege() < choosenPool->privilege() ) {
+            continue;
+        }
+
+        // just check if it's possible to make this move
+        if( !nextStep(pool->package(), false) ) {
+            continue;
+        }
+
+        if( nullptr == choosenPool ) {
+            // directly use current pool
+            choosenPool = pool;
+        } else if ( pool->privilege() > choosenPool->privilege() ) {
+            choosenPool = pool;
+        } else if( pool->package()->recipe()->current() &&
+            choosenPool->package()->recipe()->current() &&
+            pool->package()->recipe()->current()->overtime() > choosenPool->package()->recipe()->current()->overtime() ) {
+            // on equal privilege - get a pool with biggest overtime
+             choosenPool = pool;
         }
 	}
 

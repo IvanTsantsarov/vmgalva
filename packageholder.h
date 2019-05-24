@@ -17,10 +17,10 @@ public:
     virtual void save(QByteArray& ba);
     virtual Recipe *load(QByteArray& ba, int& pos);
 
-    Package* package(){ return mPackage; }
+    inline Package* package(){ return mPackage; }
     Recipe* recipe();
-    bool isFull(){ return nullptr != mPackage; }
-    bool isEmpty(){ return nullptr == mPackage; }
+    inline bool isFull(){ return nullptr != mPackage; }
+    inline bool isEmpty(){ return nullptr == mPackage; }
     static int recordSizeMin();
 };
 

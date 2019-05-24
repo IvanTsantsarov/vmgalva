@@ -2641,3 +2641,15 @@ QPixmap Label::mulAlpha(const QPixmap& pixmap, float alpha)
 }
 
 QPixmap mulAlpha(const QPixmap& pixmap, float alpha);
+
+
+for( int i = 0; i < mLine->packagesCount(); i ++) {
+    Package* p = mLine->package(i);
+    if( nullptr == p->recipe() || !p->recipe()->isValid() ) {
+        gMainWindow->msgInfo("В линията съществува продукция без рецепта и автоматичният режим е невъзможен!");
+        mIsAutoModeBlock = true;
+        ui->radioSControlManual->setChecked(true);
+        mIsAutoModeBlock = false;
+        return;
+    }
+}

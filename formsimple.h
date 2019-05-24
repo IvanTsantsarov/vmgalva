@@ -176,13 +176,13 @@ private slots:
 
     void on_btnSimpleDip_pressed();
 
-    void on_btnLock_clicked();
-
     void on_checkMagnifier_toggled(bool checked);
 
     void on_comboRecipe_currentIndexChanged(const QString &recipeName);
 
     void on_spinDrySeconds_valueChanged(int drySecs);
+
+    void on_btnBlock_clicked();
 
 private:
 	Ui::FormSimple *ui;
