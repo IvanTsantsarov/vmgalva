@@ -152,3 +152,10 @@ void Package::setSelected(bool is)
     mStar->show(is);
 }
 
+void Package::setRecipe(Recipe *r)
+{
+    if( mRecipe )
+        delete mRecipe;
+    mRecipe = r;
+}
+

@@ -664,6 +664,7 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
     QString labelString = QString("%1 %2").arg(r->name()).arg(info.isEmpty() ? "" : info);
     ui->labelRecipe->setText(labelString);
 
+    bool isRefill = false;
 
     if( mCurrentPackage != package ) {
         if( mCurrentPackage ) {
@@ -676,6 +677,14 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
             mCurrentPackage->setSelected(true);
         }
 
+        isRefill = true;
+    }
+
+    if( ui->tableRecipe->rowCount() != r->count() ) {
+        isRefill = true;
+    }
+
+    if( isRefill) {
         ui->tableRecipe->setRowCount(0);
         ui->labelRecipe->clear();
         QFont f = ui->tableRecipe->font();
@@ -730,6 +739,10 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
             // actual time
             label = new QLabel(ui->tableRecipe);
             ui->tableRecipe->setCellWidget(row, 4, label );
+            if( r->current() && r->current()->index() >= i ) {
+                timeString = QString("%1").arg(Clock::stringFromSec(s.elapsed()));
+                label->setText( timeString );
+            }
             label->setFont(f);
         }
     }
@@ -822,9 +835,16 @@ void FormSimple::onPoolClick()
 
     Pool* p = mLine->pool(gMainWindow->selectedPool());
 
+
     if( nullptr == p ) {
+        ui->labelRecipe->hide();
+        ui->btnHookRecipe->hide();
         return;
     }
+
+    bool isRecipe = p->hasRecipe();
+    ui->labelRecipe->setVisible(isRecipe);
+    ui->btnHookRecipe->setVisible(!isRecipe);
 
     if( !ui->checkAddRemovePackages->isChecked() ) {
         updatePackageInfo(p->package(), "Вана");
@@ -1261,4 +1281,18 @@ void FormSimple::on_btnBlock_clicked()
 
 
 
+}
+
+void FormSimple::on_btnHookRecipe_clicked()
+{
+    Pool* p = gMainWindow->selectedPoolPtr();
+    if( nullptr == p) {
+        return;
+    }
+
+   Recipe* r = DialogRecipe::hookRecipe(mLine, p, this);
+
+   if( r ) {
+       p->package()->setRecipe(r);
+   }
 }

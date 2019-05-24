@@ -134,6 +134,16 @@
       </widget>
      </item>
      <item>
+      <widget class="QLabel" name="labelCurrentStep">
+       <property name="text">
+        <string>Текуща стъпка::</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="comboCurrentStep"/>
+     </item>
+     <item>
       <spacer name="horizontalSpacer_2">
        <property name="orientation">
         <enum>Qt::Horizontal</enum>

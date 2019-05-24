@@ -184,6 +184,8 @@ private slots:
 
     void on_btnBlock_clicked();
 
+    void on_btnHookRecipe_clicked();
+
 private:
 	Ui::FormSimple *ui;
 };

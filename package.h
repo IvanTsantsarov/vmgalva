@@ -56,6 +56,8 @@ public:
     void removeAllSteps();
     void showSteps(bool is);
     void setSelected(bool is = true);
+
+    void setRecipe(Recipe* r);
 };
 
 #endif // PRODUCTIONPACKAGE_H

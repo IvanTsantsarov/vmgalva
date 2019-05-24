@@ -22,9 +22,10 @@ TimeEditStep::TimeEditStep(QWidget *parent) : QTimeEdit(parent)
 
 }
 
-DialogRecipe::DialogRecipe(bool isChoice, Line* line, QWidget *parent, const QString &name) :
+DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *parent, const QString &name) :
     QDialog(parent),
     mLine(line),
+    mPool(pool),
     mIsChoice(isChoice),
     ui(new Ui::DialogRecipe)
 {
@@ -90,16 +91,20 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, QWidget *parent, const QSt
     ui->btnDeleteRecipe->setVisible(!mIsChoice);
     ui->btnStart->setVisible(mIsChoice);
 
+    ui->tableSteps->setSelectionBehavior(mIsChoice ? QAbstractItemView::SelectRows : QAbstractItemView::SelectItems);
+
     if(!mIsChoice)
         ui->horizontalLayoutMenu->removeItem(ui->horizontalSpacerMenu);
 
-    ui->tableSteps->setEnabled(!mIsChoice);
     ui->spinDrySec->setEnabled(!mIsChoice);
 
 
     if( !name.isEmpty() ) {
         ui->comboRecepies->setCurrentText(name);
     }
+
+    ui->labelCurrentStep->setVisible(!mPool);
+    ui->comboCurrentStep->setVisible(mPool);
 }
 
 void DialogRecipe::updateWidth()
@@ -131,7 +136,7 @@ DialogRecipe::~DialogRecipe()
 
 bool DialogRecipe::editRecipe(Line *line, QWidget *parent)
 {
-    DialogRecipe dlg( false, line, parent );
+    DialogRecipe dlg( false, line, nullptr, parent );
     dlg.exec();
 
     return dlg.mIsRecipeNameChanged;
@@ -139,7 +144,23 @@ bool DialogRecipe::editRecipe(Line *line, QWidget *parent)
 
 Recipe *DialogRecipe::getRecipe(Line *line, QWidget *parent, const QString& name )
 {
-    DialogRecipe dlg( true, line, parent, name );
+    DialogRecipe dlg( true, line, nullptr, parent, name );
+    dlg.exec();
+    if( !dlg.mIsStart ) {
+        return nullptr;
+    }
+
+    if( !dlg.checkRecipe()) {
+        gLog.error( QString("В рецепта %1 съществуват грешки и няма да бъде издадена!")
+                    .arg(dlg.mRecipe.name()) );
+    }
+
+    return new Recipe( dlg.mRecipe );
+}
+
+Recipe *DialogRecipe::hookRecipe(Line *line, Pool *pool, QWidget *parent)
+{
+    DialogRecipe dlg( true, line, pool, parent);
     dlg.exec();
     if( !dlg.mIsStart ) {
         return nullptr;
@@ -170,6 +191,29 @@ void DialogRecipe::loadRecipe(const QString &name)
     setWindowTitle(mRecipe.name());
 
     checkRecipe();
+
+    if( !mPool ) {
+        return;
+    }
+    ui->comboCurrentStep->clear();
+
+    QList<int> values;
+    Pool::Operation op = mPool->operation();
+    for( int i = 0; i < mRecipe.count(); i ++ ) {
+        Recipe::Step s = mRecipe.at(i);
+
+        bool isAdd = false;
+
+        if( s.isExact() ) {
+            if( s.poolIndex() == mPool->index() ) isAdd = true;
+        } else if( s.operation() == op ) {
+            isAdd = true;
+        }
+
+        if( isAdd && ui->comboCurrentStep->findData(i) < 0 ) {
+            ui->comboCurrentStep->addItem(QString("%1 %2").arg(i+1).arg(mPool->operationName()), i);
+        }
+    }
 }
 
 bool DialogRecipe::promptName()
@@ -377,7 +421,6 @@ int DialogRecipe::addStep(int insertAfter, Recipe* r)
     {
         Pool::Operation op = static_cast<Pool::Operation>(i);
         comboOp->addItem(QIcon(Pool::svgName(op)), Pool::opName(op), i);
-        comboOp->setEnabled(!mIsChoice);
     }
     ui->tableSteps->setCellWidget(row, 1, comboOp );
     connect(comboOp, SIGNAL(currentIndexChanged(int)), this, SLOT(onOperationChanged(int)) );
@@ -430,6 +473,12 @@ int DialogRecipe::addStep(int insertAfter, Recipe* r)
     int index = comboType->currentIndex();
     comboOp->setVisibleBug(1 != index );
     comboPool->setVisibleBug(1 == index);
+
+    comboType->setReadOnly(mIsChoice);
+    comboOp->setReadOnly(mIsChoice);
+    comboPool->setReadOnly(mIsChoice);
+    te->setReadOnly(mIsChoice);
+    cdip->setReadOnly(mIsChoice);
 
     updateWidth();
 
@@ -641,6 +690,21 @@ void DialogRecipe::on_btnNew_clicked()
 void DialogRecipe::on_btnStart_clicked()
 {
     mIsStart = true;
+
+
+    if( mPool ) {
+
+        if( !ui->comboCurrentStep->currentData().isValid() ) {
+            setStatus("Не може да приложите рецепта без текуща стъпка!");
+            return;
+        }
+
+        int currentStep = ui->comboCurrentStep->currentData().toInt();
+        for( int i = 0; i <= currentStep; i ++) {
+            mRecipe.makeStep();
+        }
+    }
+
     close();
 }
 
@@ -690,4 +754,14 @@ void PushButtonType::onToggled(bool checked)
 void DialogRecipe::on_spinDrySec_valueChanged(int arg1)
 {
     setChanged(true);
+}
+
+void DialogRecipe::on_comboCurrentStep_currentIndexChanged(int index)
+{
+    if( nullptr == mPool || index < 0) {
+       return;
+    }
+
+    int stepIndex = ui->comboCurrentStep->currentData().toInt();
+    ui->tableSteps->setCurrentCell(stepIndex, 0);
 }

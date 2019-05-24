@@ -135,5 +135,6 @@
         <file>res/spinbox.css</file>
         <file>res/pool_block.svg</file>
         <file>res/btn_block.png</file>
+        <file>res/hook_recipe.png</file>
     </qresource>
 </RCC>

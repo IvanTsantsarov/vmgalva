@@ -22,12 +22,17 @@ class ComboType : public QComboBox
     Q_OBJECT
 
     DialogRecipe* mDlgRecipe = nullptr;
-    void wheelEvent(QWheelEvent *event)    { event->ignore(); }
 
     ComboType* mComboOp = nullptr;
     ComboType* mComboPool = nullptr;
     bool mIsVisibleBug = true;
     void paintEvent(QPaintEvent * e);
+
+    bool mIsReadonly = false;
+    void wheelEvent(QWheelEvent *event)    { event->ignore(); }
+    void mousePressEvent(QMouseEvent *event)    { if(mIsReadonly) event->ignore(); }
+    void keyPressEvent(QKeyEvent *event)    { if(mIsReadonly) event->ignore(); }
+
 public:
     ComboType(DialogRecipe* dlgRecipe = nullptr, ComboType *comboOp = nullptr, ComboType *comboPool = nullptr, QWidget* parent = nullptr);
     void setVisibleBug(bool is)
@@ -35,6 +40,10 @@ public:
         QWidget::setVisible(is);
         mIsVisibleBug = is;
     }
+
+    void setReadOnly(bool is) { mIsReadonly = is; }
+
+
 public slots:
     void onChanged(int index);
 };
@@ -44,8 +53,14 @@ class PushButtonType : public QPushButton
     Q_OBJECT
 
     DialogRecipe* mDlgRecipe = nullptr;
+
+    bool mIsReadonly = false;
+    void mousePressEvent(QMouseEvent *event)    { if(mIsReadonly) event->ignore(); }
+    void keyPressEvent(QKeyEvent *event)    { if(mIsReadonly) event->ignore(); }
+
 public:
     PushButtonType(DialogRecipe* dlgRecipe, QWidget* parent = nullptr);
+    void setReadOnly(bool is) { mIsReadonly = is; }
 public slots:
     void onToggled(bool checked);
 };
@@ -54,8 +69,14 @@ public slots:
 class TimeEditStep : public QTimeEdit
 {
     void wheelEvent(QWheelEvent *event)    { event->ignore(); }
+
+    bool mIsReadonly = false;
+    void mousePressEvent(QMouseEvent *event)    { if(mIsReadonly) event->ignore(); }
+    void keyPressEvent(QKeyEvent *event)    { if(mIsReadonly) event->ignore(); }
+
 public:
     TimeEditStep(QWidget* parent = nullptr);
+    void setReadOnly(bool is) { mIsReadonly = is; }
 };
 
 class Line;
@@ -65,6 +86,7 @@ class DialogRecipe : public QDialog
     Q_OBJECT
 
     Line* mLine = nullptr;
+    Pool* mPool = nullptr;
 
     QTimer mTimer;
     int addStep(int insertAfter = -1, Recipe* r = nullptr);
@@ -89,13 +111,14 @@ class DialogRecipe : public QDialog
     void refreshRecipies(bool saveCurrentIndex = true);
     bool checkRecipe();
 
-    explicit DialogRecipe(bool isChoice, Line *line, QWidget *parent = nullptr, const QString& name = QString() );
+    explicit DialogRecipe(bool isChoice, Line *line, Pool* pool, QWidget *parent = nullptr, const QString& name = QString() );
     ~DialogRecipe();
 
 public:
 
     static bool editRecipe(Line* line, QWidget *parent = nullptr);
     static Recipe* getRecipe(Line* line, QWidget *parent = nullptr, const QString &name = QString() );
+    static Recipe* hookRecipe( Line* line, Pool* pool, QWidget* parent = nullptr);
 
     void loadRecipe(const QString& name);
     bool saveRecipe(bool isSaveAs = false);
@@ -125,6 +148,7 @@ private slots:
     void on_btnNew_clicked();
     void on_btnStart_clicked();
     void on_spinDrySec_valueChanged(int arg1);
+    void on_comboCurrentStep_currentIndexChanged(int index);
 };
 
 #endif // DIALOGSIMPLERECIPE_H
