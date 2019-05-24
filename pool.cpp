@@ -376,3 +376,11 @@ Recipe *Pool::load(QByteArray &ba, int &pos)
     block(is);
     return PackageHolder::load(ba, pos);
 }
+
+bool Pool::hasRecipe()
+{
+    if( nullptr == mPackage ) {
+        return false;
+    }
+    return mPackage->recipe() && mPackage->recipe()->isValid();
+}

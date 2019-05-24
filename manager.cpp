@@ -127,22 +127,17 @@ void Manager::update()
 		return;
 
     // get remaining seconds for end of recipe
-    mSecondsRemaining = INT_MAX;
+    mSecondsRemaining = -1;
 
     for( uint i = 0; i < mLine->packagesCount(); i ++) {
         Package* pack = mLine->package(i);
         if( pack->recipe() && pack->recipe()->isValid() ) {
             const int rem = pack->recipe()->remaining();
-             if( rem < mSecondsRemaining ) {
+             if( mSecondsRemaining < 0 || rem < mSecondsRemaining ) {
                  mSecondsRemaining = rem;
              }
         }
     }
-
-    if( mSecondsRemaining == INT_MAX ) {
-        mSecondsRemaining = 0;
-    }
-
 
     // only packages not in pool (end of the dip step)
     for( uint i = 0; i < mLine->packagesCount(); i ++) {
@@ -389,6 +384,13 @@ bool Manager::fillSchedule(Recipe* recipe)
             // if production must be placed in exact pool
             // test this pool for availability in this interval of time
             poolIndex = s.poolIndex();
+
+            Pool* p = mLine->pool(poolIndex);
+
+            if( p->isBlocked() || (p->package() && !p->hasRecipe()) ){
+                return false;
+            }
+
             if( !mPoolsSchedules[poolIndex].addRecord(rec) ){
                 return false;
             }
@@ -399,13 +401,20 @@ bool Manager::fillSchedule(Recipe* recipe)
             for(; s.isPrev() ? pi >= 0 : pi < poolsCount; s.isPrev() ? pi-- : pi++)
             {
                 Pool* p = mLine->pool(pi);
-                if( s.operation() == p->operation() ) {
-                    if( !mPoolsSchedules[pi].addRecord(rec)) {
-                        return false;
-                    }else {
-                        poolIndex = pi;
-                        break;
-                    }
+
+                if( p->isBlocked() || (s.operation() != p->operation()) ) {
+                    continue;
+                }
+
+                if( p->package() && !p->hasRecipe() ) {
+                    continue;
+                }
+
+                if( !mPoolsSchedules[pi].addRecord(rec)) {
+                    return false;
+                }else {
+                    poolIndex = pi;
+                    break;
                 }
             }
 
@@ -432,6 +441,11 @@ bool Manager::canPass(Recipe* recipe)
     }
 
     for( int i = 0; i < mLine->packagesCount(); i ++) {
+
+        if( nullptr == mLine->package(i)->recipe() || !mLine->package(i)->recipe()->isValid() ) {
+            continue;
+        }
+
         if( !fillSchedule( mLine->package(i)->recipe()) ) {
             return false;
         }

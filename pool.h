@@ -151,6 +151,8 @@ public:
     Clock* clock(){ return mClock; }
 
     int privilege(){ return opPriv(mOperation); }
+
+    bool hasRecipe();
 };
 
 INCREMENT_ENUM_OPERATOR(Pool::Operation);

@@ -34,7 +34,7 @@ class Manager
     typedef Schedule<Recipe> PoolSchedule;
     QVector<PoolSchedule> mPoolsSchedules;
     bool fillSchedule(Recipe* recipe);
-    int mSecondsRemaining = 0;
+    int mSecondsRemaining = -1;
 public:
     Manager(Line* line);
     void on(bool is = true);

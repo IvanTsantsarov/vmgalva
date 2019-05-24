@@ -15,6 +15,10 @@
 
 QString Clock::sec2str(int s, int m, int h, bool isPlus)
 {
+    if( s < 0) {
+        return QString("-:--:--");
+    }
+
     return QString("%1%2:%3:%4")
             .arg(isPlus ? "+" : "")
             .arg(h, 1, 10, QChar('0') )
@@ -37,7 +41,10 @@ QString Clock::stringFromSec(int sec)
 {
     int s = sec;
     int m, h;
-    rebuildFromSec(s, m, h);
+    if( s >= 0 ) {
+        rebuildFromSec(s, m, h);
+    }
+
     return sec2str(s, m, h);
 }
 
