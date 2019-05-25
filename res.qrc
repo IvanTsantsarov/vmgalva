@@ -137,5 +137,7 @@
         <file>res/btn_block.png</file>
         <file>res/hook_recipe.png</file>
         <file>res/lock_btn.png</file>
+        <file>res/btn_move_loading.svg.png</file>
+        <file>res/btn_move_loading.svg</file>
     </qresource>
 </RCC>

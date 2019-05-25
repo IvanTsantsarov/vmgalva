@@ -60,6 +60,7 @@ Pool *Manager::freeLoadingPool()
     return firstFreePool(Pool::Operation::Loading, -1, false);
 }
 
+
 bool Manager::addPackage(Recipe* recipe)
 {
 	// add package to the first free pool of type "Loading"
@@ -454,4 +455,30 @@ bool Manager::canPass(Recipe* recipe)
     }
 
     return fillSchedule(recipe);
+}
+
+
+bool Manager::moveReadyPackage(Pool *pool)
+{
+    Package* pack = mLine->pool(0)->package();
+
+    if( !pool ) {
+        gLog.error("Невалидна вана!");
+        return false;
+    }
+
+    if( !pack ) {
+        gLog.error("Ваната за зареждане няма барабан!");
+        return false;
+    }
+
+    if( !pool->isFree() ) {
+        gLog.error("Ваната за преместване не е свободна!");
+        return false;
+    }
+
+    pack->setRecipe(nullptr);
+    mLine->cranePick( CraneIndex::Front, 0, 0 );
+    mLine->craneDrop( CraneIndex::Front, pool->index() );
+    return true;
 }

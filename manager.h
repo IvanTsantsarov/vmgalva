@@ -48,6 +48,8 @@ public:
     Pool* freeLoadingPool();
 
     int secondsRemaining(){ return mSecondsRemaining; }
+
+    bool moveReadyPackage(Pool* pool);
 };
 
 #endif // MANAGER_H

@@ -59,6 +59,7 @@ public:
 
     void setRecipe(Recipe* r);
     bool hasRecipe();
+
 };
 
 #endif // PRODUCTIONPACKAGE_H

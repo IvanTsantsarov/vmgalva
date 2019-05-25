@@ -144,6 +144,7 @@ bool Line::removePackage(CraneIndex ci)
         return false;
     }
 
+    gLog.onRemovePackage(pack);
 	mPackages.removeOne(pack);
 	delete pack;
 
@@ -159,8 +160,7 @@ bool Line::removePackage(uint poolIndex)
 	if( !pack )
 		return false;
 
-
-
+    gLog.onRemovePackage(pack);
 	mPackages.removeOne(pack);
     pool(poolIndex)->pickPackage();
     delete pack;

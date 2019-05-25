@@ -1035,6 +1035,7 @@ void FormSimple::onAddToPool(uint poolIndex)
     if( mLine->pool(poolIndex)->operation() == Pool::Operation::Loading ) {
         ui->btnAutoFeed->setEnabled(false);
         ui->btnAutoClear->setEnabled(true);
+        ui->btnAutoRemove->setEnabled(true);
         ui->btnSimpleReadyIn->setEnabled(false);
         ui->btnSimpleReadyOut->setEnabled(false);
     }
@@ -1050,6 +1051,7 @@ void FormSimple::onRemoveFromPool(uint poolIndex)
     if( mLine->pool(poolIndex)->operation() == Pool::Operation::Loading ) {
         ui->btnAutoFeed->setEnabled(true);
         ui->btnAutoClear->setEnabled(false);
+        ui->btnAutoRemove->setEnabled(false);
 
         ui->btnSimpleReadyIn->setEnabled(true);
         ui->btnSimpleReadyOut->setEnabled(false);
@@ -1072,12 +1074,14 @@ void FormSimple::onLockPool(uint poolIndex, bool isLock)
     if( isLock ) {
         ui->btnAutoFeed->setEnabled(false);
         ui->btnAutoClear->setEnabled(false);
+        ui->btnAutoRemove->setEnabled(false);
 
         ui->btnSimpleReadyIn->setEnabled(false);
         ui->btnSimpleReadyOut->setEnabled(false);
     } else {
         ui->btnAutoFeed->setEnabled(!pool->isFull());
         ui->btnAutoClear->setEnabled(pool->isFull());
+        ui->btnAutoRemove->setEnabled(pool->isFull());
 
         ui->btnSimpleReadyIn->setEnabled(!pool->isFull());
         ui->btnSimpleReadyOut->setEnabled(pool->isFull());
@@ -1316,4 +1320,16 @@ void FormSimple::on_btnHookRecipe_clicked()
    if( r ) {
        p->setRecipe(r);
    }
+}
+
+void FormSimple::on_btnAutoRemove_clicked()
+{
+    Pool* pool = gMainWindow->selectedPoolPtr();
+
+    if( !gMainWindow->msgQuestion(QString("Преместване на барабан във вана %1 %2?")
+                                  .arg(pool->index()).arg(pool->operationName())) ) {
+        return;
+    }
+
+    gMainWindow->manager()->moveReadyPackage(pool);
 }
