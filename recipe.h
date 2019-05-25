@@ -59,6 +59,7 @@ public:
         uint seconds()const { return mSeconds; }
 		uint remaining();
         uint overtime();
+        inline bool finished(){ return !remaining(); }
 		QTime toTime();
 		bool setElapsed(uint seconds);
         uint elapsed() const { return mElapsed; }
@@ -90,6 +91,7 @@ public:
     Step* current();
     Step next(int ahead = 0);
     bool makeStep();
+    bool stepBack();
 
     void add(Step step, int before = -1);
 	uint count() { return mSteps.count(); }

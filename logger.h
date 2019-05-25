@@ -9,6 +9,7 @@
 class Crane;
 class Task;
 class QFile;
+class Package;
 
 class Logger
 {
@@ -49,6 +50,7 @@ public:
     void onAddToPool(uint poolIndex);
     void onRemoveFromPool(uint poolIndex);
     void onLockPool(uint poolIndex, bool isLock);
+    void onRemovePackage(Package* pack);
 };
 
 extern Logger gLog;

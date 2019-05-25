@@ -214,6 +214,17 @@ bool Recipe::makeStep()
     return true;
 }
 
+bool Recipe::stepBack()
+{
+    if( mCurrentStep >= 0 ) {
+        mCurrentStep --;
+    } else {
+        return false;
+    }
+
+    return true;
+}
+
 void Recipe::add(Recipe::Step step, int before)
 {
 	if( before < 0)
@@ -270,7 +281,7 @@ int Recipe::remaining()
 
     int sec = 0;
     for( int i = mCurrentStep; i < mSteps.count() ; i++ )
-        sec += mSteps[i].seconds() - mSteps[i].elapsed();
+        sec += mSteps[i].remaining();
 
     if( sec < 0) {
         sec = 0;

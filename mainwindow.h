@@ -13,6 +13,8 @@
 
 #include "Controller/Arduino/defines.h"
 
+class Package;
+
 namespace Ui {
 class MainWindow;
 }
@@ -233,6 +235,8 @@ public:
     void onAddToPool(uint poolIndex);
     void onRemoveFromPool(uint poolIndex);
     void onLockPool(uint poolIndex, bool isLock);
+    void onRemovePackage(Package* pack);
+
 
 private slots:
 	void onUpdate();

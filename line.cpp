@@ -159,6 +159,8 @@ bool Line::removePackage(uint poolIndex)
 	if( !pack )
 		return false;
 
+
+
 	mPackages.removeOne(pack);
     pool(poolIndex)->pickPackage();
     delete pack;
@@ -240,13 +242,20 @@ Package*Line::package(const uint index)
 {
 	if( index >= (uint)mPackages.size() )
 		return nullptr;
-	return mPackages.at(index);
+    return mPackages.at(index);
 }
 
-Crane* Line::crane(CraneIndex index)
+Crane *Line::crane(CraneIndex craneIndex)
 {
-    Q_ASSERT( mCranes.count() > (uchar)index);
-    return mCranes[(uchar) index];
+    uint index = static_cast<uint>(craneIndex);
+    Q_ASSERT( mCranes.count() > index );
+    return mCranes[index];
+}
+
+Crane* Line::crane(uint index)
+{
+    Q_ASSERT( mCranes.count() > index);
+    return mCranes[index];
 }
 
 Pool *Line::nearbyPool(CraneIndex ci)

@@ -43,6 +43,7 @@ public:
 	void stop();
 	void update();
     void setPos(QPointF pt);
+    void setRequired(int secReq, bool isShow = true);
     QPointF pos(){ return mPos; }
     QString toString(bool isPlus = false);
     uint toSec(){ return mSec + mMin * 60 + mHours * (60*60); }

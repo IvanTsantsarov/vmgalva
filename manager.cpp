@@ -139,18 +139,20 @@ void Manager::update()
         }
     }
 
-    // only packages not in pool (end of the dip step)
-    for( uint i = 0; i < mLine->packagesCount(); i ++) {
-        Package* pack = mLine->package(i);
-        if( pack->recipe() &&
+    // only packages not in pool (end of the dip step for example)
+    for( uint i = 0; i < mLine->cranesCount(); i ++) {
+        Package* pack = mLine->crane(i)->package();
+        if( pack &&
+            pack->recipe() &&
             pack->recipe()->isValid() &&
             pack->recipe()->current() &&
             pack->recipe()->current()->isDip() &&
-            pack->recipe()->current()->remaining() < 1 ) {
-            nextStep(pack, true );
-            return;
+            pack->recipe()->current()->finished() ) {
+                nextStep(pack, true );
+                return;
         }
     }
+
 
 
 	// check for events

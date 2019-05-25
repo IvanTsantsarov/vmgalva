@@ -798,6 +798,9 @@
             <layout class="QHBoxLayout" name="horizontalLayout_8">
              <item>
               <widget class="QLabel" name="labelRecipe">
+               <property name="toolTip">
+                <string>Име на рецепта на селектиран барабан</string>
+               </property>
                <property name="text">
                 <string/>
                </property>
@@ -805,6 +808,9 @@
              </item>
              <item>
               <widget class="QPushButton" name="btnHookRecipe">
+               <property name="toolTip">
+                <string>Прикачване на рецепта към потопен във вана барабан</string>
+               </property>
                <property name="text">
                 <string>Добави Рецепта</string>
                </property>
@@ -898,6 +904,9 @@
                <horstretch>0</horstretch>
                <verstretch>0</verstretch>
               </sizepolicy>
+             </property>
+             <property name="toolTip">
+              <string>Оставащо края до завършен барабан</string>
              </property>
              <property name="frameShape">
               <enum>QFrame::NoFrame</enum>
@@ -1016,7 +1025,11 @@
             </layout>
            </item>
            <item>
-            <widget class="QComboBox" name="comboRecipe"/>
+            <widget class="QComboBox" name="comboRecipe">
+             <property name="toolTip">
+              <string>Рецепта, която ще бъде избрана при пускането на барабан в произвосдството</string>
+             </property>
+            </widget>
            </item>
           </layout>
          </item>

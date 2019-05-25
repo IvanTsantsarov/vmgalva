@@ -312,6 +312,7 @@ bool Crane::attach(Package* p)
 
 	mPackage = p;
 	mPackage->setRotation(0);
+    mPackage->setCrane(craneIndex());
 
 	updateVisuals();
 
@@ -912,6 +913,8 @@ float Crane::calculateTime(const Crane::Path &path)
 
 void Crane::save(QByteArray &ba)
 {
+    // DO NOT SAVE TASKS!!!
+    /*
     // Save tasks
     quint8 tc = mTasks.count();
     BYTE_ARRAY_APPEND(ba, tc);
@@ -919,6 +922,7 @@ void Crane::save(QByteArray &ba)
     foreach( Task t,  mTasks ) {
         t.save(ba);
     }
+    */
 
     PackageHolder::save(ba);
 }
@@ -927,6 +931,8 @@ Recipe *Crane::load(QByteArray &ba, int &pos)
 {
     taskCancelAll();
 
+    // TASK MUST NOT BE SAVED !!
+    /*
     // Load tasks
     quint8 tc;
     BYTE_ARRAY_READ(ba, tc, pos);
@@ -941,5 +947,6 @@ Recipe *Crane::load(QByteArray &ba, int &pos)
         mCurrentTask = *mTasksIt;
     }
 
+    */
     return PackageHolder::load(ba, pos);
 }

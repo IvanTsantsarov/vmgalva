@@ -58,6 +58,7 @@ public:
     void setSelected(bool is = true);
 
     void setRecipe(Recipe* r);
+    bool hasRecipe();
 };
 
 #endif // PRODUCTIONPACKAGE_H

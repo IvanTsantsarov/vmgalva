@@ -85,11 +85,6 @@ Clock::~Clock()
 
 void Clock::start(bool isShow, int secReq, int secInitial)
 {
-    if( secReq && isShow )
-        mTimeReq->show();
-    else
-        mTimeReq->hide();
-
     if( isShow ) {
         mTime->show();
         mTime->setBrushText(TIME_COL);
@@ -106,7 +101,6 @@ void Clock::start(bool isShow, int secReq, int secInitial)
 
 
 	mIsActive = true;
-	mSecReq = secReq;
     mMsecStarted = static_cast<int>(gLog.msec());
 
     mSecInitial = secInitial;
@@ -114,11 +108,21 @@ void Clock::start(bool isShow, int secReq, int secInitial)
 	mMin = 0;
     rebuildFromSec(mSec, mMin, mHours);
 
+    setRequired(secReq, isShow);
+}
+
+void Clock::setRequired(int secReq, bool isShow)
+{
+    if( secReq && isShow )
+        mTimeReq->show();
+    else
+        mTimeReq->hide();
+
+    mSecReq = secReq;
     mRequiredStr = stringFromSec(mSecReq);
     mTimeReq->setText(mRequiredStr);
 
-
-	update();
+    update();
 }
 
 uint Clock::elapsed()

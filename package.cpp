@@ -159,3 +159,8 @@ void Package::setRecipe(Recipe *r)
     mRecipe = r;
 }
 
+bool Package::hasRecipe()
+{
+     return mRecipe && mRecipe->isValid();
+}
+

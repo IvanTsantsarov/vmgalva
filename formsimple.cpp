@@ -183,6 +183,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     ui->lcdRemains->setPalette(palette);
 
     ui->btnHookRecipe->setVisible(false);
+    ui->labelRecipe->setVisible(false);
 }
 
 
@@ -399,6 +400,17 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
     }
 
     // Auto mode
+
+    // check for drums on the cranes
+    for( uint i = 0; i < mLine->cranesCount(); i ++) {
+        if( mLine->crane(i)->isFull() ) {
+            gLog.error(QString("Mанип. %1 зает, моля първо го освободете!").arg(i) );
+            mIsAutoModeBlock = true;
+            ui->radioSControlManual->setChecked(true);
+            mIsAutoModeBlock = false;
+            return;
+        }
+    }
 
     if( !gMainWindow->msgQuestion("Автоматичен режим?") ) {
         mIsAutoModeBlock = true;
@@ -633,41 +645,53 @@ void FormSimple::onCraneClick()
     mDlgLock->reset();
 
     Crane* c = mLine->crane(gMainWindow->selectedCrane());
+    updatePackageInfo(c->package(), "Манип.");
 
-    if( !ui->checkAddRemovePackages->isChecked() ) {
-        updatePackageInfo(c->package(), "Манип.");
-        return;
+    if( ui->checkAddRemovePackages->isChecked() ) {
+        if( c->isEmpty() ) {
+            mLine->addPackage((CraneIndex)c->index());
+        }else {
+            mLine->removePackage((CraneIndex)c->index());
+        }
     }
 
-    if( c->isEmpty() ) {
-        mLine->addPackage((CraneIndex)c->index());
-    }else {
-        mLine->removePackage((CraneIndex)c->index());
-    }
 }
 
 void FormSimple::updatePackageInfo(Package* package, const QString& info)
 {
-    if( !mLine->isAuto() || nullptr == package || nullptr == package->recipe() ) {
+    if( !package || !package->recipe() || !package->recipe()->isValid()) {
+
         ui->labelRecipe->setUserData(0, nullptr);
-        ui->tableRecipe->setRowCount(0);
         ui->labelRecipe->clear();
+
+        ui->tableRecipe->setRowCount(0);
 
         if( mCurrentPackage ) {
             mCurrentPackage->setSelected(false);
             mCurrentPackage = nullptr;
         }
 
+        mCurrentRecipe = nullptr;
+
+        ui->labelRecipe->hide();
+        ui->btnHookRecipe->setVisible(package);
+
         return;
     }
 
-    Recipe* r = package->recipe();
+    ui->labelRecipe->setVisible(true);
+    ui->btnHookRecipe->setVisible(false);
 
+    // show/hide label and hook btn
+    Recipe* r = package->recipe();
     QString labelString = QString("%1 %2").arg(r->name()).arg(info.isEmpty() ? "" : info);
     ui->labelRecipe->setText(labelString);
 
-    bool isRefill = false;
+    // should refill the whole table
+    bool isRefillAll = false;
 
+    // if the package is different from
+    // previously selected one
     if( mCurrentPackage != package ) {
         if( mCurrentPackage ) {
             mCurrentPackage->setSelected(false);
@@ -679,14 +703,23 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
             mCurrentPackage->setSelected(true);
         }
 
-        isRefill = true;
+        isRefillAll = true;
     }
 
-    if( ui->tableRecipe->rowCount() != r->count() ) {
-        isRefill = true;
+    // if the recipe is changed (a new one hooked for example)
+    if( mCurrentRecipe != r ) {
+        mCurrentRecipe = r;
+        isRefillAll = true;
     }
 
-    if( isRefill) {
+    // if rows added/removed
+    if( ui->tableRecipe->rowCount() != r->count()) {
+        isRefillAll = true;
+    }
+
+    // create recipe table again
+    if( isRefillAll ) {
+
         ui->tableRecipe->setRowCount(0);
         ui->labelRecipe->clear();
         QFont f = ui->tableRecipe->font();
@@ -809,24 +842,14 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
 
 void FormSimple::updatePackageInfoAuto()
 {
-    QString strRem = Clock::stringFromSec(gMainWindow->manager()->secondsRemaining());
-    ui->lcdRemains->display(strRem);
-
     if( mLine->isAuto() ) {
-        Crane* c = mLine->crane(gMainWindow->selectedCrane());
-        Pool* p = mLine->pool(gMainWindow->selectedPool());
 
-        if( nullptr == mCurrentPackage ) {
-            if( c->package() ) {
-                updatePackageInfo(c->package(), "Кран");
-            } else if( p->package() ) {
-                updatePackageInfo(p->package(), "Вана");
-            }
-        } else {
+        QString strRem = Clock::stringFromSec(gMainWindow->manager()->secondsRemaining());
+        ui->lcdRemains->display(strRem);
+
+        if( nullptr != mCurrentPackage ) {
             updatePackageInfo( mCurrentPackage );
         }
-    }else if( mCurrentPackage ){
-        updatePackageInfo(nullptr);
     }
 }
 
@@ -837,32 +860,20 @@ void FormSimple::onPoolClick()
 
     Pool* p = mLine->pool(gMainWindow->selectedPool());
 
+    updatePackageInfo(p->package(), "Вана");
 
-    if( nullptr == p ) {
-        ui->labelRecipe->hide();
-        ui->btnHookRecipe->hide();
-        return;
-    }
-
-    bool isRecipe = p->hasRecipe();
-    ui->labelRecipe->setVisible(isRecipe);
-    ui->btnHookRecipe->setVisible(!isRecipe);
-
-    if( !ui->checkAddRemovePackages->isChecked() ) {
-        updatePackageInfo(p->package(), "Вана");
-        return;
-    }
-
-    if( p->isEmpty() ) {
-        if( p->operation() == Pool::Operation::Loading) {
-            gMainWindow->msgError("Не можете да слагате продукция във вана за зареждане по този начин!", false );
-            return;
+    if( ui->checkAddRemovePackages->isChecked() ) {
+        if( p->isEmpty() ) {
+            if( p->operation() == Pool::Operation::Loading) {
+                gMainWindow->msgError("Не можете да слагате продукция във вана за зареждане по този начин!", false );
+                return;
+            }
+            mLine->addPackage(p->index());
+        } else {
+            mLine->removePackage(p->index());
         }
-
-        mLine->addPackage(p->index());
-    } else {
-        mLine->removePackage(p->index());
     }
+
 }
 
 void FormSimple::onPoolDoubleClick()
@@ -1070,6 +1081,14 @@ void FormSimple::onLockPool(uint poolIndex, bool isLock)
 
         ui->btnSimpleReadyIn->setEnabled(!pool->isFull());
         ui->btnSimpleReadyOut->setEnabled(pool->isFull());
+    }
+}
+
+void FormSimple::onRemovePackage(Package *pack)
+{
+    if( mCurrentPackage == pack) {
+        mCurrentPackage = nullptr;
+        mCurrentRecipe = nullptr;
     }
 }
 
@@ -1295,6 +1314,6 @@ void FormSimple::on_btnHookRecipe_clicked()
    Recipe* r = DialogRecipe::hookRecipe(mLine, p, this);
 
    if( r ) {
-       p->package()->setRecipe(r);
+       p->setRecipe(r);
    }
 }

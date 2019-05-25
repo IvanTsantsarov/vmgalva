@@ -2653,3 +2653,20 @@ for( int i = 0; i < mLine->packagesCount(); i ++) {
         return;
     }
 }
+
+
+if( !pack->recipe()->current()->finished() ) {
+    if( !pack->recipe()->stepBack() ) {
+        gLog.error(QString("Барабан от манип. %1 невъзможна крачка назад!").arg(i) );
+        continue;
+    }
+}
+
+nextStep(pack, true );
+return;
+
+
+else {
+                gLog.error(QString("Барабан от манип. %1 недовършена стъпка!").arg(0) );
+                continue;
+            }

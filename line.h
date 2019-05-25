@@ -99,7 +99,8 @@ public:
     inline int packagesCount() { return mPackages.size(); }
 	Pool* pool(const uint index = 0);
 	Package* package(const uint index = 0);
-	Crane* crane(CraneIndex index);
+    Crane* crane(CraneIndex craneIndex);
+    Crane* crane(uint index);
 	EthernetPort* eth(){ return mEth; }
 
     Pool* nearbyPool(CraneIndex ci);

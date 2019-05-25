@@ -1253,6 +1253,11 @@ void MainWindow::onLockPool(uint poolIndex, bool isLock)
     mFormSimple->onLockPool(poolIndex, isLock);
 }
 
+void MainWindow::onRemovePackage(Package *pack)
+{
+    mFormSimple->onRemovePackage(pack);
+}
+
 void MainWindow::on_checkSimulation_toggled(bool checked)
 {
     mLine->simEnable(checked);

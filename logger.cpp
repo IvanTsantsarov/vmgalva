@@ -138,3 +138,8 @@ void Logger::onLockPool(uint poolIndex, bool isLock)
 {
     gMainWindow->onLockPool(poolIndex, isLock);
 }
+
+void Logger::onRemovePackage(Package *pack)
+{
+    gMainWindow->onRemovePackage(pack);
+}

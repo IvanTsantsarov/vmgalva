@@ -153,6 +153,7 @@ public:
     int privilege(){ return opPriv(mOperation); }
 
     bool hasRecipe();
+    bool setRecipe(Recipe *r);
 };
 
 INCREMENT_ENUM_OPERATOR(Pool::Operation);

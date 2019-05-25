@@ -11,6 +11,7 @@ class QListWidgetItem;
 class DialogLock;
 class DialogMagnifier;
 class Package;
+class Recipe;
 
 namespace Ui {
 class FormSimple;
@@ -56,6 +57,7 @@ class FormSimple : public QWidget
 
     DialogLock* mDlgLock = nullptr;
     Package* mCurrentPackage = nullptr;
+    Recipe* mCurrentRecipe = nullptr;
 
     QTimer mTimerInfo;
     void updatePackageInfo(Package* package, const QString &info = QString() );
@@ -104,6 +106,7 @@ public:
     void onAddToPool(uint poolIndex);
     void onRemoveFromPool(uint poolIndex);
     void onLockPool(uint poolIndex, bool isLock);
+    void onRemovePackage(Package* pack);
 
 private slots:
 
