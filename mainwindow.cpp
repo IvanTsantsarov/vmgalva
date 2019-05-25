@@ -323,6 +323,16 @@ void MainWindow::setupStatusBar(QFont font)
     connect(&mTimerBattery, SIGNAL(timeout()), this, SLOT(onUpdateBatteries()) );
     mTimerBattery.start(UPDATE_BATTERIES_INTERVAL);
 
+
+    // add lock button to status bar
+    QPushButton* btnLock = new QPushButton();
+    btnLock->setFlat(true);
+    GuiTools::setPushIcons(btnLock, "lock_btn.png", "", 30, 30);
+    btnLock->setToolTip("Заключване на таблета");
+    statusBar()->addPermanentWidget(btnLock);
+    QObject::connect(btnLock, SIGNAL(clicked()), this, SLOT(onLock()));
+
+
     // add power button to status bar
     QPushButton* btnPower = new QPushButton();
     btnPower->setFlat(true);
@@ -827,6 +837,11 @@ void MainWindow::onUpdateBatteries()
         // OS::play("://res/low_batery.wav");
         msgError("Моля, свържете към захранване незабавно!", true);
     }
+}
+
+void MainWindow::onLock()
+{
+    mFormSimple->dlgLock()->lock();
 }
 
 

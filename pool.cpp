@@ -363,17 +363,19 @@ void Pool::updateVisuals()
 
 void Pool::save(QByteArray &ba)
 {
-    mClock->save(ba);
     BYTE_ARRAY_APPEND(ba, mIsBlocked);
+
+    mClock->save(ba);
     PackageHolder::save(ba);
 }
 
 Recipe *Pool::load(QByteArray &ba, int &pos)
 {
-    mClock->load(ba, pos);
     bool is;
     BYTE_ARRAY_READ(ba, is, pos);
     block(is);
+
+    mClock->load(ba, pos);
     return PackageHolder::load(ba, pos);
 }
 

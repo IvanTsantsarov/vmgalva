@@ -181,6 +181,8 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     QPalette palette;
     palette.setBrush(QPalette::WindowText, QColor(200, 100, 100));
     ui->lcdRemains->setPalette(palette);
+
+    ui->btnHookRecipe->setVisible(false);
 }
 
 
@@ -807,6 +809,9 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
 
 void FormSimple::updatePackageInfoAuto()
 {
+    QString strRem = Clock::stringFromSec(gMainWindow->manager()->secondsRemaining());
+    ui->lcdRemains->display(strRem);
+
     if( mLine->isAuto() ) {
         Crane* c = mLine->crane(gMainWindow->selectedCrane());
         Pool* p = mLine->pool(gMainWindow->selectedPool());
@@ -823,9 +828,6 @@ void FormSimple::updatePackageInfoAuto()
     }else if( mCurrentPackage ){
         updatePackageInfo(nullptr);
     }
-
-    QString strRem = Clock::stringFromSec(gMainWindow->manager()->secondsRemaining());
-    ui->lcdRemains->display(strRem);
 }
 
 

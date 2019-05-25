@@ -67,20 +67,15 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
     connect(&mTimer, SIGNAL(timeout()), this, SLOT(onUpdateStatus()) );
     mTimer.start(UPDATE_STATUS_INTERVAL);
 
+    // controlls withh bigger font
     QFont f = ui->tableSteps->verticalHeader()->font();
     f.setPointSize(f.pointSize() * 1.2f);
     ui->tableSteps->verticalHeader()->setFont(f);
-
-
-    setStatus("Добре дошли в редактора на рецепти!", false);
-
-    updateWidth();
+    ui->comboCurrentStep->setFont(f);
 
     ui->comboRecepies->setCurrentIndex(-1);
-    if( ui->comboRecepies->count() )
-    {
+    if( ui->comboRecepies->count() ) {
         ui->comboRecepies->setCurrentIndex(0);
-        updateWidth();
     }
 
     ui->btnRemove->setVisible(!mIsChoice);
@@ -103,8 +98,23 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
         ui->comboRecepies->setCurrentText(name);
     }
 
-    ui->labelCurrentStep->setVisible(!mPool);
+    ui->labelCurrentStep->setVisible(mPool);
     ui->comboCurrentStep->setVisible(mPool);
+
+    updateWidth();
+
+    if( mPool ) {
+        setWindowTitle( QString("Прикачане на рецепта за вана %1 %2").arg(mPool->index()).arg(mPool->operationName()) );
+    } else {
+        if( mIsChoice ) {
+            setWindowTitle( "Стартирай производство с рецепта");
+        } else {
+            setWindowTitle( "Редактор на рецепти");
+        }
+    }
+
+
+    setStatus("Добре дошли в редактора на рецепти!", false);
 }
 
 void DialogRecipe::updateWidth()
@@ -167,7 +177,7 @@ Recipe *DialogRecipe::hookRecipe(Line *line, Pool *pool, QWidget *parent)
     }
 
     if( !dlg.checkRecipe()) {
-        gLog.error( QString("В рецепта %1 съществуват грешки и няма да бъде издадена!")
+        gLog.error( QString("В рецепта %1 съществуват грешки и няма да бъде прикачена!")
                     .arg(dlg.mRecipe.name()) );
     }
 
@@ -188,15 +198,17 @@ void DialogRecipe::loadRecipe(const QString &name)
 
     ui->spinDrySec->setValue( mRecipe.drySeconds() );
 
-    setWindowTitle(mRecipe.name());
-
     checkRecipe();
 
     if( !mPool ) {
+        // if not hooking recipe to the pool
         return;
     }
+
     ui->comboCurrentStep->clear();
 
+    // try to guess wich step is suitable
+    // for selected pool
     QList<int> values;
     Pool::Operation op = mPool->operation();
     for( int i = 0; i < mRecipe.count(); i ++ ) {
@@ -211,7 +223,7 @@ void DialogRecipe::loadRecipe(const QString &name)
         }
 
         if( isAdd && ui->comboCurrentStep->findData(i) < 0 ) {
-            ui->comboCurrentStep->addItem(QString("%1 %2").arg(i+1).arg(mPool->operationName()), i);
+            ui->comboCurrentStep->addItem(QString("%1 стъпка %2").arg(i+1).arg(mPool->operationName()), i);
         }
     }
 }
@@ -449,7 +461,6 @@ int DialogRecipe::addStep(int insertAfter, Recipe* r)
     te->setDisplayFormat("mm:ss");
     ui->tableSteps->setCellWidget(row, 3, te );
     connect(te, SIGNAL(timeChanged(const QTime)), this, SLOT(onTimeChanged(const QTime)) );
-    te->setEnabled(!mIsChoice);
 
     PushButtonType* cdip = new PushButtonType(this);
     cdip->setCheckable(true);

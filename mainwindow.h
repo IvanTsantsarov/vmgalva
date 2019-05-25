@@ -240,6 +240,7 @@ private slots:
 	void onUpdateManager();
     void onUpdateBatteries();
 
+    void onLock();
 	void onPower();
     void onSimple(bool is = true);
 	void onShutdown(QSessionManager&manager);
