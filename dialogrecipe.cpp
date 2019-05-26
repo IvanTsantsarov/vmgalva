@@ -33,6 +33,12 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
 
     ui->setupUi(this);
 
+    // controlls withh bigger font
+    QFont f = font();
+    f.setPointSize(f.pointSize() * 1.3f);
+    setFont(f);
+
+
     // Gather available operations
     for( int op = static_cast<int>(Pool::Operation::None); op < static_cast<int>(Pool::Operation::Last); op ++)
     {
@@ -67,11 +73,6 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
     connect(&mTimer, SIGNAL(timeout()), this, SLOT(onUpdateStatus()) );
     mTimer.start(UPDATE_STATUS_INTERVAL);
 
-    // controlls withh bigger font
-    QFont f = ui->tableSteps->verticalHeader()->font();
-    f.setPointSize(f.pointSize() * 1.2f);
-    ui->tableSteps->verticalHeader()->setFont(f);
-    ui->comboCurrentStep->setFont(f);
 
     ui->comboRecepies->setCurrentIndex(-1);
     if( ui->comboRecepies->count() ) {
@@ -113,30 +114,13 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
         }
     }
 
-
     setStatus("Добре дошли в редактора на рецепти!", false);
 }
 
 void DialogRecipe::updateWidth()
 {
-    int cc = ui->tableSteps->columnCount();
-
-    if( !cc) {
-        return;
-    }
-
-    int border = 4;
-    int w = ui->tableSteps->width() -
-            border -
-            ui->tableSteps->verticalHeader()->width() -
-            (ui->tableSteps->verticalScrollBar()->isVisible() ? ui->tableSteps->verticalScrollBar()->width() : 0);
-
-    int cw = w / cc;
-
-    for( int i = 0; i < cc; i ++) {
-        ui->tableSteps->setColumnWidth(i, cw);
-    }
-
+    // ui->tableSteps->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    GuiTools::tableAutoWidth(ui->tableSteps);
 }
 
 DialogRecipe::~DialogRecipe()
@@ -732,7 +716,7 @@ void ComboType::paintEvent(QPaintEvent *e)
 ComboType::ComboType(DialogRecipe *dlgRecipe, ComboType *comboOp, ComboType *comboPool, QWidget *parent) :
     mDlgRecipe(dlgRecipe), mComboOp(comboOp), mComboPool(comboPool)
 {
-
+    setFocusPolicy(Qt::FocusPolicy::StrongFocus);
 }
 
 void ComboType::onChanged(int index)
@@ -748,7 +732,7 @@ void ComboType::onChanged(int index)
 PushButtonType::PushButtonType(DialogRecipe *dlgRecipe, QWidget *parent) :
     QPushButton (parent),  mDlgRecipe( dlgRecipe )
 {
-
+    setFocusPolicy(Qt::FocusPolicy::StrongFocus);
 }
 
 void PushButtonType::onToggled(bool checked)

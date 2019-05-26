@@ -13,6 +13,7 @@ class QListWidget;
 class QWidget;
 class QGroupBox;
 class QPropertyAnimation;
+class QTableWidget;
 class GuiArrow;
 
 
@@ -80,6 +81,12 @@ public:
     void arrow(QWidget* w = nullptr, int msec = 3000);
 
     static QColor colorize(const QColor& col, const QColor& paint, qreal k);
+
+    static int tableWidth(QTableWidget* table, bool isSetAsMinWidth = false);
+    static void tableWidthToContent(QTableWidget* table);
+    static void tableAutoWidth(QTableWidget* table);
+    static void tableSetCellBorder(QTableWidget* table, int border);
+    static void tableSetGridColor(QTableWidget* table, const QColor& col);
 
 private slots:
     void onAnimUpdate();

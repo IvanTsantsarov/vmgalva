@@ -71,6 +71,8 @@ class FormSimple : public QWidget
 
     bool mIsInitialized = false;
 
+    void updateSizes();
+
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);
 	~FormSimple();
@@ -112,6 +114,7 @@ private slots:
 
     void updatePackageInfoAuto();
     void onIncrementDipTime();
+    void resizeEvent(QResizeEvent *);
 
     void on_btnStop_clicked();
 

@@ -6,6 +6,9 @@
 #include <QListWidget>
 #include <QSvgRenderer>
 #include <QPropertyAnimation>
+#include <QTableWidget>
+#include <QHeaderView>
+#include <QScrollBar>
 
 #include "guiarrow.h"
 #include "macros.h"
@@ -213,6 +216,45 @@ QColor GuiTools::colorize(const QColor &col, const QColor &paint, qreal k)
     return QColor( col.red()   + ICAST(QFCAST(paint.red() - col.red()) * k),
                    col.green() + ICAST(QFCAST(paint.green() - col.green()) * k),
                    col.blue()  + ICAST(QFCAST(paint.blue() - col.blue()) * k) );
+}
+
+int GuiTools::tableWidth(QTableWidget *table, bool isSetAsMinWidth)
+{
+    int w = table->horizontalHeader()->length() +
+            table->verticalHeader()->width() +
+            table->verticalScrollBar()->width() +
+            table->frameWidth() * 2;
+
+    if( isSetAsMinWidth ) {
+        table->setMinimumWidth(w);
+    }
+
+    return w;
+}
+
+void GuiTools::tableWidthToContent(QTableWidget *table)
+{
+    table->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+}
+
+void GuiTools::tableAutoWidth(QTableWidget *table)
+{
+    tableWidthToContent(table);
+    tableWidth(table, true);
+}
+
+// not working
+void GuiTools::tableSetCellBorder(QTableWidget *table, int border)
+{
+    table->setStyleSheet(
+        QString("QTableView::item {"
+        "border: %1px red;"
+                "background-color : none; }").arg(border) );
+}
+
+void GuiTools::tableSetGridColor(QTableWidget *table, const QColor &col)
+{
+    table->setStyleSheet( QString("QTableWidget { gridline-color: %1; }" ).arg(col.name()) );
 }
 
 

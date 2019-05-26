@@ -41,7 +41,14 @@ public:
         mIsVisibleBug = is;
     }
 
-    void setReadOnly(bool is) { mIsReadonly = is; }
+    void setReadOnly(bool is) {
+        mIsReadonly = is;
+        if( is ) {
+            setFocusPolicy(Qt::FocusPolicy::NoFocus);
+        } else {
+            setFocusPolicy(Qt::FocusPolicy::StrongFocus);
+        }
+    }
 
 
 public slots:
@@ -60,7 +67,14 @@ class PushButtonType : public QPushButton
 
 public:
     PushButtonType(DialogRecipe* dlgRecipe, QWidget* parent = nullptr);
-    void setReadOnly(bool is) { mIsReadonly = is; }
+    void setReadOnly(bool is) {
+        mIsReadonly = is;
+        if( is ) {
+            setFocusPolicy(Qt::FocusPolicy::NoFocus);
+        } else {
+            setFocusPolicy(Qt::FocusPolicy::StrongFocus);
+        }
+    }
 public slots:
     void onToggled(bool checked);
 };
@@ -70,13 +84,19 @@ class TimeEditStep : public QTimeEdit
 {
     void wheelEvent(QWheelEvent *event)    { event->ignore(); }
 
-    bool mIsReadonly = false;
-    void mousePressEvent(QMouseEvent *event)    { if(mIsReadonly) event->ignore(); }
-    void keyPressEvent(QKeyEvent *event)    { if(mIsReadonly) event->ignore(); }
 
 public:
     TimeEditStep(QWidget* parent = nullptr);
-    void setReadOnly(bool is) { mIsReadonly = is; }
+
+    void setReadOnly(bool is) {
+        if( is ) {
+            setFocusPolicy(Qt::FocusPolicy::NoFocus);
+        } else {
+            setFocusPolicy(Qt::FocusPolicy::StrongFocus);
+        }
+        QTimeEdit::setReadOnly(is);
+    }
+
 };
 
 class Line;

@@ -133,8 +133,8 @@ void MainWindow::on_btnTerminalClear_clicked()
 
 void MainWindow::on_comboDebugResolution_currentIndexChanged(int index)
 {
-    if( !mIsLoaded )
-        return;
+//    if( !mIsLoaded )
+//        return;
 
     setupWindowSize(index);
 }

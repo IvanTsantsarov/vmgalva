@@ -174,7 +174,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     int tableWidth = 5*border + 120 + c2w + 2*c34w +
             ui->tableRecipe->verticalHeader()->width() +
             ui->tableRecipe->verticalScrollBar()->width();
-    ui->tableRecipe->setMinimumWidth(tableWidth);
+    // ui->tableRecipe->setMinimumWidth(tableWidth);
 
     mIsInitialized = true;
 
@@ -184,6 +184,8 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
 
     ui->btnHookRecipe->setVisible(false);
     ui->labelRecipe->setVisible(false);
+
+    // GuiTools::tableSetGridColor(ui->tableRecipe, QColor(219, 166, 52));
 }
 
 
@@ -404,7 +406,7 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
     // check for drums on the cranes
     for( uint i = 0; i < mLine->cranesCount(); i ++) {
         if( mLine->crane(i)->isFull() ) {
-            gLog.error(QString("Mанип. %1 зает, моля първо го освободете!").arg(i) );
+            gLog.error(QString("Mанип. %1 зает, моля първо го освободете!").arg(i), true );
             mIsAutoModeBlock = true;
             ui->radioSControlManual->setChecked(true);
             mIsAutoModeBlock = false;
@@ -657,7 +659,7 @@ void FormSimple::onCraneClick()
 
 }
 
-void FormSimple::updatePackageInfo(Package* package, const QString& info)
+void FormSimple:: updatePackageInfo(Package* package, const QString& info)
 {
     if( !package || !package->recipe() || !package->recipe()->isValid()) {
 
@@ -754,11 +756,10 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
                         Pool::opName( mLine->pool(s.poolIndex())->operation() ) :
                         Pool::opName( s.operation() );
 
-            opString = QString( "%1 %2").arg(poolIndex).arg(opString);
-            if( s.isDip() ) {
-                opString.append("*");
-            }
-
+            opString = QString(" %1 %2%3")
+                    .arg(poolIndex)
+                    .arg(opString)
+                    .arg(s.isDip() ? " * " : " ");
             label->setText( opString );
 
             ui->tableRecipe->setCellWidget(row, 2, label );
@@ -766,7 +767,7 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
 
             // time
             label = new QLabel(ui->tableRecipe);
-            QString timeString = QString("%1").arg(Clock::stringFromSec(s.seconds()));
+            QString timeString = QString(" %1 ").arg(Clock::stringFromSec(s.seconds()));
             label->setText( timeString );
             ui->tableRecipe->setCellWidget(row, 3, label );
             label->setFont(f);
@@ -775,11 +776,13 @@ void FormSimple::updatePackageInfo(Package* package, const QString& info)
             label = new QLabel(ui->tableRecipe);
             ui->tableRecipe->setCellWidget(row, 4, label );
             if( r->current() && r->current()->index() >= i ) {
-                timeString = QString("%1").arg(Clock::stringFromSec(s.elapsed()));
+                timeString = QString(" %1 ").arg(Clock::stringFromSec(s.elapsed()));
                 label->setText( timeString );
             }
             label->setFont(f);
         }
+
+        updateSizes();
     }
 
     // if not started
@@ -1094,6 +1097,13 @@ void FormSimple::onRemovePackage(Package *pack)
         mCurrentPackage = nullptr;
         mCurrentRecipe = nullptr;
     }
+
+    updatePackageInfoAuto();
+
+    if( !mCurrentRecipe ) {
+        ui->tableRecipe->clear();
+        ui->tableRecipe->setRowCount(0);
+    }
 }
 
 void FormSimple::on_checkSControlGame_toggled(bool checked)
@@ -1233,6 +1243,15 @@ void FormSimple::onIncrementDipTime()
     ui->comboDipSeconds->setCurrentIndex(index);
 
     QTimer::singleShot(1000, this, SLOT(onIncrementDipTime()) );
+}
+
+void FormSimple::updateSizes()
+{
+    GuiTools::tableAutoWidth(ui->tableRecipe);
+}
+void FormSimple::resizeEvent(QResizeEvent *)
+{
+    updateSizes();
 }
 
 void FormSimple::updateComboRecipe()
