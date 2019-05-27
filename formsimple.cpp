@@ -72,6 +72,15 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setPushIcons( ui->btnSimpleManualRight, "simpe_arrow_right_on.svg",  "simpe_arrow_right_off.svg", 80, 80);
 
 
+    GuiTools::setRadioIcons(ui->radioSimSpeed1, "one_s.svg", "one.svg", 30, 30);
+    GuiTools::setRadioIcons(ui->radioSimSpeed2, "two_s.svg", "two.svg", 30, 30);
+    GuiTools::setRadioIcons(ui->radioSimSpeed3, "three_s.svg", "three.svg", 30, 30);
+    GuiTools::setRadioIcons(ui->radioSimSpeed4, "four_s.svg", "four.svg", 30, 30);
+    GuiTools::setRadioIcons(ui->radioSimSpeed5, "five_s.svg", "five.svg", 30, 30);
+    ui->radioSimSpeed1->setChecked(true);
+    ui->groupSimSpeed->setVisible(false);
+
+
     bool isBtnManualFast = gMainWindow->isTouchscreen() && gMainWindow->isMultitouchScreen();
     ui->checkManualFast->setVisible(!isBtnManualFast);
     ui->btnSimpleManualFast->setVisible(isBtnManualFast);
@@ -139,10 +148,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     SaveSettings(ss);
     ui->comboRecipe->setCurrentText( ss.value("fsimple/recipe").toString() );
     ui->spinDrySeconds->setValue( ss.value("fsimple/dry_sec").toUInt() );
-    QFile fileCss(":/res/spinbox.css");
-    fileCss.open(QIODevice::ReadOnly);
-    QString spinBoxCSS = QString::fromUtf8( fileCss.readAll() );
-    ui->spinDrySeconds->setStyleSheet(spinBoxCSS);
+    ui->spinDrySeconds->setStyleSheet(OS::fileReadAllString(":/res/spinbox.css"));
 
     // deal with the table
 
@@ -416,7 +422,11 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
 
     if( !gMainWindow->msgQuestion("Автоматичен режим?") ) {
         mIsAutoModeBlock = true;
-        ui->radioSControlManual->setChecked(true);
+        if( mLine->mode() == Line::Mode::Semi ) {
+            ui->radioSControlSemi->setChecked(true);
+        }else {
+            ui->radioSControlManual->setChecked(true);
+        }
         mIsAutoModeBlock = false;
         return;
     }
@@ -1103,12 +1113,14 @@ void FormSimple::onRemovePackage(Package *pack)
     if( !mCurrentRecipe ) {
         ui->tableRecipe->clear();
         ui->tableRecipe->setRowCount(0);
+        ui->labelRecipe->clear();
     }
 }
 
 void FormSimple::on_checkSControlGame_toggled(bool checked)
 {
     mDlgLock->reset();
+    ui->groupSimSpeed->setVisible(checked);
 
     if( mIsGameModeToggle ) {
         return;
@@ -1351,4 +1363,39 @@ void FormSimple::on_btnAutoRemove_clicked()
     }
 
     gMainWindow->manager()->moveReadyPackage(pool);
+}
+
+void FormSimple::on_radioSimSpeed1_toggled(bool checked)
+{
+    if( checked ) {
+        mLine->simSetSpeed(1.0f);
+    }
+}
+
+void FormSimple::on_radioSimSpeed2_toggled(bool checked)
+{
+    if( checked ) {
+        mLine->simSetSpeed(2.0f);
+    }
+}
+
+void FormSimple::on_radioSimSpeed3_toggled(bool checked)
+{
+    if( checked ) {
+        mLine->simSetSpeed(3.0f);
+    }
+}
+
+void FormSimple::on_radioSimSpeed4_toggled(bool checked)
+{
+    if( checked ) {
+        mLine->simSetSpeed(4.0f);
+    }
+}
+
+void FormSimple::on_radioSimSpeed5_toggled(bool checked)
+{
+    if( checked ) {
+        mLine->simSetSpeed(5.0f);
+    }
 }

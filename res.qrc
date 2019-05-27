@@ -139,5 +139,16 @@
         <file>res/lock_btn.png</file>
         <file>res/btn_move_loading.svg.png</file>
         <file>res/btn_move_loading.svg</file>
+        <file>res/one_s.svg</file>
+        <file>res/one.svg</file>
+        <file>res/five_s.svg</file>
+        <file>res/five.svg</file>
+        <file>res/four.svg</file>
+        <file>res/four_s.svg</file>
+        <file>res/three_s.svg</file>
+        <file>res/three.svg</file>
+        <file>res/two.svg</file>
+        <file>res/two_s.svg</file>
+        <file>res/timeedit.css</file>
     </qresource>
 </RCC>

@@ -10,6 +10,8 @@
 #include "mainwindow.h"
 #include "logger.h"
 #include "line.h"
+#include "os.h"
+#include "clock.h"
 
 #define UPDATE_STATUS_INTERVAL 300
 #define STATUS_TIMEOUT 3000
@@ -113,6 +115,8 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
             setWindowTitle( "Редактор на рецепти");
         }
     }
+
+    mTimeEditSS = OS::fileReadAllString(":/res/timeedit.css");
 
     setStatus("Добре дошли в редактора на рецепти!", false);
 }
@@ -444,6 +448,7 @@ int DialogRecipe::addStep(int insertAfter, Recipe* r)
     TimeEditStep* te = new TimeEditStep(ui->tableSteps);
     te->setDisplayFormat("mm:ss");
     ui->tableSteps->setCellWidget(row, 3, te );
+    te->setStyleSheet(mTimeEditSS);
     connect(te, SIGNAL(timeChanged(const QTime)), this, SLOT(onTimeChanged(const QTime)) );
 
     PushButtonType* cdip = new PushButtonType(this);
@@ -686,7 +691,6 @@ void DialogRecipe::on_btnStart_clicked()
 {
     mIsStart = true;
 
-
     if( mPool ) {
 
         if( !ui->comboCurrentStep->currentData().isValid() ) {
@@ -697,6 +701,10 @@ void DialogRecipe::on_btnStart_clicked()
         int currentStep = ui->comboCurrentStep->currentData().toInt();
         for( int i = 0; i <= currentStep; i ++) {
             mRecipe.makeStep();
+        }
+
+        if( ui->checkCurrentStepFinished->isChecked() && mRecipe.current() ) {
+            mRecipe.current()->skip();
         }
     }
 

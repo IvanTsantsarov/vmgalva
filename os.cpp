@@ -318,6 +318,20 @@ bool OS::fileExists(const QString &filePath)
     return QFile::exists(filePath);
 }
 
+QByteArray OS::fileReadAll(const QString &filePath)
+{
+    QFile file(filePath);
+    if( !file.open(QIODevice::ReadOnly)) {
+        return QByteArray();
+    }
+    return file.readAll();
+}
+
+QString OS::fileReadAllString(const QString &filePath)
+{
+    return QString::fromUtf8( fileReadAll(filePath) );
+}
+
 void OS::updateSounds()
 {
     for(QMap<int, QSound*>::const_iterator it = mSound.begin(); it != mSound.end(); it ++)

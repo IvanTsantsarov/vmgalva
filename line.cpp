@@ -74,6 +74,7 @@ bool Line::setMode(const Line::Mode m)
         pool(i)->hideAnim();
     }
 
+    mModePrev = mMode;
 	mMode = m;
     if( Mode::Manual == mMode )
         mIsReadyForAuto = false;

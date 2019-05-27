@@ -87,6 +87,8 @@ public:
     bool isSoundPlaying(int id);
 
     static bool fileExists(const QString& filePath);
+    static QByteArray fileReadAll(const QString& filePath);
+    static QString fileReadAllString(const QString& filePath);
 
     QString rootPassword(){ return mSuPass; }
 

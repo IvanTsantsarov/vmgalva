@@ -161,4 +161,6 @@ DISTFILES += \
     res/move.png \
     res/wait.png \
     res/manifier_window.png \
-    res/manifier_window.png
+    res/manifier_window.png \
+    res/one_s.png \
+    res/one.png

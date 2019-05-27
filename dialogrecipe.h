@@ -116,6 +116,8 @@ class DialogRecipe : public QDialog
     unsigned int mTimeStatus = 0;
     int mLastRecipeIndex = 0;
 
+    QString mTimeEditSS;
+
     QList<int> mOperations; // available operations
 
     bool mIsChoice = false;

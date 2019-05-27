@@ -268,6 +268,8 @@ bool Crane::Dim::stop()
 
     mDir = 0;
     mIsAdaptCurrent = false;
+    mDP = mDPReal = mP;
+    mIsAdaptCurrent = false;
 
     gLog.debug( dbgStr() + F("STOP") );
 

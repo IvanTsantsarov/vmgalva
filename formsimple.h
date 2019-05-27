@@ -194,6 +194,16 @@ private slots:
 
     void on_btnAutoRemove_clicked();
 
+    void on_radioSimSpeed1_toggled(bool checked);
+
+    void on_radioSimSpeed2_toggled(bool checked);
+
+    void on_radioSimSpeed3_toggled(bool checked);
+
+    void on_radioSimSpeed4_toggled(bool checked);
+
+    void on_radioSimSpeed5_toggled(bool checked);
+
 private:
 	Ui::FormSimple *ui;
 };

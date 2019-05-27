@@ -32,6 +32,7 @@ public:
 
 private:
     Mode mMode = Mode::Off;
+    Mode mModePrev = Mode::Off;
 
 	QList<Package*> mPackages;
 	QVector<Pool*> mPools;
@@ -70,6 +71,7 @@ public:
 
 	bool setMode(const Mode m);
 	Mode mode(){ return mMode; }
+    Mode modePrev(){ return mModePrev; }
 	bool isManual(){ return Mode::Manual == mMode; }
 	bool isSemiAuto(){ return Mode::Semi == mMode; }
 	bool isAuto(){ return Mode::Auto == mMode; }

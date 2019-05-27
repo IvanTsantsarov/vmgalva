@@ -125,6 +125,11 @@ void Clock::setRequired(int secReq, bool isShow)
     update();
 }
 
+void Clock::toRequered()
+{
+    mMsecStarted -= mSecReq * 1000;
+}
+
 uint Clock::elapsed()
 {
     return mHours*3600 + mMin*60 + mSec;

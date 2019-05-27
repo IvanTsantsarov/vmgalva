@@ -59,6 +59,7 @@ public:
         uint seconds()const { return mSeconds; }
 		uint remaining();
         uint overtime();
+        void skip(){ mSeconds = 0; }
         inline bool finished(){ return !remaining(); }
 		QTime toTime();
 		bool setElapsed(uint seconds);
