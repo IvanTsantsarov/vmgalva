@@ -1,0 +1,37 @@
+QTimeEdit
+{
+    border: 1px solid grey;
+    padding-right: 4ex;
+    height: 4ex;
+}
+
+QTimeEdit::up-button
+{
+    subcontrol-position: right; right: 4ex;
+    width: 3ex;
+    height: 3ex;
+    border: 1px solid gray;
+    image: url(:/res/plus.png);
+    background: solid lightgray;
+}
+
+QTimeEdit::up-button:pressed
+{
+    background: solid gray;
+}
+
+
+QTimeEdit::down-button
+{
+    subcontrol-position: right; right: 2px;
+    width: 3ex;
+    height: 3ex;
+    border: 1px solid gray;
+    image: url(:/res/minus.png);
+    background: solid lightgray;
+}
+
+QTimeEdit::down-button:pressed
+{
+    background: solid gray;
+}
