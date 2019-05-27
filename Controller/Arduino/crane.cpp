@@ -267,14 +267,17 @@ bool Crane::Dim::stop()
         mLaser->stopLater(LASER_STOP_AFTER_MSEK);
 
     mDir = 0;
-    mIsAdaptCurrent = false;
-    mDP = mDPReal = mP;
-    mIsAdaptCurrent = false;
-
     gLog.debug( dbgStr() + F("STOP") );
 
     updateDriver();
     return true;
+}
+
+bool Crane::Dim::stopNow()
+{
+    mDP = mDPReal = mP;
+    mIsAdaptCurrent = false;
+    stop();
 }
 
 // returns false if update process should be interrupted
@@ -422,6 +425,7 @@ bool Crane::Dim::updateDestination()
 
             // Destination reached!
             // return true and set mIsDestination flag false
+            mIsAdaptCurrent = false;
             mIsDestination = false;
             gLog.debug(dbgStr() + F("ARRIVED CALM"));
             return true;
@@ -790,6 +794,12 @@ void Crane::stop()
 {
     mH.stop();
     mV.stop();
+}
+
+void Crane::stopNow()
+{
+    mH.stopNow();
+    mV.stopNow();
 }
 
 void Crane::pause(bool is)

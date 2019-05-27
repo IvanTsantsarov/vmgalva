@@ -63,6 +63,7 @@ bool Line::setMode(const Line::Mode m)
 	{
         mCranes[i]->taskCancelAll();
         mCranes[i]->showAreaStart(m == Mode::Manual);
+        mCranes[i]->stopNow();
 	}
 
     // unlock all pools

@@ -260,6 +260,8 @@ public:
     void goFast(bool is = true);
     void setFast(bool is = true);
     void stop();
+    void stopNow();
+
 
     bool isFullAfterAllTasks();
 

@@ -100,6 +100,8 @@ private:
 
 
 		bool stop();
+        bool stopNow();
+
         void pause(bool is);
         bool isPaused(){ return mIsPaused; }
 
@@ -172,6 +174,8 @@ public:
 
 	// manual movement [-1, 0, 1]. Zero is stop
     void stop();
+    void stopNow();
+
     void pause(bool is);
 
 	bool isMoving(){ return mH.isMoving() && mV.isMoving(); }

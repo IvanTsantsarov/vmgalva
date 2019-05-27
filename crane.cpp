@@ -778,6 +778,11 @@ void Crane::stop()
     mLine->eth()->sendCmd(Cmd::CraneStop, index());
 }
 
+void Crane::stopNow()
+{
+    mLine->eth()->sendCmd(Cmd::CraneStopNow, index());
+}
+
 void Crane::taskCancelCurrent(bool isWarning)
 {
 	pathClear();

@@ -87,6 +87,7 @@ void Controller::commandReady()
         case Cmd::CraneMoveV: crane->V().moveDir(static_cast<int>(mEther->toInt()), mIsManualFast); break;
         case Cmd::CraneMoveFast: crane->V().slowdown(!mEther->toBool()); break;
         case Cmd::CraneStop: crane->stop(); break;
+        case Cmd::CraneStopNow: crane->stopNow(); break;
 
         case Cmd::Simulation: simEnable(mEther->toBool()); break;
 		case Cmd::SimulationSpeed: simSetSpeed(mEther->toFloat()); break;
