@@ -204,6 +204,8 @@ private slots:
 
     void on_radioSimSpeed5_toggled(bool checked);
 
+    void on_btnPoolCalib_clicked();
+
 private:
 	Ui::FormSimple *ui;
 };

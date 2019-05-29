@@ -150,5 +150,6 @@
         <file>res/two.svg</file>
         <file>res/two_s.svg</file>
         <file>res/timeedit.css</file>
+        <file>res/btn_calib.png</file>
     </qresource>
 </RCC>

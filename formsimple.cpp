@@ -1399,3 +1399,33 @@ void FormSimple::on_radioSimSpeed5_toggled(bool checked)
         mLine->simSetSpeed(5.0f);
     }
 }
+
+void FormSimple::on_btnPoolCalib_clicked()
+{
+    Pool* p = gMainWindow->selectedPoolPtr();
+    Crane * c= gMainWindow->selectedCranePtr();
+    int newDist = static_cast<int>( c->pos().x() );
+    int oldDist = static_cast<int>( static_cast<int>(p->distance()) );
+
+
+    QString poolInfo = QString("%1 (%2)").arg(p->index()).arg(p->operationName());
+
+    if( !gMainWindow->msgQuestion( QString("Промяна на позицията на вана %1 от %2 mm на %3 mm?")
+                                   .arg(poolInfo)
+                                   .arg(oldDist)
+                                   .arg(newDist)) ) {
+        return;
+    }
+
+    p->setDistance(newDist);
+
+    LineSettings(s);
+    // save all pools
+    s.setValue( "line/pools", mLine->poolsCount());
+
+    QString path = QString("pool%1/").arg(p->index());
+    s.setValue( path + "dist", newDist );
+
+    gMainWindow->msgInfo(QString("Вана %1 запазена с дистанция %2 мм")
+                         .arg(poolInfo).arg(newDist), true );
+}

@@ -69,6 +69,8 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
     GuiTools::setPushIcons( ui->btnAdd, "plus.png", "plus.png", 50, 50 );
     GuiTools::setPushIcons( ui->btnRemove, "minus.png", "minus.png", 50, 50 );
 
+    mTimeEditSS = OS::fileReadAllString(":/res/timeedit.css");
+
     int h = ui->comboRecepies->height();
     refreshRecipies();
 
@@ -115,8 +117,6 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
             setWindowTitle( "Редактор на рецепти");
         }
     }
-
-    mTimeEditSS = OS::fileReadAllString(":/res/timeedit.css");
 
     setStatus("Добре дошли в редактора на рецепти!", false);
 }

@@ -30,8 +30,14 @@ class ComboType : public QComboBox
 
     bool mIsReadonly = false;
     void wheelEvent(QWheelEvent *event)    { event->ignore(); }
-    void mousePressEvent(QMouseEvent *event)    { if(mIsReadonly) event->ignore(); }
-    void keyPressEvent(QKeyEvent *event)    { if(mIsReadonly) event->ignore(); }
+    void mousePressEvent(QMouseEvent *event)    {
+        if(mIsReadonly) event->ignore();
+        else QComboBox::mousePressEvent(event);
+    }
+    void keyPressEvent(QKeyEvent *event) {
+        if(mIsReadonly) event->ignore();
+        else QComboBox::keyPressEvent(event);
+    }
 
 public:
     ComboType(DialogRecipe* dlgRecipe = nullptr, ComboType *comboOp = nullptr, ComboType *comboPool = nullptr, QWidget* parent = nullptr);
@@ -62,7 +68,11 @@ class PushButtonType : public QPushButton
     DialogRecipe* mDlgRecipe = nullptr;
 
     bool mIsReadonly = false;
-    void mousePressEvent(QMouseEvent *event)    { if(mIsReadonly) event->ignore(); }
+    void mousePressEvent(QMouseEvent *event)    {
+        if(mIsReadonly) event->ignore();
+        else QPushButton::mousePressEvent(event);
+    }
+
     void keyPressEvent(QKeyEvent *event)    { if(mIsReadonly) event->ignore(); }
 
 public:
@@ -83,7 +93,6 @@ public slots:
 class TimeEditStep : public QTimeEdit
 {
     void wheelEvent(QWheelEvent *event)    { event->ignore(); }
-
 
 public:
     TimeEditStep(QWidget* parent = nullptr);
