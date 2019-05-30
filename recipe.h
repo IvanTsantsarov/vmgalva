@@ -29,6 +29,7 @@ public:
         uint mSeconds = 0; // downtime
         uint mElapsed = 0; // seconds elapsed, if mElapsed > mSeconds then next step should occure
         bool mIsDip = false;
+        bool mIsPossible = true;
 
 	public:
         Step( int index = -1, Step::Type type = Step::Type::Next, Pool::Operation op = Pool::Operation::Loading, uint poolIndex = 0, uint seconds = 0, bool _isDip = false)
@@ -59,13 +60,18 @@ public:
         uint seconds()const { return mSeconds; }
 		uint remaining();
         uint overtime();
-        void skip(){ mSeconds = 0; }
+        void skip(){ mSeconds = 1; } // NOT ZERO!!! Otherwise the Clock will ignore it
         inline bool finished(){ return !remaining(); }
 		QTime toTime();
 		bool setElapsed(uint seconds);
         uint elapsed() const { return mElapsed; }
         int index(){ return mIndex; }
         void setPoolIndex(uchar poolIdx){ mPoolIndex = poolIdx; }
+        void setPossible(bool is){ mIsPossible = is;}
+        bool possible(){ return mIsPossible;}
+
+        QString info();
+
 	};
 
 private:
@@ -115,6 +121,9 @@ public:
     void setNextStepPoolIndex(uchar poolIndex);
     uint drySeconds(){ return mDrySeconds; }
     void setDrySeconds(uint secs){ mDrySeconds = secs; }
+
+    Step impossibleStep();
+    bool nextPossible();
 };
 
 

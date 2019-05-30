@@ -34,7 +34,8 @@ public:
 	void startRotation(int rpm);
 	void stopRotation(bool isInit = true);
     void startBlink(int interval = 400, int pause = 400);
-    void stopBlink();
+    void stopBlink(bool isHide = true);
+    inline bool isBlinking(){ return mBlinkTime > 0; }
 
     void update();
 	QRectF rect();

@@ -40,6 +40,8 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
     f.setPointSize(f.pointSize() * 1.3f);
     setFont(f);
 
+    f.setPointSize(f.pointSize() * 1.3f);
+    ui->comboRecepies->setFont(f);
 
     // Gather available operations
     for( int op = static_cast<int>(Pool::Operation::None); op < static_cast<int>(Pool::Operation::Last); op ++)
@@ -91,13 +93,13 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
     ui->btnDeleteRecipe->setVisible(!mIsChoice);
     ui->btnStart->setVisible(mIsChoice);
 
-    ui->tableSteps->setSelectionBehavior(mIsChoice ? QAbstractItemView::SelectRows : QAbstractItemView::SelectItems);
+    //ui->tableSteps->setSelectionBehavior(mIsChoice ? QAbstractItemView::SelectRows : QAbstractItemView::SelectItems);
 
     if(!mIsChoice)
         ui->horizontalLayoutMenu->removeItem(ui->horizontalSpacerMenu);
 
     ui->spinDrySec->setEnabled(!mIsChoice);
-
+    ui->spinDrySec->setStyleSheet(OS::fileReadAll(":/res/spinbox.css"));
 
     if( !name.isEmpty() ) {
         ui->comboRecepies->setCurrentText(name);
@@ -117,6 +119,8 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
             setWindowTitle( "Редактор на рецепти");
         }
     }
+
+    ui->checkCurrentStepFinished->setVisible(pool);
 
     setStatus("Добре дошли в редактора на рецепти!", false);
 }
@@ -156,9 +160,9 @@ Recipe *DialogRecipe::getRecipe(Line *line, QWidget *parent, const QString& name
     return new Recipe( dlg.mRecipe );
 }
 
-Recipe *DialogRecipe::hookRecipe(Line *line, Pool *pool, QWidget *parent)
+Recipe *DialogRecipe::hookRecipe(Line *line, Pool *pool, QWidget *parent, const QString &name)
 {
-    DialogRecipe dlg( true, line, pool, parent);
+    DialogRecipe dlg( true, line, pool, parent, name);
     dlg.exec();
     if( !dlg.mIsStart ) {
         return nullptr;
@@ -703,7 +707,7 @@ void DialogRecipe::on_btnStart_clicked()
             mRecipe.makeStep();
         }
 
-        if( ui->checkCurrentStepFinished->isChecked() && mRecipe.current() ) {
+        if( ui->checkCurrentStepFinished->isChecked() && mRecipe.current() && mPool ) {
             mRecipe.current()->skip();
         }
     }

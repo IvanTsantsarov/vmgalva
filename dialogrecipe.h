@@ -149,7 +149,7 @@ public:
 
     static bool editRecipe(Line* line, QWidget *parent = nullptr);
     static Recipe* getRecipe(Line* line, QWidget *parent = nullptr, const QString &name = QString() );
-    static Recipe* hookRecipe( Line* line, Pool* pool, QWidget* parent = nullptr);
+    static Recipe* hookRecipe( Line* line, Pool* pool, QWidget* parent = nullptr, const QString &name = QString());
 
     void loadRecipe(const QString& name);
     bool saveRecipe(bool isSaveAs = false);

@@ -72,7 +72,8 @@ bool Manager::addPackage(Recipe* recipe)
 
     if( !canPass(recipe) )
 	{
-		gLog.error("В момента не може да бъде добавен барабан! Ще предизвика задръстване по линията!", true);
+        Recipe::Step s = recipe->impossibleStep();
+        gLog.error(QString("В момента не може да бъде добавен барабан! Ще предизвика задръстване по линията в стъпка %1!").arg(s.info()), true);
 		return false;
 	}
 
@@ -133,11 +134,13 @@ void Manager::update()
     for( uint i = 0; i < mLine->packagesCount(); i ++) {
         Package* pack = mLine->package(i);
         if( pack->recipe() && pack->recipe()->isValid() ) {
+            pack->updateRecipe();
+
             const int rem = pack->recipe()->remaining();
              if( mSecondsRemaining < 0 || rem < mSecondsRemaining ) {
                  mSecondsRemaining = rem;
              }
-        }
+        }        
     }
 
     // only packages not in pool (end of the dip step for example)
@@ -379,6 +382,7 @@ bool Manager::fillSchedule(Recipe* recipe)
     for( int si = recipe->current() ? recipe->current()->index() : 0; si < recipe->count(); si ++) {
 
         Recipe::Step& s = recipe->at(si);
+        s.setPossible(true);
 
         // create new interval from current time and duration of the recipe step
         PoolSchedule::Record rec(dt.addSecs(s.elapsed()), s.remaining(), recipe );
@@ -391,10 +395,12 @@ bool Manager::fillSchedule(Recipe* recipe)
             Pool* p = mLine->pool(poolIndex);
 
             if( p->isBlocked() || (p->package() && !p->hasRecipe()) ){
+                s.setPossible(false);
                 return false;
             }
 
             if( !mPoolsSchedules[poolIndex].addRecord(rec) ){
+                s.setPossible(false);
                 return false;
             }
 
@@ -414,6 +420,7 @@ bool Manager::fillSchedule(Recipe* recipe)
                 }
 
                 if( !mPoolsSchedules[pi].addRecord(rec)) {
+                    s.setPossible(false);
                     return false;
                 }else {
                     poolIndex = pi;
@@ -422,6 +429,7 @@ bool Manager::fillSchedule(Recipe* recipe)
             }
 
             if( pi != poolIndex) {
+                s.setPossible(false);
                 return false;
             }
         }

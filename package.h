@@ -60,6 +60,8 @@ public:
     void setRecipe(Recipe* r);
     bool hasRecipe();
 
+    void updateRecipe();
+
 };
 
 #endif // PRODUCTIONPACKAGE_H

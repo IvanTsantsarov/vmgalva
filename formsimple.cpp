@@ -140,6 +140,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     f.setPointSize(14);
     ui->comboDipSeconds->setFont(f);
     ui->spinDrySeconds->setFont(f);
+    ui->btnHookRecipe->setFont(f);
 
     refreshRecipes();
 
@@ -1346,7 +1347,7 @@ void FormSimple::on_btnHookRecipe_clicked()
         return;
     }
 
-   Recipe* r = DialogRecipe::hookRecipe(mLine, p, this);
+   Recipe* r = DialogRecipe::hookRecipe(mLine, p, this, ui->comboRecipe->currentText());
 
    if( r ) {
        p->setRecipe(r);

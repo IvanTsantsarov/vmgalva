@@ -43,7 +43,7 @@ void DirAnim::hide()
     mIndex = 0;
 
     foreach( Svg* svg, mArrows)
-        svg->stopBlink();
+        svg->setOpacity(0.0);
 }
 
 void DirAnim::setPos(float x, float y)

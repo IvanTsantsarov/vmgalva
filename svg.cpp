@@ -78,6 +78,10 @@ void Svg::stopRotation(bool isInit)
 
 void Svg::startBlink(int interval, int pause)
 {
+    if( mBlinkTime ) {
+        return;
+    }
+
     QGraphicsOpacityEffect* effect = new QGraphicsOpacityEffect;
     mSvgItem->setGraphicsEffect(effect);
 
@@ -86,11 +90,17 @@ void Svg::startBlink(int interval, int pause)
     mBlinkTime = gMainWindow->msec();
 }
 
-void Svg::stopBlink()
+void Svg::stopBlink(bool isHide )
 {
+    if( !mBlinkTime ) {
+        return;
+    }
+
     mBlinkTime = 0;
-    mSvgItem->setOpacity(0);
+    mSvgItem->setOpacity(isHide ? 0 : 1.0);
 }
+
+
 
 
 

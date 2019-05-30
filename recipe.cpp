@@ -168,7 +168,13 @@ QTime Recipe::Step::toTime()
 bool Recipe::Step::setElapsed(uint seconds)
 {
 	mElapsed = seconds;
-	return mElapsed >= mSeconds;
+    return mElapsed >= mSeconds;
+}
+
+bool Recipe::nextPossible()
+{
+    Step s = next(0);
+    return s.isValid() && s.possible();
 }
 
 
@@ -198,6 +204,29 @@ void Recipe::setNextStepPoolIndex(uchar poolIndex)
     if( mSteps.count() <= step)
         return;
     mSteps[step].setPoolIndex(poolIndex);
+}
+
+Recipe::Step Recipe::impossibleStep()
+{
+    if( !isValid() ) {
+        return Step();
+    }
+
+    for(int i = mCurrentStep >= 0 ? mCurrentStep + 1 : 0; i < mSteps.count(); i ++) {
+        if( !mSteps[i].possible() ) {
+            return mSteps[i];
+        }
+    }
+
+    return Step();
+}
+
+QString Recipe::Step::info()
+{
+    if( !isValid() ) {
+        return "<невалидна>";
+    }
+    return QString( "%1 %2" ).arg(index() + 1).arg( Pool::opDesc(mOperation).name() );
 }
 
 
