@@ -400,11 +400,13 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
 
     bool isCancelMode = false;
     if(!checked && mLine->isAuto()) {
+
+        if( !gMainWindow->msgQuestion("Сигурни ли сте, че искате излезете от автоматичен режим?")) {
+            isCancelMode = true;
+        }
+
         if( craneFull >= 0 ) {
             gLog.error(QString("Mанип. %1 зает, моля изчакайте да се освободи!").arg(craneFull), true );
-            isCancelMode = true;
-        }else
-        if( !gMainWindow->msgQuestion("Сигурни ли сте, че искате излезете от автоматичен режим?")) {
             isCancelMode = true;
         }
 
@@ -417,10 +419,12 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
 
     }else if(checked && !mLine->isAuto()) {
 
+        if( !gMainWindow->msgQuestion("Автоматичен режим?") ) {
+                    isCancelMode = true;
+        }
+
         if( craneFull >= 0 ) {
             gLog.error(QString("Mанип. %1 зает, моля първо го освободете!").arg(craneFull), true );
-            isCancelMode = true;
-        } else if( !gMainWindow->msgQuestion("Автоматичен режим?") ) {
             isCancelMode = true;
         }
 
