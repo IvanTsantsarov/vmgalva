@@ -711,3 +711,14 @@ qint64 Line::secondsBetweenPools(uint pool1, uint pool2)
     float distance = c->calculateTimeH(pool(pool1)->distance(), pool(pool2)->distance());
     return qRound(distance);
 }
+
+Crane *Line::firstFullCrane()
+{
+    for( int i = 0; i < cranesCount(); i ++) {
+        if( crane(i)->isFull() ) {
+            return crane(i);
+        }
+    }
+
+    return nullptr;
+}

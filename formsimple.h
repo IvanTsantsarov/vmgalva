@@ -180,8 +180,6 @@ private slots:
     bool event(QEvent* e);
     void on_btnAutoFeed_clicked();
 
-    void on_btnAutoClear_clicked();
-
     void on_btnSimpleDip_pressed();
 
     void on_checkMagnifier_toggled(bool checked);

@@ -2841,3 +2841,8 @@ for( uint i = 0; i < mLine->cranesCount(); i ++) {
     return;
 #endif
 */
+
+
+void FormSimple::on_btnAutoClear_clicked()
+{
+}

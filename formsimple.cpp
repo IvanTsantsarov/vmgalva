@@ -389,14 +389,6 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
         return;
     }
 
-    int craneFull = -1;
-    for( int i = 0; i < mLine->cranesCount(); i ++) {
-        if( mLine->crane(i)->isFull() ) {
-            craneFull = i;
-            break;
-        }
-    }
-
 
     bool isCancelMode = false;
     if(!checked && mLine->isAuto()) {
@@ -405,8 +397,9 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
             isCancelMode = true;
         }
 
-        if( craneFull >= 0 ) {
-            gLog.error(QString("Mанип. %1 зает, моля изчакайте да се освободи!").arg(craneFull), true );
+        Crane* c = mLine->firstFullCrane();
+        if( mLine->firstFullCrane() ) {
+            gLog.error(QString("Mанип. %1 зает, моля изчакайте да се освободи!").arg(c->index()), true );
             isCancelMode = true;
         }
 
@@ -423,8 +416,9 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
                     isCancelMode = true;
         }
 
-        if( craneFull >= 0 ) {
-            gLog.error(QString("Mанип. %1 зает, моля първо го освободете!").arg(craneFull), true );
+        Crane* c = mLine->firstFullCrane();
+        if( c ) {
+            gLog.error(QString("Mанип. %1 зает, моля първо го освободете!").arg(c->index()), true );
             isCancelMode = true;
         }
 
@@ -765,7 +759,9 @@ void FormSimple:: updatePackageInfo(Package* package, const QString& info)
 
             // icon
             label = new QLabel(ui->tableRecipe);
-            QPixmap pm = QIcon(Pool::svgName(s.operation())).pixmap(QSize(50, 50));
+            QPixmap pm = QIcon( Pool::svgName(
+                                    s.isExact() ? mLine->pool(s.poolIndex())->operation()
+                                                : s.operation())).pixmap(QSize(50, 50));
             label->setPixmap( pm );
             ui->tableRecipe->setCellWidget(row, 1, label );
 
@@ -1065,12 +1061,20 @@ void FormSimple::refreshRecipes()
 
 void FormSimple::onAddToPool(uint poolIndex)
 {
-    if( mLine->pool(poolIndex)->operation() == Pool::Operation::Loading ) {
-        ui->btnAutoFeed->setEnabled(false);
-        ui->btnAutoClear->setEnabled(true);
+    Pool* p = mLine->pool(poolIndex);
+
+    if( p->operation() == Pool::Operation::Loading ) {
         ui->btnAutoRemove->setEnabled(true);
         ui->btnSimpleReadyIn->setEnabled(false);
         ui->btnSimpleReadyOut->setEnabled(false);
+
+        if( p->package() && p->package()->recipe() ) {
+            if( p->package()->recipe()->isFinished() ) {
+                GuiTools::setPushIcons(ui->btnAutoFeed, "btn_ready_in_done.svg.png", "btn_ready_in_done.svg.png", 100, 100);
+            }else {
+                GuiTools::setPushIcons(ui->btnAutoFeed, "btn_ready_in.svg.png", "btn_ready_in.svg.png", 100, 100);
+            }
+        }
     }
 
     // Check if recipes can pass
@@ -1081,13 +1085,15 @@ void FormSimple::onAddToPool(uint poolIndex)
 
 void FormSimple::onRemoveFromPool(uint poolIndex)
 {
-    if( mLine->pool(poolIndex)->operation() == Pool::Operation::Loading ) {
-        ui->btnAutoFeed->setEnabled(true);
-        ui->btnAutoClear->setEnabled(false);
+    Pool* p = mLine->pool(poolIndex);
+
+    if( p->operation() == Pool::Operation::Loading ) {
         ui->btnAutoRemove->setEnabled(false);
 
         ui->btnSimpleReadyIn->setEnabled(true);
         ui->btnSimpleReadyOut->setEnabled(false);
+
+        GuiTools::setPushIcons(ui->btnAutoFeed, "btn_ready_out.svg.png", "btn_ready_out.svg.png", 100, 100);
     }
 
     // Check if selected in comboRecipe recipe can pass
@@ -1105,15 +1111,11 @@ void FormSimple::onLockPool(uint poolIndex, bool isLock)
     }
 
     if( isLock ) {
-        ui->btnAutoFeed->setEnabled(false);
-        ui->btnAutoClear->setEnabled(false);
         ui->btnAutoRemove->setEnabled(false);
 
         ui->btnSimpleReadyIn->setEnabled(false);
         ui->btnSimpleReadyOut->setEnabled(false);
     } else {
-        ui->btnAutoFeed->setEnabled(!pool->isFull());
-        ui->btnAutoClear->setEnabled(pool->isFull());
         ui->btnAutoRemove->setEnabled(pool->isFull());
 
         ui->btnSimpleReadyIn->setEnabled(!pool->isFull());
@@ -1238,22 +1240,27 @@ void FormSimple::on_checkAddRemovePackages_toggled(bool checked)
 
 void FormSimple::on_btnAutoFeed_clicked()
 {
-    Recipe* r = DialogRecipe::getRecipe(mLine, this, ui->comboRecipe->currentText() );
-    if( nullptr != r ) {
-        gMainWindow->manager()->addPackage(r);
+    Pool* p = mLine->pool(0);
+
+    if( p->isEmpty() ) {
+        Recipe* r = DialogRecipe::getRecipe(mLine, this, ui->comboRecipe->currentText() );
+        if( nullptr != r ) {
+            if( gMainWindow->manager()->addPackage(r) ) {
+                GuiTools::setPushIcons(ui->btnAutoFeed, "btn_ready_in.svg.png", "btn_ready_in.svg.png", 100, 100);
+            }
+        }
+    }else
+    {
+        // first update package info
+        updatePackageInfo(nullptr);
+
+        // then remove it, or it will crash
+        gMainWindow->manager()->clearPackage();
+
+        GuiTools::setPushIcons(ui->btnAutoFeed, "btn_ready_out.svg.png", "btn_ready_out.svg.png", 100, 100);
     }
 }
 
-
-
-void FormSimple::on_btnAutoClear_clicked()
-{
-    // first update package info
-    updatePackageInfo(nullptr);
-
-    // then remove it, or it will crash
-    gMainWindow->manager()->clearPackage();
-}
 
 void FormSimple::on_btnSimpleDip_pressed()
 {

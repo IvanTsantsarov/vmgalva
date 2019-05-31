@@ -147,6 +147,8 @@ public:
     bool stateLoad();
 
     qint64 secondsBetweenPools( uint pool1, uint pool2 );
+
+    Crane* firstFullCrane();
 };
 
 #endif // PRODUCTIONLINE_H
