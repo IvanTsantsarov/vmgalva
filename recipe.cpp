@@ -171,13 +171,6 @@ bool Recipe::Step::setElapsed(uint seconds)
     return mElapsed >= mSeconds;
 }
 
-bool Recipe::nextPossible()
-{
-    Step s = next(0);
-    return s.isValid() && s.possible();
-}
-
-
 Recipe::Step* Recipe::current()
 {
     if( mCurrentStep < 0 || mSteps.count() <= mCurrentStep )
@@ -185,16 +178,15 @@ Recipe::Step* Recipe::current()
     return &mSteps[mCurrentStep];
 }
 
-Recipe::Step Recipe::next(int ahead)
+Recipe::Step* Recipe::next(int ahead)
 {
-    int step = mCurrentStep + 1 + ahead;
-    Q_ASSERT( 0 <= step );
+    int stepIndex = mCurrentStep + 1 + ahead;
+    Q_ASSERT( 0 <= stepIndex );
 
-    if( mSteps.count() <= step)
-        return Step();
-    return mSteps[step];
+    if( mSteps.count() <= stepIndex)
+        return nullptr;
+    return &mSteps[stepIndex];
 }
-
 
 void Recipe::setNextStepPoolIndex(uchar poolIndex)
 {
@@ -212,7 +204,7 @@ Recipe::Step Recipe::impossibleStep()
         return Step();
     }
 
-    for(int i = mCurrentStep >= 0 ? mCurrentStep + 1 : 0; i < mSteps.count(); i ++) {
+    for(int i = mCurrentStep >= 0 ? mCurrentStep : 0; i < mSteps.count(); i ++) {
         if( !mSteps[i].possible() ) {
             return mSteps[i];
         }
@@ -230,10 +222,16 @@ QString Recipe::Step::info()
 }
 
 
-bool Recipe::makeStep()
+bool Recipe::update(uint poolIndex)
 {
     if( (mSteps.count() < 1) || (mSteps.count() <= mCurrentStep) )
         return false;
+
+    if( mStepPool < 0 || static_cast<uint>(mStepPool) != poolIndex ) {
+        return false;
+    }
+
+    mStepPool = -1;
 
     mCurrentStep ++;
 
@@ -251,6 +249,16 @@ bool Recipe::stepBack()
         return false;
     }
 
+    return true;
+}
+
+bool Recipe::setCurrentStep(int index)
+{
+    if( index < 0 || index >= count() ) {
+        return false;
+    }
+
+    mCurrentStep = index;
     return true;
 }
 

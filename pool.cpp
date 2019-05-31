@@ -175,8 +175,11 @@ Package* Pool::pickPackage(CraneIndex ci)
     if( !mPackage)
         return nullptr;
 
-    if( mPackage->recipe() && mPackage->recipe()->current() ) {
-        mPackage->recipe()->current()->setElapsed(mClock->elapsed());
+    if( mPackage->recipe() ) {
+        mPackage->recipe()->update(index());
+        if( mPackage->recipe()->current() ) {
+            mPackage->recipe()->current()->setElapsed(mClock->elapsed());
+        }
     }
 
     mPackage->removePool();

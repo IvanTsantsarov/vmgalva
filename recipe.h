@@ -68,7 +68,7 @@ public:
         int index(){ return mIndex; }
         void setPoolIndex(uchar poolIdx){ mPoolIndex = poolIdx; }
         void setPossible(bool is){ mIsPossible = is;}
-        bool possible(){ return mIsPossible;}
+        inline bool possible() const { return mIsPossible;}
 
         QString info();
 
@@ -82,6 +82,7 @@ private:
 
 	void calcDuration();
 	uint mDuration = 0;
+    int mStepPool = -1;
 public:
 	Recipe();
 	bool load(const QString& name);
@@ -96,12 +97,15 @@ public:
 	bool isValid(){ return !mName.isEmpty() && mSteps.count() > 0; }
 
     Step* current();
-    Step next(int ahead = 0);
-    bool makeStep();
+    Step *next(int ahead = 0);
+    bool update(uint poolIndex);
+    void commitStep(uint poolIndex){ mStepPool = static_cast<int>(poolIndex); }
+    inline bool isCommitedStep(){ return mStepPool >= 0; }
     bool stepBack();
+    bool setCurrentStep(int index);
 
     void add(Step step, int before = -1);
-	uint count() { return mSteps.count(); }
+    inline uint count() { return mSteps.count(); }
 	bool removeAt(uint index);
 
 	Step& at(const uint index);
@@ -123,7 +127,6 @@ public:
     void setDrySeconds(uint secs){ mDrySeconds = secs; }
 
     Step impossibleStep();
-    bool nextPossible();
 };
 
 

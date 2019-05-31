@@ -80,7 +80,6 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     ui->radioSimSpeed1->setChecked(true);
     ui->groupSimSpeed->setVisible(false);
 
-
     bool isBtnManualFast = gMainWindow->isTouchscreen() && gMainWindow->isMultitouchScreen();
     ui->checkManualFast->setVisible(!isBtnManualFast);
     ui->btnSimpleManualFast->setVisible(isBtnManualFast);
@@ -193,6 +192,11 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     ui->labelRecipe->setVisible(false);
 
     // GuiTools::tableSetGridColor(ui->tableRecipe, QColor(219, 166, 52));
+
+    mPixOk = QPixmap(":/res/ok.png");
+    mPixOkMove = QPixmap(":/res/okmove.png");
+    mPixOkWork = QPixmap(":/res/okwork.png");
+    mPixImpossible = QPixmap(":/res/cancel.png");;
 }
 
 
@@ -379,56 +383,60 @@ void FormSimple::on_radioSControlSemi_toggled(bool checked)
 
 void FormSimple::on_radioSControlAuto_toggled(bool checked)
 {
-
     mDlgLock->reset();
-/*
-    /// TODO: Remove this when full automation is done
-#ifndef Q_DEBUG
-    ui->radioSControlManual->setChecked(true);
-    gMainWindow->msgInfo("Пълната автоматизация е в процес на разработка!");
-    return;
-#endif
-*/
 
     if( mIsAutoModeBlock ) {
         return;
     }
 
-    if(!checked && mLine->isAuto()) {
+    int craneFull = -1;
+    for( int i = 0; i < mLine->cranesCount(); i ++) {
+        if( mLine->crane(i)->isFull() ) {
+            craneFull = i;
+            break;
+        }
+    }
 
+
+    bool isCancelMode = false;
+    if(!checked && mLine->isAuto()) {
+        if( craneFull >= 0 ) {
+            gLog.error(QString("Mанип. %1 зает, моля изчакайте да се освободи!").arg(craneFull), true );
+            isCancelMode = true;
+        }else
         if( !gMainWindow->msgQuestion("Сигурни ли сте, че искате излезете от автоматичен режим?")) {
+            isCancelMode = true;
+        }
+
+        if( isCancelMode ) {
             mIsAutoModeBlock = true;
             ui->radioSControlAuto->setChecked(true);
             mIsAutoModeBlock = false;
             return;
         }
-    }
 
-    if( !checked ) {
-        return;
-    }
+    }else if(checked && !mLine->isAuto()) {
 
-    // Auto mode
+        if( craneFull >= 0 ) {
+            gLog.error(QString("Mанип. %1 зает, моля първо го освободете!").arg(craneFull), true );
+            isCancelMode = true;
+        } else if( !gMainWindow->msgQuestion("Автоматичен режим?") ) {
+            isCancelMode = true;
+        }
 
-    // check for drums on the cranes
-    for( uint i = 0; i < mLine->cranesCount(); i ++) {
-        if( mLine->crane(i)->isFull() ) {
-            gLog.error(QString("Mанип. %1 зает, моля първо го освободете!").arg(i), true );
+        if( isCancelMode ) {
             mIsAutoModeBlock = true;
-            ui->radioSControlManual->setChecked(true);
+            if( mLine->mode() == Line::Mode::Semi ) {
+                ui->radioSControlSemi->setChecked(true);
+            }else {
+                ui->radioSControlManual->setChecked(true);
+            }
             mIsAutoModeBlock = false;
             return;
         }
     }
 
-    if( !gMainWindow->msgQuestion("Автоматичен режим?") ) {
-        mIsAutoModeBlock = true;
-        if( mLine->mode() == Line::Mode::Semi ) {
-            ui->radioSControlSemi->setChecked(true);
-        }else {
-            ui->radioSControlManual->setChecked(true);
-        }
-        mIsAutoModeBlock = false;
+    if( !checked) {
         return;
     }
 
@@ -796,59 +804,66 @@ void FormSimple:: updatePackageInfo(Package* package, const QString& info)
         updateSizes();
     }
 
-    // if not started
-    if( nullptr == r->current()) {
-        return;
-    }
 
     // update icons
-    const int curentStepIndex = r->current()->index();
-    for( int i = 0; i <= curentStepIndex; i ++) {
+    const int curentStepIndex = r->current() ? r->current()->index() : -1;
+    for( int i = 0; i < r->count(); i ++) {
         const Recipe::Step& s = r->at(i);
 
         QWidget * w = ui->tableRecipe->cellWidget( i, 0 );
         QLabel* label = reinterpret_cast<QLabel*>(w);
         const int status = w->property(RECIPE_STEP_PROPERTY).toInt();
 
+        if( !s.possible() ) {
+            label->setPixmap(mPixImpossible);
+            continue;
+        }
+
         if( curentStepIndex > i ) {
             if( status != 3 ) {
-                label->setPixmap(QPixmap(":/res/ok.png"));
+                label->setPixmap(mPixOk);
                 w->setProperty(RECIPE_STEP_PROPERTY, 3);
             }
-        } else if( curentStepIndex == i ) {
-            if( curentStepIndex >= (r->count()-1) &&
-                    mCurrentPackage->pool() == s.poolIndex() ) {
-                // finished!
-                label->setPixmap(QPixmap(":/res/ok.png"));
-                w->setProperty(RECIPE_STEP_PROPERTY, 3);
-            }else if( status == 0 ) {
-                label->setPixmap(QPixmap(":/res/okmove.png"));
-                w->setProperty(RECIPE_STEP_PROPERTY, 1);
-                ui->tableRecipe->selectRow(i);
-            }else if( status == 1 && mCurrentPackage->pool() == s.poolIndex() ) {
-                label->setPixmap(QPixmap(":/res/okwork.png"));
-                w->setProperty(RECIPE_STEP_PROPERTY, 2);
-                ui->tableRecipe->selectRow(i);
+
+            continue;
+        } else if( curentStepIndex < i ) {
+            label->setPixmap(QPixmap());
+            continue;
+        }
+
+        // Current step
+        if( curentStepIndex >= (r->count()-1) &&
+                mCurrentPackage->pool() == s.poolIndex() ) {
+            // finished!
+            label->setPixmap(mPixOk);
+            w->setProperty(RECIPE_STEP_PROPERTY, 3);
+        }else if( status == 0 ) {
+            label->setPixmap(mPixOkMove);
+            w->setProperty(RECIPE_STEP_PROPERTY, 1);
+            ui->tableRecipe->selectRow(i);
+        }else if( status == 1 && mCurrentPackage->pool() == s.poolIndex() ) {
+            label->setPixmap(mPixOkWork);
+            w->setProperty(RECIPE_STEP_PROPERTY, 2);
+            ui->tableRecipe->selectRow(i);
+        }
+
+        if( mCurrentPackage->pool() == s.poolIndex() ) {
+            Clock* clock = mLine->pool(s.poolIndex())->clock();
+            QLabel* label = reinterpret_cast<QLabel*>( ui->tableRecipe->cellWidget( i, 4 ) );
+
+            QPalette palette = label->palette();
+            int overtimeSec = clock->secondsOvertime();
+
+            if( overtimeSec ) {
+                 palette.setColor(label->foregroundRole(), Qt::red);
+                 label->setText( QString("+%1").arg(Clock::stringFromSec(overtimeSec)) );
+            }else {
+                palette.setColor(label->foregroundRole(), Qt::black);
+                label->setText( clock->toString() );
             }
 
-            if( mCurrentPackage->pool() == s.poolIndex() ) {
-                Clock* clock = mLine->pool(s.poolIndex())->clock();
-                QLabel* label = reinterpret_cast<QLabel*>( ui->tableRecipe->cellWidget( i, 4 ) );
+            label->setPalette(palette);
 
-                QPalette palette = label->palette();
-                int overtimeSec = clock->secondsOvertime();
-
-                if( overtimeSec ) {
-                     palette.setColor(label->foregroundRole(), Qt::red);
-                     label->setText( QString("+%1").arg(Clock::stringFromSec(overtimeSec)) );
-                }else {
-                    palette.setColor(label->foregroundRole(), Qt::black);
-                    label->setText( clock->toString() );
-                }
-
-                label->setPalette(palette);
-
-            }
         }
     }
 }
@@ -1054,7 +1069,7 @@ void FormSimple::onAddToPool(uint poolIndex)
         ui->btnSimpleReadyOut->setEnabled(false);
     }
 
-    // Check if selected in comboRecipe recipe canPass
+    // Check if recipes can pass
     if( mLine->isAuto()) {
         updateComboRecipe();
     }
@@ -1071,7 +1086,7 @@ void FormSimple::onRemoveFromPool(uint poolIndex)
         ui->btnSimpleReadyOut->setEnabled(false);
     }
 
-    // Check if selected in comboRecipe recipe canPass
+    // Check if selected in comboRecipe recipe can pass
     if( mLine->isAuto()) {
         updateComboRecipe();
     }
@@ -1286,9 +1301,7 @@ void FormSimple::updateComboRecipe()
             if( !r.load(name) ) {
                 gLog.error(QString("Грешка при зареждането на рецепта \"%1\"!").arg(name) );
                 isOk = false;
-            } else if( !gMainWindow->manager()->canPass(&r) ) {
-                isOk = false;
-            };
+            }
         }
 
         if( isOk ) {
@@ -1335,9 +1348,6 @@ void FormSimple::on_btnBlock_clicked()
             p->block(false);
         }
     }
-
-
-
 }
 
 void FormSimple::on_btnHookRecipe_clicked()

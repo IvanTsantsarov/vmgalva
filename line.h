@@ -60,7 +60,7 @@ private:
 
 public:
 
-	Line(QGraphicsScene* scene, float width, float height, float minDistPool);
+    Line(QGraphicsScene* scene, float width, float height, float minDistPool);
 
 	~Line();
 

@@ -73,6 +73,8 @@ class FormSimple : public QWidget
 
     void updateSizes();
 
+    QPixmap mPixOk, mPixOkMove, mPixOkWork, mPixImpossible;
+
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);
 	~FormSimple();

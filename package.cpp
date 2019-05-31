@@ -157,6 +157,7 @@ void Package::setRecipe(Recipe *r)
     if( mRecipe )
         delete mRecipe;
     mRecipe = r;
+    updateRecipe();
 }
 
 bool Package::hasRecipe()
@@ -166,8 +167,21 @@ bool Package::hasRecipe()
 
 void Package::updateRecipe()
 {
-    Recipe::Step s = recipe()->impossibleStep();
-    if( s.isValid() && mDrum ) {
+    bool isBlink = false;
+
+    if( nullptr == recipe() ) {
+        isBlink = false;
+    } else {
+        Recipe::Step s = recipe()->impossibleStep();
+        if( s.isValid() && mDrum ) {
+            isBlink = true;
+        } else {
+            isBlink = false;
+        }
+    }
+
+
+    if( isBlink ) {
         if( !mDrum->isBlinking() ) {
             mDrum->startBlink(500, 100);
             mHandle->startBlink(500, 100);

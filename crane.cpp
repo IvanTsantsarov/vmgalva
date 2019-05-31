@@ -593,7 +593,6 @@ void Crane::pathUpdate(ulong msec)
 	if( !node.when )
 		return;
 
-
     if( msec <= (node.when + node.msec) ) {
 		// show progress of waiting
         ulong msecCurrent = msec-node.when;

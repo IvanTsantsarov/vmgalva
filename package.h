@@ -34,7 +34,7 @@ class Package
     CraneIndex mCraneIndex = CraneIndex::Invalid;
 public:
     Package(QPointF pos, QGraphicsScene* scene, Recipe* r = nullptr);
-	Recipe* recipe(){ return mRecipe; }
+    inline Recipe* recipe(){ return mRecipe; }
 	~Package();
 	void setPos(QPointF pos);
 	void setRotation(int rpm = true);

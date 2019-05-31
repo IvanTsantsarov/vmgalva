@@ -70,13 +70,6 @@ bool Manager::addPackage(Recipe* recipe)
 		return false;
     }
 
-    if( !canPass(recipe) )
-	{
-        Recipe::Step s = recipe->impossibleStep();
-        gLog.error(QString("В момента не може да бъде добавен барабан! Ще предизвика задръстване по линията в стъпка %1!").arg(s.info()), true);
-		return false;
-	}
-
     bool result = mLine->addPackage(p->index(), recipe);
 	if( !result )
 		gLog.error("Грешка при зареждане на продукцията! Ваната не е свободна!", true);
@@ -143,15 +136,18 @@ void Manager::update()
         }        
     }
 
+
     // only packages not in pool (end of the dip step for example)
     for( uint i = 0; i < mLine->cranesCount(); i ++) {
-        Package* pack = mLine->crane(i)->package();
+        Crane* c = mLine->crane(i);
+        Package* pack = c->package();
         if( pack &&
             pack->recipe() &&
             pack->recipe()->isValid() &&
             pack->recipe()->current() &&
             pack->recipe()->current()->isDip() &&
-            pack->recipe()->current()->finished() ) {
+            pack->recipe()->current()->finished() &&
+            !c->isPath() ) {
                 nextStep(pack, true );
                 return;
         }
@@ -159,7 +155,7 @@ void Manager::update()
 
 
 
-	// check for events
+    // check for events
     Pool* choosenPool = nullptr;
 	for( uint i = 0; i < mLine->poolsCount(); i ++)
 	{
@@ -216,7 +212,14 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
 	// get next step
     // the will increment when package with recipe
 	// drops at the next pool
-    Recipe::Step s = p->recipe()->next();
+    Recipe::Step* sNext = p->recipe()->next();
+    if( nullptr == sNext ) {
+        // WARNING!!! This kind of step must not persist in the recipe!!
+        return setError(Error::NoneStep, CraneIndex::Invalid, p->pool(), -1); // Jam
+    }
+
+    sNext->setPossible(true);
+
     uchar currentPool = 0;
 
     // get current pool
@@ -227,62 +230,49 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
         currentPool = mLine->nearbyPool( p->crane() )->index();
     } else {
         // Error: package is not on the crane and not in the pool
+        sNext->setPossible(false);
         return setError(Error::PackageNowere, CraneIndex::Invalid, currentPool, -1);
     }
-	Pool* currentPoolPtr = mLine->pool(currentPool);
+
+    Pool* currentPoolPtr = mLine->pool(currentPool);
 
 	// decide the next pool
-	uchar nextPool;
-	Pool* nextPoolPtr = nullptr;
-    if( !s.isValid() )
-	{
-        // WARNING!!! This kind of step must not persist in the recipe!!
-        return setError(Error::NoneStep, CraneIndex::Invalid, currentPool, -1); // Jam
-    }
+    Pool* nextPoolPtr = currentPoolPtr;
+    Recipe::Step* sStart = sNext;
+    Pool* startPoolPtr = nullptr;
+    int nextIndex = 0;
 
-    // Check for free pool after the dipping sequence
-    // if it's dip (drop and pick) operation
-    if( s.isDip() ) {
-        Pool* endPoolPtr = currentPoolPtr;
-
-        int index = 0;
-        for( Recipe::Step sNext = p->recipe()->next(index);
-             endPoolPtr && sNext.isValid() && sNext.isDip();
-             sNext = p->recipe()->next(index ++)) {
-
-            if( !sNext.isValid() ) {
-                return setError(Error::NoneStep, CraneIndex::Invalid, currentPool, -1); // Next next pool is not free
-            }
-
-            if( sNext.isExact() ) {
-                endPoolPtr = mLine->pool(sNext.poolIndex());
-            } else {
-                if( nextPoolPtr ) {
-                    endPoolPtr = firstFreePool(sNext.operation(), endPoolPtr->index(), sNext.isPrev(), p );
-                }
-            }
+    do {
+        if( sNext->isExact() ) {
+            nextPoolPtr = mLine->pool(sNext->poolIndex());
+        } else {
+            nextPoolPtr = firstFreePool( sNext->operation(), nextPoolPtr->index(), sNext->isPrev(), p );
         }
 
-        if( nullptr == endPoolPtr || !endPoolPtr->isFree() ) {
-            return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Next next pool is not free
+        if( !nextIndex) {
+            startPoolPtr = nextPoolPtr;
         }
-    }
+
+        if( nullptr == nextPoolPtr || !sNext->isDip() ) {
+            break;
+        }
+
+        sNext = p->recipe()->next(++nextIndex);
+
+    }while(1);
 
 
-    if( s.isExact() ) {
-        nextPoolPtr = mLine->pool(s.poolIndex());
-    } else {
-        // find first free pool
-        nextPoolPtr = firstFreePool( s.operation(), currentPool, s.isPrev(), p );
-    }
-
-    if( nullptr == nextPoolPtr || !nextPoolPtr->isFree() )
+    if( nullptr == nextPoolPtr || !nextPoolPtr->isFree() ) {
+        sNext->setPossible(false);
         return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Next pool is not free
+    }
 
+    // return back old value
+    sNext = sStart;
+    nextPoolPtr = startPoolPtr;
 
     // store it
-    nextPool = nextPoolPtr->index();
-    p->recipe()->setNextStepPoolIndex(nextPool);
+    p->recipe()->setNextStepPoolIndex(nextPoolPtr->index());
 
     // now select crane to do the next step
     Crane* crane = nullptr;
@@ -318,8 +308,13 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
         return true;
     }
 
-	// make step when crane is available
-    p->recipe()->makeStep();
+    // commit step when crane is available
+    // and make it on crane pick
+    p->recipe()->commitStep(currentPool);
+    if( p->recipe()->current() && p->recipe()->current()->isDip()) {
+        p->recipe()->update(currentPool);
+    }
+
 
 	// pick from current pool
     mLine->cranePick((CraneIndex) crane->index(), currentPool, p->recipe()->drySeconds() );
@@ -327,15 +322,15 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
 	// drop it in the next pool
 	// if this is the last step - drop and stay away from the pool
 	// probably it's on Loading pool
-    if( p->recipe()->next().isValid() ) {
-        if( p->recipe()->current()->isDip()) {
-            mLine->craneDropick((CraneIndex) crane->index(), nextPool, s.seconds(), p->recipe()->drySeconds() );
+    if( p->recipe()->next(1) ) {
+        if( sNext->isDip()) {
+            mLine->craneDropick((CraneIndex) crane->index(), nextPoolPtr->index(), sNext->seconds(), p->recipe()->drySeconds() );
         } else {
-            mLine->craneDrop((CraneIndex) crane->index(), nextPool);
+            mLine->craneDrop((CraneIndex) crane->index(), nextPoolPtr->index());
         }
     }
 	else
-		mLine->craneDropret((CraneIndex) crane->index(), nextPool);
+        mLine->craneDropret((CraneIndex) crane->index(), nextPoolPtr->index());
 
 	// Now remove crane if it is in other's crane zone
 	// to the first pool out of the zone
@@ -352,7 +347,7 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
 		// if it's one right side of the crane's area center
 		// found next reachable pool that is not reachable for the other crane
 		bool isRightSide = nextPoolPtr->pos().x() > c->params().mArea.center().x();
-		for( uchar pi = nextPool; isRightSide ? (pi < mLine->poolsCount()) : (pi != 0); isRightSide ? pi ++ : pi --)
+        for( uchar pi = nextPoolPtr->index(); isRightSide ? (pi < mLine->poolsCount()) : (pi != 0); isRightSide ? pi ++ : pi --)
 		{
 			Pool* p = mLine->pool(pi);
 			if( crane->isReachable(p) && c->isOutOfArea(p))
@@ -366,103 +361,6 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
 	}
 
 	return true;
-}
-
-
-bool Manager::fillSchedule(Recipe* recipe)
-{
-    Q_ASSERT(recipe);
-
-    int poolIndex = 0;
-    int poolsCount = static_cast<int>(mLine->poolsCount());
-
-    QDateTime dt = QDateTime::currentDateTime();
-
-    // Test all steps from recipe
-    for( int si = recipe->current() ? recipe->current()->index() : 0; si < recipe->count(); si ++) {
-
-        Recipe::Step& s = recipe->at(si);
-        s.setPossible(true);
-
-        // create new interval from current time and duration of the recipe step
-        PoolSchedule::Record rec(dt.addSecs(s.elapsed()), s.remaining(), recipe );
-
-        if( s.isExact() ) {
-            // if production must be placed in exact pool
-            // test this pool for availability in this interval of time
-            poolIndex = s.poolIndex();
-
-            Pool* p = mLine->pool(poolIndex);
-
-            if( p->isBlocked() || (p->package() && !p->hasRecipe()) ){
-                s.setPossible(false);
-                return false;
-            }
-
-            if( !mPoolsSchedules[poolIndex].addRecord(rec) ){
-                s.setPossible(false);
-                return false;
-            }
-
-        } else {
-            // on next/prev free pool
-            int pi = poolIndex + (s.isPrev() ? -1 : 1);
-            for(; s.isPrev() ? pi >= 0 : pi < poolsCount; s.isPrev() ? pi-- : pi++)
-            {
-                Pool* p = mLine->pool(pi);
-
-                if( p->isBlocked() || (s.operation() != p->operation()) ) {
-                    continue;
-                }
-
-                if( p->package() && !p->hasRecipe() ) {
-                    continue;
-                }
-
-                if( !mPoolsSchedules[pi].addRecord(rec)) {
-                    s.setPossible(false);
-                    return false;
-                }else {
-                    poolIndex = pi;
-                    break;
-                }
-            }
-
-            if( pi != poolIndex) {
-                s.setPossible(false);
-                return false;
-            }
-        }
-
-        dt = dt.addSecs( s.remaining() );
-    }
-
-    return true;
-}
-
-//////////////////////////////////////////////////////////////////
-bool Manager::canPass(Recipe* recipe)
-{
-    /// TODO: Add time of transport!!!
-    ///
-
-    // clear all pools schedule
-    for( int i = 0; i < mLine->poolsCount(); i ++) {
-        mPoolsSchedules[i].clear();
-    }
-
-    for( int i = 0; i < mLine->packagesCount(); i ++) {
-
-        if( nullptr == mLine->package(i)->recipe() || !mLine->package(i)->recipe()->isValid() ) {
-            continue;
-        }
-
-        if( !fillSchedule( mLine->package(i)->recipe()) ) {
-            return false;
-        }
-    }
-
-    return fillSchedule(recipe);
 }
 
 

@@ -33,7 +33,6 @@ class Manager
 
     typedef Schedule<Recipe> PoolSchedule;
     QVector<PoolSchedule> mPoolsSchedules;
-    bool fillSchedule(Recipe* recipe);
     int mSecondsRemaining = -1;
 public:
     Manager(Line* line);
@@ -44,7 +43,6 @@ public:
     bool clearPackage();
 	bool setError(Error err, CraneIndex crane = CraneIndex::Invalid, int poolSrc = -1, int poolDst = -1);
 	QString getErrorString();
-    bool canPass(Recipe *recipe);
     Pool* freeLoadingPool();
 
     int secondsRemaining(){ return mSecondsRemaining; }

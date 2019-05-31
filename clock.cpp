@@ -152,15 +152,9 @@ void Clock::update()
 
 	QFontMetricsF fm(mTime->font());
     qreal h = fm.height();
+    qreal w;
 
     mSec = qRound( static_cast<float>(gLog.msec() - mMsecStarted) * 0.001f );
-    rebuildFromSec(mSec, mMin, mHours);
-
-    QString str = toString();
-    qreal w = fm.width(str);
-    mTime->setText(str);
-
-    mTime->setPos(QPointF(mPos.x() + (mLenght - w) / 2, mPos.y() - h));
 
     if( mSecReq )
     {
@@ -171,6 +165,15 @@ void Clock::update()
             mTime->setBrushText(TIME_UP_COL);
         }
     }
+
+    rebuildFromSec(mSec, mMin, mHours);
+
+    QString str = toString();
+    w = fm.width(str);
+    mTime->setText(str);
+
+    mTime->setPos(QPointF(mPos.x() + (mLenght - w) / 2, mPos.y() - h));
+
 }
 
 void Clock::setPos(QPointF pt)
@@ -205,6 +208,8 @@ void Clock::load(QByteArray &ba, int &pos)
         BYTE_ARRAY_READ(ba, mSecReq, pos);
         BYTE_ARRAY_READ(ba, mSec, pos);
     }
+
+    setRequired(mSecReq);
 }
 
 int Clock::secondsOvertime()

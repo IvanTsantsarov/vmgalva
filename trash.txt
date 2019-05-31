@@ -2670,3 +2670,174 @@ else {
                 gLog.error(QString("Барабан от манип. %1 недовършена стъпка!").arg(0) );
                 continue;
             }
+
+
+
+bool fillSchedule(Recipe* recipe);
+
+
+//////////////////////////////////////////////////////////////////
+bool Manager::canPass(Recipe* recipe)
+{
+    /// TODO: Add time of transport!!!
+    ///
+
+    // clear all pools schedule
+    for( int i = 0; i < mLine->poolsCount(); i ++) {
+        mPoolsSchedules[i].clear();
+    }
+
+    for( int i = 0; i < mLine->packagesCount(); i ++) {
+
+        if( nullptr == mLine->package(i)->recipe() || !mLine->package(i)->recipe()->isValid() ) {
+            continue;
+        }
+
+        if( !fillSchedule( mLine->package(i)->recipe()) ) {
+            return false;
+        }
+    }
+
+    return fillSchedule(recipe);
+}
+
+
+
+bool Manager::fillSchedule(Recipe* recipe)
+{
+    Q_ASSERT(recipe);
+
+    int poolIndex = 0;
+    int poolsCount = static_cast<int>(mLine->poolsCount());
+
+    QDateTime dt = QDateTime::currentDateTime();
+
+    // Test all steps from recipe
+    for( int si = recipe->current() ? recipe->current()->index() : 0; si < recipe->count(); si ++) {
+
+        Recipe::Step& s = recipe->at(si);
+        s.setPossible(true);
+
+        // create new interval from current time and duration of the recipe step
+        PoolSchedule::Record rec(dt.addSecs(s.elapsed()), s.remaining(), recipe );
+
+        if( s.isExact() ) {
+            // if production must be placed in exact pool
+            // test this pool for availability in this interval of time
+            poolIndex = s.poolIndex();
+
+            Pool* p = mLine->pool(poolIndex);
+
+            if( p->isBlocked() || (p->package() && !p->hasRecipe()) ){
+                s.setPossible(false);
+                return false;
+            }
+
+            if( !mPoolsSchedules[poolIndex].addRecord(rec) ){
+                s.setPossible(false);
+                return false;
+            }
+
+        } else {
+            // on next/prev free pool
+            int pi = poolIndex + (s.isPrev() ? -1 : 1);
+            for(; s.isPrev() ? pi >= 0 : pi < poolsCount; s.isPrev() ? pi-- : pi++)
+            {
+                Pool* p = mLine->pool(pi);
+
+                if( p->isBlocked() || (s.operation() != p->operation()) ) {
+                    continue;
+                }
+
+                if( p->package() && !p->hasRecipe() ) {
+                    continue;
+                }
+
+                if( !mPoolsSchedules[pi].addRecord(rec)) {
+                    s.setPossible(false);
+                    return false;
+                }else {
+                    poolIndex = pi;
+                    break;
+                }
+            }
+
+            if( pi != poolIndex) {
+                s.setPossible(false);
+                return false;
+            }
+        }
+
+        dt = dt.addSecs( s.remaining() );
+    }
+
+    return true;
+}
+
+
+if( !canPass(recipe) )
+    {
+    Recipe::Step s = recipe->impossibleStep();
+    gLog.error(QString("В момента не може да бъде добавен барабан! Ще предизвика задръстване по линията в стъпка %1!").arg(s.info()), true);
+            return false;
+    }
+
+
+
+// only packages not in pool (end of the dip step for example)
+for( uint i = 0; i < mLine->cranesCount(); i ++) {
+    Package* pack = mLine->crane(i)->package();
+    if( pack &&
+        pack->recipe() &&
+        pack->recipe()->isValid() &&
+        pack->recipe()->current() &&
+        pack->recipe()->current()->isDip() &&
+        pack->recipe()->current()->finished() ) {
+            nextStep(pack, true );
+            return;
+    }
+}
+
+
+// only packages not in pool (end of the dip step for example)
+for( uint i = 0; i < mLine->cranesCount(); i ++) {
+    Package* pack = mLine->crane(i)->package();
+    if( pack &&
+        pack->recipe() &&
+        pack->recipe()->isValid() &&
+        pack->recipe()->current() &&
+        pack->recipe()->current()->isDip() &&
+        pack->recipe()->current()->finished() &&
+        !pack->recipe()->isCommitedStep() ) {
+            nextStep(pack, true );
+            return;
+    }
+}
+
+
+
+// only packages not in pool (end of the dip step for example)
+for( uint i = 0; i < mLine->cranesCount(); i ++) {
+    Crane* c = mLine->crane(i);
+    Package* pack = c->package();
+    if( pack &&
+        pack->recipe() &&
+        pack->recipe()->isValid() &&
+        pack->recipe()->current() &&
+        pack->recipe()->current()->isDip() &&
+        pack->recipe()->current()->finished() &&
+        !c->isPath() ) {
+            nextStep(pack, true );
+            return;
+    }
+}
+
+
+/*
+    /// TODO: Remove this when full automation is done
+#ifndef Q_DEBUG
+    ui->radioSControlManual->setChecked(true);
+    gMainWindow->msgInfo("Пълната автоматизация е в процес на разработка!");
+    return;
+#endif
+*/

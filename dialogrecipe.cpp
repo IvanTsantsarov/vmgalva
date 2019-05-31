@@ -702,12 +702,9 @@ void DialogRecipe::on_btnStart_clicked()
             return;
         }
 
-        int currentStep = ui->comboCurrentStep->currentData().toInt();
-        for( int i = 0; i <= currentStep; i ++) {
-            mRecipe.makeStep();
-        }
+        mRecipe.setCurrentStep( ui->comboCurrentStep->currentData().toInt() );
 
-        if( ui->checkCurrentStepFinished->isChecked() && mRecipe.current() && mPool ) {
+        if( mPool && mRecipe.current() && ui->checkCurrentStepFinished->isChecked() ) {
             mRecipe.current()->skip();
         }
     }

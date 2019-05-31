@@ -14,6 +14,7 @@
 #include "Controller/Arduino/version.h"
 
 
+#define LINE_STATE_VERSION 1
 #define LINE_STATE_PATH "state.bin"
 #define PRODUCTION_RPM 6
 
@@ -576,9 +577,7 @@ bool Line::stateSave()
     quint8 c;
 
     // add version first
-    c = VERSION_MAJOR;
-    BYTE_ARRAY_APPEND(ba, c);
-    c = VERSION_MINOR;
+    c = LINE_STATE_VERSION;
     BYTE_ARRAY_APPEND(ba, c);
 
     c = static_cast<quint8>(cranesCount());
@@ -665,10 +664,9 @@ bool Line::stateLoad()
         return false;
     }
 
-    quint8 vMajor, vMinor;
-    BYTE_ARRAY_READ(ba, vMajor, pos);
-    BYTE_ARRAY_READ(ba, vMinor, pos);
-    if( VERSION_MAJOR != vMajor || VERSION_MINOR != vMinor ) {
+    quint8 version;
+    BYTE_ARRAY_READ(ba, version, pos);
+    if( LINE_STATE_VERSION != version ) {
         gLog.info("Version changed. Loading state skipped...");
         return true;
     }
