@@ -283,6 +283,13 @@ void MainWindow::setupStatusBar(QFont font)
     mMessageLabel->setMaxWidth(10000);
     mLabels.append(mMessageLabel);
 
+    font.setPixelSize(600);
+    mImpossibleLabel = new Label(&mScene, font);
+    mImpossibleLabel->enableShadow(false);
+    mImpossibleLabel->setIcon(":/res/drum_stuck.svg");
+    mImpossibleLabel->hide();
+    mLabels.append(mImpossibleLabel);
+
     font.setPointSize(oldFontSize);
 
     /////////////////////// Add items to status bar
@@ -781,6 +788,8 @@ void MainWindow::onUpdate()
 			mMessageLabel->setOpacity( (float)delta / (float)MESSAGE_FADEOUT );
 	}
 
+    mImpossibleLabel->setScreenPos( QPoint(20, 20) );
+
 	mTimeLabel->setText( QDateTime::currentDateTime().toString("HH:mm:ss dddd dd.MM.yy     ") );
 }
 
@@ -1256,6 +1265,18 @@ void MainWindow::onLockPool(uint poolIndex, bool isLock)
 void MainWindow::onRemovePackage(Package *pack)
 {
     mFormSimple->onRemovePackage(pack);
+}
+
+void MainWindow::setImpossiblePacksCount(uint count)
+{
+    mImpossibleLabel->setText(QString("%1").arg(count));
+
+    if( count > 0 && !mImpossibleLabel->isVisible() ) {
+        mImpossibleLabel->show();
+        mImpossibleLabel->setOpacity();
+    } else if( mImpossibleLabel->isVisible() ){
+        mImpossibleLabel->hide();
+    }
 }
 
 void MainWindow::on_checkSimulation_toggled(bool checked)

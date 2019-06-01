@@ -104,6 +104,7 @@ class MainWindow : public QMainWindow
 	QList<SceneMarker*> mMarkers;
 	QList<Label*> mLabels;
 	Label* mMessageLabel = nullptr;
+    Label* mImpossibleLabel = nullptr;
 	uint mMessageTime = 0;
 
 	FormSimple* mFormSimple = nullptr;
@@ -236,6 +237,8 @@ public:
     void onRemoveFromPool(uint poolIndex);
     void onLockPool(uint poolIndex, bool isLock);
     void onRemovePackage(Package* pack);
+
+    void setImpossiblePacksCount(uint count);
 
 
 private slots:

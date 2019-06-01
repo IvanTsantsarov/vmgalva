@@ -398,7 +398,7 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
         }
 
         Crane* c = mLine->firstFullCrane();
-        if( !ui->radioSControlAuto->isChecked() && mLine->firstFullCrane() ) {
+        if( ui->radioSControlSemi->isChecked() && mLine->firstFullCrane() ) {
             gLog.error(QString("Mанип. %1 зает, моля изчакайте да се освободи!").arg(c->index()), true );
             isCancelMode = true;
         }
@@ -439,6 +439,7 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
     }
 
     if( !checked) {
+        gMainWindow->setImpossiblePacksCount(0);
         return;
     }
 
@@ -881,7 +882,31 @@ void FormSimple::updatePackageInfoAuto()
     if( mLine->isAuto() ) {
 
         QString strRem = Clock::stringFromSec(gMainWindow->manager()->secondsRemaining());
-        ui->lcdRemains->display(strRem);
+        Pool* pload = mLine->pool(0);
+
+        if( pload->isFull() &&
+                pload->package()->recipe() &&
+                pload->package()->recipe()->isValid() &&
+                pload->package()->recipe()->isFinished() ) {
+
+             mIsBlinkAutoTime = !mIsBlinkAutoTime;
+             if( mIsBlinkAutoTime ) {
+                 ui->lcdRemains->display(Clock::stringFromSec(-1));
+             }else {
+                 ui->lcdRemains->display(strRem);
+             }
+        }else {
+            ui->lcdRemains->display(strRem);
+        }
+
+        int impossibleCount = 0;
+        for( int i = 0; i < mLine->packagesCount(); i ++ ) {
+            Package* p = mLine->package(i);
+            if( p->hasRecipe()&& p->recipe()->impossibleStep().isValid() ) {
+                impossibleCount++;
+            }
+        }
+        gMainWindow->setImpossiblePacksCount(impossibleCount);
 
         if( nullptr != mCurrentPackage ) {
             updatePackageInfo( mCurrentPackage );

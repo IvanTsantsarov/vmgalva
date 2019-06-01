@@ -74,6 +74,8 @@ class FormSimple : public QWidget
     void updateSizes();
 
     QPixmap mPixOk, mPixOkMove, mPixOkWork, mPixImpossible;
+    bool mIsBlinkAutoTime = false;
+
 
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);

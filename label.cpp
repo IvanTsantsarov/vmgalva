@@ -65,7 +65,9 @@ void Label::setPos(QPointF p)
 void Label::setScreenPos(QPoint p)
 {
 	mScreenPos = p;
-	setPos(mScene->views().first()->mapToScene(p));
+    if( mScene && mScene->views().count() ) {
+        setPos(mScene->views().first()->mapToScene(p));
+    }
 }
 
 void Label::setPenText(const QPen& pen)
