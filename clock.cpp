@@ -106,7 +106,6 @@ void Clock::start(bool isShow, int secReq, int secInitial)
     mSecInitial = secInitial;
 	mSec = 0;
 	mMin = 0;
-    rebuildFromSec(mSec, mMin, mHours);
 
     setRequired(secReq, isShow);
 }
@@ -208,8 +207,6 @@ void Clock::load(QByteArray &ba, int &pos)
         BYTE_ARRAY_READ(ba, mSecReq, pos);
         BYTE_ARRAY_READ(ba, mSec, pos);
     }
-
-    setRequired(mSecReq);
 }
 
 int Clock::secondsOvertime()

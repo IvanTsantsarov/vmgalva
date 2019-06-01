@@ -14,7 +14,7 @@
 #include "Controller/Arduino/version.h"
 
 
-#define LINE_STATE_VERSION 1
+#define LINE_STATE_VERSION 2
 #define LINE_STATE_PATH "state.bin"
 #define PRODUCTION_RPM 6
 

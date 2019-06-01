@@ -398,7 +398,7 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
         }
 
         Crane* c = mLine->firstFullCrane();
-        if( mLine->firstFullCrane() ) {
+        if( !ui->radioSControlAuto->isChecked() && mLine->firstFullCrane() ) {
             gLog.error(QString("Mанип. %1 зает, моля изчакайте да се освободи!").arg(c->index()), true );
             isCancelMode = true;
         }
