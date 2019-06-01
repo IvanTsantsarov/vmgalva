@@ -442,8 +442,8 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
         return;
     }
 
-    updateBtnAutoFeed(0);
-    updateBtnAutoMove(gMainWindow->selectedPool());
+    updateBtnAutoFeed();
+    updateBtnAutoMove();
 
     if( !checkAuto(checked) ) {
         return;
@@ -911,8 +911,8 @@ void FormSimple::onPoolClick()
         }
     }
 
-    updateBtnAutoFeed(poolIndex);
-    updateBtnAutoMove(poolIndex);
+    updateBtnAutoFeed();
+    updateBtnAutoMove();
 }
 
 void FormSimple::onPoolDoubleClick()
@@ -1069,9 +1069,9 @@ void FormSimple::refreshRecipes()
     }
 }
 
-void FormSimple::updateBtnAutoFeed(uint poolIndex)
+void FormSimple::updateBtnAutoFeed()
 {
-    Pool* p = mLine->pool(poolIndex);
+    Pool* p = mLine->pool(0);
 
     if( p->operation() != Pool::Operation::Loading ) {
         return;
@@ -1097,8 +1097,9 @@ void FormSimple::updateBtnAutoFeed(uint poolIndex)
     }
 }
 
-void FormSimple::updateBtnAutoMove(uint poolIndex)
+void FormSimple::updateBtnAutoMove()
 {
+    uint poolIndex = gMainWindow->selectedPool();
     Pool* p = mLine->pool(poolIndex);
     Pool* pload = mLine->pool(0);
 
@@ -1138,8 +1139,8 @@ void FormSimple::onAddToPool(uint poolIndex)
         updateComboRecipe();
     }
 
-    updateBtnAutoFeed(poolIndex);
-    updateBtnAutoMove(poolIndex);
+    updateBtnAutoFeed();
+    updateBtnAutoMove();
 }
 
 void FormSimple::onRemoveFromPool(uint poolIndex)
@@ -1158,8 +1159,8 @@ void FormSimple::onRemoveFromPool(uint poolIndex)
         updateComboRecipe();
     }
 
-    updateBtnAutoFeed(poolIndex);
-    updateBtnAutoMove(poolIndex);
+    updateBtnAutoFeed();
+    updateBtnAutoMove();
 }
 
 void FormSimple::onLockPool(uint poolIndex, bool isLock)
@@ -1325,7 +1326,7 @@ void FormSimple::on_btnAutoFeed_clicked()
         gMainWindow->manager()->clearPackage();
     }
 
-    updateBtnAutoFeed(p->index());
+    updateBtnAutoFeed();
 }
 
 

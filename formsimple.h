@@ -112,8 +112,8 @@ public:
     void onLockPool(uint poolIndex, bool isLock);
     void onRemovePackage(Package* pack);
 
-    void updateBtnAutoFeed(uint poolIndex);
-    void updateBtnAutoMove(uint poolIndex);
+    void updateBtnAutoFeed();
+    void updateBtnAutoMove();
 private slots:
 
     void updatePackageInfoAuto();
