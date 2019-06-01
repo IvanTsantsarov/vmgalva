@@ -364,27 +364,54 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
 }
 
 
-bool Manager::moveReadyPackage(Pool *pool)
+bool Manager::removePackageFromLoading(Pool *pool)
 {
     Package* pack = mLine->pool(0)->package();
 
     if( !pool ) {
-        gLog.error("Невалидна вана!");
+        gLog.error("Невалидна вана!", true);
         return false;
     }
 
     if( !pack ) {
-        gLog.error("Ваната за зареждане няма барабан!");
+        gLog.error("Ваната за зареждане няма барабан!", true);
         return false;
     }
 
     if( !pool->isFree() ) {
-        gLog.error("Ваната за преместване не е свободна!");
+        gLog.error("Ваната за преместване не е свободна!", true);
         return false;
     }
 
     pack->setRecipe(nullptr);
     mLine->cranePick( CraneIndex::Front, 0, 0 );
     mLine->craneDrop( CraneIndex::Front, pool->index() );
+    return true;
+}
+
+bool Manager::movePackageToLoading(Pool *pool)
+{
+    if( !pool ) {
+        gLog.error("Невалидна вана!");
+        return false;
+    }
+
+    Package* pack = pool->package();
+
+    if( !pack ) {
+        gLog.error( QString("Вана %1 няма барабан!").arg(pool->index()), true );
+        return false;
+    }
+
+    if( !mLine->pool(0)->isFree() ) {
+        gLog.error("Ваната за зареждане не е свободна!", true);
+        return false;
+    }
+
+
+    int secDry = pack->recipe() ? pack->recipe()->drySeconds() : 8;
+    pack->setRecipe(nullptr);
+    mLine->cranePick( CraneIndex::Front, pool->index(), secDry );
+    mLine->craneDropret( CraneIndex::Front, 0 );
     return true;
 }

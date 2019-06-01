@@ -11,7 +11,32 @@
    height="600"
    width="800">
   <defs
-     id="defs3751" />
+     id="defs3751">
+    <marker
+       orient="auto"
+       refY="0"
+       refX="0"
+       id="DotL"
+       style="overflow:visible">
+      <path
+         id="path937"
+         d="m -2.5,-1 c 0,2.76 -2.24,5 -5,5 -2.76,0 -5,-2.24 -5,-5 0,-2.76 2.24,-5 5,-5 2.76,0 5,2.24 5,5 z"
+         style="fill:#000000;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:1.00000003pt;stroke-opacity:1"
+         transform="matrix(0.8,0,0,0.8,5.92,0.8)" />
+    </marker>
+    <marker
+       style="overflow:visible"
+       id="DotL-7"
+       refX="0"
+       refY="0"
+       orient="auto">
+      <path
+         transform="matrix(0.8,0,0,0.8,5.92,0.8)"
+         style="fill:#000000;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:1.00000003pt;stroke-opacity:1"
+         d="m -2.5,-1 c 0,2.76 -2.24,5 -5,5 -2.76,0 -5,-2.24 -5,-5 0,-2.76 2.24,-5 5,-5 2.76,0 5,2.24 5,5 z"
+         id="path937-5" />
+    </marker>
+  </defs>
   <metadata
      id="metadata3754">
     <rdf:RDF>
@@ -25,15 +50,27 @@
     </rdf:RDF>
   </metadata>
   <path
-     style="fill:none;stroke:#000000;stroke-width:3.47851968"
-     d="M 47.501257,28.477943 V 538.57896 c 0,21.92936 14.90104,39.58392 33.41031,39.58392 H 722.93155 c 18.50926,0 33.41033,-17.65456 33.41033,-39.58392 V 28.477943"
+     style="fill:none;stroke:#000000;stroke-width:3.41044903"
+     d="M 52.007094,44.212465 V 544.33138 c 0,21.50028 14.609446,38.80929 32.756511,38.80929 H 714.21998 c 18.14704,0 32.75654,-17.30901 32.75654,-38.80929 V 44.212465"
      id="path4592" />
   <path
      id="path864"
-     d="M 65.924487,223.82587 126.51856,52.262713 187.11262,223.82587 h -34.156 v 145.06155 h 31.85704 L 128.32488,528.82707 71.836107,368.88742 h 27.91596 V 223.82587 h -33.82758"
-     style="fill:#b3b3b3;fill-opacity:1;stroke:none;stroke-width:3;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+     d="M 70.069803,235.73765 129.47812,67.531807 188.88643,235.73765 h -33.4876 v 142.22284 h 31.23362 L 131.24909,534.77031 75.865741,377.96049 H 103.23542 V 235.73765 H 70.069803"
+     style="fill:#b3b3b3;fill-opacity:1;stroke:none;stroke-width:2.94129372;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
   <path
      id="path864-3"
-     d="M 613.52008,222.2188 674.11415,50.655653 734.70821,222.2188 h -34.156 v 145.06155 h 31.85704 L 675.92047,527.22 619.4317,367.28035 h 27.91596 V 222.2188 h -33.82758"
-     style="fill:#b3b3b3;fill-opacity:1;stroke:none;stroke-width:3;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+     d="m 606.94959,234.16199 59.4083,-168.205835 59.40834,168.205835 h -33.48759 v 142.22292 h 31.23364 l -55.3834,156.80983 -55.38334,-156.80983 h 27.36967 V 234.16199 h -33.16562"
+     style="fill:#b3b3b3;fill-opacity:1;stroke:none;stroke-width:2.94129372;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+  <g
+     id="g27"
+     transform="translate(148.77809,24.71413)">
+    <path
+       style="fill:#000000;stroke-width:1.33333325"
+       d=""
+       id="path900" />
+    <path
+       style="fill:#000000;stroke-width:1.33333325"
+       d=""
+       id="path898" />
+  </g>
 </svg>

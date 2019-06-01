@@ -196,7 +196,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     mPixOk = QPixmap(":/res/ok.png");
     mPixOkMove = QPixmap(":/res/okmove.png");
     mPixOkWork = QPixmap(":/res/okwork.png");
-    mPixImpossible = QPixmap(":/res/cancel.png");;
+    mPixImpossible = QPixmap(":/res/cancel.png");
 }
 
 
@@ -434,9 +434,16 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
         }
     }
 
+    for( int i = 0; i < mLine->poolsCount(); i ++ ) {
+        mLine->pool(i)->clock()->showRequired(checked);
+    }
+
     if( !checked) {
         return;
     }
+
+    updateBtnAutoFeed(0);
+    updateBtnAutoMove(gMainWindow->selectedPool());
 
     if( !checkAuto(checked) ) {
         return;
@@ -887,6 +894,7 @@ void FormSimple::onPoolClick()
 {
     mDlgLock->reset();
 
+    uint poolIndex = gMainWindow->selectedPool();
     Pool* p = mLine->pool(gMainWindow->selectedPool());
 
     updatePackageInfo(p->package(), "Вана");
@@ -903,6 +911,8 @@ void FormSimple::onPoolClick()
         }
     }
 
+    updateBtnAutoFeed(poolIndex);
+    updateBtnAutoMove(poolIndex);
 }
 
 void FormSimple::onPoolDoubleClick()
@@ -1059,28 +1069,77 @@ void FormSimple::refreshRecipes()
     }
 }
 
+void FormSimple::updateBtnAutoFeed(uint poolIndex)
+{
+    Pool* p = mLine->pool(poolIndex);
+
+    if( p->operation() != Pool::Operation::Loading ) {
+        return;
+    }
+
+    if( p->package() ) {
+
+        if( p->package()->recipe() && p->package()->recipe()->isValid() ) {
+            if( p->package()->recipe()->isFinished() ) {
+                ui->btnAutoFeed->setToolTip("Производство завършено!");
+                GuiTools::setPushIcons(ui->btnAutoFeed, "pool_loading_drum_ready.svg.png", "pool_loading_drum_ready.svg.png", 100, 100);
+            }else {
+                ui->btnAutoFeed->setToolTip("Рецепта заредена!");
+                GuiTools::setPushIcons(ui->btnAutoFeed, "pool_loading_drum_recipe.svg.png", "pool_loading_drum_recipe.svg.png", 100, 100);
+            }
+        } else {
+            ui->btnAutoFeed->setToolTip("Прикачане на рецепта");
+            GuiTools::setPushIcons(ui->btnAutoFeed, "pool_loading_drum.svg.png", "pool_loading_drum.svg.png", 100, 100);
+        }
+    } else {
+        ui->btnAutoFeed->setToolTip("Зареждане на барабан с рецепта!");
+        GuiTools::setPushIcons(ui->btnAutoFeed, "pool_loading.svg.png", "pool_loading.svg.png", 100, 100);
+    }
+}
+
+void FormSimple::updateBtnAutoMove(uint poolIndex)
+{
+    Pool* p = mLine->pool(poolIndex);
+    Pool* pload = mLine->pool(0);
+
+    if( p->operation() != Pool::Operation::Loading ) {
+        if( p->isFull() ) {
+            if( pload->isFull() ) {
+                ui->btnAutoMove->setEnabled( false );
+            } else {
+                ui->btnAutoMove->setEnabled( true );
+                GuiTools::setPushIcons(ui->btnAutoMove, "pool_loading_drum_from.svg.png", "pool_loading_drum_from.svg.png", 100, 100);
+            }
+        } else {
+            if( pload->isFull() ) {
+                ui->btnAutoMove->setEnabled( true );
+                GuiTools::setPushIcons(ui->btnAutoMove, "pool_loading_drum_to.svg.png", "pool_loading_drum_to.svg.png", 100, 100);
+            } else {
+                ui->btnAutoMove->setEnabled( false );
+            }
+        }
+    } else  {
+        ui->btnAutoMove->setEnabled( false );
+    }
+}
+
 void FormSimple::onAddToPool(uint poolIndex)
 {
     Pool* p = mLine->pool(poolIndex);
 
     if( p->operation() == Pool::Operation::Loading ) {
-        ui->btnAutoRemove->setEnabled(true);
+        ui->btnAutoMove->setEnabled(true);
         ui->btnSimpleReadyIn->setEnabled(false);
         ui->btnSimpleReadyOut->setEnabled(false);
-
-        if( p->package() && p->package()->recipe() ) {
-            if( p->package()->recipe()->isFinished() ) {
-                GuiTools::setPushIcons(ui->btnAutoFeed, "btn_ready_in_done.svg.png", "btn_ready_in_done.svg.png", 100, 100);
-            }else {
-                GuiTools::setPushIcons(ui->btnAutoFeed, "btn_ready_in.svg.png", "btn_ready_in.svg.png", 100, 100);
-            }
-        }
     }
 
     // Check if recipes can pass
     if( mLine->isAuto()) {
         updateComboRecipe();
     }
+
+    updateBtnAutoFeed(poolIndex);
+    updateBtnAutoMove(poolIndex);
 }
 
 void FormSimple::onRemoveFromPool(uint poolIndex)
@@ -1088,18 +1147,19 @@ void FormSimple::onRemoveFromPool(uint poolIndex)
     Pool* p = mLine->pool(poolIndex);
 
     if( p->operation() == Pool::Operation::Loading ) {
-        ui->btnAutoRemove->setEnabled(false);
+        ui->btnAutoMove->setEnabled(false);
 
         ui->btnSimpleReadyIn->setEnabled(true);
         ui->btnSimpleReadyOut->setEnabled(false);
-
-        GuiTools::setPushIcons(ui->btnAutoFeed, "btn_ready_out.svg.png", "btn_ready_out.svg.png", 100, 100);
     }
 
     // Check if selected in comboRecipe recipe can pass
     if( mLine->isAuto()) {
         updateComboRecipe();
     }
+
+    updateBtnAutoFeed(poolIndex);
+    updateBtnAutoMove(poolIndex);
 }
 
 void FormSimple::onLockPool(uint poolIndex, bool isLock)
@@ -1111,12 +1171,12 @@ void FormSimple::onLockPool(uint poolIndex, bool isLock)
     }
 
     if( isLock ) {
-        ui->btnAutoRemove->setEnabled(false);
+        ui->btnAutoMove->setEnabled(false);
 
         ui->btnSimpleReadyIn->setEnabled(false);
         ui->btnSimpleReadyOut->setEnabled(false);
     } else {
-        ui->btnAutoRemove->setEnabled(pool->isFull());
+        ui->btnAutoMove->setEnabled(pool->isFull());
 
         ui->btnSimpleReadyIn->setEnabled(!pool->isFull());
         ui->btnSimpleReadyOut->setEnabled(pool->isFull());
@@ -1245,20 +1305,27 @@ void FormSimple::on_btnAutoFeed_clicked()
     if( p->isEmpty() ) {
         Recipe* r = DialogRecipe::getRecipe(mLine, this, ui->comboRecipe->currentText() );
         if( nullptr != r ) {
-            if( gMainWindow->manager()->addPackage(r) ) {
-                GuiTools::setPushIcons(ui->btnAutoFeed, "btn_ready_in.svg.png", "btn_ready_in.svg.png", 100, 100);
+            gMainWindow->manager()->addPackage(r);
+        }
+    }else {
+
+        if( p->package()->recipe() &&
+            p->package()->recipe()->isValid() &&
+            !p->package()->recipe()->isFinished() ) {
+
+            if( !gMainWindow->msgQuestion(QString("Барабан е зареден с рецепта %1 и не е стартирал производство ? Искате ли да го отстраните?")
+                                            .arg(p->package()->recipe()->name())) )  {
+                return;
             }
         }
-    }else
-    {
         // first update package info
         updatePackageInfo(nullptr);
 
         // then remove it, or it will crash
         gMainWindow->manager()->clearPackage();
-
-        GuiTools::setPushIcons(ui->btnAutoFeed, "btn_ready_out.svg.png", "btn_ready_out.svg.png", 100, 100);
     }
+
+    updateBtnAutoFeed(p->index());
 }
 
 
@@ -1375,16 +1442,53 @@ void FormSimple::on_btnHookRecipe_clicked()
    }
 }
 
-void FormSimple::on_btnAutoRemove_clicked()
+void FormSimple::on_btnAutoMove_clicked()
 {
     Pool* pool = gMainWindow->selectedPoolPtr();
 
-    if( !gMainWindow->msgQuestion(QString("Преместване на барабан във вана %1 %2?")
-                                  .arg(pool->index()).arg(pool->operationName())) ) {
+    if( pool->operation() == Pool::Operation::Loading ) {
         return;
     }
 
-    gMainWindow->manager()->moveReadyPackage(pool);
+    if( pool->isFull()) {
+
+        Package* pack = pool->package();
+        if( pack->recipe() && pack->recipe()->isValid() ) {
+            if( !gMainWindow->msgQuestion(QString("Вана %1 %2 е с рецепта %3! Желаете ли да я отстраните от производство?")
+                                          .arg(pool->index()).arg(pool->operationName()).arg(pack->recipe()->name())) ) {
+                return;
+            }
+        }
+
+
+        if( !gMainWindow->msgQuestion(QString("Зареждане на барабан от вана %1 %2?")
+                                      .arg(pool->index()).arg(pool->operationName())) ) {
+            return;
+        }
+
+        gMainWindow->manager()->movePackageToLoading(pool);
+    } else {
+
+        Pool* pload = mLine->pool(0);
+        Package* pack = pload->package();
+
+        if( pack->recipe() && pack->recipe()->isValid() ) {
+            if( !gMainWindow->msgQuestion(QString("Вана %1 е с рецепта %2, която ще бъде спряна! Желаете ли да я преместите във вана %3 %4 ?")
+                                          .arg(pload->operationName()).arg(pack->recipe()->name())
+                                          .arg(pool->index()).arg(pool->operationName())) ) {
+                return;
+            }
+        }
+
+        if( !gMainWindow->msgQuestion(QString("Отстраняване на барабан във вана %1 %2?")
+                                      .arg(pool->index()).arg(pool->operationName())) ) {
+            return;
+        }
+
+        gMainWindow->manager()->removePackageFromLoading(pool);
+    }
+
+
 }
 
 void FormSimple::on_radioSimSpeed1_toggled(bool checked)

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   width="100"
+   height="100"
+   viewBox="0 0 100 100"
+   version="1.1"
+   id="svg3757">
+  <defs
+     id="defs3751">
+    <marker
+       style="overflow:visible"
+       id="DotL"
+       refX="0"
+       refY="0"
+       orient="auto">
+      <path
+         transform="matrix(0.8,0,0,0.8,5.92,0.8)"
+         style="fill:#000000;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:1.00000003pt;stroke-opacity:1"
+         d="m -2.5,-1 c 0,2.76 -2.24,5 -5,5 -2.76,0 -5,-2.24 -5,-5 0,-2.76 2.24,-5 5,-5 2.76,0 5,2.24 5,5 z"
+         id="path937" />
+    </marker>
+    <marker
+       orient="auto"
+       refY="0"
+       refX="0"
+       id="DotL-7"
+       style="overflow:visible">
+      <path
+         id="path937-5"
+         d="m -2.5,-1 c 0,2.76 -2.24,5 -5,5 -2.76,0 -5,-2.24 -5,-5 0,-2.76 2.24,-5 5,-5 2.76,0 5,2.24 5,5 z"
+         style="fill:#000000;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:1.00000003pt;stroke-opacity:1"
+         transform="matrix(0.8,0,0,0.8,5.92,0.8)" />
+    </marker>
+  </defs>
+  <metadata
+     id="metadata3754">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title></dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <path
+     id="path4592"
+     d="m 4.5262598,13.703988 v 65.810603 c 0,2.829218 1.9224556,5.106914 4.3104261,5.106914 H 91.666789 c 2.387968,0 4.31043,-2.277696 4.31043,-5.106914 V 13.703988"
+     style="fill:none;stroke:#000000;stroke-width:0.44878066" />
+  <path
+     style="fill:#b3b3b3;fill-opacity:1;stroke:none;stroke-width:0.38704455;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+     d="m 6.90313,38.90677 7.817535,-22.134194 7.817533,22.134194 h -4.40663 v 18.715094 h 4.11003 L 14.953707,78.256453 7.6658169,57.621864 H 11.26739 V 38.90677 H 6.90313"
+     id="path864" />
+  <path
+     style="fill:#b3b3b3;fill-opacity:1;stroke:none;stroke-width:0.38704455;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+     d="m 77.551089,38.699435 7.817533,-22.134193 7.817538,22.134193 h -4.406629 v 18.715093 h 4.110032 L 85.601666,78.049117 78.313778,57.414528 H 81.91535 V 38.699435 h -4.364261"
+     id="path864-3" />
+  <g
+     transform="translate(148.77809,-475.28587)"
+     id="g27">
+    <path
+       style="opacity:1;fill:#e6e6e6;stroke:#000000;stroke-width:2.58029675;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:0.36627909"
+       id="path4796"
+       d="m -85.563855,549.71669 -24.539695,-0.006 -12.26576,-21.25437 12.27395,-21.24961 24.539695,0.005 12.265755,21.25437 z" />
+    <path
+       id="path874"
+       d="m -107.54775,491.52513 a 1.1304226,1.1304226 0 1 0 0,2.26084 h 6.61568 a 3.085735,3.085735 0 0 0 -0.14808,0.97608 v 32.1044 a 3.085735,3.085735 0 1 0 6.17144,0 v -32.1044 a 3.085735,3.085735 0 0 0 -0.146,-0.97608 h 5.616657 a 1.1304226,1.1304226 0 1 0 0,-2.26084 z"
+       style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-feature-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;vector-effect:none;fill:#999999;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:2.26028728;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate" />
+    <path
+       id="path900"
+       d=""
+       style="fill:#000000;stroke-width:1.33333325" />
+    <path
+       id="path898"
+       d=""
+       style="fill:#000000;stroke-width:1.33333325" />
+  </g>
+</svg>

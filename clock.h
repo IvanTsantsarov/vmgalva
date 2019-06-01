@@ -53,6 +53,7 @@ public:
     void save(QByteArray &ba);
     void load(QByteArray &ba, int& pos);
     int secondsOvertime();
+    void showRequired(bool is);
 
 };
 

@@ -172,7 +172,6 @@ void Clock::update()
     mTime->setText(str);
 
     mTime->setPos(QPointF(mPos.x() + (mLenght - w) / 2, mPos.y() - h));
-
 }
 
 void Clock::setPos(QPointF pt)
@@ -220,4 +219,18 @@ int Clock::secondsOvertime()
     }
 
     return 0;
+}
+
+void Clock::showRequired(bool is)
+{
+    if( mIsActive ) {
+
+        if( mSecReq && is ) {
+            mRequiredStr = stringFromSec(mSecReq);
+            mTimeReq->setText(mRequiredStr);
+            mTimeReq->show();
+        } else  {
+            mTimeReq->hide();
+        }
+    }
 }

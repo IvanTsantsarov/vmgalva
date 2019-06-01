@@ -112,6 +112,8 @@ public:
     void onLockPool(uint poolIndex, bool isLock);
     void onRemovePackage(Package* pack);
 
+    void updateBtnAutoFeed(uint poolIndex);
+    void updateBtnAutoMove(uint poolIndex);
 private slots:
 
     void updatePackageInfoAuto();
@@ -192,7 +194,7 @@ private slots:
 
     void on_btnHookRecipe_clicked();
 
-    void on_btnAutoRemove_clicked();
+    void on_btnAutoMove_clicked();
 
     void on_radioSimSpeed1_toggled(bool checked);
 

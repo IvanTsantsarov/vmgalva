@@ -47,7 +47,8 @@ public:
 
     int secondsRemaining(){ return mSecondsRemaining; }
 
-    bool moveReadyPackage(Pool* pool);
+    bool removePackageFromLoading(Pool* pool);
+    bool movePackageToLoading(Pool* pool);
 };
 
 #endif // MANAGER_H

@@ -152,5 +152,15 @@
         <file>res/timeedit.css</file>
         <file>res/btn_calib.png</file>
         <file>res/btn_ready_in_done.svg.png</file>
+        <file>res/pool_loading.svg.png</file>
+        <file>res/pool_loading_drum_recipe.svg.png</file>
+        <file>res/pool_loading_drum_ready.svg.png</file>
+        <file>res/pool_loading_drum.svg</file>
+        <file>res/pool_loading_drum.svg.png</file>
+        <file>res/arrows_up.svg</file>
+        <file>res/pool_loading_drum_from.svg.png</file>
+        <file>res/pool_loading_drum_from.svg</file>
+        <file>res/pool_loading_drum_to.svg.png</file>
+        <file>res/pool_loading_drum_to.svg</file>
     </qresource>
 </RCC>

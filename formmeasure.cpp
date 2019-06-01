@@ -146,6 +146,9 @@ void FormMeasure::load(Crane::Params::Dimension &dim)
     ui->spinSlowV->setValue(dim.mSlowV);
 
     ui->spinSimV->setValue(dim.mSimV);
+    ui->spinSimA->setValue(dim.mSimA);
+    ui->spinSimF->setValue(dim.mSimF);
+
     ui->spinFastV->setValue(dim.mFastV);
     ui->spinSlowV->setValue(dim.mFastV);
 
