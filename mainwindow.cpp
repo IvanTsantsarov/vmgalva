@@ -788,8 +788,6 @@ void MainWindow::onUpdate()
 			mMessageLabel->setOpacity( (float)delta / (float)MESSAGE_FADEOUT );
 	}
 
-    mImpossibleLabel->setScreenPos( QPoint(20, 20) );
-
 	mTimeLabel->setText( QDateTime::currentDateTime().toString("HH:mm:ss dddd dd.MM.yy     ") );
 }
 
@@ -1274,6 +1272,7 @@ void MainWindow::setImpossiblePacksCount(uint count)
     if( count > 0 && !mImpossibleLabel->isVisible() ) {
         mImpossibleLabel->show();
         mImpossibleLabel->setOpacity();
+        mImpossibleLabel->setScreenPos( QPoint(20, 20) );
     } else if( mImpossibleLabel->isVisible() ){
         mImpossibleLabel->hide();
     }

@@ -134,7 +134,7 @@ class MainWindow : public QMainWindow
 
 	Recipe* mManif = nullptr;
 
-	bool mIsClosing = true;
+    bool mIsClosing = false;
 	bool mIsScrolling = false;
 	QPoint mScrollStart;
 	int mScrollVaueStart;
