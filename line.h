@@ -134,6 +134,9 @@ public:
 	// go to pool
 	bool craneGoto(CraneIndex ci, int atPool);
 
+    // goto initial posision
+    void craneGotoInitial(CraneIndex ci);
+
 	// cancel current task
 	void craneCancelCurrentTask(CraneIndex ci);
 

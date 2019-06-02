@@ -154,6 +154,7 @@ public:
     void loadRecipe(const QString& name);
     bool saveRecipe(bool isSaveAs = false);
     void setChanged(bool is = true);
+    bool noRecipe();
 
     Recipe* cloneRecipe();
 

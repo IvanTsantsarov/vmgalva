@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>664</width>
+    <width>803</width>
     <height>743</height>
    </rect>
   </property>
@@ -130,6 +130,13 @@
        </property>
        <property name="autoDefault">
         <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QCheckBox" name="checkNoRecipe">
+       <property name="text">
+        <string>Без рецепта</string>
        </property>
       </widget>
      </item>

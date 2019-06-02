@@ -157,7 +157,7 @@ Recipe *DialogRecipe::getRecipe(Line *line, QWidget *parent, const QString& name
                     .arg(dlg.mRecipe.name()) );
     }
 
-    return new Recipe( dlg.mRecipe );
+    return new Recipe( dlg.noRecipe() ? Recipe() : dlg.mRecipe );
 }
 
 Recipe *DialogRecipe::hookRecipe(Line *line, Pool *pool, QWidget *parent, const QString &name)
@@ -412,6 +412,11 @@ void DialogRecipe::setChanged(bool is)
         title += " *";
 
     setWindowTitle(title);
+}
+
+bool DialogRecipe::noRecipe()
+{
+    return ui->checkNoRecipe->isChecked();
 }
 
 int DialogRecipe::addStep(int insertAfter, Recipe* r)

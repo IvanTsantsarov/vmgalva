@@ -538,6 +538,13 @@ bool Line::craneGoto(CraneIndex ci, int atPool)
     return c->taskGoto(pool(atPool));
 }
 
+void Line::craneGotoInitial(CraneIndex ci)
+{
+    Crane* c = crane(ci);
+    Pool* p = nearbyPool((CraneIndex)c->index());
+    c->gotoInitial(p);
+}
+
 void Line::craneCancelCurrentTask(CraneIndex ci)
 {
 	Crane* c = crane(ci);
@@ -722,3 +729,5 @@ Crane *Line::firstFullCrane()
 
     return nullptr;
 }
+
+

@@ -394,17 +394,26 @@ bool Pool::hasRecipe()
     return mPackage->recipe() && mPackage->recipe()->isValid();
 }
 
-bool Pool::setRecipe(Recipe* r)
+bool Pool::continueRecipe(Recipe* r)
+{
+    if( !r->current() ) {
+        return false;
+    }
+
+    if( !setRecipe(r)) {
+        return false;
+    }
+
+    mClock->setRequired(r->current()->seconds());
+    return true;
+}
+
+bool Pool::setRecipe(Recipe *r)
 {
     if( !mPackage ) {
         return false;
     }
 
-    if( !r->current() ) {
-        return false;
-    }
-
     mPackage->setRecipe(r);
-    mClock->setRequired(r->current()->seconds());
     return true;
 }

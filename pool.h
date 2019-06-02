@@ -153,6 +153,7 @@ public:
     int privilege(){ return opPriv(mOperation); }
 
     bool hasRecipe();
+    bool continueRecipe(Recipe *r);
     bool setRecipe(Recipe *r);
 };
 

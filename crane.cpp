@@ -954,3 +954,25 @@ Recipe *Crane::load(QByteArray &ba, int &pos)
     */
     return PackageHolder::load(ba, pos);
 }
+
+void Crane::gotoInitial(Pool *nearbyPool)
+{
+    if( isEmpty())
+    {
+        if( pos().y() > params().mEmptyV)
+        {
+
+            if( pos().x() > nearbyPool->pos().x() )
+                pathGotoH(nearbyPool->pos().x() + params().mApprH);
+            else
+                pathGotoH(nearbyPool->pos().x() - params().mApprH);
+        }
+
+        pathGotoV(params().mEmptyV - 1);
+    }else
+    {
+        pathGotoV(params().mLoadV - 1);
+    }
+
+    mTaskLast = Task();
+}

@@ -275,6 +275,8 @@ public:
     void save(QByteArray &ba);
     Recipe *load(QByteArray& ba, int& pos);
 
+    void gotoInitial(Pool* nearbyPool);
+
 };
 
 #endif // Crane_H

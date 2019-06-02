@@ -547,23 +547,7 @@ void FormSimple::on_btnCraneGotoInitial_clicked()
     if( !gMainWindow->msgQuestion("Сигурни ли сте, че искате манипулатора да отиде в инициална позиция сам?"))
         return;
 
-
-    if( c->isEmpty())
-    {
-        if( c->pos().y() > c->params().mEmptyV)
-        {
-            Pool* p = mLine->nearbyPool((CraneIndex)c->index());
-            if( c->pos().x() > p->pos().x() )
-                c->pathGotoH(p->pos().x() + c->params().mApprH);
-            else
-                c->pathGotoH(p->pos().x() - c->params().mApprH);
-        }
-
-        c->pathGotoV(c->params().mEmptyV - 1);
-    }else
-    {
-        c->pathGotoV(c->params().mLoadV - 1);
-    }
+    mLine->craneGotoInitial(c->craneIndex());
 }
 
 void FormSimple::on_btnCraneGotoInitialCancel_clicked()
@@ -944,7 +928,8 @@ void FormSimple::onPoolDoubleClick()
 {
     mDlgLock->reset();
 
-    if ( mLine->mode() == Line::Mode::Semi ) {
+    if ( mLine->mode() != Line::Mode::Manual )
+    {
         if( !ui->checkMovePackage->isChecked()) {
             ui->checkMovePackage->setChecked(true);
         } else {
@@ -995,6 +980,13 @@ void FormSimple::on_checkMovePackage_toggled(bool checked)
             gMainWindow->msgError("Ваната дестинация е пълна!");
         else
         {
+            if( mLine->mode() == Line::Mode::Auto) {
+                if( mLine->pool(mPickFromPool) && mLine->pool(mPickFromPool)->hasRecipe() ) {
+                    gMainWindow->msgError("Барабана е с рецепта и не може да бъде преместен по този начин!");
+                    return;
+                }
+            }
+
             if( !mLine->cranePick(gMainWindow->selectedCrane(), mPickFromPool, ui->spinDrySeconds->value()) )
                 operationNotAllowed();
 
@@ -1328,15 +1320,20 @@ void FormSimple::on_btnAutoFeed_clicked()
 {
     Pool* p = mLine->pool(0);
 
-    if( p->isEmpty() ) {
+    if( p->isEmpty() || !p->package()->hasRecipe() ) {
+
         Recipe* r = DialogRecipe::getRecipe(mLine, this, ui->comboRecipe->currentText() );
+
         if( nullptr != r ) {
-            gMainWindow->manager()->addPackage(r);
+            if( p->isEmpty() ) {
+                gMainWindow->manager()->addPackage(r);
+            } else {
+                p->setRecipe(r);
+            }
         }
     }else {
 
         if( p->package()->recipe() &&
-            p->package()->recipe()->isValid() &&
             !p->package()->recipe()->isFinished() ) {
 
             if( !gMainWindow->msgQuestion(QString("Барабан е зареден с рецепта %1 и не е стартирал производство ? Искате ли да го отстраните?")
@@ -1464,7 +1461,7 @@ void FormSimple::on_btnHookRecipe_clicked()
    Recipe* r = DialogRecipe::hookRecipe(mLine, p, this, ui->comboRecipe->currentText());
 
    if( r ) {
-       p->setRecipe(r);
+       p->continueRecipe(r);
    }
 }
 
@@ -1484,12 +1481,11 @@ void FormSimple::on_btnAutoMove_clicked()
                                           .arg(pool->index()).arg(pool->operationName()).arg(pack->recipe()->name())) ) {
                 return;
             }
-        }
-
-
-        if( !gMainWindow->msgQuestion(QString("Зареждане на барабан от вана %1 %2?")
-                                      .arg(pool->index()).arg(pool->operationName())) ) {
-            return;
+        }else {
+            if( !gMainWindow->msgQuestion(QString("Зареждане на барабан от вана %1 %2?")
+                                          .arg(pool->index()).arg(pool->operationName())) ) {
+                return;
+            }
         }
 
         gMainWindow->manager()->movePackageToLoading(pool);
