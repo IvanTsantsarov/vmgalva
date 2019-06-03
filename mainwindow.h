@@ -220,11 +220,11 @@ public:
     Line* line(){ return mLine; }
 
     bool isTouchscreen(){ return mIsTouchscreen; }
-    bool isMultitouchScreen(){ return mIsMultitouchScreen; }
+    bool isMultitouchScreen();
 
     void setupWindowSize(int screenResIndex = 0);
 
-    void saveSettings();
+    bool saveSettings();
     void loadSettings();
 
     void updateFreeZoom();
@@ -342,6 +342,12 @@ private slots:
     void on_spinLockScreen_valueChanged(int arg1);
 
     void on_checHelpArrow_stateChanged(int arg1);
+
+    void on_checkIgnoreMultitouch_stateChanged(int arg1);
+
+    void on_btnDebugStore_clicked();
+
+    void on_btnDebugRestore_clicked();
 
 private:
 	Ui::MainWindow *ui;

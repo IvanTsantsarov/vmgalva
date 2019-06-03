@@ -97,7 +97,7 @@
              <item>
               <widget class="QTabWidget" name="tabWidgetConfig">
                <property name="currentIndex">
-                <number>2</number>
+                <number>5</number>
                </property>
                <widget class="QWidget" name="tabConfigLine">
                 <attribute name="title">
@@ -1412,6 +1412,16 @@
                       </widget>
                      </item>
                      <item>
+                      <widget class="QCheckBox" name="checkIgnoreMultitouch">
+                       <property name="toolTip">
+                        <string>Показва стрелка при зареждане към бутона за помощ в интерфейса</string>
+                       </property>
+                       <property name="text">
+                        <string>Ignore multitouch</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
                       <spacer name="verticalSpacer_2">
                        <property name="orientation">
                         <enum>Qt::Vertical</enum>
@@ -1491,6 +1501,19 @@
                         <item>
                          <widget class="QComboBox" name="comboDebugResolution"/>
                         </item>
+                       </layout>
+                      </item>
+                     </layout>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QGroupBox" name="groupBox_7">
+                     <property name="title">
+                      <string>Maintain</string>
+                     </property>
+                     <layout class="QVBoxLayout" name="verticalLayout_12">
+                      <item>
+                       <layout class="QVBoxLayout" name="verticalLayout_11">
                         <item>
                          <widget class="QPushButton" name="btnDebugUpdate">
                           <property name="toolTip">
@@ -1500,6 +1523,39 @@
                            <string>Update</string>
                           </property>
                          </widget>
+                        </item>
+                        <item>
+                         <widget class="QPushButton" name="btnDebugStore">
+                          <property name="toolTip">
+                           <string>Update from external flash drive</string>
+                          </property>
+                          <property name="text">
+                           <string>Store</string>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QPushButton" name="btnDebugRestore">
+                          <property name="toolTip">
+                           <string>Update from external flash drive</string>
+                          </property>
+                          <property name="text">
+                           <string>Restore</string>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <spacer name="verticalSpacer_3">
+                          <property name="orientation">
+                           <enum>Qt::Vertical</enum>
+                          </property>
+                          <property name="sizeHint" stdset="0">
+                           <size>
+                            <width>20</width>
+                            <height>40</height>
+                           </size>
+                          </property>
+                         </spacer>
                         </item>
                        </layout>
                       </item>
@@ -1717,7 +1773,6 @@
   <tabstop>btnDebugControllerRestart</tabstop>
   <tabstop>btnDebugControllerReconRest</tabstop>
   <tabstop>comboDebugResolution</tabstop>
-  <tabstop>btnDebugUpdate</tabstop>
   <tabstop>treeDebugConfigFiles</tabstop>
   <tabstop>editDebugConfig</tabstop>
   <tabstop>btnDebugConfigSave</tabstop>

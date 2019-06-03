@@ -1058,11 +1058,19 @@ Pool *MainWindow::selectedPoolPtr()
     return mLine->pool(mSelectedPool);
 }
 
+bool MainWindow::isMultitouchScreen()
+{
+    if( ui->checkIgnoreMultitouch->isChecked()) {
+        return false;
+    }
+    return mIsMultitouchScreen;
+}
+
 bool MainWindow::event(QEvent* e)
 {
     switch( e->type() )
     {
-        case QEvent::Close:
+    case QEvent::Close:
         case QEvent::Quit:
             if( mMarker)
             {
@@ -1179,10 +1187,11 @@ void MainWindow::on_tabWidgetConfig_currentChanged(int index)
 }
 
 
-void MainWindow::saveSettings()
+bool MainWindow::saveSettings()
 {
     if( !mIsLoaded )
-        return;
+        return false;
+
     SaveSettings(ss);
 #ifdef Q_DEBUG
     ss.setValue("debug/res", ui->comboDebugResolution->currentIndex() );
@@ -1192,6 +1201,7 @@ void MainWindow::saveSettings()
     ss.setValue("lock/start", ui->checkLockScreen->isChecked() );
     ss.setValue("lock/time", ui->spinLockScreen->value() );
     ss.setValue("help_arrow", ui->checkHelpArrow->isChecked());
+    ss.setValue("ignore_multi", ui->checkIgnoreMultitouch->isChecked());
 
 
     int scaleMode;
@@ -1209,6 +1219,7 @@ void MainWindow::saveSettings()
     }
 
     ss.setValue("scale_mode", scaleMode);
+    return false;
 }
 
 void MainWindow::loadSettings()
@@ -1223,7 +1234,7 @@ void MainWindow::loadSettings()
     ui->checkLockScreen->setChecked( ss.value("lock/start").toBool() );
     ui->spinLockScreen->setValue( ss.value("lock/time" ).toInt() );
     ui->checkHelpArrow->setChecked( ss.value("help_arrow").toBool() );
-
+    ui->checkIgnoreMultitouch->setChecked(ss.value("ignore_multi").toBool());
     int scaleMode = ss.value("scale_mode").toInt();
 
     switch( scaleMode )
@@ -1291,19 +1302,29 @@ void MainWindow::on_checkConnectLocal_toggled(bool checked)
 
 void MainWindow::on_checkLockScreen_toggled(bool checked)
 {
-    if( mIsLoaded ) {
+    if( saveSettings() ) {
         mFormSimple->dlgLock()->start(checked );
-        saveSettings();
     }
-
-    mFormSimple->dlgLock()->setEnabled(checked);
 }
 
 void MainWindow::on_spinLockScreen_valueChanged(int arg1)
 {
-    if( mIsLoaded ) {
+    if( saveSettings() ) {
         mFormSimple->dlgLock()->setInterval( arg1 );
-        saveSettings();
     }
 }
 
+void MainWindow::on_checkIgnoreMultitouch_stateChanged(int arg1)
+{
+    saveSettings();
+}
+
+void MainWindow::on_btnDebugStore_clicked()
+{
+
+}
+
+void MainWindow::on_btnDebugRestore_clicked()
+{
+
+}
