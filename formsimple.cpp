@@ -335,6 +335,13 @@ bool FormSimple::isEnsureVisibleCrane()
     return ui->checkCraneEnsureVisible->isChecked();
 }
 
+void FormSimple::removeEnsureVisible()
+{
+    if( ui->checkCraneEnsureVisible->isChecked() ) {
+        ui->checkCraneEnsureVisible->setChecked(false);
+    }
+}
+
 
 void FormSimple::on_radioSControlManual_toggled(bool checked)
 {
@@ -910,10 +917,6 @@ void FormSimple::onPoolClick()
 
     if( ui->checkAddRemovePackages->isChecked() ) {
         if( p->isEmpty() ) {
-            if( p->operation() == Pool::Operation::Loading) {
-                gMainWindow->msgError("Не можете да слагате продукция във вана за зареждане по този начин!", false );
-                return;
-            }
             mLine->addPackage(p->index());
         } else {
             mLine->removePackage(p->index());
@@ -928,7 +931,7 @@ void FormSimple::onPoolDoubleClick()
 {
     mDlgLock->reset();
 
-    if ( mLine->mode() != Line::Mode::Manual )
+    if ( mLine->mode() == Line::Mode::Semi )
     {
         if( !ui->checkMovePackage->isChecked()) {
             ui->checkMovePackage->setChecked(true);
@@ -1074,7 +1077,7 @@ void FormSimple::blinkStop()
 void FormSimple::refreshRecipes()
 {
     QFont f = font();
-    f.setPointSize(14);
+    f.setPointSize(18);
     ui->comboDipSeconds->setFont(f);
 
     // fill comboRecipe
@@ -1109,9 +1112,11 @@ void FormSimple::updateBtnAutoFeed()
             GuiTools::setPushIcons(ui->btnAutoFeed, "pool_loading_drum.svg.png", "pool_loading_drum.svg.png", 100, 100);
         }
     } else {
-        ui->btnAutoFeed->setToolTip("Зареждане на барабан с рецепта!");
+        ui->btnAutoFeed->setToolTip("Чакане на барабан");
         GuiTools::setPushIcons(ui->btnAutoFeed, "pool_loading.svg.png", "pool_loading.svg.png", 100, 100);
     }
+
+    ui->btnAutoFeed->setEnabled( p->package() );
 }
 
 void FormSimple::updateBtnAutoMove()
@@ -1345,7 +1350,7 @@ void FormSimple::on_btnAutoFeed_clicked()
         updatePackageInfo(nullptr);
 
         // then remove it, or it will crash
-        gMainWindow->manager()->clearPackage();
+        p->package()->setRecipe(nullptr);
     }
 
     updateBtnAutoFeed();
@@ -1394,7 +1399,8 @@ void FormSimple::updateComboRecipe()
         Recipe r;
         QString name = ui->comboRecipe->itemText(i);
 
-        if( !gMainWindow->manager()->freeLoadingPool() ) {
+        Pool* pload = mLine->pool(0);
+        if( pload->hasRecipe() ) {
             isOk = false;
         }
 
@@ -1555,8 +1561,15 @@ void FormSimple::on_btnPoolCalib_clicked()
     int newDist = static_cast<int>( c->pos().x() );
     int oldDist = static_cast<int>( static_cast<int>(p->distance()) );
 
-
     QString poolInfo = QString("%1 (%2)").arg(p->index()).arg(p->operationName());
+
+
+    if( p != mLine->nearbyPool(c->craneIndex()) ) {
+        if( !gMainWindow->msgQuestion(QString("ВНИМАНИЕ! Селектираната вана %1 не се намира най-близко до крана! Да продължа ли с калибрацията?")
+                                      .arg(poolInfo)) ) {
+            return;
+        }
+    }
 
     if( !gMainWindow->msgQuestion( QString("Промяна на позицията на вана %1 от %2 mm на %3 mm?")
                                    .arg(poolInfo)

@@ -127,6 +127,7 @@ public:
     void setDrySeconds(uint secs){ mDrySeconds = secs; }
 
     Step impossibleStep();
+    void clearImpossibles();
 };
 
 

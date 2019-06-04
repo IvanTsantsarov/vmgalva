@@ -726,8 +726,10 @@ void MainWindow::onSceneMouseRelease(QMouseEvent* mouseEvent)
 
 void MainWindow::onSceneMouseMove(QMouseEvent* mouseEvent)
 {
-	if( mIsScrolling )
+    if( mIsScrolling ) {
 		ui->viewScene->horizontalScrollBar()->setValue(mScrollVaueStart + mScrollStart.x() - mouseEvent->pos().x() ); // TODO
+        mFormSimple->removeEnsureVisible();
+    }
 
 	ControlElement::onMouseMove( pointToScene(mouseEvent->pos()) );
 }

@@ -84,6 +84,7 @@ public:
     void showPause(bool is);
     bool isPaused(){ return mIsPaused; }
     bool isEnsureVisibleCrane();
+    void removeEnsureVisible();
     bool isMM();
 
     void onNewTask(CraneIndex ci, Task* t);

@@ -40,7 +40,7 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
     f.setPointSize(f.pointSize() * 1.3f);
     setFont(f);
 
-    f.setPointSize(f.pointSize() * 1.3f);
+    f.setPointSize(f.pointSize() * 2.0f);
     ui->comboRecepies->setFont(f);
 
     // Gather available operations

@@ -213,6 +213,13 @@ Recipe::Step Recipe::impossibleStep()
     return Step();
 }
 
+void Recipe::clearImpossibles()
+{
+    for( int i = 0; i < count(); i ++ ) {
+        mSteps[i].setPossible(true);
+    }
+}
+
 QString Recipe::Step::info()
 {
     if( !isValid() ) {

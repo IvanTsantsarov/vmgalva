@@ -218,7 +218,8 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
         return setError(Error::NoneStep, CraneIndex::Invalid, p->pool(), -1); // Jam
     }
 
-    sNext->setPossible(true);
+    //clear all impossible steps
+    p->recipe()->clearImpossibles();
 
     uchar currentPool = 0;
 
@@ -245,6 +246,11 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
     do {
         if( sNext->isExact() ) {
             nextPoolPtr = mLine->pool(sNext->poolIndex());
+
+            if( !nextPoolPtr->isFree()) {
+                break;
+            }
+
         } else {
             nextPoolPtr = firstFreePool( sNext->operation(), nextPoolPtr->index(), sNext->isPrev(), p );
         }
@@ -322,15 +328,16 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
 	// drop it in the next pool
 	// if this is the last step - drop and stay away from the pool
 	// probably it's on Loading pool
-    if( p->recipe()->next(1) ) {
-        if( sNext->isDip()) {
-            mLine->craneDropick((CraneIndex) crane->index(), nextPoolPtr->index(), sNext->seconds(), p->recipe()->drySeconds() );
-        } else {
+    if( sNext->isDip()) {
+        mLine->craneDropick((CraneIndex) crane->index(), nextPoolPtr->index(), sNext->seconds(), p->recipe()->drySeconds() );
+    } else {
+        if( p->recipe()->next(1) ) {
             mLine->craneDrop((CraneIndex) crane->index(), nextPoolPtr->index());
+        } else {
+            mLine->craneDropret((CraneIndex) crane->index(), nextPoolPtr->index());
         }
     }
-	else
-        mLine->craneDropret((CraneIndex) crane->index(), nextPoolPtr->index());
+
 
 	// Now remove crane if it is in other's crane zone
 	// to the first pool out of the zone
