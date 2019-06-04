@@ -280,7 +280,7 @@ bool DialogRecipe::saveRecipe(bool isSaveAs)
         PushButtonType* cdip = reinterpret_cast<PushButtonType*>( ui->tableSteps->cellWidget(i, 4) );
         bool isDip = cdip->isChecked();
 
-        Recipe::Step s(i, stepType, poolOp, poolIndex, static_cast<uint>(tm.minute()* 60 + tm.second()), isDip );
+        Recipe::Step s(i, stepType, poolOp, poolIndex, static_cast<uint>(tm.hour()*60*60 + tm.minute()*60 + tm.second()), isDip );
         mRecipe.add(s);
     }
 
@@ -455,7 +455,7 @@ int DialogRecipe::addStep(int insertAfter, Recipe* r)
 
     // add time widget (column 3)
     TimeEditStep* te = new TimeEditStep(ui->tableSteps);
-    te->setDisplayFormat("mm:ss");
+    te->setDisplayFormat("hh:mm:ss");
     ui->tableSteps->setCellWidget(row, 3, te );
     te->setStyleSheet(mTimeEditSS);
     connect(te, SIGNAL(timeChanged(const QTime)), this, SLOT(onTimeChanged(const QTime)) );
