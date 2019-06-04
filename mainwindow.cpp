@@ -1330,3 +1330,21 @@ void MainWindow::on_btnDebugRestore_clicked()
 {
 
 }
+
+void MainWindow::on_pushLinePoolLeft_clicked()
+{
+    uint pi = selectedPool();
+    Pool* p = mLine->pool(pi - 1);
+    if( p ) {
+        selectControlElement(p);
+    }
+}
+
+void MainWindow::on_pushLinePoolRight_clicked()
+{
+    uint pi = selectedPool();
+    Pool* p = mLine->pool(pi + 1);
+    if( p ) {
+        selectControlElement(p);
+    }
+}

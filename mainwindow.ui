@@ -97,7 +97,7 @@
              <item>
               <widget class="QTabWidget" name="tabWidgetConfig">
                <property name="currentIndex">
-                <number>5</number>
+                <number>2</number>
                </property>
                <widget class="QWidget" name="tabConfigLine">
                 <attribute name="title">
@@ -1104,6 +1104,32 @@
                       </item>
                       <item>
                        <layout class="QHBoxLayout" name="horizontalLayout_2">
+                        <item>
+                         <widget class="QPushButton" name="pushLinePoolLeft">
+                          <property name="sizePolicy">
+                           <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
+                            <horstretch>0</horstretch>
+                            <verstretch>0</verstretch>
+                           </sizepolicy>
+                          </property>
+                          <property name="text">
+                           <string>&lt;</string>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QPushButton" name="pushLinePoolRight">
+                          <property name="sizePolicy">
+                           <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
+                            <horstretch>0</horstretch>
+                            <verstretch>0</verstretch>
+                           </sizepolicy>
+                          </property>
+                          <property name="text">
+                           <string>&gt;</string>
+                          </property>
+                         </widget>
+                        </item>
                         <item>
                          <widget class="QLabel" name="label_3">
                           <property name="text">

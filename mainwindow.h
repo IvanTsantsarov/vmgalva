@@ -349,6 +349,10 @@ private slots:
 
     void on_btnDebugRestore_clicked();
 
+    void on_pushLinePoolLeft_clicked();
+
+    void on_pushLinePoolRight_clicked();
+
 private:
 	Ui::MainWindow *ui;
 
