@@ -37,11 +37,12 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
 
     // controlls withh bigger font
     QFont f = font();
-    f.setPointSize(f.pointSize() * 1.3f);
+    f.setPointSize(f.pointSize() * 2.0f);
     setFont(f);
 
-    f.setPointSize(f.pointSize() * 2.0f);
+    f.setPointSize(f.pointSize() * 1.3f);
     ui->comboRecepies->setFont(f);
+    ui->btnCurrentStepFinished->setFont(f);
 
     // Gather available operations
     for( int op = static_cast<int>(Pool::Operation::None); op < static_cast<int>(Pool::Operation::Last); op ++)
@@ -120,7 +121,10 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
         }
     }
 
-    ui->checkCurrentStepFinished->setVisible(pool);
+    ui->btnCurrentStepFinished->setVisible(pool);
+
+    ui->checkNoRecipe->setVisible(false);
+    ui->btnCurrentStepFinished->setChecked(true);
 
     setStatus("Добре дошли в редактора на рецепти!", false);
 }
@@ -441,6 +445,7 @@ int DialogRecipe::addStep(int insertAfter, Recipe* r)
                            QString("%1 (%2)").arg(i).arg(Pool::opName(op)));
     }
     ui->tableSteps->setCellWidget(row, 2, comboPool );
+    connect(comboPool, SIGNAL(currentIndexChanged(int)), this, SLOT(onPoolChanged(int)) );
 
 
     // add direction column (column 0)
@@ -587,6 +592,11 @@ void DialogRecipe::onOperationChanged(int index)
     setChanged();
 }
 
+void DialogRecipe::onPoolChanged(int index)
+{
+    setChanged();
+}
+
 void DialogRecipe::onDirChanged(int index)
 {
     setChanged();
@@ -709,7 +719,7 @@ void DialogRecipe::on_btnStart_clicked()
 
         mRecipe.setCurrentStep( ui->comboCurrentStep->currentData().toInt() );
 
-        if( mPool && mRecipe.current() && ui->checkCurrentStepFinished->isChecked() ) {
+        if( mPool && mRecipe.current() && ui->btnCurrentStepFinished->isChecked() ) {
             mRecipe.current()->skip();
         }
     }
@@ -773,4 +783,9 @@ void DialogRecipe::on_comboCurrentStep_currentIndexChanged(int index)
 
     int stepIndex = ui->comboCurrentStep->currentData().toInt();
     ui->tableSteps->setCurrentCell(stepIndex, 0);
+}
+
+void DialogRecipe::on_btnCurrentStepFinished_toggled(bool checked)
+{
+    ui->btnCurrentStepFinished->setText(checked ? "Прескочи стъпката" : "Довърши стъпката");
 }

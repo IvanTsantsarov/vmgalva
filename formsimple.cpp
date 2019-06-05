@@ -698,7 +698,7 @@ void FormSimple:: updatePackageInfo(Package* package, const QString& info)
     }
 
     ui->labelRecipe->setVisible(true);
-    ui->btnHookRecipe->setVisible(false);
+    ui->btnHookRecipe->setVisible(true);
 
     // show/hide label and hook btn
     Recipe* r = package->recipe();
@@ -1459,15 +1459,23 @@ void FormSimple::on_btnBlock_clicked()
 
 void FormSimple::on_btnHookRecipe_clicked()
 {
-    Pool* p = gMainWindow->selectedPoolPtr();
-    if( nullptr == p) {
+    Pool* pool = gMainWindow->selectedPoolPtr();
+    if( nullptr == pool) {
         return;
     }
 
-   Recipe* r = DialogRecipe::hookRecipe(mLine, p, this, ui->comboRecipe->currentText());
+    if( pool->hasRecipe() ) {
+        if( !gMainWindow->msgQuestion(QString("Вана %1 %2 е с рецепта %3! Желаете ли да я смените?")
+                                      .arg(pool->index()).arg(pool->operationName()).arg(pool->package()->recipe()->name())) ) {
+            return;
+        }
+    }
+
+   Recipe* r = DialogRecipe::hookRecipe(mLine, pool, this, ui->comboRecipe->currentText());
 
    if( r ) {
-       p->continueRecipe(r);
+       pool->continueRecipe(r);
+       updatePackageInfoAuto();
    }
 }
 

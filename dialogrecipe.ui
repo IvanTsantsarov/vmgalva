@@ -171,16 +171,6 @@
       </spacer>
      </item>
      <item>
-      <widget class="QCheckBox" name="checkCurrentStepFinished">
-       <property name="text">
-        <string>Изпълнена</string>
-       </property>
-       <property name="checked">
-        <bool>true</bool>
-       </property>
-      </widget>
-     </item>
-     <item>
       <widget class="QLabel" name="label">
        <property name="text">
         <string>Секунди изцеждане :</string>
@@ -268,6 +258,32 @@
      </item>
      <item>
       <spacer name="horizontalSpacerMenu">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnCurrentStepFinished">
+       <property name="text">
+        <string/>
+       </property>
+       <property name="checkable">
+        <bool>true</bool>
+       </property>
+       <property name="checked">
+        <bool>false</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="horizontalSpacerMenu_2">
        <property name="orientation">
         <enum>Qt::Horizontal</enum>
        </property>

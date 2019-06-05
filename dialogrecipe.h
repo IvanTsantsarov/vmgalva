@@ -165,6 +165,7 @@ private:
 private slots:
     void onUpdateStatus();
     void onOperationChanged(int index);
+    void onPoolChanged(int index);
     void onDirChanged(int index);
     void onNumChanged(int index);
     void onTimeChanged(const QTime &time);
@@ -181,6 +182,7 @@ private slots:
     void on_btnStart_clicked();
     void on_spinDrySec_valueChanged(int arg1);
     void on_comboCurrentStep_currentIndexChanged(int index);
+    void on_btnCurrentStepFinished_toggled(bool checked);
 };
 
 #endif // DIALOGSIMPLERECIPE_H
