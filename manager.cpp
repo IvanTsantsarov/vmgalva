@@ -166,6 +166,7 @@ Manager::Step Manager::testPools(int poolStart, int poolEnd, Step exStep)
     }
 
     int exStepCraneDir = exStep.craneDir(mLine);
+    int exStepCraneDist = exStep.craneDist(mLine);
 
     Pool* choosenPool = nullptr;
     Step choosenStep;
@@ -198,8 +199,15 @@ Manager::Step Manager::testPools(int poolStart, int poolEnd, Step exStep)
         // test direction if exStep available
         if( exStep ) {
             int dir = s.dir();
-            if( dir && exStepCraneDir != dir) {
-                continue;
+            // check for available direction
+            if( dir ) {
+                // if crane moving not in the same direction
+                // or distance from crane to initial start pool is less then
+                //
+                if( exStepCraneDir != dir ||
+                    exStepCraneDist < s.dist(mLine)) {
+                        continue;
+                }
             }
         }
 
@@ -317,9 +325,6 @@ Manager::Step Manager::nextStep(Package* p, bool isMakeStep )
     sNext = sStart;
     nextPoolPtr = startPoolPtr;
 
-    // store it
-    p->recipe()->setNextStepPoolIndex(nextPoolPtr->index());
-
     // now select crane to do the next step
     Crane* crane = nullptr;
 
@@ -359,6 +364,9 @@ Manager::Step Manager::nextStep(Package* p, bool isMakeStep )
         // return that test is succesfull
         return returnStep;
     }
+
+    // store it
+    p->recipe()->setNextStepPoolIndex(nextPoolPtr->index());
 
     // commit step when crane is available
     // and make it on crane pick
@@ -485,4 +493,24 @@ int Manager::Step::craneDir(Line *line)
 
     uint p1 = line->nearbyPool(mCraneIndex)->index();
     return dirByPools(p1, mPoolStart );
+}
+
+int Manager::Step::craneDist(Line *line)
+{
+    if( !isValid()) {
+        return -1;
+    }
+
+    return qAbs( static_cast<int>(line->crane(mCraneIndex)->pos().x() -
+                                  line->pool(mPoolStart)->pos().x()) );
+}
+
+int Manager::Step::dist(Line *line)
+{
+    if( !isValid()) {
+        return -1;
+    }
+
+    return qAbs( static_cast<int>(line->pool(mPoolEnd)->pos().x() -
+                                  line->pool(mPoolStart)->pos().x()) );
 }

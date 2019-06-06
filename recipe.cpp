@@ -191,10 +191,10 @@ Recipe::Step* Recipe::next(int ahead)
 void Recipe::setNextStepPoolIndex(uchar poolIndex)
 {
     int step = mCurrentStep + 1;
-    Q_ASSERT( 0 <= step );
-
-    if( mSteps.count() <= step)
+    if( !IN_RANGE(step, mSteps.count())) {
         return;
+    }
+
     mSteps[step].setPoolIndex(poolIndex);
 }
 

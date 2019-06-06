@@ -44,6 +44,8 @@ class Manager
         static int dirByPools(int p1, int p2);
         inline int dir() {return dirByPools(mPoolStart, mPoolEnd);}
         inline int craneDir(Line* line);
+        inline int craneDist(Line* line);
+        inline int dist(Line* line);
     };
 
     Step nextStep(Package* p, bool isMakeStep );
