@@ -464,7 +464,7 @@ void FormSimple::on_btnSimpleReadyIn_clicked()
 {
     mDlgLock->reset();
 
-    if( !mLine->addPackage(0) )
+    if( !mLine->addPackagePool(0) )
         gMainWindow->msgError("Грешка при зареждане на продукция! Свободна ли е ваната за зареждане?", true);
 }
 
@@ -533,7 +533,7 @@ void FormSimple::on_btnSimpleReadyOut_clicked()
 {
     mDlgLock->reset();
 
-    if( !mLine->removePackage(0))
+    if( !mLine->removePackagePool(0))
         gMainWindow->msgError("Ваната за зареждане е празна!");
 }
 
@@ -616,7 +616,7 @@ void FormSimple::on_checkManualFast_toggled(bool checked)
 }
 
 
-void FormSimple::onNewTask(CraneIndex ci, Task *t)
+void FormSimple::onNewTask(uint8_t ci, Task *t)
 {
     QString name;
 
@@ -643,7 +643,7 @@ void FormSimple::onNewTask(CraneIndex ci, Task *t)
     updatePackageInfoAuto();
 }
 
-void FormSimple::onNextTask(CraneIndex ci, Task *current)
+void FormSimple::onNextTask(uint8_t ci, Task *current)
 {
     if( ci != gMainWindow->selectedCrane() )
         return;
@@ -654,7 +654,7 @@ void FormSimple::onNextTask(CraneIndex ci, Task *current)
     updatePackageInfoAuto();
 }
 
-void FormSimple::onEndTask(CraneIndex ci, Task *current)
+void FormSimple::onEndTask(uint8_t ci, Task *current)
 {
 }
 
@@ -667,9 +667,9 @@ void FormSimple::onCraneClick()
 
     if( ui->checkAddRemovePackages->isChecked() ) {
         if( c->isEmpty() ) {
-            mLine->addPackage((CraneIndex)c->index());
+            mLine->addPackageCrane(c->index());
         }else {
-            mLine->removePackage((CraneIndex)c->index());
+            mLine->removePackageCrane(c->index());
         }
     }
 
@@ -917,9 +917,9 @@ void FormSimple::onPoolClick()
 
     if( ui->checkAddRemovePackages->isChecked() ) {
         if( p->isEmpty() ) {
-            mLine->addPackage(p->index());
+            mLine->addPackagePool(p->index());
         } else {
-            mLine->removePackage(p->index());
+            mLine->removePackagePool(p->index());
         }
     }
 
@@ -1272,7 +1272,7 @@ void FormSimple::onAddRemovePackages()
         for( int i = 0; i < mLine->poolsCount(); i ++) {
             Pool* pool = mLine->pool(i);
             if( pool->isEmpty() ) {
-                mLine->addPackage(pool->index());
+                mLine->addPackagePool(pool->index());
             }
         }
     }else {
@@ -1284,7 +1284,7 @@ void FormSimple::onAddRemovePackages()
         for( int i = 0; i < mLine->poolsCount(); i ++) {
             Pool* pool = mLine->pool(i);
             if( !pool->isEmpty() ) {
-                mLine->removePackage(pool->index());
+                mLine->removePackagePool(pool->index());
             }
         }
     }

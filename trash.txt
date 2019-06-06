@@ -294,8 +294,8 @@ gMainWindow->ensureVisible(mCranes[i]->rect(), true);
 
 void Line::initCranesStartRect()
 {
-        mCranes[(uchar)CraneIndex::Front]->updateAreaStart();
-        mCranes[(uchar)CraneIndex::Back]->updateAreaStart();
+        mCranes[(uchar)0]->updateAreaStart();
+        mCranes[(uchar)uint8_t::Back]->updateAreaStart();
 }
 
 
@@ -362,13 +362,13 @@ if( !mLine->craneSelected()->package() )
 }
 
 
-CraneIndex Line::craneSelected()
+uint8_t Line::craneSelected()
 {
         for( uchar i = 0; i < CRANES_COUNT; i ++)
                 if(mCranes[i]->isSelected())
-                        return (CraneIndex) mCranes[i]->index();
+                        return (uint8_t) mCranes[i]->index();
 
-        return CraneIndex::Invalid;
+        return -1;
 }
 
 // build line
@@ -869,7 +869,7 @@ void MainWindow::on_btnManualFreeCrane_clicked()
 }
 
 
-void MainWindow::addTask(CraneIndex ci, Task* t)
+void MainWindow::addTask(uint8_t ci, Task* t)
 {
         if( ci != mSelectedCrane )
                 return;
@@ -880,7 +880,7 @@ void MainWindow::addTask(CraneIndex ci, Task* t)
     mFormSimple->onNewTask(ci, t);
 }
 
-void MainWindow::onNextTask(CraneIndex ci, Task* current)
+void MainWindow::onNextTask(uint8_t ci, Task* current)
 {
         if( ci != mSelectedCrane )
                 return;
@@ -1235,7 +1235,7 @@ void MainWindow::on_btnManualFreeCrane_clicked()
 }
 
 
-void MainWindow::addTask(CraneIndex ci, Task* t)
+void MainWindow::addTask(uint8_t ci, Task* t)
 {
         if( ci != mSelectedCrane )
                 return;
@@ -1246,7 +1246,7 @@ void MainWindow::addTask(CraneIndex ci, Task* t)
     mFormSimple->onNewTask(ci, t);
 }
 
-void MainWindow::onNextTask(CraneIndex ci, Task* current)
+void MainWindow::onNextTask(uint8_t ci, Task* current)
 {
         if( ci != mSelectedCrane )
                 return;
@@ -1410,16 +1410,16 @@ void MainWindow::on_btnLockMode_clicked()
 
 void MainWindow::on_btnShowCraneFront_clicked()
 {
-        Crane* c = mLine->crane(CraneIndex::Front);
+        Crane* c = mLine->crane(0);
         selectControlElement(c);
-        ensureVisible(CraneIndex::Front);
+        ensureVisible(0);
 }
 
 void MainWindow::on_btnShowCraneBack_clicked()
 {
-        Crane* c = mLine->crane(CraneIndex::Back);
+        Crane* c = mLine->crane(uint8_t::Back);
         selectControlElement(c);
-        ensureVisible(CraneIndex::Back);
+        ensureVisible(uint8_t::Back);
 }
 
 
@@ -1756,7 +1756,7 @@ void FormSimple::on_btnAddPackage_clicked()
 
     if( !c->isFull() && gMainWindow->msgQuestion("Добавяне на продукция към манипулатора?") )
     {
-        mLine->addPackage((CraneIndex)c->index());
+        mLine->addPackage((uint8_t)c->index());
         return;
     }
 }
@@ -1790,7 +1790,7 @@ void FormSimple::on_btnRemovePackage_clicked()
 
     if( c->isFull() && gMainWindow->msgQuestion("Премахване на продукция от манипулатора?") )
     {
-        mLine->removePackage((CraneIndex)c->index());
+        mLine->removePackage((uint8_t)c->index());
         return;
     }
 }
@@ -2056,7 +2056,7 @@ bool Manager::nextStep(Package* p)
     } else {
         nextPoolPtr = firstFreePool(s.operation(), currentPool, s.isPrev() );
         if( !nextPoolPtr)
-            return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Jam
+            return setError(Error::NoFreePool, -1, currentPool, -1); // Jam
         nextPool = nextPoolPtr->index();
     }
 
@@ -2066,7 +2066,7 @@ bool Manager::nextStep(Package* p)
         Crane* crane = nullptr;
     for( uchar i = 0; i < mLine->cranesCount(); i ++ )
         {
-                crane = mLine->crane((CraneIndex)i);
+                crane = mLine->crane((uint8_t)i);
 
                 if( crane->isReachable(currentPoolPtr) &&
                         crane->isReachable(nextPoolPtr) &&
@@ -2087,20 +2087,20 @@ bool Manager::nextStep(Package* p)
 
         // cannot move to next pool
         if( nextPoolPtr->isFull() )
-                return setError(Error::NextPoolFull, CraneIndex::Invalid, currentPool, nextPool); // jam
+                return setError(Error::NextPoolFull, -1, currentPool, nextPool); // jam
 
         // cannot move to next pool
         if( nextPoolPtr->isLocked() )
-                return setError(Error::NextPoolLocked, CraneIndex::Invalid, currentPool, nextPool); // jam
+                return setError(Error::NextPoolLocked, -1, currentPool, nextPool); // jam
 
         // make step when crane is available
         p->recipe()->makeStep();
 
         // pick from current pool
-        mLine->cranePick((CraneIndex) crane->index(), currentPool );
+        mLine->cranePick((uint8_t) crane->index(), currentPool );
 
         // drop it in the next pool
-    mLine->craneDrop((CraneIndex) crane->index(), nextPool);
+    mLine->craneDrop((uint8_t) crane->index(), nextPool);
 
         // Now remove crane if it is in other's crane zone
         // to the first pool out of the zone
@@ -2109,7 +2109,7 @@ bool Manager::nextStep(Package* p)
                 if( ci == crane->index())
                         continue;
 
-                Crane* c = mLine->crane((CraneIndex)ci);
+                Crane* c = mLine->crane((uint8_t)ci);
                 if( c->isOutOfArea(nextPoolPtr) )
                         continue; // this pool is not richable by crane "c", continue searching
 
@@ -2122,7 +2122,7 @@ bool Manager::nextStep(Package* p)
                         Pool* p = mLine->pool(pi);
                         if( crane->isReachable(p) && c->isOutOfArea(p))
                         {
-                                mLine->craneGoto((CraneIndex)crane->index(), pi);
+                                mLine->craneGoto((uint8_t)crane->index(), pi);
                                 return true;
                         }
                 }
@@ -2254,7 +2254,7 @@ public:
         void off(bool is = true);
         void update();
         bool addPackage(Recipe* recipe);
-        bool setError(Error err, CraneIndex crane = CraneIndex::Invalid, int poolSrc = -1, int poolDst = -1);
+        bool setError(Error err, uint8_t crane = -1, int poolSrc = -1, int poolDst = -1);
         QString getErrorString();
         bool canPass(Recipe* recipe);
 };
@@ -2326,12 +2326,12 @@ bool Manager::addPackage(Recipe* recipe)
     return result;
 }
 
-bool Manager::setError(Manager::Error err, CraneIndex crane, int poolSrc, int poolDst)
+bool Manager::setError(Manager::Error err, uint8_t crane, int poolSrc, int poolDst)
 {
         mError = err;
         gLog.error( QString("Мениджър:Грешка '%1', кран %2%3%4")
                                 .arg(getErrorString())
-                                .arg( CraneIndex::Invalid == crane ? "<неустановен>" : mLine->crane(crane)->name())
+                                .arg( -1 == crane ? "<неустановен>" : mLine->crane(crane)->name())
                                 .arg(0 <= poolSrc ? QString(", стартова вана %1" ).arg(poolSrc) : "")
                                 .arg(0 <= poolDst ? QString(", крайна вана %1" ).arg(poolDst) : "") );
         return false;
@@ -2845,4 +2845,31 @@ for( uint i = 0; i < mLine->cranesCount(); i ++) {
 
 void FormSimple::on_btnAutoClear_clicked()
 {
+}
+
+// but before doing the step, try to find an internal step
+// just to not traveling empty
+if( !sNext->isDip() ) {
+int nextPool = static_cast<int>(nextPoolPtr->index());
+int add = static_cast<int>(nextPool) - static_cast<int>(currentPool);
+if( add < 0 ) add = -1;
+else add = 1;
+
+for( int ii = add > 0 ? currentPool + 1 : nextPool - 1;
+     add > 0 ? ii < nextPool : ii > currentPool; ii += add  ) {
+
+}
+
+}
+
+
+// proper step found
+if( nullptr != choosenPool ) {
+    if( !exStep) {
+        Step secondStep = testPools( mLine->nearbyPool(0), choosenStep.poolStart(), choosenStep );
+        if( secondStep ) {
+            nextStep(mLine->pool(secondStep.poolStart())->package(), true );
+            return secondStep;
+        }
+    }
 }

@@ -26,7 +26,28 @@ class Manager
 
 	Line* mLine = nullptr;
 	bool mIsOn = false;
-    bool nextStep(Package* p, bool isMakeStep );
+
+    class Step {
+        int mPoolStart = -1;
+        int mPoolEnd = -1;
+        int mCraneIndex = -1;
+        bool mIsDip = false;
+    public:
+        Step( int _poolStart = -1, int _poolEnd = -1, int ci = -1, bool _isDip = false) :
+            mPoolStart(_poolStart), mPoolEnd(_poolEnd), mCraneIndex(ci), mIsDip(_isDip) {}
+        inline bool isValid() const { return -1 != mCraneIndex; }
+        inline operator bool() const { return isValid(); }
+        inline int poolStart(){ return mPoolStart; }
+        inline int poolEnd(){ return mPoolEnd; }
+        inline int craneIndex(){ return mCraneIndex; }
+        inline bool isDip(){ return mIsDip; }
+        static int dirByPools(int p1, int p2);
+        inline int dir() {return dirByPools(mPoolStart, mPoolEnd);}
+        inline int craneDir(Line* line);
+    };
+
+    Step nextStep(Package* p, bool isMakeStep );
+    Step testPools(Step exStep);
 
     Pool* firstFreePool(const Pool::Operation op, int from,
                         bool isBackward = false, Package *excludePackage = nullptr);
@@ -41,7 +62,7 @@ public:
     void update();
     bool addPackage(Recipe *recipe);
     bool clearPackage();
-	bool setError(Error err, CraneIndex crane = CraneIndex::Invalid, int poolSrc = -1, int poolDst = -1);
+    bool setError(Error err, int crane = -1, int poolSrc = -1, int poolDst = -1);
 	QString getErrorString();
     Pool* freeLoadingPool();
 

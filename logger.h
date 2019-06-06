@@ -39,13 +39,13 @@ public:
 	unsigned int msec();
     unsigned int msecReal();
 	void ensureVisible(const QRectF& r);
-	void ensureVisible(CraneIndex ci);
+	void ensureVisible(uint8_t ci);
 	void status(const QString& txt, int msec = 3000);
     QFile* mFile = nullptr;
 
-	void taskAdd(CraneIndex ci, Task* t);
-	void taskNew(CraneIndex ci, Task* current);
-    void taskEnd(CraneIndex ci, Task* current);
+	void taskAdd(uint8_t ci, Task* t);
+	void taskNew(uint8_t ci, Task* current);
+    void taskEnd(uint8_t ci, Task* current);
 
     void onAddToPool(uint poolIndex);
     void onRemoveFromPool(uint poolIndex);

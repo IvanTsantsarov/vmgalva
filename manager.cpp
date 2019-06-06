@@ -70,7 +70,7 @@ bool Manager::addPackage(Recipe* recipe)
 		return false;
     }
 
-    bool result = mLine->addPackage(p->index(), recipe);
+    bool result = mLine->addPackagePool(p->index(), recipe);
 	if( !result )
 		gLog.error("Грешка при зареждане на продукцията! Ваната не е свободна!", true);
     return result;
@@ -79,7 +79,7 @@ bool Manager::addPackage(Recipe* recipe)
 bool Manager::clearPackage()
 {
     if( mLine->pool(0)->isFull() ) {
-        mLine->removePackage(0);
+        mLine->removePackagePool(0);
         return true;
     }
 
@@ -87,12 +87,12 @@ bool Manager::clearPackage()
     return false;
 }
 
-bool Manager::setError(Manager::Error err, CraneIndex crane, int poolSrc, int poolDst)
+bool Manager::setError(Manager::Error err, int crane, int poolSrc, int poolDst)
 {
 	mError = err;
 	gLog.error( QString("Мениджър:Грешка '%1', кран %2%3%4")
 				.arg(getErrorString())
-				.arg( CraneIndex::Invalid == crane ? "<неустановен>" : mLine->crane(crane)->name())
+                .arg( -1 == crane ? "<неустановен>" : mLine->crane(crane)->name())
 				.arg(0 <= poolSrc ? QString(", стартова вана %1" ).arg(poolSrc) : "")
 				.arg(0 <= poolDst ? QString(", крайна вана %1" ).arg(poolDst) : "") );
 	return false;
@@ -114,6 +114,7 @@ QString Manager::getErrorString()
 
 	return str;
 }
+
 
 // must be called periodicaly
 void Manager::update()
@@ -137,7 +138,7 @@ void Manager::update()
     }
 
 
-    // only packages not in pool (end of the dip step for example)
+    // only packages end of the dip step (package is on crane)
     for( uint i = 0; i < mLine->cranesCount(); i ++) {
         Crane* c = mLine->crane(i);
         Package* pack = c->package();
@@ -153,13 +154,32 @@ void Manager::update()
         }
     }
 
+    ///// Check for events from pools
+    testPools(Step(-1, mLine->poolsCount()));
+}
 
+Manager::Step Manager::testPools(Step exStep)
+{
+    int add = exStep.dir();
+    int poolStart, poolEnd;
 
-    // check for events
+    if( add > 0 ) {
+        poolStart = exStep.poolStart() + 1;
+        poolEnd = exStep.poolEnd() - 1;
+    }else  {
+        poolStart = exStep.poolEnd() - 1;
+        poolEnd = exStep.poolStart() + 1;
+    }
+
+    int exDir = exStep.craneDir(mLine);
+
     Pool* choosenPool = nullptr;
-	for( uint i = 0; i < mLine->poolsCount(); i ++)
-	{
-		Pool* pool = mLine->pool(i);
+    Step choosenStep;
+
+
+    for( int ii = poolStart; ii != poolEnd; ii += add  ) {
+
+        Pool* pool = mLine->pool(ii);
 
         if( !pool->isFull() ||
             pool->isLocked() ||
@@ -177,34 +197,57 @@ void Manager::update()
         }
 
         // just check if it's possible to make this move
-        if( !nextStep(pool->package(), false) ) {
+        Step s = nextStep( pool->package(), false );
+        if( !s){
             continue;
+        }
+
+        // test direction if exStep available
+        if( exStep ) {
+            int dir = Step::dirByPools(mLine->nearbyPool(exStep.craneIndex())->index(), pool->index() );
+            if( dir && exDir != dir) {
+                continue;
+            }
         }
 
         if( nullptr == choosenPool ) {
             // directly use current pool
             choosenPool = pool;
+            choosenStep = s;
         } else if ( pool->privilege() > choosenPool->privilege() ) {
             choosenPool = pool;
+            choosenStep = s;
         } else if( pool->package()->recipe()->current() &&
             choosenPool->package()->recipe()->current() &&
             pool->package()->recipe()->current()->overtime() > choosenPool->package()->recipe()->current()->overtime() ) {
             // on equal privilege - get a pool with biggest overtime
-             choosenPool = pool;
+            choosenPool = pool;
+            choosenStep = s;
         }
-	}
-
-
-    if( nullptr != choosenPool ) {
-        nextStep(choosenPool->package(), true );
     }
 
+    // proper step found
+    if( nullptr != choosenPool ) {
+        if( !exStep.dir() ) {
+            // first call of testPools
+            Step s = testPools(choosenStep);
+            if( s ) {
+                return nextStep(mLine->pool(s.poolStart())->package(), true);
+            }
+        }
+
+        return nextStep(choosenPool->package(), true);
+    }
+
+    return Step();
 }
+
+
 
 // called from update()
 // if justCheck is true - do not make this step, just check if
 // it's possible to make it
-bool Manager::nextStep(Package* p, bool isMakeStep )
+Manager::Step Manager::nextStep(Package* p, bool isMakeStep )
 {
     if( p->recipe()->isFinished() || mLine->isPaused() )
         return false; // manifacturing is finished
@@ -215,7 +258,7 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
     Recipe::Step* sNext = p->recipe()->next();
     if( nullptr == sNext ) {
         // WARNING!!! This kind of step must not persist in the recipe!!
-        return setError(Error::NoneStep, CraneIndex::Invalid, p->pool(), -1); // Jam
+        return setError(Error::NoneStep, -1, p->pool(), -1); // Jam
     }
 
     //clear all impossible steps
@@ -232,7 +275,7 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
     } else {
         // Error: package is not on the crane and not in the pool
         sNext->setPossible(false);
-        return setError(Error::PackageNowere, CraneIndex::Invalid, currentPool, -1);
+        return setError(Error::PackageNowere, -1, currentPool, -1);
     }
 
     Pool* currentPoolPtr = mLine->pool(currentPool);
@@ -270,7 +313,7 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
 
     if( nullptr == nextPoolPtr || !nextPoolPtr->isFree() ) {
         sNext->setPossible(false);
-        return setError(Error::NoFreePool, CraneIndex::Invalid, currentPool, -1); // Next pool is not free
+        return setError(Error::NoFreePool, -1, currentPool, -1); // Next pool is not free
     }
 
     // return back old value
@@ -292,7 +335,7 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
         // must be free and empty also
         for( uint i = 0; i < mLine->cranesCount(); i ++ )
         {
-            crane = mLine->crane((CraneIndex)i);
+            crane = mLine->crane((uint8_t)i);
 
             if( crane->isEmpty() &&
                 !crane->isBusy() &&
@@ -308,10 +351,16 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
 	// next time...
     if( !crane ) {
         return false;
-    } else if( !isMakeStep ) {
+    }
+
+    // create step for return
+    Step returnStep(currentPool, nextPoolPtr->index(), crane->craneIndex(), sNext->isDip());
+
+
+    if( !isMakeStep ) {
         // if this is only test
         // return that test is succesfull
-        return true;
+        return returnStep;
     }
 
     // commit step when crane is available
@@ -323,18 +372,18 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
 
 
 	// pick from current pool
-    mLine->cranePick((CraneIndex) crane->index(), currentPool, p->recipe()->drySeconds() );
+    mLine->cranePick((uint8_t) crane->index(), currentPool, p->recipe()->drySeconds() );
 
 	// drop it in the next pool
 	// if this is the last step - drop and stay away from the pool
 	// probably it's on Loading pool
     if( sNext->isDip()) {
-        mLine->craneDropick((CraneIndex) crane->index(), nextPoolPtr->index(), sNext->seconds(), p->recipe()->drySeconds() );
+        mLine->craneDropick((uint8_t) crane->index(), nextPoolPtr->index(), sNext->seconds(), p->recipe()->drySeconds() );
     } else {
         if( p->recipe()->next(1) ) {
-            mLine->craneDrop((CraneIndex) crane->index(), nextPoolPtr->index());
+            mLine->craneDrop((uint8_t) crane->index(), nextPoolPtr->index());
         } else {
-            mLine->craneDropret((CraneIndex) crane->index(), nextPoolPtr->index());
+            mLine->craneDropret((uint8_t) crane->index(), nextPoolPtr->index());
         }
     }
 
@@ -346,7 +395,7 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
 		if( ci == crane->index())
 			continue;
 
-		Crane* c = mLine->crane((CraneIndex)ci);
+        Crane* c = mLine->crane((uint8_t)ci);
 		if( c->isOutOfArea(nextPoolPtr) )
 			continue; // this pool is not richable by crane "c", continue searching
 
@@ -359,15 +408,15 @@ bool Manager::nextStep(Package* p, bool isMakeStep )
 			Pool* p = mLine->pool(pi);
 			if( crane->isReachable(p) && c->isOutOfArea(p))
 			{
-				mLine->craneGoto((CraneIndex)crane->index(), pi);
-				return true;
+                mLine->craneGoto((uint8_t)crane->index(), pi);
+                return returnStep;
 			}
 		}
 
 		break; // crane removed I hope..
 	}
 
-	return true;
+    return returnStep;
 }
 
 
@@ -391,8 +440,8 @@ bool Manager::removePackageFromLoading(Pool *pool)
     }
 
     pack->setRecipe(nullptr);
-    mLine->cranePick( CraneIndex::Front, 0, 0 );
-    mLine->craneDrop( CraneIndex::Front, pool->index() );
+    mLine->cranePick( 0, 0, 0 );
+    mLine->craneDrop( 0, pool->index() );
     return true;
 }
 
@@ -418,7 +467,25 @@ bool Manager::movePackageToLoading(Pool *pool)
 
     int secDry = pack->recipe() ? pack->recipe()->drySeconds() : 8;
     pack->setRecipe(nullptr);
-    mLine->cranePick( CraneIndex::Front, pool->index(), secDry );
-    mLine->craneDropret( CraneIndex::Front, 0 );
+    mLine->cranePick( 0, pool->index(), secDry );
+    mLine->craneDropret( 0, 0 );
     return true;
+}
+
+int Manager::Step::dirByPools(int p1, int p2)
+{
+    if( p1 == p2 ){
+        return 0;
+    }
+    return p1 < p2 ? 1 : -1;
+}
+
+int Manager::Step::craneDir(Line *line)
+{
+    if( !isValid() ) {
+        return 0;
+    }
+
+    uint p1 = line->nearbyPool(mCraneIndex)->index();
+    return dirByPools(p1, mPoolStart );
 }

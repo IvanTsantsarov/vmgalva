@@ -87,9 +87,9 @@ public:
     void removeEnsureVisible();
     bool isMM();
 
-    void onNewTask(CraneIndex ci, Task* t);
-    void onNextTask(CraneIndex ci, Task* current);
-    void onEndTask(CraneIndex ci, Task* current);
+    void onNewTask(uint8_t ci, Task* t);
+    void onNextTask(uint8_t ci, Task* current);
+    void onEndTask(uint8_t ci, Task* current);
 
 
     void onCraneClick();

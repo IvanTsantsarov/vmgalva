@@ -80,7 +80,7 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 	addSvg(mCrane);
 	addSvg(mCraneHook);
 
-	mVisualArrowH = new Arrow(scene, true, VISUAL_ARROW_PEN, (uchar)CraneIndex::Front == index? 1 : -1);
+    mVisualArrowH = new Arrow(scene, true, VISUAL_ARROW_PEN, index ? 1 : -1);
 	mVisualArrowV = new Arrow(scene, false, VISUAL_ARROW_PEN, 0);
 
     mDirAnimH = new DirAnim(scene, true, 5, 250, 250);
@@ -395,7 +395,7 @@ void Crane::updateVisuals()
     {
         QString posStr = mShowInMM ? QString("%1").arg((int)pos().x()) : formatDistance( pos().x() );
 
-        if( (uchar)CraneIndex::Front == index() )
+        if( (uchar)0 == index() )
             mVisualArrowH->update( QPoint(0, 100), pos().x() - rect().width() * 0.6f, posStr );
 		else
             mVisualArrowH->update( QPoint(pos().x() + rect().width()*0.6f, 100), mParams.mArea.right() - pos().x() - rect().width() * 0.5f, posStr);
@@ -703,7 +703,7 @@ bool Crane::taskNew(Task::Type t, Pool* p, uint msec1, uint msec2)
 	mTasks.append(task);
 
 	// update tasks in ui
-	gLog.taskAdd( (CraneIndex) index(), &task);
+	gLog.taskAdd( (uint8_t) index(), &task);
 
 	// start
 	if( 1 == mTasks.count() )
@@ -737,11 +737,11 @@ Task::Status Crane::taskNext()
 
 	if( mTasks.end() == mTasksIt )
 	{
-        gLog.taskEnd((CraneIndex)index(), &mCurrentTask);
+        gLog.taskEnd((uint8_t)index(), &mCurrentTask);
 
 		// clear current task
 		mCurrentTask = Task();
-		gLog.taskNew((CraneIndex)index(), &mCurrentTask);
+		gLog.taskNew((uint8_t)index(), &mCurrentTask);
 		return Task::Status::NoTask;
 	}
 
@@ -752,7 +752,7 @@ Task::Status Crane::taskNext()
 	mTasksIt = mTasks.erase(mTasksIt);
 
 	// update tasks in ui
-	gLog.taskNew((CraneIndex) index(), &mCurrentTask);
+	gLog.taskNew((uint8_t) index(), &mCurrentTask);
 
 
 	// begin working

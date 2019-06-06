@@ -98,7 +98,7 @@ void Logger::ensureVisible(const QRectF& r)
 	gMainWindow->ensureVisible(r);
 }
 
-void Logger::ensureVisible(CraneIndex ci)
+void Logger::ensureVisible(uint8_t ci)
 {
 	gMainWindow->ensureVisible(ci);
 }
@@ -109,17 +109,17 @@ void Logger::status(const QString& txt, int msec)
 	qDebug() << txt;
 }
 
-void Logger::taskAdd(CraneIndex ci, Task* t)
+void Logger::taskAdd(uint8_t ci, Task* t)
 {
 	gMainWindow->addTask(ci, t);
 }
 
-void Logger::taskNew(CraneIndex ci, Task* current)
+void Logger::taskNew(uint8_t ci, Task* current)
 {
     gMainWindow->onNextTask(ci, current);
 }
 
-void Logger::taskEnd(CraneIndex ci, Task *current)
+void Logger::taskEnd(uint8_t ci, Task *current)
 {
     gMainWindow->onEndTask(ci, current);
 }

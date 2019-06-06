@@ -31,7 +31,7 @@ class Package
 	Recipe* mRecipe = nullptr;
 	int mPoolIndex = -1;
     QList<Step> mSteps;
-    CraneIndex mCraneIndex = CraneIndex::Invalid;
+    int mCraneIndex = -1;
 public:
     Package(QPointF pos, QGraphicsScene* scene, Recipe* r = nullptr);
     inline Recipe* recipe(){ return mRecipe; }
@@ -44,10 +44,10 @@ public:
     bool isInPool(){ return 0 <= mPoolIndex; }
     int pool();
 
-    void setCrane(CraneIndex ci){ mCraneIndex = ci; }
-    void removeCrane(){ mCraneIndex = CraneIndex::Invalid; }
-    bool isOnCrane(){ return CraneIndex::Invalid != mCraneIndex;}
-    CraneIndex crane(){ return mCraneIndex; }
+    void setCrane(int ci){ mCraneIndex = ci; }
+    void removeCrane(){ mCraneIndex = -1; }
+    bool isOnCrane(){ return -1 != mCraneIndex;}
+    uint8_t crane(){ return mCraneIndex; }
 
 
 	float hookHeight();

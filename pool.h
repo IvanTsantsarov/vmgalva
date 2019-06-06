@@ -116,7 +116,7 @@ public:
     inline int operationPriv(){ return opPriv(mOperation); }
 
     void dropPackage(Package* package, int secInitial = 0, bool isShowClock = true);
-    Package* pickPackage(CraneIndex ci = CraneIndex::Invalid);
+    Package* pickPackage(uint8_t ci = -1);
 	Package* package(){ return mPackage; }
 
 	float distance(){ return mPos.x(); }

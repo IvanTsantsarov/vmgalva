@@ -57,7 +57,7 @@ void MainWindow::setupConfigTab()
         p.mPinDriverPlusV =    (uint8_t)s.value( QString("crane%1/pinplusv").arg(i)).toInt();
         p.mPinDriverSlow =     (uint8_t)s.value( QString("crane%1/pinslow").arg( i)).toInt();
 
-        mLine->crane((CraneIndex)i)->setParams(p);
+        mLine->crane((uint8_t)i)->setParams(p);
 	}
 
 	// fill pool types
@@ -154,7 +154,7 @@ void MainWindow::on_btnLineSave_clicked()
 	// save crane
     for( uchar index = 0; index < mLine->cranesCount(); index ++)
 	{
-		Crane* c = mLine->crane((CraneIndex)index);
+		Crane* c = mLine->crane((uint8_t)index);
 		Crane::Params p = c->params();
 
 		s.setValue( QString("crane%1/hmin").arg(index), p.mArea.left());

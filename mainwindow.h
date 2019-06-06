@@ -117,7 +117,7 @@ class MainWindow : public QMainWindow
 
 
 	uint mSelectedPool = 0;
-	CraneIndex mSelectedCrane = CraneIndex::Front;
+    int mSelectedCrane = 0;
 
 	QString mPinConfig;
 	QString mPinControl;
@@ -199,11 +199,11 @@ public:
 	void outputWarning(const QString& str);
 
 	void ensureVisible(QRectF r);
-	void ensureVisible(CraneIndex ci);
+    void ensureVisible(uint8_t ci);
 
-	void addTask(CraneIndex ci, Task* t);
-	void onNextTask(CraneIndex ci, Task* current = nullptr);
-    void onEndTask(CraneIndex ci, Task* current = nullptr);
+    void addTask(uint8_t ci, Task* t);
+    void onNextTask(uint8_t ci, Task* current = nullptr);
+    void onEndTask(uint8_t ci, Task* current = nullptr);
 
 	void onConnected();
 	void onDisconnected();
@@ -213,7 +213,7 @@ public:
 
     bool isLoaded(){ return mIsLoaded; }
 
-    CraneIndex selectedCrane(){ return mSelectedCrane; }
+    uint8_t selectedCrane(){ return mSelectedCrane; }
     Crane* selectedCranePtr();
     uint selectedPool(){ return mSelectedPool; }
     Pool* selectedPoolPtr();

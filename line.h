@@ -81,68 +81,67 @@ public:
 	bool isReadyForAuto();
 
     int addPool(uint op, float distance = -1.0f, float offV = 0.0f);
-    bool addPackage(uint poolIndex, const QString& recipe = "", uint initialSeconds = 0);
-    bool addPackage(uint poolIndex, Recipe* recipe, int initialSeconds = 0);
-    bool addPackage(CraneIndex ci, const QString& recipe = "", uint initialSeconds = 0);
-    bool addPackage(CraneIndex ci, Recipe* recipe, uint initialSeconds = 0);
+    bool addPackagePool(int poolIndex, const QString& recipe = "", uint initialSeconds = 0);
+    bool addPackagePool(int poolIndex, Recipe* recipe, int initialSeconds = 0);
+    bool addPackageCrane(int ci, const QString& recipe = "", uint initialSeconds = 0);
+    bool addPackageCrane(int ci, Recipe* recipe, uint initialSeconds = 0);
 
-	bool removePackage(uint poolIndex);
-	bool removePackage(CraneIndex ci);
+    bool removePackagePool(int poolIndex);
+    bool removePackageCrane(int ci);
 
-	bool removePool(uint index);
+    bool removePool(int index);
 
-	bool startPool(const uint index, bool isOn);
-	bool selectPool(const uint index);
+    bool startPool(const int index, bool isOn);
+    bool selectPool(const int index);
 	int selectedPool();
-	bool hoverPool(const uint index);
+    bool hoverPool(const int index);
 
     inline uint cranesCount() { return static_cast<uint> (mCranes.count()); }
     inline uint poolsCount() { return static_cast<uint> (mPools.count()); }
     inline int packagesCount() { return mPackages.size(); }
-	Pool* pool(const uint index = 0);
-	Package* package(const uint index = 0);
-    Crane* crane(CraneIndex craneIndex);
-    Crane* crane(uint index);
+    Pool* pool(const int index = 0);
+    Package* package(const int index = 0);
+    Crane* crane(int index);
 	EthernetPort* eth(){ return mEth; }
 
-    Pool* nearbyPool(CraneIndex ci);
+    Pool* nearbyPool(int ci);
 
 	void sendParams();
 
     bool update();
 
-	QPointF cranePos(CraneIndex ci);
+	QPointF cranePos(uint8_t ci);
 
 
 	// manual movement
 	// -1, 0, 1
-	void craneMoveH(CraneIndex ci, int dir = 0);
-	void craneMoveV(CraneIndex ci, int dir = 0);
+	void craneMoveH(uint8_t ci, int dir = 0);
+	void craneMoveV(uint8_t ci, int dir = 0);
 
 	// pick package from the pool
-    bool cranePick(CraneIndex ci, int fromPool, uint secDry);
+    bool cranePick(uint8_t ci, int fromPool, uint secDry);
 
 	// drop package from the pool
-	bool craneDrop(CraneIndex ci, int atPool);
+	bool craneDrop(uint8_t ci, int atPool);
 
 	// drop and pick for specified seconds
-	bool craneDropick(CraneIndex ci, int atPool, uint secDown, uint secDry);
+	bool craneDropick(uint8_t ci, int atPool, uint secDown, uint secDry);
 
 	// drop and return back in mpty position
-	bool craneDropret(CraneIndex ci, int atPool);
+	bool craneDropret(uint8_t ci, int atPool);
 
 	// go to pool
-	bool craneGoto(CraneIndex ci, int atPool);
+	bool craneGoto(uint8_t ci, int atPool);
 
     // goto initial posision
-    void craneGotoInitial(CraneIndex ci);
+    void craneGotoInitial(uint8_t ci);
 
 	// cancel current task
-	void craneCancelCurrentTask(CraneIndex ci);
+	void craneCancelCurrentTask(uint8_t ci);
 
-	void craneCancelAllTasks(CraneIndex ci);
+	void craneCancelAllTasks(uint8_t ci);
 
-	bool cranePool(CraneIndex ci, uint pi);
+	bool cranePool(uint8_t ci, uint pi);
 
     void showInMM(bool is = true);
 

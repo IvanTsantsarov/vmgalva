@@ -280,7 +280,7 @@ void Task::load(QByteArray &ba, int &pos, Line *line)
     BYTE_ARRAY_READ(ba, idx, pos);
     mPool = 0 <= idx ? line->pool(idx) : nullptr;
     BYTE_ARRAY_READ(ba, idx, pos);
-    mCrane = 0 <= idx ? line->crane(static_cast<CraneIndex>(idx)) : nullptr;
+    mCrane = 0 <= idx ? line->crane(static_cast<uint8_t>(idx)) : nullptr;
     BYTE_ARRAY_READ(ba, mMsec1, pos);
     BYTE_ARRAY_READ(ba, mMsec2, pos);
     BYTE_ARRAY_READ(ba, mIsPackageBefore, pos);

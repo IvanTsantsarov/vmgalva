@@ -168,7 +168,7 @@ void Pool::dropPackage(Package* package, int secInitial, bool isShowClock )
     gLog.onAddToPool(index());
 }
 
-Package* Pool::pickPackage(CraneIndex ci)
+Package* Pool::pickPackage(uint8_t ci)
 {
     mAnimDropPick->setDir(0);
 

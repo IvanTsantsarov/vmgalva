@@ -42,14 +42,14 @@ private:
 
 	QGraphicsScene* mScene = nullptr;
 
-	unsigned int mIndex;
+    int mIndex = -1;
 
 public:
 	ControlElement(QGraphicsScene* scene, Type type, uint index);
 	~ControlElement();
 
 	Type type(){ return mType; }
-    inline uint index(){ return mIndex; }
+    inline int index(){ return mIndex; }
 	bool isCrane(){ return mType == Type::Crane; }
 	bool isPool(){ return mType == Type::Pool; }
 	static void enableMultipleSelection(bool is = true);

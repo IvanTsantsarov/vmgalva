@@ -270,7 +270,7 @@ public:
 
     float calculateTime(const Path& path);
 
-    inline CraneIndex craneIndex(){ return static_cast<CraneIndex>(index()); }
+    inline uint8_t craneIndex(){ return static_cast<uint8_t>(index()); }
 
     void save(QByteArray &ba);
     Recipe *load(QByteArray& ba, int& pos);

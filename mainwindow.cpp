@@ -406,7 +406,7 @@ void MainWindow::onConnected()
 
     selectControlElement(mLine->pool(0));
 
-	selectControlElement(mLine->crane(CraneIndex::Front));
+    selectControlElement(mLine->crane(0));
 
 	// send line params
 	mLine->sendParams();
@@ -592,7 +592,7 @@ void MainWindow::ensureVisible(QRectF r)
 	ui->viewScene->ensureVisible(r);
 }
 
-void MainWindow::ensureVisible(CraneIndex ci)
+void MainWindow::ensureVisible(uint8_t ci)
 {
     if( !mIsScrolling && mSelectedCrane == ci && mFormSimple->isEnsureVisibleCrane() )
         ui->viewScene->ensureVisible(mLine->crane(ci)->rect());
@@ -677,7 +677,7 @@ void MainWindow::selectControlElement(ControlElement* e)
 	}else
 	if( e->isCrane())
 	{
-        mSelectedCrane = static_cast<CraneIndex>( e->index() );
+        mSelectedCrane = static_cast<uint8_t>( e->index() );
 		onCraneSelection();
 	}
 
@@ -1133,7 +1133,7 @@ void MainWindow::keyPressEvent(QKeyEvent *event)
 
 
 
-void MainWindow::onNextTask(CraneIndex ci, Task* current)
+void MainWindow::onNextTask(uint8_t ci, Task* current)
 {
     if( ci != mSelectedCrane )
         return;
@@ -1141,12 +1141,12 @@ void MainWindow::onNextTask(CraneIndex ci, Task* current)
     mFormSimple->onNextTask(ci, current);
 }
 
-void MainWindow::onEndTask(CraneIndex ci, Task *current)
+void MainWindow::onEndTask(uint8_t ci, Task *current)
 {
     mFormSimple->onEndTask(ci, current);
 }
 
-void MainWindow::addTask(CraneIndex ci, Task* t)
+void MainWindow::addTask(uint8_t ci, Task* t)
 {
     if( ci != mSelectedCrane )
         return;
@@ -1175,15 +1175,15 @@ void MainWindow::on_tabWidgetConfig_currentChanged(int index)
     {
         for( uchar i = 0; i < mLine->cranesCount(); i++)
         {
-            mLine->crane((CraneIndex)i)->showArea(true);
-            mLine->crane((CraneIndex)i)->showAreaStart(true);
+            mLine->crane((uint8_t)i)->showArea(true);
+            mLine->crane((uint8_t)i)->showAreaStart(true);
         }
     }else
     {
         for( uchar i = 0; i < mLine->cranesCount(); i++)
         {
-            mLine->crane((CraneIndex)i)->showArea(false);
-            mLine->crane((CraneIndex)i)->showAreaStart(false);
+            mLine->crane((uint8_t)i)->showArea(false);
+            mLine->crane((uint8_t)i)->showAreaStart(false);
         }
     }
 }
