@@ -47,7 +47,7 @@ class Manager
     };
 
     Step nextStep(Package* p, bool isMakeStep );
-    Step testPools(Step exStep);
+    Step testPools(int poolStart, int poolEnd, Step exStep = Step());
 
     Pool* firstFreePool(const Pool::Operation op, int from,
                         bool isBackward = false, Package *excludePackage = nullptr);

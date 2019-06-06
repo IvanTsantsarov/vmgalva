@@ -155,27 +155,20 @@ void Manager::update()
     }
 
     ///// Check for events from pools
-    testPools(Step(-1, mLine->poolsCount()));
+    testPools(0, mLine->poolsCount());
 }
 
-Manager::Step Manager::testPools(Step exStep)
+Manager::Step Manager::testPools(int poolStart, int poolEnd, Step exStep)
 {
-    int add = exStep.dir();
-    int poolStart, poolEnd;
-
-    if( add > 0 ) {
-        poolStart = exStep.poolStart() + 1;
-        poolEnd = exStep.poolEnd() - 1;
-    }else  {
-        poolStart = exStep.poolEnd() - 1;
-        poolEnd = exStep.poolStart() + 1;
+    int add = Step::dirByPools(poolStart, poolEnd);
+    if( !add) {
+        return Step();
     }
 
-    int exDir = exStep.craneDir(mLine);
+    int exStepCraneDir = exStep.craneDir(mLine);
 
     Pool* choosenPool = nullptr;
     Step choosenStep;
-
 
     for( int ii = poolStart; ii != poolEnd; ii += add  ) {
 
@@ -204,8 +197,8 @@ Manager::Step Manager::testPools(Step exStep)
 
         // test direction if exStep available
         if( exStep ) {
-            int dir = Step::dirByPools(mLine->nearbyPool(exStep.craneIndex())->index(), pool->index() );
-            if( dir && exDir != dir) {
+            int dir = s.dir();
+            if( dir && exStepCraneDir != dir) {
                 continue;
             }
         }
@@ -228,17 +221,21 @@ Manager::Step Manager::testPools(Step exStep)
 
     // proper step found
     if( nullptr != choosenPool ) {
-        if( !exStep.dir() ) {
+        if( !exStep.isValid() ) {
             // first call of testPools
-            Step s = testPools(choosenStep);
-            if( s ) {
-                return nextStep(mLine->pool(s.poolStart())->package(), true);
+            Step s = testPools( mLine->nearbyPool(choosenStep.craneIndex())->index(), choosenStep.poolStart() , choosenStep);
+            if( !s ) {
+                // if second pass not sucessful
+                // execute step from the first pass
+                return nextStep(choosenPool->package(), true);
             }
+        } else {
+            // executed step on second pass
+            return nextStep(choosenPool->package(), true);
         }
-
-        return nextStep(choosenPool->package(), true);
     }
 
+    // pool not found
     return Step();
 }
 
