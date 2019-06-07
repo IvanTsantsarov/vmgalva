@@ -218,6 +218,9 @@ bool Crane::Dim::moveDst(float p)
 
     gLog.debug( dbgStr() + F("GOTO ") + SD(static_cast<int>(mDPReal)) + F(", STOP ON ") + SD(static_cast<int>(mDP)) );
 
+    // start fast always
+    slowdown(false);
+
     return true;
 }
 
