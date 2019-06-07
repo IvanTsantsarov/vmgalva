@@ -10,13 +10,16 @@ Relay::Relay(int16_t index) :
 void Relay::on(bool is)
 {
     digitalWrite(pin(), is ? HIGH : LOW);
-    mIsOn = is;
 }
 
 void Relay::off(bool is)
 {
     digitalWrite(pin(), is ? LOW : HIGH);
-    mIsOn = !is;
+}
+
+bool Relay::isOn()
+{
+    return HIGH == digitalRead(pin());
 }
 
 void Relay::allOff()
