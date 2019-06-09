@@ -453,3 +453,6 @@ else
     else
         mDP = p + (0 > mDir? mDistStop : -mDistStop);
 }
+// start fast always
+// slowdown(false);
+// updateDestination(); // for sure if need to slowdown

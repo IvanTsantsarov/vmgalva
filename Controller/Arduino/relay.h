@@ -8,13 +8,12 @@
 class Relay
 {
     int16_t mIndex = -1;
-    bool mIsOn = false;
 public:
     Relay(int16_t index);
     void on(bool is = true);
     void off(bool is = true);
-    bool isOn(){ return mIsOn; }
-    bool isOff(){ return !mIsOn; }
+    bool isOn();
+    inline bool isOff(){ return !isOn(); }
     inline int16_t pin(){ return mIndex + CONTROLLINO_R0; }
     inline int16_t index(){ return mIndex; }
     static void allOff();
