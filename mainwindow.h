@@ -10,6 +10,7 @@
 #include <QTime>
 #include <QVector>
 #include <QSplashScreen>
+#include <QTranslator>
 
 #include "Controller/Arduino/defines.h"
 
@@ -161,6 +162,8 @@ class MainWindow : public QMainWindow
     bool mIsClosePermitted = false;
 
     DialogConnecting* mDlgConnecting;
+
+    QTranslator mTranslatorBg, mTranslatorEn;
 public:
 	explicit MainWindow(QWidget *parent = 0);
 	~MainWindow();
@@ -240,7 +243,7 @@ public:
 
     void setImpossiblePacksCount(uint count);
 
-
+    void setLanguage(const QString &lang);
 private slots:
 	void onUpdate();
 	void onUpdateSerialSetup();

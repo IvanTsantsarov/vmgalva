@@ -266,9 +266,27 @@ MainWindow::MainWindow(QWidget *parent) :
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 #endif
 
-    msgInfo( QString("Версия %1 заредена...").arg(strCurrVersion) );
+    mTranslatorBg.load(":/res/tran/bg.ts");
+    mTranslatorEn.load(":/res/tran/en.ts");
+
+    msgInfo( QString(tr("Version %1 loaded...")).arg(strCurrVersion) );
+    // Версия %1 заредена
+
+    // TODO: test
+    setLanguage("bg");
 
     mIsLoaded = true;
+}
+
+void MainWindow::setLanguage(const QString& lang)
+{
+    // qApp->removeTranslator()
+    if( lang == "bg") {
+        qApp->installTranslator(&mTranslatorBg);
+    } else {
+        qApp->installTranslator(&mTranslatorEn);
+    }
+
 }
 
 void MainWindow::setupStatusBar(QFont font)
