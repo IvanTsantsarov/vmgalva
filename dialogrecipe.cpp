@@ -58,7 +58,6 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
 
     ui->btnSave->setIcon(QIcon(":/res/ok.png"));
     ui->btnSaveAs->setIcon(QIcon(":/res/copy.png"));
-
     ui->btnNew->setIcon(QIcon(":/res/empty.png"));
 
     if( mIsChoice) {

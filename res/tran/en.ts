@@ -32,7 +32,7 @@
     <message>
         <location filename="../../dialoglock.ui" line="55"/>
         <source>Натисни за да отключиш...</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Press to unlock...</translation>
     </message>
 </context>
 <context>
@@ -53,12 +53,12 @@
     <message>
         <location filename="../../dialogname.ui" line="28"/>
         <source>Въведи</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Enter</translation>
     </message>
     <message>
         <location filename="../../dialogname.ui" line="42"/>
         <source>Отказ</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cancel</translation>
     </message>
 </context>
 <context>
@@ -79,7 +79,7 @@
     <message>
         <location filename="../../dialogpooltime.ui" line="24"/>
         <source>Въведете време:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Enter time:</translation>
     </message>
     <message>
         <location filename="../../dialogpooltime.ui" line="31"/>
@@ -89,7 +89,7 @@
     <message>
         <location filename="../../dialogpooltime.ui" line="38"/>
         <source>мм:сс</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">mm:ss</translation>
     </message>
 </context>
 <context>
@@ -102,95 +102,95 @@
     <message>
         <location filename="../../dialogrecipe.ui" line="42"/>
         <source>Изтрий селектираната рецепта</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Delete selected recipe</translation>
     </message>
     <message>
         <location filename="../../dialogrecipe.ui" line="77"/>
         <source>Стъпка</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Step</translation>
     </message>
     <message>
         <location filename="../../dialogrecipe.ui" line="82"/>
         <source>Тип</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Type</translation>
     </message>
     <message>
         <location filename="../../dialogrecipe.ui" line="87"/>
         <source>Вана</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pool</translation>
     </message>
     <message>
         <location filename="../../dialogrecipe.ui" line="92"/>
         <source>Престой</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Duration</translation>
     </message>
     <message>
         <location filename="../../dialogrecipe.ui" line="97"/>
         <source>Потапяне</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Sink</translation>
     </message>
     <message>
         <location filename="../../dialogrecipe.ui" line="110"/>
         <source>Премахва избраната стъпка от текущата рецепта</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Remove selected step</translation>
     </message>
     <message>
         <location filename="../../dialogrecipe.ui" line="126"/>
         <location filename="../../dialogrecipe.ui" line="310"/>
         <source>Добавя стъпка към текущата рецепта</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Add step to the recipe</translation>
     </message>
     <message>
         <location filename="../../dialogrecipe.ui" line="139"/>
         <source>Без рецепта</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">No recipe</translation>
     </message>
     <message>
         <location filename="../../dialogrecipe.ui" line="146"/>
         <source>Текуща стъпка::</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Current step:</translation>
     </message>
     <message>
         <location filename="../../dialogrecipe.ui" line="176"/>
         <source>Секунди изцеждане :</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Squeezing seconds</translation>
     </message>
     <message>
         <location filename="../../dialogrecipe.ui" line="220"/>
         <location filename="../../dialogrecipe.ui" line="236"/>
         <location filename="../../dialogrecipe.ui" line="329"/>
         <source>Запазва редактираната рецепта</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Save current recipe</translation>
     </message>
     <message>
         <location filename="../../dialogrecipe.ui" line="223"/>
         <source>Нова</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">New</translation>
     </message>
     <message>
         <location filename="../../dialogrecipe.ui" line="239"/>
         <source>Копирай</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Copy</translation>
     </message>
     <message>
         <location filename="../../dialogrecipe.ui" line="249"/>
         <source>Затваря диалога</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Close the editor</translation>
     </message>
     <message>
         <location filename="../../dialogrecipe.ui" line="252"/>
         <source>Отказ</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Cancel</translation>
     </message>
     <message>
         <location filename="../../dialogrecipe.ui" line="313"/>
         <source>Старт</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Start</translation>
     </message>
     <message>
         <location filename="../../dialogrecipe.ui" line="332"/>
         <source>Запази</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Save</translation>
     </message>
 </context>
 <context>
@@ -203,12 +203,12 @@
     <message>
         <location filename="../../dialogrootpass.ui" line="22"/>
         <source>Въведи:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Enter:</translation>
     </message>
     <message>
         <location filename="../../dialogrootpass.ui" line="32"/>
         <source>Повтори:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Repeat:</translation>
     </message>
 </context>
 <context>
@@ -229,54 +229,54 @@
     <message>
         <location filename="../../formmeasure.ui" line="56"/>
         <source>Измерване от плавен тип: лазери, ленти и т.н.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Measurment by lasers, stribes and etc.</translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="59"/>
         <source>Плавнo</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Continuously</translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="72"/>
         <source>Измерване стъпково ( крайни изключватели)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Step measurments (by switches)</translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="75"/>
         <source>Дискретнo</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Discreet</translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="86"/>
         <source>Устройство:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Device</translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="131"/>
         <source>Адаптивна корекция на крайата позиция</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaptive correction of crane position when dropping/lifting drums</translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="134"/>
         <source>Адаптивно</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Adaptive</translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="144"/>
         <location filename="../../formmeasure.ui" line="160"/>
         <location filename="../../formmeasure.ui" line="179"/>
         <source>Отклонение от крайната точка в мм, над което се извършва корекция</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Minimum Deviation from positoin in mm for Adaptation</translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="249"/>
         <source>норм вкл</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Normal On</translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="267"/>
         <source>Премахни избрания краен изкл.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Remove selected switch</translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="270"/>
@@ -287,7 +287,7 @@
         <location filename="../../formmeasure.ui" line="295"/>
         <location filename="../../formmeasure.ui" line="323"/>
         <source>Добави краен изключвател</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Add switch</translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="298"/>
@@ -302,32 +302,32 @@
     <message>
         <location filename="../../formmeasure.ui" line="335"/>
         <source>Разстояние до сензора в мм</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Distance of the switch in mm</translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="345"/>
         <source>Пин номер на контролера</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Controller pin</translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="369"/>
         <source>Бавно:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Slow</translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="379"/>
         <source>Разстояние до целта в мм, на което да превключи на бавна скорост</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Distance of the slow speed signal in mm </translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="392"/>
         <source>Стоп:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Stop</translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="402"/>
         <source>Разстояние до целта в мм, на което да подаде сигнал за стоп</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Distance of the stop signal in mm </translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="429"/>
@@ -357,12 +357,12 @@
     <message>
         <location filename="../../formmeasure.ui" line="473"/>
         <source>Бърза скорост мм/с</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fast speed in mm per second</translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="483"/>
         <source>Бавна скорост мм/с</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Slow speed in mm per second</translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="493"/>
@@ -698,7 +698,7 @@
     <message>
         <location filename="../../mainwindow.ui" line="104"/>
         <source>Линия</source>
-        <translation type="unfinished">Manif. Line</translation>
+        <translation type="unfinished">Line</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="110"/>
@@ -733,7 +733,7 @@
     <message>
         <location filename="../../mainwindow.ui" line="221"/>
         <source>Дължина:</source>
-        <translation type="unfinished">Length</translation>
+        <translation type="unfinished">Width</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="231"/>
@@ -796,7 +796,7 @@
     <message>
         <location filename="../../mainwindow.ui" line="429"/>
         <source>Празен</source>
-        <translation type="unfinished">Empty</translation>
+        <translation type="unfinished">V Empty</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="439"/>
@@ -811,12 +811,12 @@
     <message>
         <location filename="../../mainwindow.ui" line="465"/>
         <source>Вана макс</source>
-        <translation type="unfinished">Max pool</translation>
+        <translation type="unfinished">Pool max</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="475"/>
         <source>Зона на опериране на крана хориз. мин.</source>
-        <translation type="unfinished">Crane zone horizontal min</translation>
+        <translation type="unfinished">Zone of the selected crane Horizontal MINimum</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="488"/>
@@ -826,7 +826,7 @@
     <message>
         <location filename="../../mainwindow.ui" line="501"/>
         <source>Заход</source>
-        <translation type="unfinished">Approach</translation>
+        <translation type="unfinished">Appr. H</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="511"/>
@@ -836,7 +836,7 @@
     <message>
         <location filename="../../mainwindow.ui" line="527"/>
         <source>Зона на опериране на крана верт. макс.</source>
-        <translation type="unfinished">Crane zone vertical max</translation>
+        <translation type="unfinished">Crane zone Vertical MAXimum</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="540"/>
@@ -862,47 +862,47 @@
         <location filename="../../mainwindow.ui" line="589"/>
         <location filename="../../mainwindow.ui" line="638"/>
         <source>Височина на носене на товара</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Height loaded</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="602"/>
         <source>Височина на захождане под  товара</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Height approach</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="615"/>
         <source>Широч.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Width</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="625"/>
         <source>Височина без товар</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Height empty</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="651"/>
         <source>Зона на опериране на крана верт. мин</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Zone of the selected crane Vertical MINimum</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="664"/>
         <source>H max</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">H max</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="674"/>
         <source>Ост.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Drop V</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="684"/>
         <source>Tовар:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Load V</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="697"/>
         <source>Зона на опериране на крана хориз. макс.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Zone of the selected crane Horizontal MAXimum</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="707"/>
@@ -912,237 +912,237 @@
     <message>
         <location filename="../../mainwindow.ui" line="720"/>
         <source>Измерване</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Measure</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="739"/>
         <source>Хоризонтално</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Horizontal</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="764"/>
         <source>Вертикално</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Vertical</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="795"/>
         <source>Релета</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Relays</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="836"/>
         <location filename="../../mainwindow.ui" line="849"/>
         <source>Пин на контролера към инвертора хоризонтално минус</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Controler pin inverter horizontal minus</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="862"/>
         <source>Бавно</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Slow</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="869"/>
         <source>Хор. -</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Horiz -</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="876"/>
         <source>Пин на контролера към инвертора за бавна скорост</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Controler pin inverter slow</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="889"/>
         <source>Хориз +</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Horiz +</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="896"/>
         <source>Верт -</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Up</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="903"/>
         <source>Пин на контролера към инвертора вертикално минус</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Controler pin inverter vartical minus</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="919"/>
         <source>Верт +</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Down</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="926"/>
         <source>Пин на контролера към инвертора вертикално плюс</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Controler pin inverter vartical plus</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="939"/>
         <source>Прилоожи промените към избраният манипулатор. Внимание: това не запазва конфигурационният файл!</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Set changes to selected crane</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="942"/>
         <location filename="../../mainwindow.ui" line="1177"/>
         <source>Приложи</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Set</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="955"/>
         <source>Вани</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pools</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="961"/>
         <source>Вана</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pool</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="986"/>
         <source>Дистанция:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Distance</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1015"/>
         <source>Вземи дистанцията от манип.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pick distance from current position of the crane</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1018"/>
         <source>От крана</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">From Crane</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1025"/>
         <source>Верт. отм.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Offset V</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1041"/>
         <source>Вертикално отместване</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Vertical offset of the pool</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1064"/>
         <source>Вдигни манип. най-горе</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Crane go up</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1067"/>
         <source>Най-горе</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Go up</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1080"/>
         <source>Премести манип +</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Move selected crane +</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1083"/>
         <source>Х-</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">X-</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1096"/>
         <source>Премести манип -</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Move selected crane -</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1099"/>
         <source>Х+</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">X+</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1116"/>
         <source>&lt;</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">&lt;</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1129"/>
         <source>&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">&gt;</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1136"/>
         <source>Операция:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Operation</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1160"/>
         <source>Добави</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Add</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1167"/>
         <source>Изтрий </source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Remove</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1174"/>
         <source>Приложи промените към селектираната вана. Внимание: това не запазва конфигурационният файл!</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Set changes to selected pool</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1205"/>
         <source>Сигурност</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Security</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1219"/>
         <source>Пинове</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pins</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1240"/>
         <source>Управление</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Control</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1246"/>
         <location filename="../../mainwindow.ui" line="1308"/>
         <source>Текущ:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Current</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1269"/>
         <location filename="../../mainwindow.ui" line="1331"/>
         <source>Нов:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">New</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1302"/>
         <source>Конфигурация</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Configuration</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1369"/>
         <source>Заключване на екрана</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Screen lock</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1377"/>
         <source>Включено</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Enabled</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1384"/>
         <source>Секунди:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Seconds</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1423"/>
         <source>Други</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Common</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1433"/>
         <location filename="../../mainwindow.ui" line="1443"/>
         <source>Показва стрелка при зареждане към бутона за помощ в интерфейса</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Show Help arrow when starting software</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1436"/>
         <source>Помощна стрелка</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Help arrow</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1446"/>
@@ -1229,7 +1229,7 @@
     <message>
         <location filename="../../mainwindow.ui" line="1594"/>
         <source>Config files</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Config files</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="1648"/>
@@ -1244,7 +1244,7 @@
     <message>
         <location filename="../../mainwindow.ui" line="1691"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Clear</translation>
     </message>
 </context>
 </TS>
