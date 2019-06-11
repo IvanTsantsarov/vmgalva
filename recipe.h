@@ -6,6 +6,8 @@
 #include "pool.h"
 #include "settings.h"
 
+class Line;
+
 #define DEFAULT_DRY_SECONDS 5
 
 class Recipe
@@ -48,7 +50,7 @@ public:
 		static Step load(QSettings& s, uint index);
         void load(QByteArray& ba, int& pos);
 
-        Pool::Operation operation() const { return mOperation; }
+        Pool::Operation operation(Line *line) const;
         inline bool isExact() const { return Type::Exact == mType; }
         inline bool isPrev() const { return Type::Prev == mType; }
         inline bool isNext() const { return Type::Next == mType; }

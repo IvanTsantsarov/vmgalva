@@ -2,6 +2,7 @@
 
 #include "recipe.h"
 #include "macros.h"
+#include "line.h"
 
 #define MANIF_NAME_LEN 20
 
@@ -53,6 +54,15 @@ void Recipe::Step::load(QByteArray &ba, int& pos)
     BYTE_ARRAY_READ(ba, mSeconds, pos);
     BYTE_ARRAY_READ(ba, mElapsed, pos);
     BYTE_ARRAY_READ(ba, mIsDip, pos);
+}
+
+Pool::Operation Recipe::Step::operation(Line* line) const
+{
+    if( nullptr == line || !isExact()) {
+        return mOperation;
+    }
+
+    return line->pool(mPoolIndex)->operation();
 }
 
 void Recipe::save(QByteArray& ba)

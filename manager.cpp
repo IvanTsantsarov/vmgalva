@@ -300,7 +300,7 @@ Manager::Step Manager::nextStep(Package* p, bool isMakeStep )
             }
 
         } else {
-            nextPoolPtr = firstFreePool( sNext->operation(), nextPoolPtr->index(), sNext->isPrev(), p );
+            nextPoolPtr = firstFreePool( sNext->operation(mLine), nextPoolPtr->index(), sNext->isPrev(), p );
         }
 
         if( !nextIndex) {
@@ -385,7 +385,7 @@ Manager::Step Manager::nextStep(Package* p, bool isMakeStep )
     if( sNext->isDip()) {
         mLine->craneDropick((uint8_t) crane->index(), nextPoolPtr->index(), sNext->seconds(), p->recipe()->drySeconds() );
     } else {
-        if( p->recipe()->next(1) ) {
+        if( sNext->operation(mLine) != Pool::Operation::Loading ) {
             mLine->craneDrop((uint8_t) crane->index(), nextPoolPtr->index());
         } else {
             mLine->craneDropret((uint8_t) crane->index(), nextPoolPtr->index());

@@ -760,7 +760,7 @@ void FormSimple:: updatePackageInfo(Package* package, const QString& info)
             label = new QLabel(ui->tableRecipe);
             QPixmap pm = QIcon( Pool::svgName(
                                     s.isExact() ? mLine->pool(s.poolIndex())->operation()
-                                                : s.operation())).pixmap(QSize(50, 50));
+                                                : s.operation(mLine))).pixmap(QSize(50, 50));
             label->setPixmap( pm );
             ui->tableRecipe->setCellWidget(row, 1, label );
 
@@ -772,7 +772,7 @@ void FormSimple:: updatePackageInfo(Package* package, const QString& info)
 
             QString opString = s.isExact() ?
                         Pool::opName( mLine->pool(s.poolIndex())->operation() ) :
-                        Pool::opName( s.operation() );
+                        Pool::opName( s.operation(mLine) );
 
             opString = QString(" %1 %2%3")
                     .arg(poolIndex)
@@ -1573,10 +1573,9 @@ void FormSimple::on_btnPoolCalib_clicked()
 
 
     if( p != mLine->nearbyPool(c->craneIndex()) ) {
-        if( !gMainWindow->msgQuestion(QString("ВНИМАНИЕ! Селектираната вана %1 не се намира най-близко до крана! Да продължа ли с калибрацията?")
-                                      .arg(poolInfo)) ) {
-            return;
-        }
+        gMainWindow->msgError(QString("Селектираната вана %1 не се намира най-близко до крана! Да продължа ли с калибрацията?")
+                                      .arg(poolInfo));
+        return;
     }
 
     if( !gMainWindow->msgQuestion( QString("Промяна на позицията на вана %1 от %2 mm на %3 mm?")

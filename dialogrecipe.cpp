@@ -213,7 +213,7 @@ void DialogRecipe::loadRecipe(const QString &name)
 
         if( s.isExact() ) {
             if( s.poolIndex() == mPool->index() ) isAdd = true;
-        } else if( s.operation() == op ) {
+        } else if( s.operation(mLine) == op ) {
             isAdd = true;
         }
 
@@ -288,7 +288,7 @@ bool DialogRecipe::saveRecipe(bool isSaveAs)
     }
 
     // if last operation is not loading - add one
-    if( mRecipe.last().operation() != Pool::Operation::Loading)
+    if( mRecipe.last().operation(mLine) != Pool::Operation::Loading)
     {
         Recipe::Step s;
         mRecipe.add(s);
@@ -475,7 +475,7 @@ int DialogRecipe::addStep(int insertAfter, Recipe* r)
         // Init from recipe
         Recipe::Step s = r->at( static_cast<uint>(row) );
         comboType->setCurrentIndex( static_cast<int>(s.type()) );
-        comboOp->setCurrentIndex( comboOp->findData( static_cast<int>(s.operation())) );
+        comboOp->setCurrentIndex( comboOp->findData( static_cast<int>(s.operation(mLine))) );
         comboPool->setCurrentIndex( s.poolIndex() );
         te->setTime(s.toTime());
         cdip->setChecked( s.isDip() );
