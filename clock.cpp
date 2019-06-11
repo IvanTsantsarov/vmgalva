@@ -159,10 +159,9 @@ void Clock::update()
     {
         w = fm.width(mRequiredStr);
         mTimeReq->setPos(QPointF(mPos.x() + (mLenght - w) / 2, mPos.y() - 2.25*h));
-
-        if( mSec > mSecReq ) {
-            mTime->setBrushText(TIME_UP_COL);
-        }
+        mTime->setBrushText(mSec > mSecReq ? TIME_UP_COL : TIME_REQ_COL);
+    } else {
+        mTime->setBrushText( TIME_COL );
     }
 
     rebuildFromSec(mSec, mMin, mHours);

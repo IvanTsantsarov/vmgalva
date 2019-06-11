@@ -122,6 +122,43 @@ void Manager::update()
 	if( !mIsOn || !mLine->isReadyForAuto() )
 		return;
 
+    // if package must be moved from/to loading pool
+    if( mMovePackage ) {
+
+        // if moving package is finished
+        // clear operation
+        if( ( !mMoveIsFromLoading && mMovePackage->pool() == 0) ||
+            ( mMoveIsFromLoading && mMovePackage->pool() == mMovePool->index()) ) {
+            mMovePackage = nullptr;
+            mMoveIsStarted = false;
+            return;
+        }
+
+        // if move is started - skipp choosing crane
+        if( mMoveIsStarted ) {
+            return;
+        }
+
+        // find a free crane
+        for( int ci = 0; ci < mLine->cranesCount(); ci ++) {
+            Crane* c = mLine->crane(ci);
+            if(c->isBusy() || c->isFull() || c->currentTask().isValid() ) {
+                continue;
+            }
+
+            if( mMoveIsFromLoading ) {
+                mLine->cranePick( 0, 0, 0 );
+                mLine->craneDrop( 0, mMovePool->index() );
+            }else {
+                mLine->cranePick( 0, mMovePool->index(), mMoveDrySec );
+                mLine->craneDropret( 0, 0 );
+            }
+
+            mMoveIsStarted = true;
+            return;
+        }
+    }
+
     // get remaining seconds for end of recipe
     mSecondsRemaining = -1;
 
@@ -318,7 +355,9 @@ Manager::Step Manager::nextStep(Package* p, bool isMakeStep )
 
     if( nullptr == nextPoolPtr || !nextPoolPtr->isFree() ) {
         sNext->setPossible(false);
-        return setError(Error::NoFreePool, -1, currentPool, -1); // Next pool is not free
+        // don't flood with this message
+        // return setError(Error::NoFreePool, -1, currentPool, -1); // Next pool is not free
+        return false;
     }
 
     // return back old value
@@ -429,6 +468,11 @@ bool Manager::removePackageFromLoading(Pool *pool)
 {
     Package* pack = mLine->pool(0)->package();
 
+    if( mMoveIsStarted ) {
+        gLog.error( "Вече има стартирано преместване!", true );
+        return false;
+    }
+
     if( !pool ) {
         gLog.error("Невалидна вана!", true);
         return false;
@@ -444,9 +488,14 @@ bool Manager::removePackageFromLoading(Pool *pool)
         return false;
     }
 
-    pack->setRecipe(nullptr);
-    mLine->cranePick( 0, 0, 0 );
-    mLine->craneDrop( 0, pool->index() );
+    pool->setRecipe(nullptr);
+
+    mMoveIsFromLoading = true;
+    mMoveIsStarted = false;
+    mMovePool = pool;
+    mMovePackage = pack;
+    mMoveDrySec = 0;
+
     return true;
 }
 
@@ -454,6 +503,11 @@ bool Manager::movePackageToLoading(Pool *pool)
 {
     if( !pool ) {
         gLog.error("Невалидна вана!");
+        return false;
+    }
+
+    if( mMoveIsStarted ) {
+        gLog.error( "Вече има стартирано преместване!", true );
         return false;
     }
 
@@ -469,11 +523,14 @@ bool Manager::movePackageToLoading(Pool *pool)
         return false;
     }
 
+    pool->setRecipe(nullptr);
 
-    int secDry = pack->recipe() ? pack->recipe()->drySeconds() : 8;
-    pack->setRecipe(nullptr);
-    mLine->cranePick( 0, pool->index(), secDry );
-    mLine->craneDropret( 0, 0 );
+    mMoveIsFromLoading = false;
+    mMoveIsStarted = false;
+    mMoveDrySec = pack->recipe() ? pack->recipe()->drySeconds() : 8;
+    mMovePool = pool;
+    mMovePackage = pack;
+
     return true;
 }
 

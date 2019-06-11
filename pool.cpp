@@ -410,10 +410,12 @@ bool Pool::continueRecipe(Recipe* r)
 
 bool Pool::setRecipe(Recipe *r)
 {
-    if( !mPackage ) {
-        return false;
+    if( !mPackage || !r || !r->isValid() ) {
+        mClock->setRequired(0);
     }
 
-    mPackage->setRecipe(r);
+    if( mPackage ) {
+        mPackage->setRecipe(r);
+    }
     return true;
 }

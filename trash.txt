@@ -2873,3 +2873,11 @@ if( nullptr != choosenPool ) {
         }
     }
 }
+
+
+pack->setRecipe(nullptr);
+mLine->cranePick( 0, 0, 0 );
+mLine->craneDrop( 0, pool->index() );
+
+mLine->cranePick( 0, pool->index(), secDry );
+mLine->craneDropret( 0, 0 );

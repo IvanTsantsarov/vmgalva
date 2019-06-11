@@ -57,6 +57,13 @@ class Manager
     typedef Schedule<Recipe> PoolSchedule;
     QVector<PoolSchedule> mPoolsSchedules;
     int mSecondsRemaining = -1;
+
+    bool mMoveIsFromLoading = false;
+    Pool* mMovePool = nullptr;
+    Package* mMovePackage = nullptr;
+    int mMoveDrySec = 0;
+    bool mMoveIsStarted = false;
+
 public:
     Manager(Line* line);
     void on(bool is = true);
