@@ -117,6 +117,8 @@ public:
 
     void updateBtnAutoFeed();
     void updateBtnAutoMove();
+
+    void retranslate();
 private slots:
 
     void updatePackageInfoAuto();

@@ -6,7 +6,7 @@
     <message>
         <location filename="../../dialogconnecting.ui" line="14"/>
         <source>Dialog</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dialog</translation>
     </message>
     <message>
         <location filename="../../dialogconnecting.ui" line="35"/>
@@ -66,7 +66,7 @@
     <message>
         <location filename="../../dialogpin.ui" line="14"/>
         <source>Dialog</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dialog</translation>
     </message>
 </context>
 <context>
@@ -198,7 +198,7 @@
     <message>
         <location filename="../../dialogrootpass.ui" line="14"/>
         <source>Dialog</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Dialog</translation>
     </message>
     <message>
         <location filename="../../dialogrootpass.ui" line="22"/>
@@ -297,7 +297,7 @@
     <message>
         <location filename="../../formmeasure.ui" line="326"/>
         <source>&lt;</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">&lt;</translation>
     </message>
     <message>
         <location filename="../../formmeasure.ui" line="335"/>
@@ -1150,101 +1150,121 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1471"/>
+        <location filename="../../mainwindow.ui" line="1458"/>
+        <source>Език</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.ui" line="1466"/>
+        <source>Български</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.ui" line="1512"/>
         <source>Debug</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1479"/>
+        <location filename="../../mainwindow.ui" line="1520"/>
         <source>Controller</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1490"/>
+        <location filename="../../mainwindow.ui" line="1531"/>
         <source>Get free memory</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1493"/>
+        <location filename="../../mainwindow.ui" line="1534"/>
         <source>Free Memory</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1500"/>
+        <location filename="../../mainwindow.ui" line="1541"/>
         <source>Reconnect controller</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1503"/>
+        <location filename="../../mainwindow.ui" line="1544"/>
         <source>Reconnect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1510"/>
+        <location filename="../../mainwindow.ui" line="1551"/>
         <source>Restart controller</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1513"/>
+        <location filename="../../mainwindow.ui" line="1554"/>
         <source>Restart</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1520"/>
+        <location filename="../../mainwindow.ui" line="1561"/>
         <source>Restart controller and reconnect it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1523"/>
+        <location filename="../../mainwindow.ui" line="1564"/>
         <source>Rest/Recon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1538"/>
+        <location filename="../../mainwindow.ui" line="1579"/>
         <source>Maintain</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1546"/>
-        <location filename="../../mainwindow.ui" line="1556"/>
-        <location filename="../../mainwindow.ui" line="1566"/>
+        <location filename="../../mainwindow.ui" line="1587"/>
+        <location filename="../../mainwindow.ui" line="1597"/>
+        <location filename="../../mainwindow.ui" line="1607"/>
         <source>Update from external flash drive</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1549"/>
+        <location filename="../../mainwindow.ui" line="1590"/>
         <source>Update</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1559"/>
+        <location filename="../../mainwindow.ui" line="1600"/>
         <source>Store</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1569"/>
+        <location filename="../../mainwindow.ui" line="1610"/>
         <source>Restore</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1594"/>
+        <location filename="../../mainwindow.ui" line="1635"/>
         <source>Config files</source>
         <translation type="unfinished">Config files</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1648"/>
+        <location filename="../../mainwindow.ui" line="1689"/>
         <source>Save</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1681"/>
+        <location filename="../../mainwindow.ui" line="1722"/>
         <source>Root</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1691"/>
+        <location filename="../../mainwindow.ui" line="1732"/>
         <source>Clear</source>
         <translation type="unfinished">Clear</translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp" line="252"/>
+        <source>Грешка при запазването на текущата версия!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp" line="275"/>
+        <source>Версия %1 заредена...</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 </TS>

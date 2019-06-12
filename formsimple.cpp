@@ -1597,3 +1597,9 @@ void FormSimple::on_btnPoolCalib_clicked()
     gMainWindow->msgInfo(QString("Вана %1 запазена с дистанция %2 мм")
                          .arg(poolInfo).arg(newDist), true );
 }
+
+void FormSimple::retranslate()
+{
+    ui->retranslateUi(this);
+    /// TODO: change emergency button
+}

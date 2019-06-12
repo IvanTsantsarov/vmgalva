@@ -234,7 +234,7 @@ MainWindow::MainWindow(QWidget *parent) :
         isSaveVersion = true;
     } else {
         if( !fileVersion.open(QIODevice::ReadWrite)) {
-            msgError("Opening version file");
+            msgError("Отваряне на файла за версията");
         } else {
             const QString strPrevVersion = QString::fromUtf8( fileVersion.readAll() );
             if( strPrevVersion != strCurrVersion ) {
@@ -249,7 +249,7 @@ MainWindow::MainWindow(QWidget *parent) :
     // store current version
     if( isSaveVersion ) {
         if( !fileVersion.open(QIODevice::WriteOnly)) {
-            msgError("Грешка при запазването на текущата версия!");
+            msgError(tr("Грешка при запазването на текущата версия!"));
         } else {
             fileVersion.write(strCurrVersion.toUtf8());
             fileVersion.close();
@@ -267,33 +267,35 @@ MainWindow::MainWindow(QWidget *parent) :
 #endif
 
 
-    if( !mTranslatorBg.load(":/res/tran/bg") ) {
-        msgError("Translator BG error loading");
-    };
 
-    if( !mTranslatorEn.load(":/res/tran/en") ) {
-        msgError("Translator EN error loading");
+    if( !mTranslators[0].load(":/res/tran/en") ) {
+        msgError("Грешка при зареждането на транслатора");
     }
 
-    msgInfo( QString(tr("Version %1 loaded...")).arg(strCurrVersion) );
-    // Версия %1 заредена
-
-    // TODO: test
-    setLanguage("en");
+    msgInfo( QString(tr("Версия %1 заредена...")).arg(strCurrVersion) );
 
     mIsLoaded = true;
 }
 
-void MainWindow::setLanguage(const QString& lang)
+void MainWindow::setLanguage(int index)
 {
-    // qApp->removeTranslator()
-    if( lang == "bg") {
-        qApp->installTranslator(&mTranslatorBg);
-    } else {
-        qApp->installTranslator(&mTranslatorEn);
+    if( mCurrentLanguage == index ) {
+        return;
+    }
+
+    if( mCurrentLanguage > 0 ) {
+        qApp->removeTranslator(&mTranslators[mCurrentLanguage]);
+    };
+
+    mCurrentLanguage = index;
+
+    if( mCurrentLanguage > 0 ) {
+        qApp->installTranslator(&mTranslators[0]);
     }
 
     ui->retranslateUi(this);
+
+    mFormSimple->retranslate();
 }
 
 void MainWindow::setupStatusBar(QFont font)
@@ -1372,4 +1374,9 @@ void MainWindow::on_pushLinePoolRight_clicked()
     if( p ) {
         selectControlElement(p);
     }
+}
+
+void MainWindow::on_comboLanguage_activated(int index)
+{
+    setLanguage(index);
 }

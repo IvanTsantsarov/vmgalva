@@ -163,7 +163,8 @@ class MainWindow : public QMainWindow
 
     DialogConnecting* mDlgConnecting;
 
-    QTranslator mTranslatorBg, mTranslatorEn;
+    QTranslator mTranslators[1];
+    int mCurrentLanguage = -1;
 public:
 	explicit MainWindow(QWidget *parent = 0);
 	~MainWindow();
@@ -243,7 +244,7 @@ public:
 
     void setImpossiblePacksCount(uint count);
 
-    void setLanguage(const QString &lang);
+    void setLanguage(int index);
 private slots:
 	void onUpdate();
 	void onUpdateSerialSetup();
@@ -355,6 +356,8 @@ private slots:
     void on_pushLinePoolLeft_clicked();
 
     void on_pushLinePoolRight_clicked();
+
+    void on_comboLanguage_activated(int index);
 
 private:
 	Ui::MainWindow *ui;

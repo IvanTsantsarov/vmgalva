@@ -1,7 +1,6 @@
 <RCC>
     <qresource prefix="/">
         <file>res/tran/en.ts</file>
-        <file>res/tran/bg.ts</file>
         <file>res/tran/en.qm</file>
     </qresource>
 </RCC>
