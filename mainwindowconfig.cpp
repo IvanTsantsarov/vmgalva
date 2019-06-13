@@ -87,13 +87,13 @@ void MainWindow::setupConfigTab()
 #include "dialogpin.h"
 void MainWindow::on_btnConfigUnlock_clicked()
 {
-	DialogPin dpin("Въведи конфигураторски пин", mPinConfig, this);
+    DialogPin dpin( tr("Enter config PIN"), mPinConfig, this);
 	if( mPinConfig.isEmpty() || dpin.check() )
 	{
         ui->btnConfigUnlock->setVisible(false);
         ui->tabWidgetConfig->setVisible(true);
     }else
-		msgError("Невалиден пин!");
+        msgError( tr("Invalid PIN"));
 }
 
 
@@ -138,7 +138,7 @@ void MainWindow::on_btnLineCraneSave_clicked()
 
     mLine->crane(mSelectedCrane)->setParams(p);
 
-    setStatus("Manipulator is configured, but the line still not saved!");
+    setStatus("Crane is configured, but the line still not saved!");
 }
 
 
@@ -196,10 +196,10 @@ void MainWindow::on_btnLineSave_clicked()
 	if( s.isWritable() )
 	{
 		s.sync();
-		gMainWindow->msgInfo("Линията е запазена успешно!");
+        gMainWindow->msgInfo( "Line saved!" );
 	}
 	else
-		gMainWindow->msgError("Линията не може да бъде запазена!");
+        gMainWindow->msgError("Line CANNOT be saved!");
 
     setStatus("Line saved!");
 }
@@ -213,19 +213,19 @@ void MainWindow::on_btnLinePoolRemove_clicked()
 {
 	if( !mLine->poolsCount() )
 	{
-		gMainWindow->msgError("В поточната линия няма дообавени вани.");
+        gMainWindow->msgError("No pools in the line");
 		return;
 	}
 
 	int index = mLine->selectedPool();
 	if( index < 0 )
 	{
-		gMainWindow->msgError("Няма селектирана вана.");
+        gMainWindow->msgError("No selected pool");
 		return;
 	}
 
 	mLine->removePool(index);
-	gMainWindow->msgInfo("Ваната премахната успешно.");
+    gMainWindow->msgInfo("Pool removed");
 
 }
 
@@ -250,7 +250,7 @@ void MainWindow::on_btnPinUnlockSave_clicked()
 {
 	if( ui->editPinUnlockCurrent->text() != mPinControl )
 	{
-		msgError("Текущият контролен пин не съвпада!");
+        msgError("Control PIN mismatch!");
 		return;
 	}
 
@@ -258,14 +258,14 @@ void MainWindow::on_btnPinUnlockSave_clicked()
     LineSettings(s);
 	s.setValue("pin/control", pin);
 	mPinControl = pin;
-	msgInfo("Контролният пин е сменен успешно!");
+    msgInfo("Control PIN changed!");
 }
 
 void MainWindow::on_btnPinConfigSave_clicked()
 {
 	if( ui->editPinConfigCurrrent->text() != mPinConfig )
 	{
-		msgError("Текущият конфигураторски пин не съвпада!");
+        msgError("Config PIN mismatch!");
 		return;
 	}
 
@@ -273,7 +273,7 @@ void MainWindow::on_btnPinConfigSave_clicked()
     LineSettings(s);
 	s.setValue("pin/config", pin);
 	mPinConfig = pin;
-	msgInfo("Конфигураторският пин е сменен успешно!");
+    msgInfo("Config PIN mismatch!");
 }
 
 

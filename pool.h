@@ -5,6 +5,7 @@
 #include <QPointF>
 #include <QRectF>
 #include <QTime>
+#include <QObject>
 
 #include "controlelement.h"
 #include "packageholder.h"
@@ -20,8 +21,9 @@ class Clock;
 class Crane;
 class DirAnim;
 
-class Pool : public ControlElement,  public PackageHolder
+class Pool : public QObject, public ControlElement,  public PackageHolder
 {
+    Q_OBJECT
 public:
 	enum struct Operation
 	{
@@ -57,12 +59,13 @@ public:
 	};
 
     class OperationDesc {
-        int mPriv;
+        int mPriv = -1;
         QString mName;
     public:
-        OperationDesc(const char* _name, int _priv = 0)
+        OperationDesc() { }
+        OperationDesc(const QString& _name, int _priv = 0)
         {
-            mName = QString::fromUtf8(_name);
+            mName = _name;
             mPriv = _priv;
         }
 
@@ -105,6 +108,7 @@ public:
     static OperationDesc& opDesc(Operation op);
     static inline QString opName(Pool::Operation op){ return opDesc(op).name(); }
     static inline int opPriv(Pool::Operation op){ return opDesc(op).priv(); }
+    static void init();
 
     static QString svgName(Pool::Operation op, bool *isGear = nullptr);
 

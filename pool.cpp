@@ -16,33 +16,34 @@
 
 #define POOL_TEXT_SIZE 160
 
-Pool::OperationDesc Pool::mOperations[static_cast<int>(Pool::Operation::Last)] =
+Pool::OperationDesc Pool::mOperations[static_cast<int>(Pool::Operation::Last)];
+
+void Pool::init()
 {
-    { "Празен", 0},
+    mOperations[0] = OperationDesc( tr("Empty"), 0);
 
-    { "Зарежд", 2 },
+    mOperations[1] = OperationDesc( tr("Load"), 2);
 
-    { "Вода", 0 },
+    mOperations[2] = OperationDesc( tr("Water"), 0 );
 
-    {"Обезм", 1 },
-    {"Вода O", 0 },
+    mOperations[3] = OperationDesc( tr("Degr"), 1 );
+    mOperations[4] = OperationDesc( tr("Water D"), 0 );
 
-    {"Ел. O", 1 },
-    {"Вода ЕO", 0 },
+    mOperations[5] = OperationDesc( tr("El Deg"), 1 );
+    mOperations[6] = OperationDesc( tr("Water ED"), 0 );
 
-    {"Байц", 1 },
-    {"Вода Б", 0 },
+    mOperations[7] = OperationDesc( tr("Pickl"), 1 );
+    mOperations[8] = OperationDesc( tr("Water P"), 0 );
 
-    {"Жълто П", 5 },
-    {"Вода ЖП", 4 },
+    mOperations[9] = OperationDesc( tr("Yellow"), 5 );
+    mOperations[10] = OperationDesc( tr("Water Y"), 4 );
 
-    {"Синьо П", 5 },
-    {"Вода СП", 4 },
+    mOperations[11] = OperationDesc( tr("Blue"), 5 );
+    mOperations[12] = OperationDesc( tr("Water B"), 4 );
 
-    {"Zn", 6 },
-    {"Вода Zn", 3 }
-};
-
+    mOperations[13] = OperationDesc( tr("Zn"), 6 );
+    mOperations[14] = OperationDesc( tr("Water Zn"), 3 );
+}
 
 Pool::OperationDesc &Pool::opDesc(Pool::Operation op)
 {

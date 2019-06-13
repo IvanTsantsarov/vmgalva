@@ -9,12 +9,12 @@
 
 QString Task::mTypeNames[(int)Task::Type::Last] =
 {
-	"Празна",
-	"Взимане от",
-	"Поставяне в",
-    "За ",
-	"Изход в",
-	"Отиване до"
+    tr("Empty"),
+    tr("Picking from"),
+    tr("Droping into"),
+    tr("For "),
+    tr("Exit in"),
+    tr("Going to")
 };
 
 Task::Task(Task::Type t, Crane *c, Pool *p, bool isPackage, uint msec1, uint msec2)
@@ -40,6 +40,30 @@ Task::Task(Task::Type t, Crane *c, Pool *p, bool isPackage, uint msec1, uint mse
     else
         mIsPackageAfter = mIsPackageBefore;
 }
+
+Task::Task(const Task &t)
+{
+    *this = &t;
+}
+
+void Task::operator =(const Task &t)
+{
+   *this = &t;
+}
+
+void Task::operator = (const Task* t)
+{
+    mType = t->mType;
+    mPool = t->mPool;
+    mCrane = t->mCrane;
+    mMsec1 = t->mMsec1;
+    mMsec2 = t->mMsec2;
+    mError = t->mError;
+    mIsPackageBefore = t->mIsPackageBefore;
+    mIsPackageAfter = t->mIsPackageAfter;
+}
+
+
 
 
 Task::Status Task::work(Task& lastTask)
@@ -126,7 +150,7 @@ Task::Status Task::work(Task& lastTask)
 			return Status::Error;
 	}
 
-	lastTask = *this;
+    lastTask = this;
 
 	return Status::Working;
 }
@@ -196,14 +220,14 @@ QString Task::errorString()
 
 	switch(mError)
 	{
-		case Error::OK: result = "Няма грешка"; break;
-		case Error::CraneEmpty: result = "Манип. е празен";  break;
-		case Error::CraneFull: result = "Манип. е пълен";  break;
-		case Error::PoolEmpty: result = "Ваната е празна";  break;
-		case Error::PoolFull: result = "Ваната е пълна";  break;
-		case Error::AutsideArea: result = "Манип. извън зоната";  break;
-		case Error::PoolLocked: result = "Ваната е заключена";  break;
-        case Error::PoolBlocked: result = "Ваната е блокирана";  break;
+        case Error::OK: result = tr("No error"); break;
+        case Error::CraneEmpty: result = tr("Crane is empty");  break;
+        case Error::CraneFull: result = tr("Crane is not empty");  break;
+        case Error::PoolEmpty: result = tr("Pool is empty");  break;
+        case Error::PoolFull: result = tr("Pool is not empty");  break;
+        case Error::AutsideArea: result = tr("Crane outside of the zone");  break;
+        case Error::PoolLocked: result = tr("Pool is locked");  break;
+        case Error::PoolBlocked: result = tr("Pool is blocked");  break;
 	}
 
 	return result;
@@ -215,13 +239,13 @@ QString Task::typeString()
 
 	switch(mType)
 	{
-	case Type::None: result = "Невалиден"; break;
-	case Type::Pick: result = "Вземи"; break;
-	case Type::Drop: result = "Остави"; break;
-	case Type::Dropick: result = "Потопи"; break;
-	case Type::Dropret: result = "Върни"; break;
-	case Type::Goto: result = "Отиди до"; break;
-	case Type::Last: result = "Последна"; break;
+    case Type::None: result = tr("Invalid"); break;
+    case Type::Pick: result = tr("Pick"); break;
+    case Type::Drop: result = tr("Drop"); break;
+    case Type::Dropick: result = tr("Sink"); break;
+    case Type::Dropret: result = tr("Return"); break;
+    case Type::Goto: result = tr("Go to"); break;
+    case Type::Last: result = tr("Last"); break;
 	};
 
 	return result;
@@ -236,7 +260,7 @@ bool Task::isValid()
 QString Task::makeInfo(bool newLines)
 {
 	if( !isValid())
-		QString("Невалидна");
+        QString( tr("Invalid"));
 
     return QString("%1%2 %3%4(%5)")
             .arg(mTypeNames[(int)mType])

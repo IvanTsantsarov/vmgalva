@@ -23,6 +23,8 @@
 
 Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool)
 {
+    Pool::init();
+
 	mScene = scene;
 	mSize = QSize(width, height);
 	mMinDistPool = minDistPool;

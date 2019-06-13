@@ -5,6 +5,7 @@
 #include "package.h"
 #include "logger.h"
 #include "recipe.h"
+#include <QString>
 
 
 Manager::Manager(Line* line) :
@@ -66,13 +67,13 @@ bool Manager::addPackage(Recipe* recipe)
 	// add package to the first free pool of type "Loading"
 	Pool* p = firstFreePool(Pool::Operation::Loading, -1);
     if( !p) {
-        gLog.error("Ваната за зареждане не е свободна или налична!", true);
+        gLog.error( tr("Loading pool busy or not available!"), true);
 		return false;
     }
 
     bool result = mLine->addPackagePool(p->index(), recipe);
 	if( !result )
-		gLog.error("Грешка при зареждане на продукцията! Ваната не е свободна!", true);
+        gLog.error( tr("Error adding package. Pool is busy!"), true);
     return result;
 }
 
@@ -83,18 +84,18 @@ bool Manager::clearPackage()
         return true;
     }
 
-    gLog.error("Ваната за зареждане е празна!", true);
+    gLog.error(tr("Loading pool is empty!"), true);
     return false;
 }
 
 bool Manager::setError(Manager::Error err, int crane, int poolSrc, int poolDst)
 {
 	mError = err;
-	gLog.error( QString("Мениджър:Грешка '%1', кран %2%3%4")
+    gLog.error( QString( tr("Manager error") + "%1, " + tr("crane")+ " %2%3%4")
 				.arg(getErrorString())
-                .arg( -1 == crane ? "<неустановен>" : mLine->crane(crane)->name())
-				.arg(0 <= poolSrc ? QString(", стартова вана %1" ).arg(poolSrc) : "")
-				.arg(0 <= poolDst ? QString(", крайна вана %1" ).arg(poolDst) : "") );
+                .arg( -1 == crane ? tr("<unknown>") : mLine->crane(crane)->name())
+                .arg(0 <= poolSrc ? QString(", " + tr("SRC pool") + " %1" ).arg(poolSrc) : "")
+                .arg(0 <= poolDst ? QString(", " + tr("DEST pool") + " %1" ).arg(poolDst) : "") );
 	return false;
 }
 
@@ -104,12 +105,12 @@ QString Manager::getErrorString()
 	switch(mError)
 	{
 		case Error::Ok: str = ""; break;
-		case Error::NoneStep: str = "Невалидна стъпка"; break;
-		case Error::NoFreePool: str = "Няма свободна вана"; break;
-        case Error::NoFreePoolDipSeq: str = "Няма свободна вана след поредица от потапяния"; break;
-		case Error::NextPoolFull: str = "Следващата вана е заета"; break;
-		case Error::NextPoolLocked: str = "Следващата вана е заключена"; break;
-        case Error::PackageNowere: str = "Барабана е никъде"; break;
+        case Error::NoneStep: str = tr("Invalid step"); break;
+        case Error::NoFreePool: str = tr("No free pool"); break;
+        case Error::NoFreePoolDipSeq: str = tr("No free pool after a sequece of sinks"); break;
+        case Error::NextPoolFull: str = tr("Next pool is busy"); break;
+        case Error::NextPoolLocked: str = tr("Next pool is locked"); break;
+        case Error::PackageNowere: str = tr("The drum is nowhere"); break;
 	}
 
 	return str;
@@ -469,22 +470,22 @@ bool Manager::removePackageFromLoading(Pool *pool)
     Package* pack = mLine->pool(0)->package();
 
     if( mMoveIsStarted ) {
-        gLog.error( "Вече има стартирано преместване!", true );
+        gLog.error( tr("Package moving alread started!"), true );
         return false;
     }
 
     if( !pool ) {
-        gLog.error("Невалидна вана!", true);
+        gLog.error( tr("Invalid pool!"), true);
         return false;
     }
 
     if( !pack ) {
-        gLog.error("Ваната за зареждане няма барабан!", true);
+        gLog.error( tr("Loading pool is empty!"), true);
         return false;
     }
 
     if( !pool->isFree() ) {
-        gLog.error("Ваната за преместване не е свободна!", true);
+        gLog.error( tr("Destination pool is not free!"), true);
         return false;
     }
 
@@ -502,24 +503,24 @@ bool Manager::removePackageFromLoading(Pool *pool)
 bool Manager::movePackageToLoading(Pool *pool)
 {
     if( !pool ) {
-        gLog.error("Невалидна вана!");
+        gLog.error( tr("Invalid pool!") );
         return false;
     }
 
     if( mMoveIsStarted ) {
-        gLog.error( "Вече има стартирано преместване!", true );
+        gLog.error( tr("Package movement already started!"), true );
         return false;
     }
 
     Package* pack = pool->package();
 
     if( !pack ) {
-        gLog.error( QString("Вана %1 няма барабан!").arg(pool->index()), true );
+        gLog.error( QString( tr("Pool is empty!:") + "%1" ).arg(pool->index()), true );
         return false;
     }
 
     if( !mLine->pool(0)->isFree() ) {
-        gLog.error("Ваната за зареждане не е свободна!", true);
+        gLog.error( tr("Loading pool is not free!"), true);
         return false;
     }
 

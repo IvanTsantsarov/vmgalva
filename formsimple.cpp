@@ -1573,15 +1573,16 @@ void FormSimple::on_btnPoolCalib_clicked()
 
 
     if( p != mLine->nearbyPool(c->craneIndex()) ) {
-        gMainWindow->msgError(QString("Селектираната вана %1 не се намира най-близко до крана! Да продължа ли с калибрацията?")
-                                      .arg(poolInfo));
+        gMainWindow->msgError( QString( tr("Selected pool is not nearby the crane!") + "(%1)")
+                                      .arg(poolInfo) );
         return;
     }
 
-    if( !gMainWindow->msgQuestion( QString("Промяна на позицията на вана %1 от %2 mm на %3 mm?")
+    if( !gMainWindow->msgQuestion( QString( tr("Change pool") + " %1 " + tr("position from") + " %2 mm " + tr("to")  + " %3 mm? (%4)")
                                    .arg(poolInfo)
                                    .arg(oldDist)
-                                   .arg(newDist)) ) {
+                                   .arg(newDist)
+                                   .arg(newDist - oldDist)) ) {
         return;
     }
 
@@ -1594,7 +1595,7 @@ void FormSimple::on_btnPoolCalib_clicked()
     QString path = QString("pool%1/").arg(p->index());
     s.setValue( path + "dist", newDist );
 
-    gMainWindow->msgInfo(QString("Вана %1 запазена с дистанция %2 мм")
+    gMainWindow->msgInfo(QString( tr("Pool") + " %1 " + tr("distance of") + " %2 mm " + tr("saved!") )
                          .arg(poolInfo).arg(newDist), true );
 }
 

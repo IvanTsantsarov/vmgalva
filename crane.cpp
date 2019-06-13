@@ -789,7 +789,7 @@ void Crane::taskCancelCurrent(bool isWarning)
 
     if( isWarning && mCurrentTask.isValid() )
 	{
-        gLog.warning(QString(tr("Task '%1' canceled")).arg(mCurrentTask.makeInfo()));
+        gLog.warning(QString("Task '%1' canceled").arg(mCurrentTask.makeInfo()));
 		mCurrentTask = Task();
 	}
 }

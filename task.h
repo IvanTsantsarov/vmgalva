@@ -3,13 +3,15 @@
 
 #include <QLinkedList>
 #include <QVector>
+#include <QObject>
 
 class Pool;
 class Crane;
 class Line;
 
-class Task
+class Task : public QObject
 {
+    Q_OBJECT
 public:
 	enum struct Type
 	{
@@ -55,6 +57,9 @@ public:
 	static QString mTypeNames[(int)Type::Last];
 
 	Task(){}
+    Task(const Task& t);
+    void operator = (const Task* t);
+    void operator = (const Task& t);
     Task(Type t, Crane* c, Pool* p, bool isPackage, uint msec1, uint msec2);
 
     inline Type type(){ return mType; }

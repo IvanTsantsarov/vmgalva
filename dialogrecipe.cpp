@@ -450,7 +450,7 @@ int DialogRecipe::addStep(int insertAfter, Recipe* r)
     // add direction column (column 0)
     ComboType* comboType = new ComboType( this, comboOp, comboPool, ui->tableSteps );
     comboType->addItem(tr("Prev") + "(-)");
-    comboType->addItem(tr("Exact");
+    comboType->addItem(tr("Exact") );
     comboType->addItem( tr("Next") + "(+)");
     ui->tableSteps->setCellWidget(row, 0, comboType );
 

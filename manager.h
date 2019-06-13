@@ -9,8 +9,10 @@ class Line;
 class Package;
 class Manifacture;
 
-class Manager
+class Manager : public QObject
 {
+    Q_OBJECT
+
 	enum struct Error
 	{
 		Ok = 0, // not an error

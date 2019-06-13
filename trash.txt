@@ -2881,3 +2881,32 @@ mLine->craneDrop( 0, pool->index() );
 
 mLine->cranePick( 0, pool->index(), secDry );
 mLine->craneDropret( 0, 0 );
+
+
+Pool::OperationDesc Pool::mOperations[static_cast<int>(Pool::Operation::Last)] =
+{
+    { "Empty", 0},
+
+    { "Зарежд", 2 },
+
+    { "Вода", 0 },
+
+    {"Обезм", 1 },
+    {"Вода O", 0 },
+
+    {"Ел. O", 1 },
+    {"Вода ЕO", 0 },
+
+    {"Байц", 1 },
+    {"Вода Б", 0 },
+
+    {"Жълто П", 5 },
+    {"Вода ЖП", 4 },
+
+    {"Синьо П", 5 },
+    {"Вода СП", 4 },
+
+    {"Zn", 6 },
+    {"Вода Zn", 3 }
+};
+
