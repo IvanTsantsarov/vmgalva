@@ -17,7 +17,7 @@
 #define STATUS_TIMEOUT 3000
 #define STATUS_TIMEOUT_ERROR 5000
 
-#define DIALOG_RECIPE_NAME "Рецепта"
+#define DIALOG_RECIPE_NAME tr("Recipe")
 
 TimeEditStep::TimeEditStep(QWidget *parent) : QTimeEdit(parent)
 {
@@ -111,12 +111,12 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
     updateWidth();
 
     if( mPool ) {
-        setWindowTitle( QString("Прикачане на рецепта за вана %1 %2").arg(mPool->index()).arg(mPool->operationName()) );
+        setWindowTitle( QString( tr("Hook a recipe to the pool") + "%1 %2").arg(mPool->index()).arg(mPool->operationName()) );
     } else {
         if( mIsChoice ) {
-            setWindowTitle( "Стартирай производство с рецепта");
+            setWindowTitle( tr("Start manifacturing with a recipe") );
         } else {
-            setWindowTitle( "Редактор на рецепти");
+            setWindowTitle( tr("Recipe editor") );
         }
     }
 
@@ -125,7 +125,7 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
     ui->checkNoRecipe->setVisible(false);
     ui->btnCurrentStepFinished->setChecked(true);
 
-    setStatus("Добре дошли в редактора на рецепти!", false);
+    setStatus(tr("Welcome to the recipe editor!"), false);
 }
 
 void DialogRecipe::updateWidth()
@@ -156,7 +156,7 @@ Recipe *DialogRecipe::getRecipe(Line *line, QWidget *parent, const QString& name
     }
 
     if( !dlg.checkRecipe()) {
-        gLog.error( QString("В рецепта %1 съществуват грешки и няма да бъде издадена!")
+        gLog.error( QString(tr("Recipe") + "%1" + tr(" contains errors"))
                     .arg(dlg.mRecipe.name()) );
     }
 
@@ -172,7 +172,7 @@ Recipe *DialogRecipe::hookRecipe(Line *line, Pool *pool, QWidget *parent, const 
     }
 
     if( !dlg.checkRecipe()) {
-        gLog.error( QString("В рецепта %1 съществуват грешки и няма да бъде прикачена!")
+        gLog.error( QString(tr("Recipe") + "%1" + tr(" contains errors"))
                     .arg(dlg.mRecipe.name()) );
     }
 
@@ -225,20 +225,20 @@ void DialogRecipe::loadRecipe(const QString &name)
 
 bool DialogRecipe::promptName()
 {
-    DialogName dn("Въведете име на рецептата", this);
+    DialogName dn( tr("Enter name of the recipe"), this);
     if( !dn.run())
         return false;
 
     QString name = dn.str();
     if(name.isEmpty())
     {
-        setStatus("Името на новата рецепта е празно!");
+        setStatus(tr("Name of the recipe is empty"));
         return false;
     }
 
     if( ui->comboRecepies->findText(name) >= 0 )
     {
-        setStatus("Рецепта с това име вече съществува!");
+        setStatus(tr("Recipe with specified name already exists"));
         return false;
     }
 
@@ -251,7 +251,7 @@ bool DialogRecipe::saveRecipe(bool isSaveAs)
 {
     if( ui->tableSteps->rowCount() == 0 )
     {
-        setStatus("Рецептата е празна!");
+        setStatus(tr("Recipe is empty"));
         return false;
     }
 
@@ -301,7 +301,7 @@ bool DialogRecipe::saveRecipe(bool isSaveAs)
     bool result = mRecipe.save();
     if( result )
     {
-        setStatus(QString("Рецепта \"%1\" запазена успешно!").arg(mRecipe.name()), false);
+        setStatus(QString(tr("Recipe saved:") + " %1").arg(mRecipe.name()), false);
         setChanged(false);
         ui->btnDeleteRecipe->setEnabled(true);
         refreshRecipies(!isSaveAs);
@@ -309,7 +309,7 @@ bool DialogRecipe::saveRecipe(bool isSaveAs)
         ui->comboRecepies->setCurrentIndex(index);
     }
     else
-        setStatus(QString("Грешка при запазването на рецепта \"%1\"!").arg(mRecipe.name()));
+        setStatus(QString(tr("Error saving recipe:") + " %1!").arg(mRecipe.name()));
 
     return result;
 }
@@ -337,7 +337,7 @@ bool DialogRecipe::checkRecipe()
         if( Recipe::Step::Type::Exact != stepType ) {
 
             if( -1 == mOperations.indexOf(static_cast<int>(poolOp)) ) {
-                setStatus(QString("Стъпка %1 е с несъществуваща операция в линията!").arg(i+1));
+                setStatus( QString(tr("Invalid operation for step:") + " %1" ).arg(i+1));
                 ui->tableSteps->cellWidget(i, 1)->setFocus();
                 return false;
             }
@@ -357,7 +357,7 @@ bool DialogRecipe::checkRecipe()
             }
 
             if( !isPool ) {
-                setStatus(QString("Стъпка %1 не може да бъде осъществена в тази посока на движение!").arg(i+1) );
+                setStatus(QString(tr("Imposible direction of step:") + "%1").arg(i+1) );
                 ui->tableSteps->cellWidget(i, 0)->setFocus();
                 return false;
             }
@@ -366,7 +366,7 @@ bool DialogRecipe::checkRecipe()
             currentPool = poolIndex;
 
             if( poolIndex < 0 || poolIndex >= mLine->poolsCount() ) {
-                setStatus(QString("Стъпка %1 е с невалиден индекс на вана!").arg(i+1));
+                setStatus(QString( tr("Invalid pool index for step:") + "%1" ).arg(i+1));
                 ui->tableSteps->cellWidget(i, 0)->setFocus();
                 return false;
             }
@@ -375,7 +375,7 @@ bool DialogRecipe::checkRecipe()
         if( !tm.second() && !tm.minute() ) {
             if( (Recipe::Step::Type::Exact == stepType && 0 != poolIndex) ||
                 (Recipe::Step::Type::Exact != stepType && Pool::Operation::Loading != poolOp) ) {
-                setStatus(QString("Стъпка %1 е с нулево време!").arg(i+1));
+                setStatus(QString( tr("Duration not specified for step:") + "%1").arg(i+1));
                 ui->tableSteps->cellWidget(i, 2)->setFocus();
                 return false;
             }
@@ -383,7 +383,7 @@ bool DialogRecipe::checkRecipe()
 
         if( (i+1) == ui->tableSteps->rowCount() &&
                 mLine->pool(poolIndex)->operation() != Pool::Operation::Loading ) {
-            setStatus(QString("Последната стъпка %1 трябва да е във изходната вана!").arg(i+1));
+            setStatus(QString(tr("In Loading pool must be the last step:") + "%1").arg(i+1));
             ui->tableSteps->cellWidget(i, 0)->setFocus();
             return false;
         }
@@ -449,9 +449,9 @@ int DialogRecipe::addStep(int insertAfter, Recipe* r)
 
     // add direction column (column 0)
     ComboType* comboType = new ComboType( this, comboOp, comboPool, ui->tableSteps );
-    comboType->addItem("Предишна (-)");
-    comboType->addItem("Точна");
-    comboType->addItem("Следваща (+)");
+    comboType->addItem(tr("Prev") + "(-)");
+    comboType->addItem(tr("Exact");
+    comboType->addItem( tr("Next") + "(+)");
     ui->tableSteps->setCellWidget(row, 0, comboType );
 
     // connect comboPool from prev column to comboOp
@@ -532,7 +532,7 @@ void DialogRecipe::on_btnRemove_clicked()
     QComboBox* combo = (QComboBox*) ui->tableSteps->cellWidget(row, 0);
     QString op = Pool::opName((Pool::Operation)combo->currentData().toInt());
 
-    if( !gMainWindow->msgQuestion( QString("Сигурни ли сте, че искате да изтриете стъпка %1 (%2)").arg(row+1).arg(op)) )
+    if( !gMainWindow->msgQuestion( QString(tr("Delete step?: ") + "%1 (%2)").arg(row+1).arg(op)) )
             return;
 
     ui->tableSteps->removeRow(row);
@@ -667,14 +667,14 @@ void DialogRecipe::on_btnDeleteRecipe_clicked()
         return;
     }
 
-    if( !gMainWindow->msgQuestion( QString("Искате да изтриете рецепта %1?").arg(name) ) )
+    if( !gMainWindow->msgQuestion( QString( tr("Delete recipe?:") + "%1?").arg(name) ) )
         return;
 
     if( !f.remove() )
-        setStatus(QString("Грешка при изтриването на рецепта %1!").arg(name));
+        setStatus(QString( tr("Error deleting recipe:") + "%1!").arg(name));
     else
     {
-        setStatus(QString("Рецепта %1 изтрита успешно!").arg(name), false);
+        setStatus(QString(tr("Recipe deleted!:") + "%1").arg(name), false);
         ui->btnDeleteRecipe->setEnabled(true);
     }
 
@@ -712,7 +712,7 @@ void DialogRecipe::on_btnStart_clicked()
     if( mPool ) {
 
         if( !ui->comboCurrentStep->currentData().isValid() ) {
-            setStatus("Не може да приложите рецепта без текуща стъпка!");
+            setStatus( tr("Can't start a recipe without a current step!") );
             return;
         }
 
@@ -761,7 +761,7 @@ PushButtonType::PushButtonType(DialogRecipe *dlgRecipe, QWidget *parent) :
 void PushButtonType::onToggled(bool checked)
 {
     if( checked ) {
-        setText("Потопи");
+        setText( tr("Sink"));
     } else {
         setText("<-- -->");
     }
@@ -786,5 +786,5 @@ void DialogRecipe::on_comboCurrentStep_currentIndexChanged(int index)
 
 void DialogRecipe::on_btnCurrentStepFinished_toggled(bool checked)
 {
-    ui->btnCurrentStepFinished->setText(checked ? "Прескочи стъпката" : "Довърши стъпката");
+    ui->btnCurrentStepFinished->setText(checked ? tr("Skip step") : tr("Finish step") );
 }

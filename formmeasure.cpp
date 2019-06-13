@@ -67,7 +67,7 @@ void FormMeasure::on_btnCraneSwRemove_clicked()
 {
     if( !ui->listCraneSwitches->currentItem() )
     {
-        GuiTools::msgError("Няма селектиран краен изключвател");
+        GuiTools::msgError("Switch not selected");
         return;
     }
 
@@ -82,7 +82,7 @@ void FormMeasure::on_btnCraneSwChange_clicked()
     QListWidgetItem* item = ui->listCraneSwitches->currentItem();
     if( !item )
     {
-        GuiTools::msgError("Няма селектиран краен изключвател");
+        GuiTools::msgError("Switch not selected");
         return;
     }
 

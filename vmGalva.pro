@@ -36,6 +36,7 @@ DEFINES += __PC__
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 TRANSLATIONS+= res/tran/en.ts
+TRANSLATIONS+= res/tran/bg.ts
 
 SOURCES += \
         main.cpp \

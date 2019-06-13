@@ -13,7 +13,7 @@ DialogPin::DialogPin(QString title, QString requiredPin, QWidget *parent) :
 
 	setWindowTitle(title);
 
-	ui->buttonBox->button(QDialogButtonBox::Ok)->setText("Въведи!");
+    ui->buttonBox->button(QDialogButtonBox::Ok)->setText(tr("Enter"));
 	ui->buttonBox->button(QDialogButtonBox::Cancel)->setVisible(false);
 	ui->lineEdit->setMaxLength(4);
 	ui->lineEdit->setEchoMode(QLineEdit::Password);

@@ -304,19 +304,19 @@ void FormSimple::onModeChanged()
 
     if( ui->radioSControlManual->isChecked() )
     {
-        ui->tabWidget->addTab(ui->tabManual, "Ръчно");
+        ui->tabWidget->addTab(ui->tabManual, tr("Manual") );
         mLine->setMode(Line::Mode::Manual);
         gMainWindow->manager()->off();
     }else
     if( ui->radioSControlSemi->isChecked() )
     {
-        ui->tabWidget->addTab(ui->tabSemi, "Полуавтоматично");
+        ui->tabWidget->addTab(ui->tabSemi, tr("Semi") );
         mLine->setMode(Line::Mode::Semi);
         gMainWindow->manager()->off();
     }else
     if( ui->radioSControlAuto->isChecked() )
     {
-        ui->tabWidget->addTab(ui->tabAuto, "Автоматично");
+        ui->tabWidget->addTab(ui->tabAuto, tr("Auto") );
         mLine->setMode(Line::Mode::Auto);
         gMainWindow->manager()->on();
     }
@@ -367,7 +367,7 @@ bool FormSimple::checkAuto(bool checked)
         if( !mLine->isReadyForAuto() )
         {
             ui->radioSControlManual->setChecked(true);
-            gMainWindow->msgInfo("Моля, позиционирайте манипулаторите в съответните им стартови зони докато те изчезнат!");
+            gMainWindow->msgInfo( tr("Please move cranes in their initial zones!") );
             mLine->crane(gMainWindow->selectedCrane())->blinkAreaStart(3000);
             return false;
         }
@@ -400,13 +400,13 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
     bool isCancelMode = false;
     if(!checked && mLine->isAuto()) {
 
-        if( !gMainWindow->msgQuestion("Сигурни ли сте, че искате излезете от автоматичен режим?")) {
+        if( !gMainWindow->msgQuestion( tr("Exit of auto mode?")) ) {
             isCancelMode = true;
         }
 
         Crane* c = mLine->firstFullCrane();
         if( ui->radioSControlSemi->isChecked() && mLine->firstFullCrane() ) {
-            gLog.error(QString("Mанип. %1 зает, моля изчакайте да се освободи!").arg(c->index()), true );
+            gLog.error(QString( tr("Crane busy:") + "%1").arg(c->index()), true );
             isCancelMode = true;
         }
 
@@ -419,13 +419,13 @@ void FormSimple::on_radioSControlAuto_toggled(bool checked)
 
     }else if(checked && !mLine->isAuto()) {
 
-        if( !gMainWindow->msgQuestion("Автоматичен режим?") ) {
+        if( !gMainWindow->msgQuestion( tr("Switch on Auto mode?")) ) {
                     isCancelMode = true;
         }
 
         Crane* c = mLine->firstFullCrane();
         if( c ) {
-            gLog.error(QString("Mанип. %1 зает, моля първо го освободете!").arg(c->index()), true );
+            gLog.error(QString( tr("Crane busy:") + "%1" ).arg(c->index()), true );
             isCancelMode = true;
         }
 
@@ -465,7 +465,7 @@ void FormSimple::on_btnSimpleReadyIn_clicked()
     mDlgLock->reset();
 
     if( !mLine->addPackagePool(0) )
-        gMainWindow->msgError("Грешка при зареждане на продукция! Свободна ли е ваната за зареждане?", true);
+        gMainWindow->msgError( tr("Error loading with a drum! Is it Loading pool empty?"), true);
 }
 
 void FormSimple::on_btnSimpleLoad_clicked()
@@ -474,18 +474,18 @@ void FormSimple::on_btnSimpleLoad_clicked()
 
     if( !mLine->cranePick(gMainWindow->selectedCrane(), 0, ui->spinDrySeconds->value())) {
         if( mLine->crane(gMainWindow->selectedCrane())->isFull() ) {
-            gMainWindow->msgError("Крана не е свободен!");
+            gMainWindow->msgError( tr("Crane is busy!") );
         } else  if( mLine->pool(0)->isEmpty() ) {
-            gMainWindow->msgError("Моля, първо заредете продукция!");
+            gMainWindow->msgError( tr("Insert a drum first!") );
         } else {
-            gMainWindow->msgError("Грешка при взимането от ваната за зареждане!");
+            gMainWindow->msgError( tr("Errro picking from Loading pool") );
         }
     }
 }
 
 void FormSimple::operationNotAllowed()
 {
-    gMainWindow->msgError("Операцията не може да бъде изпълнена!");
+    gMainWindow->msgError( tr("Operation not allowed!") );
 }
 
 
@@ -534,7 +534,7 @@ void FormSimple::on_btnSimpleReadyOut_clicked()
     mDlgLock->reset();
 
     if( !mLine->removePackagePool(0))
-        gMainWindow->msgError("Ваната за зареждане е празна!");
+        gMainWindow->msgError( tr("Loading pool is empty!") );
 }
 
 void FormSimple::on_btnCraneGotoInitial_clicked()
@@ -547,11 +547,11 @@ void FormSimple::on_btnCraneGotoInitial_clicked()
 
     if( c->checkAreaStart() )
     {
-        gMainWindow->msgInfo("Mанипулатора e в инициална позиция.");
+        gMainWindow->msgInfo( tr("Crane is in an initial position") );
         return;
     }
 
-    if( !gMainWindow->msgQuestion("Сигурни ли сте, че искате манипулатора да отиде в инициална позиция сам?"))
+    if( !gMainWindow->msgQuestion( tr("Auto move crane in initial position?")) )
         return;
 
     mLine->craneGotoInitial(c->craneIndex());
@@ -964,12 +964,12 @@ void FormSimple::on_checkMovePackage_toggled(bool checked)
         if( mLine->pool(gMainWindow->selectedPool())->isEmpty() )
         {
             mPickFromPool = -1;
-            gMainWindow->msgError("Ваната източник е празна!");
+            gMainWindow->msgError( tr("Source pool is empty!") );
             ui->checkMovePackage->setChecked(false);
             return;
         }
         mPickFromPool = gMainWindow->selectedPool();
-        gMainWindow->msgInfo("Сега изберете вана дестинация...");
+        gMainWindow->msgInfo( tr("Now select destination pool...") );
     }
     else
     {
@@ -977,15 +977,15 @@ void FormSimple::on_checkMovePackage_toggled(bool checked)
             return;
 
         if( gMainWindow->selectedPool() == mPickFromPool)
-            gMainWindow->msgInfo("Преместването отменено.");
+            gMainWindow->msgInfo( tr("Transportation canceled.") );
         else
         if( !mLine->pool(gMainWindow->selectedPool())->isEmpty() )
-            gMainWindow->msgError("Ваната дестинация е пълна!");
+            gMainWindow->msgError( tr("Destiantion pool is not empty!") );
         else
         {
             if( mLine->mode() == Line::Mode::Auto) {
                 if( mLine->pool(mPickFromPool) && mLine->pool(mPickFromPool)->hasRecipe() ) {
-                    gMainWindow->msgError("Барабана е с рецепта и не може да бъде преместен по този начин!");
+                    gMainWindow->msgError( tr("Drum has a recipe and cannot be removed that way.") );
                     return;
                 }
             }
@@ -1021,7 +1021,7 @@ void FormSimple::on_btnHelp_clicked()
     grabMouse();
     setMouseTracking(true);
     setCursor(QPixmap(":/res/cursor_question.png"));
-    gMainWindow->msgInfo("Моля сега кликнете върху някой бутон за да получите информация за функцията му!", true, -1);
+    gMainWindow->msgInfo( tr("Now click on some button to receive information abot it!"), true, -1);
 }
 
 void FormSimple::mousePressEvent(QMouseEvent *event)
@@ -1101,18 +1101,18 @@ void FormSimple::updateBtnAutoFeed()
 
         if( p->package()->recipe() && p->package()->recipe()->isValid() ) {
             if( p->package()->recipe()->isFinished() ) {
-                ui->btnAutoFeed->setToolTip("Производство завършено!");
+                ui->btnAutoFeed->setToolTip( tr("Drum finished!") );
                 GuiTools::setPushIcons(ui->btnAutoFeed, "pool_loading_drum_ready.svg.png", "pool_loading_drum_ready.svg.png", 100, 100);
             }else {
-                ui->btnAutoFeed->setToolTip("Рецепта заредена!");
+                ui->btnAutoFeed->setToolTip( tr("Recipe attached!"));
                 GuiTools::setPushIcons(ui->btnAutoFeed, "pool_loading_drum_recipe.svg.png", "pool_loading_drum_recipe.svg.png", 100, 100);
             }
         } else {
-            ui->btnAutoFeed->setToolTip("Прикачане на рецепта");
+            ui->btnAutoFeed->setToolTip( tr("Attach a recipe"));
             GuiTools::setPushIcons(ui->btnAutoFeed, "pool_loading_drum.svg.png", "pool_loading_drum.svg.png", 100, 100);
         }
     } else {
-        ui->btnAutoFeed->setToolTip("Чакане на барабан");
+        ui->btnAutoFeed->setToolTip( tr("Waiting for a drum") );
         GuiTools::setPushIcons(ui->btnAutoFeed, "pool_loading.svg.png", "pool_loading.svg.png", 100, 100);
     }
 
@@ -1231,7 +1231,7 @@ void FormSimple::on_checkSControlGame_toggled(bool checked)
         return;
     }
 
-    QString question = QString("%1 на Игрови режим?").arg(checked ? "Включване" : "Изключване");
+    QString question = QString("%1" + tr(" the Game mode?") ).arg(checked ? tr("Switch ON") : tr("Switch OFF") );
 
     if( !gMainWindow->msgQuestion(question) ) {
         mIsGameModeToggle = true;
@@ -1277,7 +1277,7 @@ void FormSimple::onAddRemovePackages()
         }
     }else {
 
-        if( !gMainWindow->msgQuestion("Премахване на ВСИЧКИ барабани от линията?")) {
+        if( !gMainWindow->msgQuestion( tr("Remove ALL the drums from the line?")) ) {
             return;
         }
 
@@ -1313,11 +1313,11 @@ void FormSimple::on_checkAddRemovePackages_toggled(bool checked)
     ui->radioSControlSemi->setEnabled(!checked);
 
     if( checked ) {
-        gMainWindow->msgInfo("Сега кликнете в/у вана или манипулатор за да инвертирате състоянието му (зареден/празен)...", true, -1);
+        gMainWindow->msgInfo( tr("Now click on the Pool/Crane to Remove/Add a drum..."), true, -1);
 
     } else {
         gGuiTools->animBackColorStop(gMainWindow);
-        gMainWindow->msgInfo("Конфигурация на линията деактивирана...");
+        gMainWindow->msgInfo( tr("Drums editing finished!") );
     }
 }
 
@@ -1341,7 +1341,7 @@ void FormSimple::on_btnAutoFeed_clicked()
         if( p->package()->recipe() &&
             !p->package()->recipe()->isFinished() ) {
 
-            if( !gMainWindow->msgQuestion(QString("Барабан е зареден с рецепта %1 и не е стартирал производство ? Искате ли да го отстраните?")
+            if( !gMainWindow->msgQuestion(QString( tr("The drum with a recipe ") + "%1" + tr(" is not finished. Remove it?") )
                                             .arg(p->package()->recipe()->name())) )  {
                 return;
             }
@@ -1406,7 +1406,7 @@ void FormSimple::updateComboRecipe()
 
         if( isOk ) {
             if( !r.load(name) ) {
-                gLog.error(QString("Грешка при зареждането на рецепта \"%1\"!").arg(name) );
+                gLog.error(QString( tr("Error loading recipe:") + "%1").arg(name) );
                 isOk = false;
             }
         }
@@ -1447,11 +1447,11 @@ void FormSimple::on_btnBlock_clicked()
     QString poolInfo = QString("%1 (%2)").arg(p->index()).arg(p->operationName());
 
     if( !p->isBlocked() ) {
-        if( gMainWindow->msgQuestion( QString("Блокиране на вана %1?").arg(poolInfo)) ) {
+        if( gMainWindow->msgQuestion( QString( tr("Block pool:") + "%1?").arg(poolInfo)) ) {
             p->block(true);
         }
     }else {
-        if( gMainWindow->msgQuestion( QString("Разблокиране на вана %1?").arg(poolInfo)) ) {
+        if( gMainWindow->msgQuestion( QString( tr("Unblock pool:") + "%1?").arg(poolInfo)) ) {
             p->block(false);
         }
     }
@@ -1465,7 +1465,7 @@ void FormSimple::on_btnHookRecipe_clicked()
     }
 
     if( pool->hasRecipe() ) {
-        if( !gMainWindow->msgQuestion(QString("Вана %1 %2 е с рецепта %3! Желаете ли да я смените?")
+        if( !gMainWindow->msgQuestion(QString( tr("Change the recipe?: ") + " %1 %2 - %3" )
                                       .arg(pool->index()).arg(pool->operationName()).arg(pool->package()->recipe()->name())) ) {
             return;
         }
@@ -1491,12 +1491,12 @@ void FormSimple::on_btnAutoMove_clicked()
 
         Package* pack = pool->package();
         if( pack->recipe() && pack->recipe()->isValid() ) {
-            if( !gMainWindow->msgQuestion(QString("Вана %1 %2 е с рецепта %3! Желаете ли да я отстраните от производство?")
+            if( !gMainWindow->msgQuestion(QString( tr("Remove the drum?:") + "%1 %2 - %3" )
                                           .arg(pool->index()).arg(pool->operationName()).arg(pack->recipe()->name())) ) {
                 return;
             }
         }else {
-            if( !gMainWindow->msgQuestion(QString("Зареждане на барабан от вана %1 %2?")
+            if( !gMainWindow->msgQuestion(QString( tr("Return the drum into Loading pool?:") + "%1 %2")
                                           .arg(pool->index()).arg(pool->operationName())) ) {
                 return;
             }
@@ -1509,14 +1509,14 @@ void FormSimple::on_btnAutoMove_clicked()
         Package* pack = pload->package();
 
         if( pack->recipe() && pack->recipe()->isValid() ) {
-            if( !gMainWindow->msgQuestion(QString("Вана %1 е с рецепта %2, която ще бъде спряна! Желаете ли да я преместите във вана %3 %4 ?")
+            if( !gMainWindow->msgQuestion(QString(tr("Move drum from the pool") + " %1 " + tr("with a recipe") + " %2" + tr("into pool") + " %3 %4 ?")
                                           .arg(pload->operationName()).arg(pack->recipe()->name())
                                           .arg(pool->index()).arg(pool->operationName())) ) {
                 return;
             }
         }
 
-        if( !gMainWindow->msgQuestion(QString("Отстраняване на барабан във вана %1 %2?")
+        if( !gMainWindow->msgQuestion(QString( tr("Move drum into the pool ") + " %1 %2?")
                                       .arg(pool->index()).arg(pool->operationName())) ) {
             return;
         }

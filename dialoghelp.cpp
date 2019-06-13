@@ -47,7 +47,7 @@ DialogHelp::DialogHelp(QWidget *parent) :
 void DialogHelp::play(QWidget *widget)
 {
     if( nullptr == widget || this == widget) {
-        gLog.warning("Моля клинете върху бутон!", true);
+        gLog.warning(tr("Please click on the button!"), true);
         return;
     }
 

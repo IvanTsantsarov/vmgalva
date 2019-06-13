@@ -7,9 +7,9 @@ DialogPoolTime::DialogPoolTime(uint poolIndex, QWidget *parent) :
 	ui(new Ui::DialogPoolTime)
 {
 	ui->setupUi(this);
-	ui->buttonBox->button(QDialogButtonBox::Ok)->setText("Готово!");
+    ui->buttonBox->button(QDialogButtonBox::Ok)->setText(tr("Ready"));
 	ui->buttonBox->button(QDialogButtonBox::Cancel)->setVisible(false);
-	setWindowTitle(QString("Вана %1").arg(poolIndex));
+    setWindowTitle(QString(tr("Pool")+"%1").arg(poolIndex));
 }
 
 DialogPoolTime::~DialogPoolTime()

@@ -11,8 +11,8 @@ DialogRootPass::DialogRootPass(QWidget *parent) :
 	ui->edit1->setEchoMode(QLineEdit::PasswordEchoOnEdit);
 	ui->edit2->setEchoMode(QLineEdit::PasswordEchoOnEdit);
 
-	setWindowTitle("Въведете супер потребителската парола:");
-	ui->buttonBox->button(QDialogButtonBox::Ok)->setText("Готово!");
+    setWindowTitle( tr("Enter super user password:") );
+    ui->buttonBox->button(QDialogButtonBox::Ok)->setText( tr("Done!") );
 }
 
 DialogRootPass::~DialogRootPass()
