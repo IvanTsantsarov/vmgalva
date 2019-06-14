@@ -46,7 +46,7 @@
         </sizepolicy>
        </property>
        <property name="title">
-        <string>Режим</string>
+        <string>Mode</string>
        </property>
        <layout class="QHBoxLayout" name="horizontalLayout_9">
         <item>
@@ -54,7 +54,7 @@
           <item>
            <widget class="QRadioButton" name="radioSControlManual">
             <property name="toolTip">
-             <string>Превключване в ръчен режим</string>
+             <string>Manual mode</string>
             </property>
             <property name="text">
              <string/>
@@ -83,7 +83,7 @@
           <item>
            <widget class="QRadioButton" name="radioSControlSemi">
             <property name="toolTip">
-             <string>Превключване в полуавтоматичен режим</string>
+             <string>Semi automatic mode</string>
             </property>
             <property name="text">
              <string/>
@@ -115,7 +115,7 @@
           <item>
            <widget class="QRadioButton" name="radioSControlAuto">
             <property name="toolTip">
-             <string>Превключване в автоматичен режим</string>
+             <string>Automatic mode</string>
             </property>
             <property name="text">
              <string/>
@@ -138,7 +138,7 @@
           <item>
            <widget class="QCheckBox" name="checkSControlGame">
             <property name="toolTip">
-             <string>Игрови режим</string>
+             <string>Game mode</string>
             </property>
             <property name="text">
              <string/>
@@ -179,7 +179,7 @@
              </sizepolicy>
             </property>
             <property name="toolTip">
-             <string>Нормална скорост</string>
+             <string>Normal speed</string>
             </property>
             <property name="text">
              <string/>
@@ -195,7 +195,7 @@
              </sizepolicy>
             </property>
             <property name="toolTip">
-             <string>2 пъти по-бързо</string>
+             <string>2x speed</string>
             </property>
             <property name="text">
              <string/>
@@ -211,7 +211,7 @@
              </sizepolicy>
             </property>
             <property name="toolTip">
-             <string>3 пъти по-бързо</string>
+             <string>2x speed</string>
             </property>
             <property name="text">
              <string/>
@@ -227,7 +227,7 @@
              </sizepolicy>
             </property>
             <property name="toolTip">
-             <string>4 пъти по-бързо</string>
+             <string>4x  speed</string>
             </property>
             <property name="text">
              <string/>
@@ -243,7 +243,7 @@
              </sizepolicy>
             </property>
             <property name="toolTip">
-             <string>5 пъти по-бързо</string>
+             <string>5x speed</string>
             </property>
             <property name="text">
              <string/>
@@ -277,11 +277,11 @@
         </sizepolicy>
        </property>
        <property name="currentIndex">
-        <number>0</number>
+        <number>2</number>
        </property>
        <widget class="QWidget" name="tabManual">
         <attribute name="title">
-         <string>Ръчно у-е</string>
+         <string>Manual</string>
         </attribute>
         <layout class="QHBoxLayout" name="horizontalLayout_3">
          <item>
@@ -307,7 +307,7 @@
               </size>
              </property>
              <property name="toolTip">
-              <string>Преместване към началото на линията на избрания манипулатор</string>
+              <string>Move crane to the beggining of the line</string>
              </property>
              <property name="text">
               <string/>
@@ -355,7 +355,7 @@
               </size>
              </property>
              <property name="toolTip">
-              <string>Преместване към края на линията на избрания манипулатор</string>
+              <string>Move crane to the end of the line</string>
              </property>
              <property name="text">
               <string/>
@@ -377,7 +377,7 @@
              <item>
               <widget class="QCheckBox" name="checkManualFast">
                <property name="toolTip">
-                <string>Бърза/бавна скорост на избрания манипулатор</string>
+                <string>Slow/Fast crane speed</string>
                </property>
                <property name="text">
                 <string/>
@@ -399,7 +399,7 @@
                 </size>
                </property>
                <property name="toolTip">
-                <string>Бърза/бавна скорост на избрания манипулатор</string>
+                <string>Slow/Fast crane speed</string>
                </property>
                <property name="text">
                 <string/>
@@ -439,7 +439,7 @@
               </size>
              </property>
              <property name="toolTip">
-              <string>Вдигане на избрания манипулатор</string>
+              <string>Move up selected crane</string>
              </property>
              <property name="text">
               <string/>
@@ -472,7 +472,7 @@
               </size>
              </property>
              <property name="toolTip">
-              <string>Спускане на избрания манипулатор</string>
+              <string>Move down of the selected crane</string>
              </property>
              <property name="text">
               <string/>
@@ -515,7 +515,7 @@
                 </size>
                </property>
                <property name="toolTip">
-                <string>Запомни позицията на селектирана вана</string>
+                <string>Store pool position at current crane position</string>
                </property>
                <property name="autoFillBackground">
                 <bool>false</bool>
@@ -546,7 +546,7 @@
        </widget>
        <widget class="QWidget" name="tabSemi">
         <attribute name="title">
-         <string>Полу-автом. у-е</string>
+         <string>Semi Auto</string>
         </attribute>
         <layout class="QGridLayout" name="gridLayout_3">
          <property name="leftMargin">
@@ -584,31 +584,31 @@
               </size>
              </property>
              <property name="toolTip">
-              <string>Време за престой при потапяне за кратко. (бутон под този)</string>
+              <string>Sink duration (for the button below)</string>
              </property>
              <item>
               <property name="text">
-               <string>10 сек</string>
+               <string>10 sec</string>
               </property>
              </item>
              <item>
               <property name="text">
-               <string>15 сек</string>
+               <string>15 sec</string>
               </property>
              </item>
              <item>
               <property name="text">
-               <string>20 сек</string>
+               <string>20 sec</string>
               </property>
              </item>
              <item>
               <property name="text">
-               <string>25 сек</string>
+               <string>25 sec</string>
               </property>
              </item>
              <item>
               <property name="text">
-               <string>30 сек</string>
+               <string>30 sec</string>
               </property>
              </item>
             </widget>
@@ -628,7 +628,7 @@
               </size>
              </property>
              <property name="toolTip">
-              <string>Следене на селектирания манипулатор</string>
+              <string>Move the package from source to destination pool</string>
              </property>
              <property name="text">
               <string/>
@@ -653,7 +653,7 @@
               </size>
              </property>
              <property name="toolTip">
-              <string>Изпразване на ваната за зареждане</string>
+              <string>Remove the drum from the Loading pool</string>
              </property>
              <property name="text">
               <string/>
@@ -685,7 +685,7 @@
               </size>
              </property>
              <property name="toolTip">
-              <string>Вдигане от избраната вана</string>
+              <string>Pick from selected pool</string>
              </property>
              <property name="text">
               <string/>
@@ -717,7 +717,7 @@
               </size>
              </property>
              <property name="toolTip">
-              <string>Вдигане на заредения барабан</string>
+              <string>Pick selected drum from Loading pool</string>
              </property>
              <property name="text">
               <string/>
@@ -750,7 +750,7 @@
               </size>
              </property>
              <property name="toolTip">
-              <string>Зареждане на барабан</string>
+              <string>Put a drum in the Loading pool</string>
              </property>
              <property name="statusTip">
               <string/>
@@ -785,7 +785,7 @@
               </size>
              </property>
              <property name="toolTip">
-              <string>Връщане на барабан във ваната за зареждане</string>
+              <string>Return the drum from the selected crane into Loading pool</string>
              </property>
              <property name="text">
               <string/>
@@ -818,7 +818,7 @@
               </size>
              </property>
              <property name="toolTip">
-              <string>Поставяне в избраната вана</string>
+              <string>Drop a drum from the selected crane into selected pool</string>
              </property>
              <property name="text">
               <string/>
@@ -851,7 +851,7 @@
               </size>
              </property>
              <property name="toolTip">
-              <string>Потапяне в избраната вана за кратко и вдигане. Задръжте натиснат бутона за да промените времето на престой</string>
+              <string>Sink the drum on the selected crane byde the specified amound of seconds. Press and wait to cycle durations...</string>
              </property>
              <property name="text">
               <string/>
@@ -871,7 +871,7 @@
            <item row="0" column="2">
             <widget class="QSpinBox" name="spinDrySeconds">
              <property name="toolTip">
-              <string>Изцеждане секунди</string>
+              <string>Squeezing seconds</string>
              </property>
             </widget>
            </item>
@@ -899,7 +899,7 @@
                 </size>
                </property>
                <property name="toolTip">
-                <string>Премахни селектираната задача</string>
+                <string>Remove current task of the selected crane (not shown in the list)</string>
                </property>
                <property name="text">
                 <string/>
@@ -934,7 +934,7 @@
                 </size>
                </property>
                <property name="toolTip">
-                <string>Премахни селектираната задача</string>
+                <string>Remove selected task from the task list of the selected crane</string>
                </property>
                <property name="text">
                 <string/>
@@ -949,7 +949,7 @@
        </widget>
        <widget class="QWidget" name="tabAuto">
         <attribute name="title">
-         <string>Автоматично у-е</string>
+         <string>Full Auto</string>
         </attribute>
         <layout class="QGridLayout" name="gridLayout_5">
          <item row="0" column="0">
@@ -959,7 +959,7 @@
              <item>
               <widget class="QLabel" name="labelRecipe">
                <property name="toolTip">
-                <string>Име на рецепта на селектиран барабан</string>
+                <string>Recipe name of the selected drum</string>
                </property>
                <property name="text">
                 <string/>
@@ -969,10 +969,10 @@
              <item>
               <widget class="QPushButton" name="btnHookRecipe">
                <property name="toolTip">
-                <string>Прикачване на рецепта към потопен във вана барабан</string>
+                <string>Attach a recipe to the selected drum in the pool</string>
                </property>
                <property name="text">
-                <string>Прикачи Рецепта</string>
+                <string>Attach recipe</string>
                </property>
                <property name="icon">
                 <iconset resource="res.qrc">
@@ -989,6 +989,9 @@
                <width>0</width>
                <height>0</height>
               </size>
+             </property>
+             <property name="toolTip">
+              <string>Selected drum recipe progress</string>
              </property>
              <property name="editTriggers">
               <set>QAbstractItemView::NoEditTriggers</set>
@@ -1010,27 +1013,27 @@
              </attribute>
              <column>
               <property name="text">
-               <string>Статус</string>
+               <string>Status</string>
               </property>
              </column>
              <column>
               <property name="text">
-               <string>Икона</string>
+               <string>Icon</string>
               </property>
              </column>
              <column>
               <property name="text">
-               <string>Операция</string>
+               <string>Operation</string>
               </property>
              </column>
              <column>
               <property name="text">
-               <string>Престой</string>
+               <string>Duration</string>
               </property>
              </column>
              <column>
               <property name="text">
-               <string>Време</string>
+               <string>Time</string>
               </property>
              </column>
              <column>
@@ -1066,7 +1069,7 @@
               </sizepolicy>
              </property>
              <property name="toolTip">
-              <string>Оставащо края до завършен барабан</string>
+              <string>Remaining  for the first incoming drum</string>
              </property>
              <property name="frameShape">
               <enum>QFrame::NoFrame</enum>
@@ -1117,7 +1120,7 @@
                 <enum>Qt::NoFocus</enum>
                </property>
                <property name="toolTip">
-                <string>Преместване от ваната за зареждане в избраната вана</string>
+                <string/>
                </property>
                <property name="text">
                 <string/>
@@ -1151,7 +1154,7 @@
                 <enum>Qt::NoFocus</enum>
                </property>
                <property name="toolTip">
-                <string>Зареждане на барабан</string>
+                <string/>
                </property>
                <property name="statusTip">
                 <string/>
@@ -1172,7 +1175,7 @@
            <item>
             <widget class="QComboBox" name="comboRecipe">
              <property name="toolTip">
-              <string>Рецепта, която ще бъде избрана при пускането на барабан в произвосдството</string>
+              <string>Default recipe</string>
              </property>
             </widget>
            </item>
@@ -1198,7 +1201,7 @@
      <item>
       <widget class="QGroupBox" name="groupBoxTools">
        <property name="title">
-        <string>Инструм.</string>
+        <string>Tools</string>
        </property>
        <property name="flat">
         <bool>true</bool>
@@ -1215,7 +1218,7 @@
           <item row="0" column="0">
            <widget class="QCheckBox" name="checkCraneEnsureVisible">
             <property name="toolTip">
-             <string>Следене на селектирания манипулатор</string>
+             <string>Ensure visible selected manipulator</string>
             </property>
             <property name="text">
              <string/>
@@ -1225,7 +1228,7 @@
           <item row="0" column="1">
            <widget class="QCheckBox" name="checkCraneM">
             <property name="toolTip">
-             <string>Превлючване нежду милиметри и метри</string>
+             <string>Switch between mm and meters</string>
             </property>
             <property name="text">
              <string/>
@@ -1247,7 +1250,7 @@
              </size>
             </property>
             <property name="toolTip">
-             <string>Закарай избрания манипулатор в инициална позиция</string>
+             <string>Set manipulator in initial position</string>
             </property>
             <property name="text">
              <string/>
@@ -1272,7 +1275,7 @@
              </size>
             </property>
             <property name="toolTip">
-             <string>Помощ</string>
+             <string>Help</string>
             </property>
             <property name="text">
              <string/>
@@ -1297,7 +1300,7 @@
              </size>
             </property>
             <property name="toolTip">
-             <string>Редактирай рецепти</string>
+             <string>Edit recipies</string>
             </property>
             <property name="text">
              <string/>
@@ -1316,7 +1319,7 @@
              </size>
             </property>
             <property name="toolTip">
-             <string>Режим добавяне/прибавяне на барабани ръчно за да може поточната линия да се синхронизира с реалната. Задръжте бутона долу при маркиране/размаркиране за да активирате масово запълване/премахване с барабани</string>
+             <string>Mode of Manual add/remove of drums</string>
             </property>
             <property name="text">
              <string/>
@@ -1338,7 +1341,7 @@
              </size>
             </property>
             <property name="toolTip">
-             <string>Блокиране/разблокиране на избраната вана</string>
+             <string>Block/Unblock selected pool</string>
             </property>
             <property name="text">
              <string/>
@@ -1350,6 +1353,9 @@
           </item>
           <item row="1" column="1">
            <widget class="QCheckBox" name="checkMagnifier">
+            <property name="toolTip">
+             <string>Magnifier</string>
+            </property>
             <property name="text">
              <string/>
             </property>
@@ -1392,7 +1398,7 @@
              </size>
             </property>
             <property name="toolTip">
-             <string>Аварийна пауза - може да се ползва по всяко време - спира линията до повторно натискане</string>
+             <string>Emergency pause</string>
             </property>
             <property name="text">
              <string/>

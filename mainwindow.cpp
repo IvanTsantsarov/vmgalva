@@ -118,8 +118,8 @@ MainWindow::MainWindow(QWidget *parent) :
     // show error message
     if( !QFile::exists(LineSettingsPath))
     {
-        QString msg = QString("Конфигурационният файл не съществува! (%1/%2)").arg(QDir::currentPath()).arg(SETTINGS_LINE_PATH);
-        QMessageBox::critical(this, "Грешка!", msg);
+        QString msg = QString( tr("Config file not exists") + "! (%1/%2)").arg(QDir::currentPath()).arg(SETTINGS_LINE_PATH);
+        QMessageBox::critical(this, tr("Error"), msg);
     }
 
 
@@ -234,13 +234,13 @@ MainWindow::MainWindow(QWidget *parent) :
         isSaveVersion = true;
     } else {
         if( !fileVersion.open(QIODevice::ReadWrite)) {
-            msgError("Отваряне на файла за версията");
+            msgError( tr("Openning version file"));
         } else {
             const QString strPrevVersion = QString::fromUtf8( fileVersion.readAll() );
             if( strPrevVersion != strCurrVersion ) {
                 isSaveVersion = true;
                 fileVersion.close();
-                msgInfo( QString("Софтуера е обновен от версия %1 към версия %2").arg(strPrevVersion).arg(strCurrVersion) );
+                msgInfo( QString( tr("Software update from version") +" %1 " + tr("to version") + " %2").arg(strPrevVersion).arg(strCurrVersion) );
             }
         }
     }
@@ -249,7 +249,7 @@ MainWindow::MainWindow(QWidget *parent) :
     // store current version
     if( isSaveVersion ) {
         if( !fileVersion.open(QIODevice::WriteOnly)) {
-            msgError(tr("Грешка при запазването на текущата версия!"));
+            msgError(tr("Error saving current version!"));
         } else {
             fileVersion.write(strCurrVersion.toUtf8());
             fileVersion.close();
@@ -269,10 +269,15 @@ MainWindow::MainWindow(QWidget *parent) :
 
 
     if( !mTranslators[0].load(":/res/tran/en") ) {
-        msgError("Грешка при зареждането на транслатора");
+        msgError( tr("Error loading EN translator!") );
     }
 
-    msgInfo( QString(tr("Версия %1 заредена...")).arg(strCurrVersion) );
+    if( !mTranslators[1].load(":/res/tran/bg") ) {
+        msgError( tr("Error loading BG translator!") );
+    }
+
+
+    msgInfo( QString(tr("Version:") + " %1 " + tr(" loaded...")).arg(strCurrVersion) );
 
     mIsLoaded = true;
 }
@@ -290,7 +295,7 @@ void MainWindow::setLanguage(int index)
     mCurrentLanguage = index;
 
     if( mCurrentLanguage > 0 ) {
-        qApp->installTranslator(&mTranslators[0]);
+        qApp->installTranslator(&mTranslators[mCurrentLanguage]);
     }
 
     ui->retranslateUi(this);
@@ -332,7 +337,7 @@ void MainWindow::setupStatusBar(QFont font)
 
     mBtnClearOutput = new QPushButton(this);
     GuiTools::setPushIcons(mBtnClearOutput, "cancel.png", "cancel.png", mComboOutput->height(), mComboOutput->height());
-    mBtnClearOutput->setToolTip("Изтриване на историята");
+    mBtnClearOutput->setToolTip( tr("Deleting history") );
     connect(mBtnClearOutput, SIGNAL(clicked(bool)), this, SLOT(on_btnClearOutput(bool)) );
     statusBar()->addPermanentWidget(mBtnClearOutput);
     mBtnClearOutput->setEnabled(false);
@@ -362,7 +367,7 @@ void MainWindow::setupStatusBar(QFont font)
     QPushButton* btnLock = new QPushButton();
     btnLock->setFlat(true);
     GuiTools::setPushIcons(btnLock, "lock_btn.png", "", 30, 30);
-    btnLock->setToolTip("Заключване на таблета");
+    btnLock->setToolTip( tr("Screen locking") );
     statusBar()->addPermanentWidget(btnLock);
     QObject::connect(btnLock, SIGNAL(clicked()), this, SLOT(onLock()));
 
@@ -371,7 +376,7 @@ void MainWindow::setupStatusBar(QFont font)
     QPushButton* btnPower = new QPushButton();
     btnPower->setFlat(true);
     GuiTools::setPushIcons(btnPower, "power.png", "", 30, 30);
-    btnPower->setToolTip("Изключване на таблета");
+    btnPower->setToolTip(tr("Tablet power off"));
     statusBar()->addPermanentWidget(btnPower);
     QObject::connect(btnPower, SIGNAL(clicked()), this, SLOT(onPower()));
 
@@ -442,7 +447,7 @@ void MainWindow::onConnected()
 void MainWindow::onDisconnected()
 {
     mFormSimple->lock(true);
-    msgError("Прекъсна връзката с контролера!");
+    msgError( tr("Disconnected from the controller!"));
 }
 
 void MainWindow::registerElementScene(Svg* se)
@@ -504,36 +509,33 @@ void MainWindow::msgInternal(const QString& msg, QColor textColor, const QString
 
 void MainWindow::msgBoxInfo(const QString& msg)
 {
-    QMessageBox::information(this, "Информация", msg, "Разбрах");
+    QMessageBox::information(this, tr("Info"), msg, tr("Got it"));
 }
 
 void MainWindow::msgBoxError(const QString& msg)
 {
-    QMessageBox::critical(this, "Грешка!", msg, "Разбрах");
+    QMessageBox::critical(this, tr("Error"), msg, tr("Got it"));
 }
 
 void MainWindow::msgBoxWarning(const QString& msg)
 {
-    QMessageBox::warning(this, "Внимание!" , msg, "Разбрах" );
+    QMessageBox::warning(this, tr("Warning"), msg, tr("Got it"));
 }
 
 
 void MainWindow::msgInfo(const QString& msg, bool isScreenMsg, int duration)
 {
     msgInternal(msg, COLOR_INFO, ":/res/icon_info.svg", isScreenMsg, duration);
-	// QMessageBox::information(this, title.isEmpty() ? "Информация" : title, msg, "Разбрах");
 }
 
 void MainWindow::msgError(const QString& msg, bool isScreenMsg, int duration)
 {
     msgInternal(msg, COLOR_ERROR, ":/res/icon_error.svg", isScreenMsg, duration);
-	// QMessageBox::critical(this, title.isEmpty() ? "Грешка!" : title, msg, "Разбрах");
 }
 
 void MainWindow::msgWarning(const QString& msg, bool isScreenMsg, int duration)
 {
     msgInternal(msg, COLOR_WARNING, ":/res/icon_warning.svg", isScreenMsg, duration);
-	// QMessageBox::warning(this, title.isEmpty() ? "Внимание!" : title, msg, "Разбрах" );
 }
 
 bool MainWindow::msgQuestion(const QString& msg, const QString& msgInfo)
@@ -545,7 +547,7 @@ bool MainWindow::msgQuestion(const QString& msg, const QString& msgInfo)
     msgBox.setFont(f);
     f.setPointSize(16);
 
-    msgBox.setWindowTitle("Въпрос");
+    msgBox.setWindowTitle(tr("Question"));
     // msgBox.setIcon(QMessageBox::Question);
     QIcon icon(":/res/icon_question.svg");
     msgBox.setIconPixmap(QPixmap(icon.pixmap(QSize(80, 80))));
@@ -555,16 +557,16 @@ bool MainWindow::msgQuestion(const QString& msg, const QString& msgInfo)
     QPushButton btnNo(&msgBox);
     btnNo.setFont(f);
     GuiTools::setPushIcons(&btnNo, "icon_error.svg", "icon_error.svg", 50, 50);
-    btnNo.setText("НЕ");
+    btnNo.setText(tr("NO"));
     msgBox.addButton(&btnNo, QMessageBox::NoRole);
 
 
     QPushButton btnYes(&msgBox);
     btnYes.setFont(f);
     GuiTools::setPushIcons(&btnYes, "icon_info.svg", "icon_info.svg", 50, 50);
-    btnYes.setText("ДА");
+    btnYes.setText( tr("YES"));
     msgBox.addButton(&btnYes, QMessageBox::YesRole);
-    // "Потвърждавам", "Отказ"
+    // "Confirm", "Cancel"
     return  msgBox.exec();
 }
 
@@ -644,7 +646,7 @@ void MainWindow::onPoolSelection()
         ui->spinLinePoolDist->setValue( qRound(p->distance()) );
         ui->spinLinePoolOffsetV->setValue( qRound(p->offsetV()) );
 		ui->comboLinePoolOp->setCurrentIndex( (int)p->operation() );
-		ui->groupBoxLinePool->setTitle( QString("Вана %1").arg(p->index() + 1) );
+        ui->groupBoxLinePool->setTitle( QString( tr("Pool") +" %1").arg(p->index() + 1) );
 	}
 }
 
@@ -830,7 +832,7 @@ void MainWindow::onUpdateSerialSetup()
 		{
 			onConnected();
 			mIsConnected = true;
-            QString str = QString("Свързан с контролера %1!").arg(mLine->eth()->isLocal() ? "локално" : "отдалечено");
+            QString str = QString(tr("Connected to controller") + " %1!").arg(mLine->eth()->isLocal() ? tr("local") : tr("remote"));
             setStatus(str);
             msgInfo(str);
             mDlgConnecting->hide();
@@ -842,11 +844,11 @@ void MainWindow::onUpdateSerialSetup()
 		{
 			onDisconnected();
 			mIsConnected = false;
-            setStatus("Прекъсната връзка!");
+            setStatus( tr("Disconnected!") );
             mDlgConnecting->show();
         }else
         {
-            setStatus(QString("Свързване с контролера: %1(%2)").arg(mLine->eth()->addr()).arg(EthernetPort::networkName()));
+            setStatus(QString( tr("Connecting with the controller:") +" %1(%2)").arg(mLine->eth()->addr()).arg(EthernetPort::networkName()));
             mLine->eth()->connectToController(ui->checkConnectLocal->isChecked());
         }
 
@@ -871,7 +873,7 @@ void MainWindow::onUpdateBatteries()
     if( gOS.avalableBatteries() && gOS.averageBatteryCharge() < BATTERY_LEVEL_ALARM && !gOS.chargingBatteries() )
     {
         // OS::play("://res/low_batery.wav");
-        msgError("Моля, свържете към захранване незабавно!", true);
+        msgError( tr("Please, connect the power supply!"), true);
     }
 }
 
@@ -885,15 +887,15 @@ void MainWindow::onPower()
 {
     if( mLine->mode() != Line::Mode::Manual )
     {
-        msgError("Пулта не може да бъде изключен, докато не се премине в ръчен режим!");
+        msgError( tr("Tablet can be switched off only in Manual mode!") );
         return;
     }
 
-	if( !msgQuestion("Изключване на пулта за управление?"))
+    if( !msgQuestion( tr("Switch off the tablet?") ))
 		return;
 
 	if( gOS.shuthdown() )
-		msgInfo("Изключване...");
+        msgInfo( tr("Switching off..."));
 }
 
 void MainWindow::onSimple(bool is)
@@ -910,7 +912,7 @@ void MainWindow::onSimple(bool is)
 void MainWindow::onShutdown(QSessionManager& manager)
 {
 	// cancel shutdown
-    msgError("Не може да спирате пулта!");
+    msgError( tr("Powering off is forbidden!") );
 	manager.cancel();
 }
 
@@ -1118,7 +1120,7 @@ void MainWindow::closeEvent(QCloseEvent * event)
 {
 #ifndef QT_DEBUG
     if( !mIsClosePermitted ) {
-        msgWarning("Моля, натиснете бутона за изключване долу вдясно за да спрете пулта!");
+        msgWarning( tr("Please, use the power off button!"));
         event->ignore();
         return;
     }
@@ -1189,7 +1191,7 @@ void MainWindow::on_sliderSimSpeed_valueChanged(int value)
 
 void MainWindow::on_btnClearOutput(bool checked)
 {
-    if( msgQuestion("Изтриване на историята?"))
+    if( msgQuestion( tr("Deleting the history?")))
     {
         mBtnClearOutput->setEnabled(false);
         mComboOutput->clear();

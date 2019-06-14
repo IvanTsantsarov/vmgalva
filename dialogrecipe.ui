@@ -6,12 +6,12 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>803</width>
+    <width>811</width>
     <height>743</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Създаване на рецепта</string>
+   <string>Edit a recipe</string>
   </property>
   <property name="windowIcon">
    <iconset resource="res.qrc">
@@ -39,7 +39,7 @@
         <bool>false</bool>
        </property>
        <property name="toolTip">
-        <string>Изтрий селектираната рецепта</string>
+        <string>Delete selected recipe</string>
        </property>
        <property name="text">
         <string/>
@@ -74,27 +74,27 @@
      </property>
      <column>
       <property name="text">
-       <string>Стъпка</string>
+       <string>Step</string>
       </property>
      </column>
      <column>
       <property name="text">
-       <string>Тип</string>
+       <string>Type</string>
       </property>
      </column>
      <column>
       <property name="text">
-       <string>Вана</string>
+       <string>Pool</string>
       </property>
      </column>
      <column>
       <property name="text">
-       <string>Престой</string>
+       <string>Duration</string>
       </property>
      </column>
      <column>
       <property name="text">
-       <string>Потапяне</string>
+       <string>Sink</string>
       </property>
      </column>
     </widget>
@@ -107,7 +107,7 @@
         <enum>Qt::NoFocus</enum>
        </property>
        <property name="toolTip">
-        <string>Премахва избраната стъпка от текущата рецепта</string>
+        <string>Remove selected step</string>
        </property>
        <property name="text">
         <string/>
@@ -123,7 +123,7 @@
         <enum>Qt::NoFocus</enum>
        </property>
        <property name="toolTip">
-        <string>Добавя стъпка към текущата рецепта</string>
+        <string>Add a step to the recipe after selected step</string>
        </property>
        <property name="text">
         <string/>
@@ -136,14 +136,14 @@
      <item>
       <widget class="QCheckBox" name="checkNoRecipe">
        <property name="text">
-        <string>Без рецепта</string>
+        <string>Without recipe</string>
        </property>
       </widget>
      </item>
      <item>
       <widget class="QLabel" name="labelCurrentStep">
        <property name="text">
-        <string>Текуща стъпка::</string>
+        <string>Current step:</string>
        </property>
       </widget>
      </item>
@@ -173,7 +173,7 @@
      <item>
       <widget class="QLabel" name="label">
        <property name="text">
-        <string>Секунди изцеждане :</string>
+        <string>Seconds sqeezing:</string>
        </property>
       </widget>
      </item>
@@ -217,10 +217,10 @@
         <enum>Qt::NoFocus</enum>
        </property>
        <property name="toolTip">
-        <string>Запазва редактираната рецепта</string>
+        <string>Create new empty recipe</string>
        </property>
        <property name="text">
-        <string>Нова</string>
+        <string>New</string>
        </property>
       </widget>
      </item>
@@ -233,10 +233,10 @@
         <enum>Qt::NoFocus</enum>
        </property>
        <property name="toolTip">
-        <string>Запазва редактираната рецепта</string>
+        <string>Create new recipe as a copy of the current</string>
        </property>
        <property name="text">
-        <string>Копирай</string>
+        <string>Copy</string>
        </property>
       </widget>
      </item>
@@ -246,10 +246,10 @@
         <enum>Qt::NoFocus</enum>
        </property>
        <property name="toolTip">
-        <string>Затваря диалога</string>
+        <string>Close the dialog</string>
        </property>
        <property name="text">
-        <string>Отказ</string>
+        <string>Cancel</string>
        </property>
        <property name="autoDefault">
         <bool>false</bool>
@@ -307,10 +307,10 @@
         <enum>Qt::NoFocus</enum>
        </property>
        <property name="toolTip">
-        <string>Добавя стъпка към текущата рецепта</string>
+        <string>Start with the selected recipe</string>
        </property>
        <property name="text">
-        <string>Старт</string>
+        <string>Start</string>
        </property>
        <property name="autoDefault">
         <bool>false</bool>
@@ -326,10 +326,10 @@
         <enum>Qt::NoFocus</enum>
        </property>
        <property name="toolTip">
-        <string>Запазва редактираната рецепта</string>
+        <string>Save changed recipe</string>
        </property>
        <property name="text">
-        <string>Запази</string>
+        <string>Save</string>
        </property>
       </widget>
      </item>

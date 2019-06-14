@@ -663,7 +663,7 @@ void FormSimple::onCraneClick()
     mDlgLock->reset();
 
     Crane* c = mLine->crane(gMainWindow->selectedCrane());
-    updatePackageInfo(c->package(), "Манип.");
+    updatePackageInfo(c->package(), tr("Crane") );
 
     if( ui->checkAddRemovePackages->isChecked() ) {
         if( c->isEmpty() ) {
@@ -913,7 +913,7 @@ void FormSimple::onPoolClick()
     uint poolIndex = gMainWindow->selectedPool();
     Pool* p = mLine->pool(gMainWindow->selectedPool());
 
-    updatePackageInfo(p->package(), "Вана");
+    updatePackageInfo(p->package(), tr("Pool"));
 
     if( ui->checkAddRemovePackages->isChecked() ) {
         if( p->isEmpty() ) {
@@ -1265,7 +1265,7 @@ void FormSimple::onAddRemovePackages()
 
     if( !ui->checkAddRemovePackages->isChecked() ) {
 
-        if( !gMainWindow->msgQuestion("Запълване на ЦЯЛАТА линия с барабани?")) {
+        if( !gMainWindow->msgQuestion( tr("Fill the whole line with drums?"))) {
             return;
         }
 

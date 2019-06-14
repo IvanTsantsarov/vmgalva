@@ -163,7 +163,7 @@ class MainWindow : public QMainWindow
 
     DialogConnecting* mDlgConnecting;
 
-    QTranslator mTranslators[1];
+    QTranslator mTranslators[2];
     int mCurrentLanguage = -1;
 public:
 	explicit MainWindow(QWidget *parent = 0);

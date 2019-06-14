@@ -7,11 +7,11 @@
     <x>0</x>
     <y>0</y>
     <width>400</width>
-    <height>50</height>
+    <height>60</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Въведете:</string>
+   <string>Enter:</string>
   </property>
   <layout class="QHBoxLayout" name="horizontalLayout_2">
    <item>
@@ -25,11 +25,14 @@
         <enum>Qt::NoFocus</enum>
        </property>
        <property name="text">
-        <string>Въведи</string>
+        <string>Enter</string>
        </property>
        <property name="icon">
         <iconset resource="res.qrc">
          <normaloff>:/res/icon_info.svg</normaloff>:/res/icon_info.svg</iconset>
+       </property>
+       <property name="default">
+        <bool>true</bool>
        </property>
       </widget>
      </item>
@@ -39,7 +42,7 @@
         <enum>Qt::NoFocus</enum>
        </property>
        <property name="text">
-        <string>Отказ</string>
+        <string>Cancel</string>
        </property>
        <property name="icon">
         <iconset resource="res.qrc">

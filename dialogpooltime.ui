@@ -6,12 +6,12 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>400</width>
-    <height>90</height>
+    <width>448</width>
+    <height>107</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Вана</string>
+   <string>Pool</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout_2">
    <item>
@@ -21,21 +21,21 @@
        <item>
         <widget class="QLabel" name="label_2">
          <property name="text">
-          <string>Въведете време:</string>
+          <string>Enter duration</string>
          </property>
         </widget>
        </item>
        <item>
         <widget class="QTimeEdit" name="timeEdit">
          <property name="displayFormat">
-          <string>mm:ss</string>
+          <string>hh:mm:ss</string>
          </property>
         </widget>
        </item>
        <item>
         <widget class="QLabel" name="label">
          <property name="text">
-          <string>мм:сс</string>
+          <string>h:mm:ss</string>
          </property>
         </widget>
        </item>

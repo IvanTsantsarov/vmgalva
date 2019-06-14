@@ -53,10 +53,10 @@
          <item>
           <widget class="QRadioButton" name="radioCraneSmoothMeasure">
            <property name="toolTip">
-            <string>Измерване от плавен тип: лазери, ленти и т.н.</string>
+            <string>Measure with laser, strips etc</string>
            </property>
            <property name="text">
-            <string>Плавнo</string>
+            <string>Smooth</string>
            </property>
            <property name="checkable">
             <bool>true</bool>
@@ -69,10 +69,10 @@
          <item>
           <widget class="QRadioButton" name="radioCraneDiscretMeasure">
            <property name="toolTip">
-            <string>Измерване стъпково ( крайни изключватели)</string>
+            <string>Measurment by switches</string>
            </property>
            <property name="text">
-            <string>Дискретнo</string>
+            <string>Discreet</string>
            </property>
           </widget>
          </item>
@@ -83,7 +83,7 @@
          <item>
           <widget class="QLabel" name="labelCraneMeasureDevice">
            <property name="text">
-            <string>Устройство:</string>
+            <string>Device:</string>
            </property>
            <property name="alignment">
             <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -128,10 +128,10 @@
             <item row="1" column="0">
              <widget class="QCheckBox" name="checkAdaptiwe">
               <property name="toolTip">
-               <string>Адаптивна корекция на крайата позиция</string>
+               <string>Adaptive correction of end posistion</string>
               </property>
               <property name="text">
-               <string>Адаптивно</string>
+               <string>Adaptive</string>
               </property>
              </widget>
             </item>
@@ -141,7 +141,7 @@
                <bool>false</bool>
               </property>
               <property name="toolTip">
-               <string>Отклонение от крайната точка в мм, над което се извършва корекция</string>
+               <string>Adaptation will be apllyed when deviation ot current position is bigger than this value in millimeters</string>
               </property>
               <property name="minimum">
                <number>1</number>
@@ -157,7 +157,7 @@
                <bool>false</bool>
               </property>
               <property name="toolTip">
-               <string>Отклонение от крайната точка в мм, над което се извършва корекция</string>
+               <string>Adaptation will be considered done when deviation is smaller then this value in millimeters</string>
               </property>
               <property name="minimum">
                <number>0</number>
@@ -176,7 +176,7 @@
                <bool>false</bool>
               </property>
               <property name="toolTip">
-               <string>Отклонение от крайната точка в мм, над което се извършва корекция</string>
+               <string>Adaptaion step in millimeters</string>
               </property>
               <property name="minimum">
                <number>0</number>
@@ -236,6 +236,9 @@
                   <verstretch>0</verstretch>
                  </sizepolicy>
                 </property>
+                <property name="toolTip">
+                 <string>Switches list</string>
+                </property>
                </widget>
               </item>
               <item>
@@ -246,7 +249,7 @@
                 <item row="4" column="0">
                  <widget class="QCheckBox" name="checkCraneSwNormOn">
                   <property name="text">
-                   <string>норм вкл</string>
+                   <string>Norm ON</string>
                   </property>
                  </widget>
                 </item>
@@ -264,7 +267,7 @@
                      </size>
                     </property>
                     <property name="toolTip">
-                     <string>Премахни избрания краен изкл.</string>
+                     <string>Remove switch</string>
                     </property>
                     <property name="text">
                      <string>-</string>
@@ -292,7 +295,7 @@
                      </size>
                     </property>
                     <property name="toolTip">
-                     <string>Добави краен изключвател</string>
+                     <string>Add switch</string>
                     </property>
                     <property name="text">
                      <string>+</string>
@@ -320,7 +323,7 @@
                      </size>
                     </property>
                     <property name="toolTip">
-                     <string>Добави краен изключвател</string>
+                     <string>Set value ot the selected switch</string>
                     </property>
                     <property name="text">
                      <string>&lt;</string>
@@ -332,7 +335,7 @@
                 <item row="4" column="1">
                  <widget class="QDoubleSpinBox" name="spinCraneSwPos">
                   <property name="toolTip">
-                   <string>Разстояние до сензора в мм</string>
+                   <string>Distance to switch sensor in millimeters</string>
                   </property>
                   <property name="maximum">
                    <double>60000.000000000000000</double>
@@ -342,7 +345,7 @@
                 <item row="2" column="1">
                  <widget class="QSpinBox" name="spinCraneSwPin">
                   <property name="toolTip">
-                   <string>Пин номер на контролера</string>
+                   <string>Pin numer in the controller</string>
                   </property>
                   <property name="maximum">
                    <number>255</number>
@@ -366,7 +369,7 @@
          <item>
           <widget class="QLabel" name="label">
            <property name="text">
-            <string>Бавно:</string>
+            <string>Slow:</string>
            </property>
            <property name="alignment">
             <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -376,7 +379,7 @@
          <item>
           <widget class="QSpinBox" name="spinCranDistSlow">
            <property name="toolTip">
-            <string>Разстояние до целта в мм, на което да превключи на бавна скорост</string>
+            <string>Distance to the destination for switching low speed</string>
            </property>
            <property name="maximum">
             <number>10000</number>
@@ -389,7 +392,7 @@
          <item>
           <widget class="QLabel" name="label_2">
            <property name="text">
-            <string>Стоп:</string>
+            <string>Stop:</string>
            </property>
            <property name="alignment">
             <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -399,7 +402,7 @@
          <item>
           <widget class="QSpinBox" name="spinCranDistStop">
            <property name="toolTip">
-            <string>Разстояние до целта в мм, на което да подаде сигнал за стоп</string>
+            <string>Distance to the destination to stop</string>
            </property>
            <property name="maximum">
             <number>10000</number>
@@ -470,7 +473,7 @@
      <item row="0" column="1">
       <widget class="QDoubleSpinBox" name="spinFastV">
        <property name="toolTip">
-        <string>Бърза скорост мм/с</string>
+        <string>Fast velocity in mm</string>
        </property>
        <property name="maximum">
         <double>1000.000000000000000</double>
@@ -480,7 +483,7 @@
      <item row="2" column="1">
       <widget class="QDoubleSpinBox" name="spinSlowV">
        <property name="toolTip">
-        <string>Бавна скорост мм/с</string>
+        <string>Slow velocity in mm</string>
        </property>
        <property name="maximum">
         <double>1000.000000000000000</double>

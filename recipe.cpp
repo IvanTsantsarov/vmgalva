@@ -233,7 +233,7 @@ void Recipe::clearImpossibles()
 QString Recipe::Step::info()
 {
     if( !isValid() ) {
-        return "<невалидна>";
+        return "<?>";
     }
     return QString( "%1 %2" ).arg(index() + 1).arg( Pool::opDesc(mOperation).name() );
 }

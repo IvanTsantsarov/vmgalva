@@ -3,16 +3,16 @@
 
 enum struct Err
 {
-	Ok = 0,
-	WrongHello, // wrong handshake
-	UnknownCommand, // unknown command
+    Ok = 0,
+    WrongHello, // wrong handshake
+    UnknownCommand, // unknown command
     DeviceNoID, // no id of the device
-	CraneDisconected, // argument is crane index
-	CraneJamedH, // argument is crane index
-	CraneJamedV, // argument is crane index
+    CraneDisconected, // argument is crane index
+    CraneJamedH, // argument is crane index
+    CraneJamedV, // argument is crane index
     CraneOpTimeout, // crane operation timeout
-	PoolDisconected, // argument is pool index
-	PoolJamed, // argument is pool index
+    PoolDisconected, // argument is pool index
+    PoolJamed, // argument is pool index
     LaserNotFound, // laser not founded
     LaserInit, // laser error initialisation
     LaserProtocol, // error in laser protocol
@@ -29,11 +29,11 @@ enum struct Err
     SwitchMultiple, // multiple switches triggered
     SetupError, // error during setup
 
-	Last // save count of errors
+    Last // save count of errors
 };
 
 
-const char* errString(Err e, bool isBg = true);
+const char* errString(Err e);
 #endif // ERRORS_H
 
 

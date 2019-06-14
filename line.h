@@ -18,8 +18,9 @@ class QGraphicsSimpleTextItem;
 class EthernetPort;
 class Recipe;
 
-class Line
+class Line: public QObject
 {
+    Q_OBJECT
 public:
 	enum struct Mode
 	{
@@ -59,7 +60,6 @@ private:
 
 
 public:
-
     Line(QGraphicsScene* scene, float width, float height, float minDistPool);
 
 	~Line();

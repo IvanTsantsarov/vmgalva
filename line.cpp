@@ -36,7 +36,7 @@ Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool)
     for( uint8_t i = 0; i < CRANES_COUNT; i ++)
     {
         bool isOdd = i % 2;
-        mCranes.append( new Crane("Преден манип.", isOdd ? CRANE_FRONT_COLOR : CRANE_BACK_COLOR, i, QPointF(50, 0), scene, this) );
+        mCranes.append( new Crane( tr("Front crane"), isOdd ? CRANE_FRONT_COLOR : CRANE_BACK_COLOR, i, QPointF(50, 0), scene, this) );
     }
 }
 
@@ -91,7 +91,7 @@ int Line::addPool(uint op, float distance, float offV)
 	int minDist = mPools.size() ? mPools.last()->distance() + mMinDistPool : mMinDistPool;
 	if( distance < minDist )
 	{
-		gLog.error(QString("Ваната трябва да бъде на минимално разстояние от %1 см!").arg(minDist) );
+        gLog.error(QString(tr("Pool should be on minimum distance of") + " %1" + tr("mm")).arg(minDist) );
 		return -1;
 	}
 
@@ -360,7 +360,7 @@ void Line::commandReady()
 void Line::handleError()
 {
     Device::Type dev = mEth->device();
-    gLog.error(QString("Грешка: (%1) %2, У-во: %3, Подгрешка: (%4) %5")
+    gLog.error(QString( tr("Error") + ":(%1) %2, " + tr("Dev.") + ": %3, " + tr("SubErr") + ": (%4) %5")
                .arg((uint8_t)mEth->error())
                .arg(errString(mEth->error()))
                .arg(Device::name(dev))
@@ -401,7 +401,7 @@ bool Line::update()
                 if( t.pool() )
                     t.pool()->hideAnim();
 
-				gLog.error(QString("%1 грешка '%2' при задача '%3' (Вана %4)")
+                gLog.error(QString("%1 " + tr("error") + " %2 " + tr("on task") + " %3 (" + tr("Pool") + " %4)")
 						   .arg(c->name())
 						   .arg(t.errorString())
 						   .arg(t.typeString())

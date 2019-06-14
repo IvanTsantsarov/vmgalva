@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Заключен</string>
+   <string>Locked</string>
   </property>
   <property name="windowIcon">
    <iconset resource="res.qrc">
@@ -52,7 +52,7 @@
      <item>
       <widget class="QLabel" name="label">
        <property name="text">
-        <string>Натисни за да отключиш...</string>
+        <string>Click to unlock...</string>
        </property>
       </widget>
      </item>

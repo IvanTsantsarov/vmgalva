@@ -264,7 +264,7 @@ QString Task::makeInfo(bool newLines)
 
     return QString("%1%2 %3%4(%5)")
             .arg(mTypeNames[(int)mType])
-            .arg( Type::Dropick == mType ? QString(" %1 сек в").arg(mMsec2/1000) : " ")
+            .arg( Type::Dropick == mType ? QString(" %1 " + tr("сек в")).arg(mMsec2/1000) : " ")
             .arg(mPool->index())
             .arg(newLines ? "\n" : " ")
             .arg(mPool->operationName());

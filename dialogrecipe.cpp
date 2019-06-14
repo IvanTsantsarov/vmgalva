@@ -111,7 +111,7 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
     updateWidth();
 
     if( mPool ) {
-        setWindowTitle( QString( tr("Hook a recipe to the pool") + "%1 %2").arg(mPool->index()).arg(mPool->operationName()) );
+        setWindowTitle( QString( tr("Attach a recipe to the pool") + "%1 %2").arg(mPool->index()).arg(mPool->operationName()) );
     } else {
         if( mIsChoice ) {
             setWindowTitle( tr("Start manifacturing with a recipe") );
@@ -218,7 +218,7 @@ void DialogRecipe::loadRecipe(const QString &name)
         }
 
         if( isAdd && ui->comboCurrentStep->findData(i) < 0 ) {
-            ui->comboCurrentStep->addItem(QString("%1 стъпка %2").arg(i+1).arg(mPool->operationName()), i);
+            ui->comboCurrentStep->addItem(QString("%1 " + tr("step") + " %2").arg(i+1).arg(mPool->operationName()), i);
         }
     }
 }
@@ -407,7 +407,7 @@ void DialogRecipe::setChanged(bool is)
     title += " ";
 
     if( mRecipe.name().isEmpty() )
-        title += "<Нова>";
+        title += tr("<New>");
     else
         title += mRecipe.name();
 
@@ -525,7 +525,7 @@ void DialogRecipe::on_btnRemove_clicked()
     int row = ui->tableSteps->currentRow();
     if( row < 0)
     {
-        setStatus("Моля, първо изберете стъпка!");
+        setStatus(tr("Step not selected!"));
         return;
     }
 
@@ -620,7 +620,7 @@ void DialogRecipe::onIsDipChanged(int state)
 
 bool DialogRecipe::promptSaving()
 {
-    if( mIsChanged && gMainWindow->msgQuestion("Текущата рецепта е променена. Желаете ли да я запазите?"))
+    if( mIsChanged && gMainWindow->msgQuestion( tr("Current recipe is changed. Do you want to save it?")) )
         return saveRecipe();
 
     if( !ui->comboRecepies->currentIndex() )

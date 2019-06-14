@@ -32,7 +32,7 @@
      <item>
       <widget class="QLabel" name="labelText">
        <property name="text">
-        <string>Свързване...</string>
+        <string>Connecting...</string>
        </property>
        <property name="alignment">
         <set>Qt::AlignCenter</set>
