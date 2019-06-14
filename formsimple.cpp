@@ -158,6 +158,9 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     ui->tableRecipe->verticalHeader()->setFont(f);
     ui->tableRecipe->verticalHeader()->setDefaultAlignment(Qt::AlignRight | Qt::AlignVCenter);
 
+    f.setPointSize(20);
+    ui->labelEmergency->setFont(f);
+
     QFontMetrics fm(f);
     int border = fm.width('_');
 
@@ -215,13 +218,13 @@ void FormSimple::showPause(bool is)
     if( mIsPaused )
     {
         GuiTools::setPushIcons(ui->btnStop, "start.png","", 144, 142);
-        GuiTools::setWidgetImage(ui->widgetStop, "emergency_start.png");
+        ui->labelEmergency->setText( tr("Paused") );
         blink(Qt::red);
     }
     else
     {
         GuiTools::setPushIcons(ui->btnStop, "stop.png", "", 144, 142);
-        GuiTools::setWidgetImage(ui->widgetStop, "emergency.png");
+        ui->labelEmergency->setText( tr("Running") );
         blinkStop();
     }
 }
@@ -1602,5 +1605,4 @@ void FormSimple::on_btnPoolCalib_clicked()
 void FormSimple::retranslate()
 {
     ui->retranslateUi(this);
-    /// TODO: change emergency button
 }

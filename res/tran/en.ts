@@ -655,7 +655,7 @@
     </message>
     <message>
         <location filename="../../formsimple.ui" line="284"/>
-        <location filename="../../formsimple.cpp" line="307"/>
+        <location filename="../../formsimple.cpp" line="310"/>
         <source>Manual</source>
         <translation type="unfinished"></translation>
     </message>
@@ -886,264 +886,274 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.ui" line="1401"/>
+        <location filename="../../formsimple.ui" line="1403"/>
         <source>Emergency pause</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="313"/>
+        <location filename="../../formsimple.cpp" line="221"/>
+        <source>Paused</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../formsimple.cpp" line="227"/>
+        <source>Running</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../formsimple.cpp" line="316"/>
         <source>Semi</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="319"/>
+        <location filename="../../formsimple.cpp" line="322"/>
         <source>Auto</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="370"/>
+        <location filename="../../formsimple.cpp" line="373"/>
         <source>Please move cranes in their initial zones!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="403"/>
+        <location filename="../../formsimple.cpp" line="406"/>
         <source>Exit of auto mode?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="409"/>
-        <location filename="../../formsimple.cpp" line="428"/>
+        <location filename="../../formsimple.cpp" line="412"/>
+        <location filename="../../formsimple.cpp" line="431"/>
         <source>Crane busy:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="422"/>
+        <location filename="../../formsimple.cpp" line="425"/>
         <source>Switch on Auto mode?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="468"/>
+        <location filename="../../formsimple.cpp" line="471"/>
         <source>Error loading with a drum! Is it Loading pool empty?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="477"/>
+        <location filename="../../formsimple.cpp" line="480"/>
         <source>Crane is busy!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="479"/>
+        <location filename="../../formsimple.cpp" line="482"/>
         <source>Insert a drum first!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="481"/>
+        <location filename="../../formsimple.cpp" line="484"/>
         <source>Errro picking from Loading pool</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="488"/>
+        <location filename="../../formsimple.cpp" line="491"/>
         <source>Operation not allowed!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="537"/>
+        <location filename="../../formsimple.cpp" line="540"/>
         <source>Loading pool is empty!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="550"/>
+        <location filename="../../formsimple.cpp" line="553"/>
         <source>Crane is in an initial position</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="554"/>
+        <location filename="../../formsimple.cpp" line="557"/>
         <source>Auto move crane in initial position?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="666"/>
+        <location filename="../../formsimple.cpp" line="669"/>
         <source>Crane</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="916"/>
-        <location filename="../../formsimple.cpp" line="1598"/>
+        <location filename="../../formsimple.cpp" line="919"/>
+        <location filename="../../formsimple.cpp" line="1601"/>
         <source>Pool</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="967"/>
+        <location filename="../../formsimple.cpp" line="970"/>
         <source>Source pool is empty!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="972"/>
+        <location filename="../../formsimple.cpp" line="975"/>
         <source>Now select destination pool...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="980"/>
+        <location filename="../../formsimple.cpp" line="983"/>
         <source>Transportation canceled.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="983"/>
+        <location filename="../../formsimple.cpp" line="986"/>
         <source>Destiantion pool is not empty!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="988"/>
+        <location filename="../../formsimple.cpp" line="991"/>
         <source>Drum has a recipe and cannot be removed that way.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1024"/>
+        <location filename="../../formsimple.cpp" line="1027"/>
         <source>Now click on some button to receive information abot it!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1104"/>
+        <location filename="../../formsimple.cpp" line="1107"/>
         <source>Drum finished!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1107"/>
+        <location filename="../../formsimple.cpp" line="1110"/>
         <source>Recipe attached!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1111"/>
+        <location filename="../../formsimple.cpp" line="1114"/>
         <source>Attach a recipe</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1115"/>
+        <location filename="../../formsimple.cpp" line="1118"/>
         <source>Waiting for a drum</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1234"/>
+        <location filename="../../formsimple.cpp" line="1237"/>
         <source> the Game mode?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1234"/>
+        <location filename="../../formsimple.cpp" line="1237"/>
         <source>Switch ON</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1234"/>
+        <location filename="../../formsimple.cpp" line="1237"/>
         <source>Switch OFF</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1268"/>
+        <location filename="../../formsimple.cpp" line="1271"/>
         <source>Fill the whole line with drums?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1280"/>
+        <location filename="../../formsimple.cpp" line="1283"/>
         <source>Remove ALL the drums from the line?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1316"/>
+        <location filename="../../formsimple.cpp" line="1319"/>
         <source>Now click on the Pool/Crane to Remove/Add a drum...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1320"/>
+        <location filename="../../formsimple.cpp" line="1323"/>
         <source>Drums editing finished!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1344"/>
+        <location filename="../../formsimple.cpp" line="1347"/>
         <source>The drum with a recipe </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1344"/>
+        <location filename="../../formsimple.cpp" line="1347"/>
         <source> is not finished. Remove it?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1409"/>
+        <location filename="../../formsimple.cpp" line="1412"/>
         <source>Error loading recipe:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1450"/>
+        <location filename="../../formsimple.cpp" line="1453"/>
         <source>Block pool:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1454"/>
+        <location filename="../../formsimple.cpp" line="1457"/>
         <source>Unblock pool:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1468"/>
+        <location filename="../../formsimple.cpp" line="1471"/>
         <source>Change the recipe?: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1494"/>
+        <location filename="../../formsimple.cpp" line="1497"/>
         <source>Remove the drum?:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1499"/>
+        <location filename="../../formsimple.cpp" line="1502"/>
         <source>Return the drum into Loading pool?:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1512"/>
+        <location filename="../../formsimple.cpp" line="1515"/>
         <source>Move drum from the pool</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1512"/>
+        <location filename="../../formsimple.cpp" line="1515"/>
         <source>with a recipe</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1512"/>
+        <location filename="../../formsimple.cpp" line="1515"/>
         <source>into pool</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1519"/>
+        <location filename="../../formsimple.cpp" line="1522"/>
         <source>Move drum into the pool </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1576"/>
+        <location filename="../../formsimple.cpp" line="1579"/>
         <source>Selected pool is not nearby the crane!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1581"/>
+        <location filename="../../formsimple.cpp" line="1584"/>
         <source>Change pool</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1581"/>
+        <location filename="../../formsimple.cpp" line="1584"/>
         <source>position from</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1581"/>
+        <location filename="../../formsimple.cpp" line="1584"/>
         <source>to</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1598"/>
+        <location filename="../../formsimple.cpp" line="1601"/>
         <source>distance of</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../formsimple.cpp" line="1598"/>
+        <location filename="../../formsimple.cpp" line="1601"/>
         <source>saved!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1536,7 +1546,7 @@
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="970"/>
-        <location filename="../../mainwindow.cpp" line="653"/>
+        <location filename="../../mainwindow.cpp" line="652"/>
         <source>Pool</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1838,164 +1848,164 @@
     </message>
     <message>
         <location filename="../../mainwindow.cpp" line="122"/>
-        <location filename="../../mainwindow.cpp" line="521"/>
+        <location filename="../../mainwindow.cpp" line="520"/>
         <source>Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="237"/>
+        <location filename="../../mainwindow.cpp" line="245"/>
         <source>Openning version file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="243"/>
+        <location filename="../../mainwindow.cpp" line="251"/>
         <source>Software update from version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="243"/>
+        <location filename="../../mainwindow.cpp" line="251"/>
         <source>to version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="252"/>
+        <location filename="../../mainwindow.cpp" line="260"/>
         <source>Error saving current version!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="272"/>
+        <location filename="../../mainwindow.cpp" line="226"/>
         <source>Error loading EN translator!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="276"/>
+        <location filename="../../mainwindow.cpp" line="230"/>
         <source>Error loading BG translator!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="280"/>
+        <location filename="../../mainwindow.cpp" line="277"/>
         <source>Version:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="280"/>
+        <location filename="../../mainwindow.cpp" line="277"/>
         <source> loaded...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="305"/>
+        <location filename="../../mainwindow.cpp" line="304"/>
         <source>Language changed to English.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="344"/>
+        <location filename="../../mainwindow.cpp" line="343"/>
         <source>Deleting history</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="374"/>
+        <location filename="../../mainwindow.cpp" line="373"/>
         <source>Screen locking</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="383"/>
+        <location filename="../../mainwindow.cpp" line="382"/>
         <source>Tablet power off</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="454"/>
+        <location filename="../../mainwindow.cpp" line="453"/>
         <source>Disconnected from the controller!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="516"/>
+        <location filename="../../mainwindow.cpp" line="515"/>
         <source>Info</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="516"/>
-        <location filename="../../mainwindow.cpp" line="521"/>
-        <location filename="../../mainwindow.cpp" line="526"/>
+        <location filename="../../mainwindow.cpp" line="515"/>
+        <location filename="../../mainwindow.cpp" line="520"/>
+        <location filename="../../mainwindow.cpp" line="525"/>
         <source>Got it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="526"/>
+        <location filename="../../mainwindow.cpp" line="525"/>
         <source>Warning</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="554"/>
+        <location filename="../../mainwindow.cpp" line="553"/>
         <source>Question</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="564"/>
+        <location filename="../../mainwindow.cpp" line="563"/>
         <source>NO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="571"/>
+        <location filename="../../mainwindow.cpp" line="570"/>
         <source>YES</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="839"/>
+        <location filename="../../mainwindow.cpp" line="838"/>
         <source>Connected to controller</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="839"/>
+        <location filename="../../mainwindow.cpp" line="838"/>
         <source>local</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="839"/>
+        <location filename="../../mainwindow.cpp" line="838"/>
         <source>remote</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="851"/>
+        <location filename="../../mainwindow.cpp" line="850"/>
         <source>Disconnected!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="855"/>
+        <location filename="../../mainwindow.cpp" line="854"/>
         <source>Connecting with the controller:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="880"/>
+        <location filename="../../mainwindow.cpp" line="879"/>
         <source>Please, connect the power supply!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="894"/>
+        <location filename="../../mainwindow.cpp" line="893"/>
         <source>Tablet can be switched off only in Manual mode!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="898"/>
+        <location filename="../../mainwindow.cpp" line="897"/>
         <source>Switch off the tablet?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="902"/>
+        <location filename="../../mainwindow.cpp" line="901"/>
         <source>Switching off...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="919"/>
+        <location filename="../../mainwindow.cpp" line="918"/>
         <source>Powering off is forbidden!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="1127"/>
+        <location filename="../../mainwindow.cpp" line="1126"/>
         <source>Please, use the power off button!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="1198"/>
+        <location filename="../../mainwindow.cpp" line="1197"/>
         <source>Deleting the history?</source>
         <translation type="unfinished"></translation>
     </message>
