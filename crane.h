@@ -277,6 +277,7 @@ public:
 
     void gotoInitial(Pool* nearbyPool);
 
+    void retranslate() { }
 };
 
 #endif // Crane_H

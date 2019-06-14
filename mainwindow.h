@@ -357,7 +357,7 @@ private slots:
 
     void on_pushLinePoolRight_clicked();
 
-    void on_comboLanguage_activated(int index);
+    void on_comboLanguage_currentIndexChanged(int index);
 
 private:
 	Ui::MainWindow *ui;

@@ -23,7 +23,7 @@
 
 Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool)
 {
-    Pool::init();
+    Pool::initOperations();
 
 	mScene = scene;
 	mSize = QSize(width, height);
@@ -729,6 +729,19 @@ Crane *Line::firstFullCrane()
     }
 
     return nullptr;
+}
+
+void Line::retranslate()
+{
+    Pool::initOperations();
+
+    for( int i = 0; i < mPools.count(); i ++ ) {
+        pool(i)->retranslate();
+    }
+
+    for( int i = 0; i < mCranes.count(); i ++ ) {
+        crane(i)->retranslate();
+    }
 }
 
 

@@ -601,7 +601,7 @@
     <message>
         <location filename="../../formschedules.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Форма</translation>
     </message>
 </context>
 <context>
@@ -1180,7 +1180,7 @@
     </message>
     <message>
         <location filename="../../line.cpp" line="94"/>
-        <source>см</source>
+        <source>mm</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1320,7 +1320,7 @@
         <location filename="../../mainwindow.ui" line="387"/>
         <location filename="../../mainwindow.ui" line="408"/>
         <source>Crane</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Кран</translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="429"/>
@@ -1541,7 +1541,7 @@
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="970"/>
-        <location filename="../../mainwindow.cpp" line="644"/>
+        <location filename="../../mainwindow.cpp" line="653"/>
         <source>Pool</source>
         <translation type="unfinished">Вана</translation>
     </message>
@@ -1740,7 +1740,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.ui" line="1490"/>
+        <location filename="../../mainwindow.ui" line="1495"/>
         <source>Български</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1843,9 +1843,9 @@
     </message>
     <message>
         <location filename="../../mainwindow.cpp" line="122"/>
-        <location filename="../../mainwindow.cpp" line="512"/>
+        <location filename="../../mainwindow.cpp" line="521"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Грешка</translation>
     </message>
     <message>
         <location filename="../../mainwindow.cpp" line="237"/>
@@ -1869,128 +1869,138 @@
     </message>
     <message>
         <location filename="../../mainwindow.cpp" line="272"/>
-        <source>Error loading translator!</source>
+        <source>Error loading EN translator!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="275"/>
+        <location filename="../../mainwindow.cpp" line="276"/>
+        <source>Error loading BG translator!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp" line="280"/>
         <source>Version:</source>
         <translation type="unfinished">Версия:</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="275"/>
+        <location filename="../../mainwindow.cpp" line="280"/>
         <source> loaded...</source>
         <translation type="unfinished">заредена...</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="335"/>
+        <location filename="../../mainwindow.cpp" line="305"/>
+        <source>Language changed to English.</source>
+        <translation type="unfinished">Езикът е сменен на Български.</translation>
+    </message>
+    <message>
+        <location filename="../../mainwindow.cpp" line="344"/>
         <source>Deleting history</source>
         <translation type="unfinished">Изтриване на история</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="365"/>
+        <location filename="../../mainwindow.cpp" line="374"/>
         <source>Screen locking</source>
         <translation type="unfinished">Заключване на екрана</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="374"/>
+        <location filename="../../mainwindow.cpp" line="383"/>
         <source>Tablet power off</source>
         <translation type="unfinished">Изключване на таблета</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="445"/>
+        <location filename="../../mainwindow.cpp" line="454"/>
         <source>Disconnected from the controller!</source>
         <translation type="unfinished">Прекъсната връзка с контролера!</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="507"/>
+        <location filename="../../mainwindow.cpp" line="516"/>
         <source>Info</source>
         <translation type="unfinished">Инфо</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="507"/>
-        <location filename="../../mainwindow.cpp" line="512"/>
-        <location filename="../../mainwindow.cpp" line="517"/>
+        <location filename="../../mainwindow.cpp" line="516"/>
+        <location filename="../../mainwindow.cpp" line="521"/>
+        <location filename="../../mainwindow.cpp" line="526"/>
         <source>Got it</source>
         <translation type="unfinished">Разбрано</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="517"/>
+        <location filename="../../mainwindow.cpp" line="526"/>
         <source>Warning</source>
         <translation type="unfinished">Внимание</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="545"/>
+        <location filename="../../mainwindow.cpp" line="554"/>
         <source>Question</source>
         <translation type="unfinished">Въпрос</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="555"/>
+        <location filename="../../mainwindow.cpp" line="564"/>
         <source>NO</source>
         <translation type="unfinished">НЕ</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="562"/>
+        <location filename="../../mainwindow.cpp" line="571"/>
         <source>YES</source>
         <translation type="unfinished">ДА</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="830"/>
+        <location filename="../../mainwindow.cpp" line="839"/>
         <source>Connected to controller</source>
         <translation type="unfinished">Свързан с контролера</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="830"/>
+        <location filename="../../mainwindow.cpp" line="839"/>
         <source>local</source>
         <translation type="unfinished">локално</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="830"/>
+        <location filename="../../mainwindow.cpp" line="839"/>
         <source>remote</source>
         <translation type="unfinished">отдалечено</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="842"/>
+        <location filename="../../mainwindow.cpp" line="851"/>
         <source>Disconnected!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="846"/>
+        <location filename="../../mainwindow.cpp" line="855"/>
         <source>Connecting with the controller:</source>
         <translation type="unfinished">Свързване с контролера:</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="871"/>
+        <location filename="../../mainwindow.cpp" line="880"/>
         <source>Please, connect the power supply!</source>
         <translation type="unfinished">Моля, свържете таблета със захранване!</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="885"/>
+        <location filename="../../mainwindow.cpp" line="894"/>
         <source>Tablet can be switched off only in Manual mode!</source>
         <translation type="unfinished">Таблета може да бъде изключен само в ръчен режим!</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="889"/>
+        <location filename="../../mainwindow.cpp" line="898"/>
         <source>Switch off the tablet?</source>
         <translation type="unfinished">Изключване на таблета?</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="893"/>
+        <location filename="../../mainwindow.cpp" line="902"/>
         <source>Switching off...</source>
         <translation type="unfinished">Изключване...</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="910"/>
+        <location filename="../../mainwindow.cpp" line="919"/>
         <source>Powering off is forbidden!</source>
         <translation type="unfinished">Изключването забранено!</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="1118"/>
+        <location filename="../../mainwindow.cpp" line="1127"/>
         <source>Please, use the power off button!</source>
         <translation type="unfinished">Моля, използвате бутона за изключване!</translation>
     </message>
     <message>
-        <location filename="../../mainwindow.cpp" line="1189"/>
+        <location filename="../../mainwindow.cpp" line="1198"/>
         <source>Deleting the history?</source>
         <translation type="unfinished">Изтриване на историята?</translation>
     </message>

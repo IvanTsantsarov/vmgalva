@@ -22,6 +22,7 @@ public:
     inline bool isFull(){ return nullptr != mPackage; }
     inline bool isEmpty(){ return nullptr == mPackage; }
     static int recordSizeMin();
+    virtual void retranslate() = 0;
 };
 
 #endif // PACKAGEHOLDER_H

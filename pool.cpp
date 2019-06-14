@@ -18,7 +18,7 @@
 
 Pool::OperationDesc Pool::mOperations[static_cast<int>(Pool::Operation::Last)];
 
-void Pool::init()
+void Pool::initOperations()
 {
     mOperations[0] = OperationDesc( tr("Empty"), 0);
 
@@ -419,4 +419,9 @@ bool Pool::setRecipe(Recipe *r)
         mPackage->setRecipe(r);
     }
     return true;
+}
+
+void Pool::retranslate()
+{
+    mText->setText( QString("%1 %2").arg(index()).arg(operationName()) );
 }

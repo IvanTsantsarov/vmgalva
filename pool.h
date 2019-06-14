@@ -108,7 +108,7 @@ public:
     static OperationDesc& opDesc(Operation op);
     static inline QString opName(Pool::Operation op){ return opDesc(op).name(); }
     static inline int opPriv(Pool::Operation op){ return opDesc(op).priv(); }
-    static void init();
+    static void initOperations();
 
     static QString svgName(Pool::Operation op, bool *isGear = nullptr);
 
@@ -159,6 +159,8 @@ public:
     bool hasRecipe();
     bool continueRecipe(Recipe *r);
     bool setRecipe(Recipe *r);
+
+    void retranslate();
 };
 
 INCREMENT_ENUM_OPERATOR(Pool::Operation);

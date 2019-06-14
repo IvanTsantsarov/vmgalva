@@ -222,6 +222,14 @@ MainWindow::MainWindow(QWidget *parent) :
 
     setWindowTitle( fullNameString() );
 
+    if( !mTranslators[0].load(":/res/tran/en") ) {
+        msgError( tr("Error loading EN translator!") );
+    }
+
+    if( !mTranslators[1].load(":/res/tran/bg") ) {
+        msgError( tr("Error loading BG translator!") );
+    }
+
     loadSettings();
 
     // check for update and write new version if any
@@ -266,17 +274,6 @@ MainWindow::MainWindow(QWidget *parent) :
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 #endif
 
-
-
-    if( !mTranslators[0].load(":/res/tran/en") ) {
-        msgError( tr("Error loading EN translator!") );
-    }
-
-    if( !mTranslators[1].load(":/res/tran/bg") ) {
-        msgError( tr("Error loading BG translator!") );
-    }
-
-
     msgInfo( QString(tr("Version:") + " %1 " + tr(" loaded...")).arg(strCurrVersion) );
 
     mIsLoaded = true;
@@ -298,9 +295,15 @@ void MainWindow::setLanguage(int index)
         qApp->installTranslator(&mTranslators[mCurrentLanguage]);
     }
 
+    mLine->retranslate();
+
     ui->retranslateUi(this);
 
     mFormSimple->retranslate();
+
+    msgInfo(tr("Language changed to English.") );
+
+    saveSettings();
 }
 
 void MainWindow::setupStatusBar(QFont font)
@@ -1233,6 +1236,7 @@ bool MainWindow::saveSettings()
     ss.setValue("lock/time", ui->spinLockScreen->value() );
     ss.setValue("help_arrow", ui->checkHelpArrow->isChecked());
     ss.setValue("ignore_multi", ui->checkIgnoreMultitouch->isChecked());
+    ss.setValue("lang", ui->comboLanguage->currentIndex());
 
 
     int scaleMode;
@@ -1250,7 +1254,9 @@ bool MainWindow::saveSettings()
     }
 
     ss.setValue("scale_mode", scaleMode);
-    return false;
+
+    qDebug() << "Settings saved.";
+    return true;
 }
 
 void MainWindow::loadSettings()
@@ -1276,7 +1282,9 @@ void MainWindow::loadSettings()
     default :  ui->radioZoomFree->setChecked(true); break;
    }
 
-    qDebug() << "Settings saved.";
+    ui->comboLanguage->setCurrentIndex( ss.value("lang").toInt() );
+
+    qDebug() << "Settings loaded.";
 }
 
 
@@ -1378,7 +1386,7 @@ void MainWindow::on_pushLinePoolRight_clicked()
     }
 }
 
-void MainWindow::on_comboLanguage_activated(int index)
+void MainWindow::on_comboLanguage_currentIndexChanged(int index)
 {
     setLanguage(index);
 }

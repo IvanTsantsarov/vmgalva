@@ -151,6 +151,8 @@ public:
     qint64 secondsBetweenPools( uint pool1, uint pool2 );
 
     Crane* firstFullCrane();
+
+    void retranslate();
 };
 
 #endif // PRODUCTIONLINE_H
