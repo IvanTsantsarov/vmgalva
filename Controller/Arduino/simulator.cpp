@@ -4,6 +4,8 @@
 #define DISPLAY_ROUND_RECT_RADIUS 2
 #define DELAY_DISPLAY_PIXEL 1
 
+// #define SIMULATOR_CHECK_READ_WRITE_PINS 1
+
 #include <QVariant>
 #include <QDebug>
 #include <QIODevice>
@@ -192,6 +194,7 @@ void delay(uint milisec)
 
 void checkPinReadWrite(byte pin, bool isRead)
 {
+#ifdef SIMULATOR_CHECK_READ_WRITE_PINS
     ASSERT(gSim->mPins[pin].mType >= 0, QString("Pin %1 not configured for INPUT/OUTPUT and read/write operation occured!").arg(pin) );
     if( gSim->mPins[pin].isInput() )
     {
@@ -201,6 +204,7 @@ void checkPinReadWrite(byte pin, bool isRead)
     {
         ASSERT(!isRead, QString("Pin %1 is OUTPUT and attempt to WRITE in it!").arg(pin));
     }
+#endif
 }
 
 #define SIM_CHECK_PIN_RANGE(__pin__) Q_ASSERT( __pin__ < SIM_PINS_COUNT)
