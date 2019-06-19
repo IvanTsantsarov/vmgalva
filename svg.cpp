@@ -163,6 +163,11 @@ void Svg::setZValue(int z)
 
 void Svg::show(bool is)
 {
-	mSvgItem->setVisible(is);
+    mSvgItem->setVisible(is);
+}
+
+bool Svg::isVisible()
+{
+    return mSvgItem->isVisible();
 }
 

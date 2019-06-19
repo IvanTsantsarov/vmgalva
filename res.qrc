@@ -162,5 +162,6 @@
         <file>res/pool_loading_drum_to.svg.png</file>
         <file>res/pool_loading_drum_to.svg</file>
         <file>res/drum_stuck.svg</file>
+        <file>res/package_question.svg</file>
     </qresource>
 </RCC>

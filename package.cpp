@@ -4,6 +4,7 @@
 #include "package.h"
 #include "svg.h"
 #include "recipe.h"
+#include "line.h"
 
 #define PACKAGE_PATH_HIGHT 400
 #define PACKAGE_PATH_ARROW_SIZE 100
@@ -13,6 +14,8 @@ Package::Package(QPointF pos, QGraphicsScene* scene, Recipe* r)
 	mDrum = new Svg(":/res/package_drum.svg", scene);
 	mHandle = new Svg(":/res/package_handle.svg", scene);
     mStar = new Svg(":/res/package_star.svg", scene);
+    mQuestion = new Svg(":/res/package_question.svg", scene, 10 );
+    mQuestion->show(false);
     mRecipe = r;
     mScene = scene;
     setSelected(false);
@@ -29,6 +32,7 @@ Package::~Package()
         delete mRecipe;
 
     delete mStar;
+    delete mQuestion;
 
 }
 
@@ -39,6 +43,7 @@ void Package::setPos(QPointF pos)
     QPointF posHandle = QPointF(pos.x() - r.center().x(), pos.y() - r.height());
     mHandle->setPos( posHandle );
     mStar->setPos(posHandle);
+    mQuestion->setPos(posHandle);
 	mDrum->setPos(pos);
 	mDrum->rotate(0);
 }
@@ -152,12 +157,15 @@ void Package::setSelected(bool is)
     mStar->show(is);
 }
 
-void Package::setRecipe(Recipe *r)
+void Package::setRecipe(Recipe *r, Line* line)
 {
     if( mRecipe )
         delete mRecipe;
     mRecipe = r;
-    updateRecipe();
+    updateRecipe(line);
+
+    mIsWrongStep = false;
+    setQuestion(false);
 }
 
 bool Package::hasRecipe()
@@ -165,7 +173,7 @@ bool Package::hasRecipe()
     return mRecipe && mRecipe->isValid();
 }
 
-void Package::updateRecipe()
+bool Package::updateRecipe(Line* line)
 {
     bool isBlink = false;
 
@@ -193,5 +201,37 @@ void Package::updateRecipe()
         }
     }
 
+    if( line && line->pool(mPoolIndex) ) {
+        mIsWrongStep = line->pool(mPoolIndex)->operation() != mRecipe->current()->operation(line);
+        if( mIsWrongStep && !isQuestion() ) {
+            setQuestion(true);
+        }else if( !mIsWrongStep && isQuestion() ) {
+            setQuestion(false);
+        }
+
+        return mIsWrongStep;
+    }
+
+    return true;
+}
+
+void Package::setQuestion(bool is)
+{
+    if( !mQuestion) {
+        return;
+    }
+
+    mQuestion->show(is);
+
+    if( is ) {
+        mQuestion->startBlink();
+    } else {
+        mQuestion->stopBlink(true);
+    }
+}
+
+bool Package::isQuestion()
+{
+   return mQuestion->isVisible();
 }
 

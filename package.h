@@ -13,6 +13,7 @@ class Pool;
 class Recipe;
 class QGraphicsPathItem;
 class Pool;
+class Line;
 
 
 class Package
@@ -27,11 +28,13 @@ class Package
 	Svg* mDrum = nullptr;
 	Svg* mHandle = nullptr;
     Svg* mStar = nullptr;
+    Svg* mQuestion = nullptr;
     QGraphicsScene* mScene = nullptr;
 	Recipe* mRecipe = nullptr;
 	int mPoolIndex = -1;
     QList<Step> mSteps;
     int mCraneIndex = -1;
+    bool mIsWrongStep = false;
 public:
     Package(QPointF pos, QGraphicsScene* scene, Recipe* r = nullptr);
     inline Recipe* recipe(){ return mRecipe; }
@@ -57,10 +60,15 @@ public:
     void showSteps(bool is);
     void setSelected(bool is = true);
 
-    void setRecipe(Recipe* r);
+    void setRecipe(Recipe* r, Line *line = nullptr);
     bool hasRecipe();
 
-    void updateRecipe();
+    bool updateRecipe(Line *line);
+
+    void setQuestion(bool is);
+    bool isQuestion();
+
+    inline bool isWrongStep() { return mIsWrongStep; }
 
 };
 

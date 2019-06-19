@@ -122,7 +122,7 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
 
     ui->btnCurrentStepFinished->setVisible(pool);
 
-    ui->checkNoRecipe->setVisible(false);
+    ui->checkNoRecipe->setVisible(mIsChoice);
     ui->btnCurrentStepFinished->setChecked(true);
 
     setStatus(tr("Welcome to the recipe editor!"), false);

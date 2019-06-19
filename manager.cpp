@@ -166,7 +166,7 @@ void Manager::update()
     for( uint i = 0; i < mLine->packagesCount(); i ++) {
         Package* pack = mLine->package(i);
         if( pack->recipe() && pack->recipe()->isValid() ) {
-            pack->updateRecipe();
+            pack->updateRecipe(mLine);
 
             const int rem = pack->recipe()->remaining();
              if( mSecondsRemaining < 0 || rem < mSecondsRemaining ) {
@@ -218,6 +218,7 @@ Manager::Step Manager::testPools(int poolStart, int poolEnd, Step exStep)
             pool->isBlocked() ||
             nullptr == pool->package()->recipe() ||
             !pool->package()->recipe()->isValid() ||
+            pool->package()->isWrongStep() ||
             !pool->isStepReady()) {
             continue;
         }
