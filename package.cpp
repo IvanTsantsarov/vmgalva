@@ -173,15 +173,25 @@ bool Package::hasRecipe()
     return mRecipe && mRecipe->isValid();
 }
 
-bool Package::updateRecipe(Line* line)
+void Package::updateRecipe(Line* line)
 {
+
+    if( line && line->pool(mPoolIndex) && mRecipe->current() ) {
+        mIsWrongStep = line->pool(mPoolIndex)->operation() != mRecipe->current()->operation(line);
+        if( mIsWrongStep && !isQuestion() ) {
+            setQuestion(true);
+        }else if( !mIsWrongStep && isQuestion() ) {
+            setQuestion(false);
+        }
+    }
+
     bool isBlink = false;
 
     if( nullptr == recipe() ) {
         isBlink = false;
     } else {
         Recipe::Step s = recipe()->impossibleStep();
-        if( s.isValid() && mDrum ) {
+        if( s.isValid() && mDrum && !mIsWrongStep ) {
             isBlink = true;
         } else {
             isBlink = false;
@@ -200,19 +210,6 @@ bool Package::updateRecipe(Line* line)
             mHandle->stopBlink(false);
         }
     }
-
-    if( line && line->pool(mPoolIndex) ) {
-        mIsWrongStep = line->pool(mPoolIndex)->operation() != mRecipe->current()->operation(line);
-        if( mIsWrongStep && !isQuestion() ) {
-            setQuestion(true);
-        }else if( !mIsWrongStep && isQuestion() ) {
-            setQuestion(false);
-        }
-
-        return mIsWrongStep;
-    }
-
-    return true;
 }
 
 void Package::setQuestion(bool is)

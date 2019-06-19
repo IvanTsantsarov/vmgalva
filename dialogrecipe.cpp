@@ -176,7 +176,7 @@ Recipe *DialogRecipe::hookRecipe(Line *line, Pool *pool, QWidget *parent, const 
                     .arg(dlg.mRecipe.name()) );
     }
 
-    return new Recipe( dlg.mRecipe );
+    return new Recipe( dlg.noRecipe() ? Recipe() : dlg.mRecipe );
 }
 
 void DialogRecipe::loadRecipe(const QString &name)

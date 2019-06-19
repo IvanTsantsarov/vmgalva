@@ -397,15 +397,15 @@ bool Pool::hasRecipe()
 
 bool Pool::continueRecipe(Recipe* r)
 {
-    if( !r->current() ) {
-        return false;
-    }
-
     if( !setRecipe(r)) {
         return false;
     }
 
-    mClock->setRequired(r->current()->seconds());
+    if( r->current() ) {
+        mClock->setRequired(r->current()->seconds());
+    } else {
+        mClock->setRequired(0);
+    }
     return true;
 }
 

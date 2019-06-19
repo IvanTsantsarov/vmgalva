@@ -63,7 +63,7 @@ public:
     void setRecipe(Recipe* r, Line *line = nullptr);
     bool hasRecipe();
 
-    bool updateRecipe(Line *line);
+    void updateRecipe(Line *line);
 
     void setQuestion(bool is);
     bool isQuestion();
