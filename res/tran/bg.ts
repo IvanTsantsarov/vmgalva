@@ -142,36 +142,41 @@
     </message>
     <message>
         <location filename="../../dialogrecipe.ui" line="97"/>
+        <source>D Max</source>
+        <translation type="unfinished">П макс</translation>
+    </message>
+    <message>
+        <location filename="../../dialogrecipe.ui" line="102"/>
         <source>Sink</source>
         <translation type="unfinished">Потапяне</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.ui" line="110"/>
+        <location filename="../../dialogrecipe.ui" line="115"/>
         <source>Remove selected step</source>
         <translation type="unfinished">Премахни избраната стъпка</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.ui" line="126"/>
+        <location filename="../../dialogrecipe.ui" line="131"/>
         <source>Add a step to the recipe after selected step</source>
         <translation type="unfinished">Добави стъпка след избраната</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.ui" line="139"/>
+        <location filename="../../dialogrecipe.ui" line="144"/>
         <source>Without recipe</source>
         <translation type="unfinished">Без рецепта</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.ui" line="146"/>
+        <location filename="../../dialogrecipe.ui" line="151"/>
         <source>Current step:</source>
         <translation type="unfinished">Текуща стъпка:</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.ui" line="176"/>
+        <location filename="../../dialogrecipe.ui" line="181"/>
         <source>Seconds sqeezing:</source>
         <translation type="unfinished">Секунди изцеждане:</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.ui" line="220"/>
+        <location filename="../../dialogrecipe.ui" line="225"/>
         <source>Create new empty recipe</source>
         <translation type="unfinished">Създай нов празна рецепта</translation>
     </message>
@@ -180,204 +185,204 @@
         <translation type="obsolete">Създай нова празна рецепта</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.ui" line="223"/>
+        <location filename="../../dialogrecipe.ui" line="228"/>
         <source>New</source>
         <translation type="unfinished">Нова</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.ui" line="236"/>
+        <location filename="../../dialogrecipe.ui" line="241"/>
         <source>Create new recipe as a copy of the current</source>
         <translation type="unfinished">Създай нова рецепта като копие на текущата</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.ui" line="239"/>
+        <location filename="../../dialogrecipe.ui" line="244"/>
         <source>Copy</source>
         <translation type="unfinished">Копие</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.ui" line="249"/>
+        <location filename="../../dialogrecipe.ui" line="254"/>
         <source>Close the dialog</source>
         <translation type="unfinished">Затвори </translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.ui" line="252"/>
+        <location filename="../../dialogrecipe.ui" line="257"/>
         <source>Cancel</source>
         <translation type="unfinished">Отказ</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.ui" line="310"/>
+        <location filename="../../dialogrecipe.ui" line="315"/>
         <source>Start with the selected recipe</source>
         <translation type="unfinished">Стартирай текущата рецепта</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.ui" line="313"/>
+        <location filename="../../dialogrecipe.ui" line="318"/>
         <source>Start</source>
         <translation type="unfinished">Старт</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.ui" line="329"/>
+        <location filename="../../dialogrecipe.ui" line="334"/>
         <source>Save changed recipe</source>
         <translation type="unfinished">Запази променената рецепта</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.ui" line="332"/>
+        <location filename="../../dialogrecipe.ui" line="337"/>
         <source>Save</source>
         <translation type="unfinished">Запази</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="114"/>
+        <location filename="../../dialogrecipe.cpp" line="138"/>
         <source>Attach a recipe to the pool</source>
         <translation type="unfinished">Прикачи рецепта към селектираната вана</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="117"/>
+        <location filename="../../dialogrecipe.cpp" line="141"/>
         <source>Start manifacturing with a recipe</source>
         <translation type="unfinished">Стартирай рецепта</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="119"/>
+        <location filename="../../dialogrecipe.cpp" line="143"/>
         <source>Recipe editor</source>
         <translation type="unfinished">Редактор на рецепти</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="128"/>
+        <location filename="../../dialogrecipe.cpp" line="155"/>
         <source>Welcome to the recipe editor!</source>
         <translation type="unfinished">Добре дошли в редактора на рецепти!</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="159"/>
-        <location filename="../../dialogrecipe.cpp" line="175"/>
+        <location filename="../../dialogrecipe.cpp" line="190"/>
+        <location filename="../../dialogrecipe.cpp" line="206"/>
         <source>Recipe</source>
         <translation type="unfinished">Рецепта</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="159"/>
-        <location filename="../../dialogrecipe.cpp" line="175"/>
+        <location filename="../../dialogrecipe.cpp" line="190"/>
+        <location filename="../../dialogrecipe.cpp" line="206"/>
         <source> contains errors</source>
         <translation type="unfinished">съдържа грешки</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="221"/>
+        <location filename="../../dialogrecipe.cpp" line="252"/>
         <source>step</source>
         <translation type="unfinished">стъпка</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="228"/>
+        <location filename="../../dialogrecipe.cpp" line="261"/>
         <source>Enter name of the recipe</source>
         <translation type="unfinished">Въведете има на рецептата</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="235"/>
+        <location filename="../../dialogrecipe.cpp" line="268"/>
         <source>Name of the recipe is empty</source>
         <translation type="unfinished">Името на рецептата е празно</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="241"/>
+        <location filename="../../dialogrecipe.cpp" line="274"/>
         <source>Recipe with specified name already exists</source>
         <translation type="unfinished">Рецепта с такова има вече съществува</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="254"/>
+        <location filename="../../dialogrecipe.cpp" line="287"/>
         <source>Recipe is empty</source>
         <translation type="unfinished">Рецептата е празна</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="304"/>
+        <location filename="../../dialogrecipe.cpp" line="341"/>
         <source>Recipe saved:</source>
         <translation type="unfinished">Рецептата запазена:</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="312"/>
+        <location filename="../../dialogrecipe.cpp" line="349"/>
         <source>Error saving recipe:</source>
         <translation type="unfinished">Грешка при запазване на рецептата</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="340"/>
+        <location filename="../../dialogrecipe.cpp" line="377"/>
         <source>Invalid operation for step:</source>
         <translation type="unfinished">Невалидна операция за стъпка:</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="360"/>
+        <location filename="../../dialogrecipe.cpp" line="397"/>
         <source>Imposible direction of step:</source>
         <translation type="unfinished">Невъзможна посока на стъпка:</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="369"/>
+        <location filename="../../dialogrecipe.cpp" line="406"/>
         <source>Invalid pool index for step:</source>
         <translation type="unfinished">Невалиден индекс на вана за стъпка:</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="378"/>
+        <location filename="../../dialogrecipe.cpp" line="415"/>
         <source>Duration not specified for step:</source>
         <translation type="unfinished">Престоя не е въведен за стъпка:</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="386"/>
+        <location filename="../../dialogrecipe.cpp" line="423"/>
         <source>In Loading pool must be the last step:</source>
         <translation type="unfinished">Във ваната за Зареждане трябва да бъде последната стъпка:</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="410"/>
+        <location filename="../../dialogrecipe.cpp" line="447"/>
         <source>&lt;New&gt;</source>
         <translation type="unfinished">&lt;Нова&gt;</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="452"/>
+        <location filename="../../dialogrecipe.cpp" line="489"/>
         <source>Prev</source>
         <translation type="unfinished">Пред.</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="453"/>
+        <location filename="../../dialogrecipe.cpp" line="490"/>
         <source>Exact</source>
         <translation type="unfinished">Точна</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="454"/>
+        <location filename="../../dialogrecipe.cpp" line="491"/>
         <source>Next</source>
         <translation type="unfinished">Следв.</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="528"/>
+        <location filename="../../dialogrecipe.cpp" line="572"/>
         <source>Step not selected!</source>
         <translation type="unfinished">Не е избрана стъпка!</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="535"/>
+        <location filename="../../dialogrecipe.cpp" line="579"/>
         <source>Delete step?: </source>
         <translation type="unfinished">Изтрий стъпка?:</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="623"/>
+        <location filename="../../dialogrecipe.cpp" line="676"/>
         <source>Current recipe is changed. Do you want to save it?</source>
         <translation type="unfinished">Текущата рецепта е променена. Искате ли да я запазите?</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="670"/>
+        <location filename="../../dialogrecipe.cpp" line="723"/>
         <source>Delete recipe?:</source>
         <translation type="unfinished">Изтрий рецепта?:</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="674"/>
+        <location filename="../../dialogrecipe.cpp" line="727"/>
         <source>Error deleting recipe:</source>
         <translation type="unfinished">Грешка при изтриването на рецепта:</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="677"/>
+        <location filename="../../dialogrecipe.cpp" line="730"/>
         <source>Recipe deleted!:</source>
         <translation type="unfinished">Рецептата изтрита!:</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="715"/>
+        <location filename="../../dialogrecipe.cpp" line="768"/>
         <source>Can&apos;t start a recipe without a current step!</source>
         <translation type="unfinished">Не може да стартирате рецепта без текуща стъпка!</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="789"/>
+        <location filename="../../dialogrecipe.cpp" line="842"/>
         <source>Skip step</source>
         <translation type="unfinished">Пропусни стъпка</translation>
     </message>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="789"/>
+        <location filename="../../dialogrecipe.cpp" line="842"/>
         <source>Finish step</source>
         <translation type="unfinished">Довърши стъпка</translation>
     </message>
@@ -2028,104 +2033,104 @@
 <context>
     <name>Manager</name>
     <message>
-        <location filename="../../manager.cpp" line="70"/>
+        <location filename="../../manager.cpp" line="71"/>
         <source>Loading pool busy or not available!</source>
         <translation type="unfinished">Ваната за Зареждане е заета или не е налична!</translation>
     </message>
     <message>
-        <location filename="../../manager.cpp" line="76"/>
+        <location filename="../../manager.cpp" line="77"/>
         <source>Error adding package. Pool is busy!</source>
         <translation type="unfinished">Грешка при добавянето на барабан. Ваната е заета!</translation>
     </message>
     <message>
-        <location filename="../../manager.cpp" line="87"/>
-        <location filename="../../manager.cpp" line="483"/>
+        <location filename="../../manager.cpp" line="88"/>
+        <location filename="../../manager.cpp" line="504"/>
         <source>Loading pool is empty!</source>
         <translation type="unfinished">Ваната за Зареждане е празна!</translation>
     </message>
     <message>
-        <location filename="../../manager.cpp" line="94"/>
+        <location filename="../../manager.cpp" line="95"/>
         <source>Manager error</source>
         <translation type="unfinished">Грешка на мениджера</translation>
     </message>
     <message>
-        <location filename="../../manager.cpp" line="94"/>
+        <location filename="../../manager.cpp" line="95"/>
         <source>crane</source>
         <translation type="unfinished">кран</translation>
     </message>
     <message>
-        <location filename="../../manager.cpp" line="96"/>
+        <location filename="../../manager.cpp" line="97"/>
         <source>&lt;unknown&gt;</source>
         <translation type="unfinished">&lt;невалиден&gt;</translation>
     </message>
     <message>
-        <location filename="../../manager.cpp" line="97"/>
+        <location filename="../../manager.cpp" line="98"/>
         <source>SRC pool</source>
         <translation type="unfinished">начална вана</translation>
     </message>
     <message>
-        <location filename="../../manager.cpp" line="98"/>
+        <location filename="../../manager.cpp" line="99"/>
         <source>DEST pool</source>
         <translation type="unfinished">крайна вана</translation>
     </message>
     <message>
-        <location filename="../../manager.cpp" line="108"/>
+        <location filename="../../manager.cpp" line="109"/>
         <source>Invalid step</source>
         <translation type="unfinished">Невалидна стъпка</translation>
     </message>
     <message>
-        <location filename="../../manager.cpp" line="109"/>
+        <location filename="../../manager.cpp" line="110"/>
         <source>No free pool</source>
         <translation type="unfinished">Няма свободна вана</translation>
     </message>
     <message>
-        <location filename="../../manager.cpp" line="110"/>
+        <location filename="../../manager.cpp" line="111"/>
         <source>No free pool after a sequece of sinks</source>
         <translation type="unfinished">Няма свободна вана след последователност от потапяния</translation>
     </message>
     <message>
-        <location filename="../../manager.cpp" line="111"/>
+        <location filename="../../manager.cpp" line="112"/>
         <source>Next pool is busy</source>
         <translation type="unfinished">Следващата вана е заета</translation>
     </message>
     <message>
-        <location filename="../../manager.cpp" line="112"/>
+        <location filename="../../manager.cpp" line="113"/>
         <source>Next pool is locked</source>
         <translation type="unfinished">Следващата вана е заключена</translation>
     </message>
     <message>
-        <location filename="../../manager.cpp" line="113"/>
+        <location filename="../../manager.cpp" line="114"/>
         <source>The drum is nowhere</source>
         <translation type="unfinished">Барабана е никъде</translation>
     </message>
     <message>
-        <location filename="../../manager.cpp" line="473"/>
+        <location filename="../../manager.cpp" line="494"/>
         <source>Package moving alread started!</source>
         <translation type="unfinished">Преместването на барабана вече е стартирано!</translation>
     </message>
     <message>
-        <location filename="../../manager.cpp" line="478"/>
-        <location filename="../../manager.cpp" line="506"/>
+        <location filename="../../manager.cpp" line="499"/>
+        <location filename="../../manager.cpp" line="527"/>
         <source>Invalid pool!</source>
         <translation type="unfinished">Невалидна вана!</translation>
     </message>
     <message>
-        <location filename="../../manager.cpp" line="488"/>
+        <location filename="../../manager.cpp" line="509"/>
         <source>Destination pool is not free!</source>
         <translation type="unfinished">Крайната вана не е свободна!</translation>
     </message>
     <message>
-        <location filename="../../manager.cpp" line="511"/>
+        <location filename="../../manager.cpp" line="532"/>
         <source>Package movement already started!</source>
         <translation type="unfinished">Преместването на барабан вече е стартирано!</translation>
     </message>
     <message>
-        <location filename="../../manager.cpp" line="518"/>
+        <location filename="../../manager.cpp" line="539"/>
         <source>Pool is empty!:</source>
         <translation type="unfinished">Ваната е празна!</translation>
     </message>
     <message>
-        <location filename="../../manager.cpp" line="523"/>
+        <location filename="../../manager.cpp" line="544"/>
         <source>Loading pool is not free!</source>
         <translation type="unfinished">Ваната за Зареждане не е свободна!</translation>
     </message>
@@ -2211,7 +2216,7 @@
 <context>
     <name>PushButtonType</name>
     <message>
-        <location filename="../../dialogrecipe.cpp" line="764"/>
+        <location filename="../../dialogrecipe.cpp" line="817"/>
         <source>Sink</source>
         <translation type="unfinished">Потапяне</translation>
     </message>
