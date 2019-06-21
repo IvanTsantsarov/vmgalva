@@ -19,9 +19,38 @@
 
 #define DIALOG_RECIPE_NAME tr("Recipe")
 
-TimeEditStep::TimeEditStep(QWidget *parent) : QTimeEdit(parent)
+void TimeEditStep::updateColor()
+{
+    if( !mTeRef ) {
+        return;
+    }
+
+    QString ss;
+    if( time() < mTeRef->time() ) {
+        ss = "color:black;";
+    } else if( time() == mTeRef->time() ) {
+        ss = "color:magenta;";
+    } else {
+        ss = "color:red;";
+    }
+    setStyleSheet(ss);
+}
+
+TimeEditStep::TimeEditStep(QWidget *parent, DialogRecipe *dlg = nullptr, TimeEditStep *ref = nullptr) :
+    QTimeEdit(parent),
+    mDlgRecipe(dlg),
+    mTeRef(ref)
 {
 
+}
+
+void TimeEditStep::changed(const QTime &time)
+{
+    if( mDlgRecipe ) {
+        mDlgRecipe->setChanged();
+    }
+
+    updateColor();
 }
 
 DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *parent, const QString &name) :
@@ -71,8 +100,6 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
     GuiTools::setPushIcons( ui->btnAdd, "plus.png", "plus.png", 50, 50 );
     GuiTools::setPushIcons( ui->btnRemove, "minus.png", "minus.png", 50, 50 );
 
-    mTimeEditSS = OS::fileReadAllString(":/res/timeedit.css");
-
     int h = ui->comboRecepies->height();
     refreshRecipies();
 
@@ -99,7 +126,6 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
         ui->horizontalLayoutMenu->removeItem(ui->horizontalSpacerMenu);
 
     ui->spinDrySec->setEnabled(!mIsChoice);
-    ui->spinDrySec->setStyleSheet(OS::fileReadAll(":/res/spinbox.css"));
 
     if( !name.isEmpty() ) {
         ui->comboRecepies->setCurrentText(name);
@@ -107,8 +133,6 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
 
     ui->labelCurrentStep->setVisible(mPool);
     ui->comboCurrentStep->setVisible(mPool);
-
-    updateWidth();
 
     if( mPool ) {
         setWindowTitle( QString( tr("Attach a recipe to the pool") + "%1 %2").arg(mPool->index()).arg(mPool->operationName()) );
@@ -125,7 +149,14 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
     ui->checkNoRecipe->setVisible(mIsChoice);
     ui->btnCurrentStepFinished->setChecked(true);
 
+    setStyleSheet(OS::fileReadAll(":/res/spinbox.css"));
+    ui->tableSteps->setStyleSheet(OS::fileReadAll(":/res/timeedit.css"));
+
     setStatus(tr("Welcome to the recipe editor!"), false);
+
+    QTimer::singleShot(500, this, SLOT(onReload()) );
+
+    mIsInit = true;
 }
 
 void DialogRecipe::updateWidth()
@@ -221,6 +252,8 @@ void DialogRecipe::loadRecipe(const QString &name)
             ui->comboCurrentStep->addItem(QString("%1 " + tr("step") + " %2").arg(i+1).arg(mPool->operationName()), i);
         }
     }
+
+    updateWidth();
 }
 
 bool DialogRecipe::promptName()
@@ -265,6 +298,7 @@ bool DialogRecipe::saveRecipe(bool isSaveAs)
     mRecipe.clear();
 
     mRecipe.setDrySeconds( ui->spinDrySec->value() );
+    QTime timeZero(0, 0);
 
     for( int i = 0; i < ui->tableSteps->rowCount(); i ++)
     {
@@ -278,12 +312,15 @@ bool DialogRecipe::saveRecipe(bool isSaveAs)
         uint poolIndex = comboPool->currentIndex();
 
         QTimeEdit* te = reinterpret_cast<QTimeEdit*>( ui->tableSteps->cellWidget(i, 3) );
-        QTime tm = te->time();
+        uint sec = static_cast<uint>( timeZero.secsTo(te->time()) );
 
-        PushButtonType* cdip = reinterpret_cast<PushButtonType*>( ui->tableSteps->cellWidget(i, 4) );
+        QTimeEdit* tem = reinterpret_cast<QTimeEdit*>( ui->tableSteps->cellWidget(i, 4) );
+        uint secm = static_cast<uint>( timeZero.secsTo(tem->time()) );
+
+        PushButtonType* cdip = reinterpret_cast<PushButtonType*>( ui->tableSteps->cellWidget(i, 5) );
         bool isDip = cdip->isChecked();
 
-        Recipe::Step s(i, stepType, poolOp, poolIndex, static_cast<uint>(tm.hour()*60*60 + tm.minute()*60 + tm.second()), isDip );
+        Recipe::Step s( i, stepType, poolOp, poolIndex, sec, isDip, secm );
         mRecipe.add(s);
     }
 
@@ -461,13 +498,18 @@ int DialogRecipe::addStep(int insertAfter, Recipe* r)
     TimeEditStep* te = new TimeEditStep(ui->tableSteps);
     te->setDisplayFormat("hh:mm:ss");
     ui->tableSteps->setCellWidget(row, 3, te );
-    te->setStyleSheet(mTimeEditSS);
     connect(te, SIGNAL(timeChanged(const QTime)), this, SLOT(onTimeChanged(const QTime)) );
+
+    // add time widget (column 4)
+    TimeEditStep* tem = new TimeEditStep(ui->tableSteps, this, te);
+    tem->setDisplayFormat("hh:mm:ss");
+    ui->tableSteps->setCellWidget(row, 4, tem );
+    connect(tem, SIGNAL(timeChanged(const QTime)), tem, SLOT(changed(const QTime)) );
 
     PushButtonType* cdip = new PushButtonType(this);
     cdip->setCheckable(true);
     cdip->setText("<-- -->");
-    ui->tableSteps->setCellWidget(row, 4, cdip );
+    ui->tableSteps->setCellWidget(row, 5, cdip );
     connect(cdip, SIGNAL(toggled(bool)), cdip, SLOT(onToggled(bool)) );
 
     if( r )
@@ -477,11 +519,14 @@ int DialogRecipe::addStep(int insertAfter, Recipe* r)
         comboType->setCurrentIndex( static_cast<int>(s.type()) );
         comboOp->setCurrentIndex( comboOp->findData( static_cast<int>(s.operation(mLine))) );
         comboPool->setCurrentIndex( s.poolIndex() );
-        te->setTime(s.toTime());
+        te->setTime(s.toTime(false));
+        tem->setTime(s.toTime(true));
         cdip->setChecked( s.isDip() );
     }else {
         comboType->setFocus();
     }
+
+    tem->updateColor();
 
     int index = comboType->currentIndex();
     comboOp->setVisibleBug(1 != index );
@@ -491,9 +536,8 @@ int DialogRecipe::addStep(int insertAfter, Recipe* r)
     comboOp->setReadOnly(mIsChoice);
     comboPool->setReadOnly(mIsChoice);
     te->setReadOnly(mIsChoice);
+    tem->setReadOnly(mIsChoice);
     cdip->setReadOnly(mIsChoice);
-
-    updateWidth();
 
     return row;
 }
@@ -543,6 +587,10 @@ void DialogRecipe::on_btnRemove_clicked()
 
 void DialogRecipe::on_comboRecepies_currentIndexChanged(int index)
 {
+    if( !mIsInit ) {
+        return;
+    }
+
     ui->btnDeleteRecipe->setEnabled(index >= 0);
 
     if( mIsRefreshingRecipies || index < 0)
@@ -575,6 +623,11 @@ void DialogRecipe::on_btnCancel_clicked()
 void DialogRecipe::resizeEvent(QResizeEvent *e)
 {
     updateWidth();
+}
+
+void DialogRecipe::onReload()
+{
+    loadRecipe(ui->comboRecepies->currentText());
 }
 
 void DialogRecipe::onUpdateStatus()

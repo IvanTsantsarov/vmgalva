@@ -1,3 +1,8 @@
+QWidget
+{
+    font-size: 18pt;
+}
+
 QTimeEdit
 {
     border: 1px solid grey;

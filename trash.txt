@@ -2967,3 +2967,12 @@ const char gErrStringsBG[(uint8_t)Err::Last][80] PROGMEM = { \
 "Едновреммено задействани крайни изкл.",\
 "При инициализацията"
 };
+
+//    QPalette p = palette();
+//    p.setColor(QPalette::Text, time > mTeRef->time() ? Qt::blue : Qt::red);
+//    setPalette(p);
+
+//    setForegroundRole(time > mTeRef->time() ? QPalette::ColorRole::ToolTipBase : QPalette::ColorRole::Link);
+
+
+

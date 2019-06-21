@@ -94,6 +94,11 @@
      </column>
      <column>
       <property name="text">
+       <string>D Max</string>
+      </property>
+     </column>
+     <column>
+      <property name="text">
        <string>Sink</string>
       </property>
      </column>

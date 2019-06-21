@@ -20,7 +20,8 @@ Recipe::Step Recipe::Step::load(QSettings& s, uint index)
         static_cast<Pool::Operation>(s.value(QString("%1/op").arg(index)).toInt()),
         s.value(QString("%1/pool").arg(index)).toInt(),
         static_cast<uint>(s.value(QString("%1/sec").arg(index)).toInt()),
-        s.value(QString("%1/is_dip").arg(index)).toBool() );
+        s.value(QString("%1/is_dip").arg(index)).toBool(),
+        static_cast<uint>(s.value(QString("%1/secm").arg(index)).toInt()) );
 
     return step;
 }
@@ -32,6 +33,7 @@ void Recipe::Step::save(QSettings& s, uint index)
     s.setValue(QString("%1/op").arg(index), static_cast<int>(mOperation) );
     s.setValue(QString("%1/pool").arg(index), mPoolIndex );
     s.setValue(QString("%1/sec").arg(index), static_cast<int>(mSeconds) );
+    s.setValue(QString("%1/secm").arg(index), static_cast<int>(mSecondsMax) );
     s.setValue(QString("%1/is_dip").arg(index), mIsDip );
 }
 
@@ -41,6 +43,7 @@ void Recipe::Step::save(QByteArray& ba)
     BYTE_ARRAY_APPEND(ba, mType);
     BYTE_ARRAY_APPEND(ba, mPoolIndex);
     BYTE_ARRAY_APPEND(ba, mSeconds);
+    BYTE_ARRAY_APPEND(ba, mSecondsMax);
     BYTE_ARRAY_APPEND(ba, mElapsed);
     BYTE_ARRAY_APPEND(ba, mIsDip);
 }
@@ -52,6 +55,7 @@ void Recipe::Step::load(QByteArray &ba, int& pos)
     BYTE_ARRAY_READ(ba, mType, pos);
     BYTE_ARRAY_READ(ba, mPoolIndex, pos);
     BYTE_ARRAY_READ(ba, mSeconds, pos);
+    BYTE_ARRAY_READ(ba, mSecondsMax, pos);
     BYTE_ARRAY_READ(ba, mElapsed, pos);
     BYTE_ARRAY_READ(ba, mIsDip, pos);
 }
@@ -168,10 +172,10 @@ uint Recipe::Step::overtime()
     return 0;
 }
 
-QTime Recipe::Step::toTime()
+QTime Recipe::Step::toTime(bool isMaxDuration)
 {
 	QTime t(0, 0, 0);
-    return t.addSecs( static_cast<int>(mSeconds) );
+    return t.addSecs( static_cast<int>(isMaxDuration ? mSecondsMax : mSeconds) );
 }
 
 // returns true if step elapsed and productoin is ready to move to another step

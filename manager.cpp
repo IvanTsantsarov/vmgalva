@@ -5,6 +5,7 @@
 #include "package.h"
 #include "logger.h"
 #include "recipe.h"
+#include "clock.h"
 #include <QString>
 
 
@@ -208,6 +209,7 @@ Manager::Step Manager::testPools(int poolStart, int poolEnd, Step exStep)
 
     Pool* choosenPool = nullptr;
     Step choosenStep;
+    bool isEmergencyPool = false;
 
     for( int ii = poolStart; ii != poolEnd; ii += add  ) {
 
@@ -216,13 +218,12 @@ Manager::Step Manager::testPools(int poolStart, int poolEnd, Step exStep)
         if( !pool->isFull() ||
             pool->isLocked() ||
             pool->isBlocked() ||
-            nullptr == pool->package()->recipe() ||
+            !pool->package()->recipe() ||
             !pool->package()->recipe()->isValid() ||
-            pool->package()->isWrongStep() ||
-            !pool->isStepReady()) {
+            !pool->isStepReady() ||
+            pool->package()->isWrongStep() ) {
             continue;
         }
-
 
         // check pool privilege
         if( choosenPool && pool->privilege() < choosenPool->privilege() ) {
@@ -264,12 +265,31 @@ Manager::Step Manager::testPools(int poolStart, int poolEnd, Step exStep)
             choosenPool = pool;
             choosenStep = s;
         }
+
+        // if choosen pool seconds elapsed exceeded maximum
+        // do not continue to test other pools
+        if( choosenPool &&
+            choosenPool->recipe()->current()->hasMax() &&
+            pool->recipe()->current()->secondsMax() > pool->clock()->elapsed() )
+        {
+            isEmergencyPool = true;
+            break;
+        }
+
     }
 
     // proper step found
     if( nullptr != choosenPool ) {
         if( !exStep.isValid() ) {
-            // first call of testPools
+            // in this body is first call of testPools
+
+            // if this is emergency pool
+            // do not continue with recoursion
+            if( isEmergencyPool ) {
+                return nextStep(choosenPool->package(), true);
+            }
+
+            // make a recoursion call
             Step s = testPools( mLine->nearbyPool(choosenStep.craneIndex())->index(), choosenStep.poolStart() , choosenStep);
             if( !s ) {
                 // if second pass not sucessful

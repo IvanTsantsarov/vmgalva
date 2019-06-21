@@ -92,10 +92,15 @@ public slots:
 
 class TimeEditStep : public QTimeEdit
 {
+    Q_OBJECT
+
     void wheelEvent(QWheelEvent *event)    { event->ignore(); }
 
+    DialogRecipe* mDlgRecipe = nullptr;
+    TimeEditStep* mTeRef = nullptr;
+
 public:
-    TimeEditStep(QWidget* parent = nullptr);
+    TimeEditStep(QWidget* parent, DialogRecipe *dlg, TimeEditStep *ref);
 
     void setReadOnly(bool is) {
         if( is ) {
@@ -105,6 +110,10 @@ public:
         }
         QTimeEdit::setReadOnly(is);
     }
+
+    void updateColor();
+public slots:
+    void changed(const QTime &time);
 
 };
 
@@ -125,14 +134,13 @@ class DialogRecipe : public QDialog
     unsigned int mTimeStatus = 0;
     int mLastRecipeIndex = 0;
 
-    QString mTimeEditSS;
-
     QList<int> mOperations; // available operations
 
     bool mIsChoice = false;
     bool mIsStart = false;
     bool mIsLoading = false;
     bool mIsRecipeNameChanged = false;
+    bool mIsInit = false;
     Recipe mRecipe;
 
     void setStatus(const QString& txt = "", bool isError = true);
@@ -163,6 +171,7 @@ private:
     Ui::DialogRecipe *ui;
 
 private slots:
+    void onReload();
     void onUpdateStatus();
     void onOperationChanged(int index);
     void onPoolChanged(int index);
