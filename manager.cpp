@@ -279,7 +279,7 @@ Manager::Step Manager::testPools(int poolStart, int poolEnd, Step exStep)
     }
 
     // proper step found
-    if( nullptr != choosenPool ) {
+    if( choosenPool ) {
         if( !exStep.isValid() ) {
             // in this body is first call of testPools
 
