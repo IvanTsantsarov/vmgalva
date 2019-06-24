@@ -87,7 +87,7 @@ void Svg::startBlink(int interval, int pause)
 
     mBlinkInterval = interval;
     mBlinkPause = pause;
-    mBlinkTime = gMainWindow->msec();
+    mBlinkTime = gMainWindow->msecReal();
 }
 
 void Svg::stopBlink(bool isHide )
@@ -100,10 +100,6 @@ void Svg::stopBlink(bool isHide )
     mSvgItem->setOpacity(isHide ? 0 : 1.0);
 }
 
-
-
-
-
 void Svg::update()
 {
     if( mRotationTime > 0)
@@ -114,7 +110,7 @@ void Svg::update()
 
     if( mBlinkTime > 0 )
     {
-        int delta = (int)gMainWindow->msec() - mBlinkTime;
+        int delta = (int)gMainWindow->msecReal() - mBlinkTime;
         int intervals = delta / (mBlinkInterval + mBlinkPause);
         int tm = delta - intervals * (mBlinkInterval + mBlinkPause);
         if( tm > mBlinkInterval )
