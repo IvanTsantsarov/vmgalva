@@ -38,6 +38,10 @@ class Label
 
 	int mMaxWidth = 0;
 
+    int mBlinkTime = 0;
+    int mBlinkInterval = 0;
+    int mBlinkPause = 0;
+
 public:
 	Label(QGraphicsScene* scene, const QFont& font);
 	~Label();
@@ -66,6 +70,11 @@ public:
     QString text();
     int textWidth();
     int textHeight();
+
+    void startBlink(int interval = 400, int pause = 400);
+    void stopBlink(bool isHide = true);
+    inline bool isBlinking(){ return mBlinkTime > 0; }
+
 };
 
 #endif // LABEL_H
