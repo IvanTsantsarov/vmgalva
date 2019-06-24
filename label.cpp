@@ -39,6 +39,8 @@ Label::Label(QGraphicsScene* scene, const QFont& font)
 
 	mScene = scene;
 	mText = scene->addSimpleText("", font);
+
+    setBlinkObject(mText);
 }
 
 Label::~Label()
@@ -294,30 +296,11 @@ void Label::update()
 
 	mText->setPen(mPenText);
 	mText->setBrush(mBrushText);
+
+    updateBlink();
 }
 
 QGraphicsView*Label::view()
 {
 	return mScene->views().first();
-}
-
-void Label::startBlink(int interval, int pause)
-{
-    if( mBlinkTime ) {
-        return;
-    }
-
-    mBlinkInterval = interval;
-    mBlinkPause = pause;
-    mBlinkTime = gLog.msecReal();
-}
-
-void Label::stopBlink(bool isHide )
-{
-    if( !mBlinkTime ) {
-        return;
-    }
-
-    mBlinkTime = 0;
-    mText->setOpacity(isHide ? 0 : 1.0);
 }

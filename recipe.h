@@ -28,19 +28,19 @@ public:
 		Pool::Operation mOperation;
         uchar mPoolIndex = 0;
         Type mType = Type::Invalid;
-        uint mSeconds = 0; // downtime
-        uint mSecondsMax = 0; // maximum downtime
-        uint mElapsed = 0; // seconds elapsed, if mElapsed > mSeconds then next step should occure
+        int mSeconds = 0; // downtime
+        int mSecondsMax = 0; // maximum downtime
+        int mElapsed = 0; // seconds elapsed, if mElapsed > mSeconds then next step should occure
         bool mIsDip = false;
         bool mIsPossible = true;
 
 	public:
-        Step( int _index = -1, Step::Type _type = Step::Type::Next, Pool::Operation _op = Pool::Operation::Loading, uint poolIndex = 0, uint _seconds = 0, bool _isDip = false, uint _secondsMax = 0)
+        Step( int _index = -1, Step::Type _type = Step::Type::Next, Pool::Operation _op = Pool::Operation::Loading, int poolIndex = 0, int _seconds = 0, bool _isDip = false, int _secondsMax = 0)
 		{
             mIndex = _index;
             mType = _type;
             mOperation = _op;
-            mPoolIndex = poolIndex;
+            mPoolIndex = static_cast<uchar>(poolIndex);
             mSeconds = _seconds;
             mSecondsMax = _secondsMax;
             mIsDip = _isDip;
@@ -61,8 +61,8 @@ public:
         uchar poolIndex() const { return mPoolIndex; }
         Type type() const  { return mType; }
 
-        uint seconds()const { return mSeconds; }
-        uint secondsMax()const { return mSecondsMax; }
+        int seconds()const { return mSeconds; }
+        int secondsMax()const { return mSecondsMax; }
         inline bool hasMax(){ return mSecondsMax > mSeconds; }
 		uint remaining();
         uint overtime();
@@ -71,7 +71,7 @@ public:
         QTime toTime(bool isMaxDuration = false);
 
 		bool setElapsed(uint seconds);
-        uint elapsed() const { return mElapsed; }
+        int elapsed() const { return mElapsed; }
         int index(){ return mIndex; }
         void setPoolIndex(uchar poolIdx){ mPoolIndex = poolIdx; }
         void setPossible(bool is){ mIsPossible = is;}

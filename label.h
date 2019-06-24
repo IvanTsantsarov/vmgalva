@@ -6,13 +6,15 @@
 #include <QFont>
 #include <QSizeF>
 
+#include "graphicsobjectblinker.h"
+
 class Svg;
 class QGraphicsScene;
 class QGraphicsSimpleTextItem;
 class QGraphicsPathItem;
 class QGraphicsView;
 
-class Label
+class Label : public GraphicsObjectBlinker
 {
 	QGraphicsScene* mScene = nullptr;
 	QGraphicsPathItem* mPath = nullptr;
@@ -29,7 +31,6 @@ class Label
 
 	bool mIsShadow = false;
 
-
 	void update();
 
 	bool mIsVisible = true;
@@ -38,9 +39,6 @@ class Label
 
 	int mMaxWidth = 0;
 
-    int mBlinkTime = 0;
-    int mBlinkInterval = 0;
-    int mBlinkPause = 0;
 
 public:
 	Label(QGraphicsScene* scene, const QFont& font);
@@ -70,11 +68,6 @@ public:
     QString text();
     int textWidth();
     int textHeight();
-
-    void startBlink(int interval = 400, int pause = 400);
-    void stopBlink(bool isHide = true);
-    inline bool isBlinking(){ return mBlinkTime > 0; }
-
 };
 
 #endif // LABEL_H

@@ -83,7 +83,7 @@ Clock::~Clock()
 	delete mTimeAdd;
 }
 
-void Clock::start(bool isShow, int secReq, int secInitial)
+void Clock::start(bool isShow, int secReq, int secInitial, int secMax)
 {
     if( isShow ) {
         mTime->show();
@@ -160,6 +160,13 @@ void Clock::update()
         w = fm.width(mRequiredStr);
         mTimeReq->setPos(QPointF(mPos.x() + (mLenght - w) / 2, mPos.y() - 2.25*h));
         mTime->setBrushText(mSec > mSecReq ? TIME_UP_COL : TIME_REQ_COL);
+
+        if( mSecMax > 0 && mSec > mSecMax ) {
+            mTime->startBlink(400, 200);
+        } else {
+            mTime->stopBlink(false);
+        }
+
     } else {
         mTime->setBrushText( TIME_COL );
     }
@@ -190,6 +197,7 @@ void Clock::save(QByteArray &ba)
 
     if( mIsActive )
     {
+        BYTE_ARRAY_APPEND(ba, mSecMax);
         BYTE_ARRAY_APPEND(ba, mSecReq);
         uint sec = toSec();
         BYTE_ARRAY_APPEND(ba, sec);
@@ -202,6 +210,7 @@ void Clock::load(QByteArray &ba, int &pos)
 
     if( mIsActive )
     {
+        BYTE_ARRAY_READ(ba, mSecMax, pos);
         BYTE_ARRAY_READ(ba, mSecReq, pos);
         BYTE_ARRAY_READ(ba, mSec, pos);
     }
