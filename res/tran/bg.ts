@@ -1335,7 +1335,7 @@
         <location filename="../../mainwindow.ui" line="387"/>
         <location filename="../../mainwindow.ui" line="408"/>
         <source>Crane</source>
-        <translation type="unfinished">Кран</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../mainwindow.ui" line="429"/>
