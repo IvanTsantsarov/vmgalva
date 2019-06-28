@@ -52,6 +52,11 @@ Pool::OperationDesc &Pool::opDesc(Pool::Operation op)
     return mOperations[static_cast<int>(op)];
 }
 
+void Pool::setOperationPriv(Pool::Operation op, int priv)
+{
+    opDesc(op).setPriv(priv);
+}
+
 
 QString Pool::svgName(Pool::Operation op, bool* isGear)
 {

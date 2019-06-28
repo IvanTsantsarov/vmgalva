@@ -97,7 +97,7 @@
              <item>
               <widget class="QTabWidget" name="tabWidgetConfig">
                <property name="currentIndex">
-                <number>1</number>
+                <number>2</number>
                </property>
                <widget class="QWidget" name="tabConfigLine">
                 <attribute name="title">
@@ -1199,6 +1199,38 @@
                           </property>
                           <property name="text">
                            <string>Apply</string>
+                          </property>
+                         </widget>
+                        </item>
+                       </layout>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QVBoxLayout" name="verticalLayout_13">
+                      <item>
+                       <widget class="QLabel" name="label_30">
+                        <property name="text">
+                         <string>Operation privileges</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QListWidget" name="listPoolsOpPriv"/>
+                      </item>
+                      <item>
+                       <layout class="QHBoxLayout" name="horizontalLayout_14">
+                        <item>
+                         <widget class="QPushButton" name="btnPoolsOpPrivUp">
+                          <property name="text">
+                           <string>Uo</string>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QPushButton" name="PoolsOpPrivDown">
+                          <property name="text">
+                           <string>Down</string>
                           </property>
                          </widget>
                         </item>

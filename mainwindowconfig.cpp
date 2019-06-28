@@ -1,4 +1,5 @@
 #include <QDir>
+#include <QListWidgetItem>
 
 #include "settings.h"
 #include "formmeasure.h"
@@ -192,6 +193,13 @@ void MainWindow::on_btnLineSave_clicked()
 		s.setValue( path + "operation", (int)mLine->pool(i)->operation());
         s.setValue( path + "offs_v", (int)mLine->pool(i)->offsetV());
 	}
+
+    // save operations privileges
+    for( uint i = 0; i < ui->listPoolsOpPriv->count(); i ++ ) {
+        Pool::Operation op = static_cast<Pool::Operation>( ui->listPoolsOpPriv->item(i)->data(Qt::UserRole).toInt() );
+        Pool::setOperationPriv(op, i);
+        s.setValue( QString("priv/p%1").arg(i), static_cast<int>(op) );
+    }
 
 	if( s.isWritable() )
 	{

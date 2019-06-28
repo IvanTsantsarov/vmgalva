@@ -2976,3 +2976,6 @@ const char gErrStringsBG[(uint8_t)Err::Last][80] PROGMEM = { \
 
 
 
+
+
+// for( uint i = 0; i < static_cast<int>(Pool::Operation::Last); i ++ ) {
