@@ -1208,30 +1208,51 @@
                     </item>
                     <item>
                      <layout class="QVBoxLayout" name="verticalLayout_13">
+                      <property name="leftMargin">
+                       <number>20</number>
+                      </property>
+                      <property name="topMargin">
+                       <number>0</number>
+                      </property>
+                      <property name="rightMargin">
+                       <number>0</number>
+                      </property>
+                      <property name="bottomMargin">
+                       <number>0</number>
+                      </property>
                       <item>
                        <widget class="QLabel" name="label_30">
                         <property name="text">
-                         <string>Operation privileges</string>
+                         <string>Pool Operation privileges</string>
                         </property>
                        </widget>
                       </item>
                       <item>
-                       <widget class="QListWidget" name="listPoolsOpPriv"/>
-                      </item>
-                      <item>
                        <layout class="QHBoxLayout" name="horizontalLayout_14">
+                        <property name="leftMargin">
+                         <number>0</number>
+                        </property>
+                        <property name="topMargin">
+                         <number>0</number>
+                        </property>
+                        <property name="rightMargin">
+                         <number>0</number>
+                        </property>
+                        <property name="bottomMargin">
+                         <number>0</number>
+                        </property>
                         <item>
-                         <widget class="QPushButton" name="btnPoolsOpPrivUp">
-                          <property name="text">
-                           <string>Uo</string>
-                          </property>
-                         </widget>
-                        </item>
-                        <item>
-                         <widget class="QPushButton" name="PoolsOpPrivDown">
-                          <property name="text">
-                           <string>Down</string>
-                          </property>
+                         <widget class="QTableWidget" name="tablePoolsPriv">
+                          <column>
+                           <property name="text">
+                            <string>Operation</string>
+                           </property>
+                          </column>
+                          <column>
+                           <property name="text">
+                            <string>Privilege</string>
+                           </property>
+                          </column>
                          </widget>
                         </item>
                        </layout>

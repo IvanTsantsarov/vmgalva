@@ -84,7 +84,7 @@ public:
 
     static int tableWidth(QTableWidget* table, bool isSetAsMinWidth = false);
     static void tableWidthToContent(QTableWidget* table);
-    static void tableAutoWidth(QTableWidget* table);
+    static int tableAutoWidth(QTableWidget* table);
     static void tableSetCellBorder(QTableWidget* table, int border);
     static void tableSetGridColor(QTableWidget* table, const QColor& col);
 

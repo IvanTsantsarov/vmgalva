@@ -2979,3 +2979,65 @@ const char gErrStringsBG[(uint8_t)Err::Last][80] PROGMEM = { \
 
 
 // for( uint i = 0; i < static_cast<int>(Pool::Operation::Last); i ++ ) {
+
+
+void MainWindow::on_btnPoolsOpPrivUp_clicked()
+{
+    int row = ui->listPoolsOpPriv->currentRow();
+    if( row <= 0 ) {
+        return;
+    }
+
+    QListWidgetItem *item = ui->listPoolsOpPriv->takeItem( row );
+    row --;
+    ui->listPoolsOpPriv->insertItem(row, item);
+    ui->listPoolsOpPriv->setCurrentRow(row);
+}
+
+void MainWindow::on_PoolsOpPrivDown_clicked()
+{
+    int row = ui->listPoolsOpPriv->currentRow();
+    if( row < 0 || row >= (ui->listPoolsOpPriv->count() - 1) ) {
+        return;
+    }
+
+    QListWidgetItem *item = ui->listPoolsOpPriv->takeItem( row );
+    row ++;
+    ui->listPoolsOpPriv->insertItem(row, item);
+    ui->listPoolsOpPriv->setCurrentRow(row);
+}
+
+
+// fill pool types
+for( int i = 0; i < static_cast<int>(Pool::Operation::Last); i ++ ) {
+QString str = Pool::opName( static_cast<Pool::Operation>(i) );
+ui->comboLinePoolOp->addItem(str, ui->comboLinePoolOp->count());
+}
+
+
+// load Pool::Operaion privileges
+int privCount = s.value( "priv/count" ).toInt();
+
+// load from settings into array
+for( int i = 0; i < privCount; i ++ ) {
+Pool::Operation op = static_cast<Pool::Operation>( s.value("priv/p%1").toInt() );
+Pool::setOperationPriv(op, i);
+}
+
+// load from array into list
+privCount = static_cast<int>(Pool::Operation::Last);
+for( int i = 0; i < privCount; i ++ ) {
+
+for( Pool::Operation op = Pool::Operation::None; op < Pool::Operation::Last; op ++ ) {
+    int priv = Pool::opPriv(op);
+
+    if( i != priv ) {
+         continue;
+    }
+
+    QListWidgetItem* item = new QListWidgetItem( QIcon(Pool::svgName(op)), Pool::opName(op));
+    item->setData(Qt::UserRole, static_cast<int>(op) );
+    ui->listPoolsOpPriv->addItem( item );
+    break;
+}
+}

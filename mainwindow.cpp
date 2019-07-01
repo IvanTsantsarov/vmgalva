@@ -1390,3 +1390,4 @@ void MainWindow::on_comboLanguage_currentIndexChanged(int index)
 {
     setLanguage(index);
 }
+

@@ -237,10 +237,10 @@ void GuiTools::tableWidthToContent(QTableWidget *table)
     table->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
 }
 
-void GuiTools::tableAutoWidth(QTableWidget *table)
+int GuiTools::tableAutoWidth(QTableWidget *table)
 {
     tableWidthToContent(table);
-    tableWidth(table, true);
+    return tableWidth(table, true);
 }
 
 // not working
