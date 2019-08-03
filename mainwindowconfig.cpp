@@ -1,4 +1,5 @@
 #include <QDir>
+#include <QTableWidgetItem>
 
 #include "settings.h"
 #include "formmeasure.h"
@@ -66,6 +67,29 @@ void MainWindow::setupConfigTab()
         ui->comboLinePoolOp->addItem(str, ui->comboLinePoolOp->count());
     }
 
+
+    // load Pool::Operaion privileges
+    int opCount = s.value( "priv/count" ).toInt();
+
+    // load from settings into array
+    for( int i = 0; i < opCount; i ++ ) {
+        int priv = s.value(QString("priv/op%1").arg(i)).toInt();
+        Pool::setOperationPriv(static_cast<Pool::Operation>(i), priv);
+    }
+
+    // load from array into table
+    opCount = static_cast<int>( Pool::Operation::Last );
+    ui->tablePoolsPriv->setRowCount(opCount);
+    for( int i = 0; i < opCount; i ++ ) {
+        Pool::Operation op = static_cast<Pool::Operation>( i );
+        QTableWidgetItem* tableWidget = new QTableWidgetItem(QIcon(Pool::svgName(op)), Pool::opName(op) );
+        ui->tablePoolsPriv->setItem(i, 0, tableWidget);
+
+        QSpinBox* spin = new QSpinBox;
+        spin->setValue(Pool::opPriv(op));
+        ui->tablePoolsPriv->setCellWidget(i, 1, spin );
+    }
+
 	QRegExp re("[0-9][0-9][0-9][0-9]");
 	QRegExpValidator *validator = new QRegExpValidator(re, this);
 	ui->editPinUnlockCurrent->setValidator(validator);
@@ -92,6 +116,7 @@ void MainWindow::on_btnConfigUnlock_clicked()
 	{
         ui->btnConfigUnlock->setVisible(false);
         ui->tabWidgetConfig->setVisible(true);
+        ui->tablePoolsPriv->setMaximumWidth( GuiTools::tableAutoWidth(ui->tablePoolsPriv) );
     }else
         msgError( tr("Invalid PIN"));
 }
@@ -192,6 +217,17 @@ void MainWindow::on_btnLineSave_clicked()
 		s.setValue( path + "operation", (int)mLine->pool(i)->operation());
         s.setValue( path + "offs_v", (int)mLine->pool(i)->offsetV());
 	}
+
+    // save operations privileges
+    for( int i = 0; i < ui->tablePoolsPriv->rowCount(); i ++ ) {
+        Pool::Operation op = static_cast<Pool::Operation>( i );
+        QSpinBox* spin = reinterpret_cast<QSpinBox*>( ui->tablePoolsPriv->cellWidget(i, 1) );
+        int priv = spin->value();
+        Pool::setOperationPriv(op, priv);
+        s.setValue( QString("priv/op%1").arg(i), priv );
+    }
+
+    s.setValue( "priv/count", ui->tablePoolsPriv->rowCount() );
 
 	if( s.isWritable() )
 	{

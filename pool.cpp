@@ -52,6 +52,11 @@ Pool::OperationDesc &Pool::opDesc(Pool::Operation op)
     return mOperations[static_cast<int>(op)];
 }
 
+void Pool::setOperationPriv(Pool::Operation op, int priv)
+{
+    opDesc(op).setPriv(priv);
+}
+
 
 QString Pool::svgName(Pool::Operation op, bool* isGear)
 {
@@ -148,16 +153,18 @@ void Pool::dropPackage(Package* package, int secInitial, bool isShowClock )
 
 	// if there is Recipe object in the package
 	// must be required seconds downtime
-	uint secRequired = 0;
+    int secRequired = 0;
+    int secMax = 0;
 	if( mPackage->recipe() && mPackage->recipe()->current() )
 	{
 		// proceed to the next step in manifacturing when package is droped
 		secRequired = mPackage->recipe()->current()->seconds();
+        secMax = mPackage->recipe()->current()->secondsMax();
 	}
 
     // for different then Loading operation pool clock will be used
     if( Operation::Loading < mOperation ) {
-        mClock->start(isShowClock, secRequired, secInitial);
+        mClock->start(isShowClock, secRequired, secInitial, secMax);
     } else {
         // to force manager to pick the package
         mIsStepReady = true;
@@ -403,8 +410,10 @@ bool Pool::continueRecipe(Recipe* r)
 
     if( r->current() ) {
         mClock->setRequired(r->current()->seconds());
+        mClock->setMax(r->current()->secondsMax());
     } else {
         mClock->setRequired(0);
+        mClock->setMax(0);
     }
     return true;
 }
@@ -413,6 +422,7 @@ bool Pool::setRecipe(Recipe *r)
 {
     if( !mPackage || !r || !r->isValid() ) {
         mClock->setRequired(0);
+        mClock->setMax(0);
     }
 
     if( mPackage ) {

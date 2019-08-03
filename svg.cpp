@@ -7,13 +7,15 @@
 #include "svg.h"
 #include "mainwindow.h"
 
-
 Svg::Svg(QString fileName, QGraphicsScene* scene, float z)
 {
     Q_ASSERT(scene);
     QScopedPointer<QGraphicsSvgItem> svgItem(new QGraphicsSvgItem(fileName));
     Q_ASSERT(svgItem->renderer()->isValid());
     mSvgItem = svgItem.take();
+
+    setBlinkObject(mSvgItem);
+
     // mSvgItem->setScale(10.0);
     scene->addItem(mSvgItem);
     gMainWindow->registerElementScene(this);
@@ -76,29 +78,7 @@ void Svg::stopRotation(bool isInit)
         rotate(0);
 }
 
-void Svg::startBlink(int interval, int pause)
-{
-    if( mBlinkTime ) {
-        return;
-    }
 
-    QGraphicsOpacityEffect* effect = new QGraphicsOpacityEffect;
-    mSvgItem->setGraphicsEffect(effect);
-
-    mBlinkInterval = interval;
-    mBlinkPause = pause;
-    mBlinkTime = gMainWindow->msecReal();
-}
-
-void Svg::stopBlink(bool isHide )
-{
-    if( !mBlinkTime ) {
-        return;
-    }
-
-    mBlinkTime = 0;
-    mSvgItem->setOpacity(isHide ? 0 : 1.0);
-}
 
 void Svg::update()
 {
@@ -108,23 +88,7 @@ void Svg::update()
         rotate(angle);
     }
 
-    if( mBlinkTime > 0 )
-    {
-        int delta = (int)gMainWindow->msecReal() - mBlinkTime;
-        int intervals = delta / (mBlinkInterval + mBlinkPause);
-        int tm = delta - intervals * (mBlinkInterval + mBlinkPause);
-        if( tm > mBlinkInterval )
-            return;
-
-        int halfInterval = mBlinkInterval / 2;
-        float opacity;
-        if( tm < halfInterval )
-            opacity = (float)tm / (float)halfInterval;
-        else
-            opacity = 1.0f - (float)(tm - halfInterval) / (float)halfInterval;
-
-        mSvgItem->setOpacity(opacity);
-    }
+    updateBlink();
 }
 
 QRectF Svg::rect()
@@ -145,11 +109,10 @@ bool Svg::isInside(QPointF pt)
 	return is;
 }
 
+
 void Svg::setOpacity(float o)
 {
-	QGraphicsOpacityEffect* effect = new QGraphicsOpacityEffect;
-	mSvgItem->setGraphicsEffect(effect);
-	effect->setOpacity(o);
+    mSvgItem->setOpacity(o);
 }
 
 void Svg::setZValue(int z)

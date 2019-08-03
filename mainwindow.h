@@ -359,6 +359,7 @@ private slots:
 
     void on_comboLanguage_currentIndexChanged(int index);
 
+
 private:
 	Ui::MainWindow *ui;
 

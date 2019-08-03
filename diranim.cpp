@@ -24,6 +24,9 @@ DirAnim::DirAnim(QGraphicsScene* scene, bool isHoriz, int arrowsCount, int blink
 
 void DirAnim::show()
 {
+    foreach( Svg* svg, mArrows)
+        svg->show();
+
     if( !mIsInvertedSeq )
     {
         mArrows[0]->startBlink(mBlinkInterval, mBlinkPause);
@@ -43,7 +46,7 @@ void DirAnim::hide()
     mIndex = 0;
 
     foreach( Svg* svg, mArrows)
-        svg->setOpacity(0.0);
+        svg->hide();
 }
 
 void DirAnim::setPos(float x, float y)

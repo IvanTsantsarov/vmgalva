@@ -29,6 +29,7 @@ class Clock
 
     qint64 mMsecStarted = 0;
     int mSecInitial = 0;
+    int mSecMax = 0;
     int mSec = 0;
     int mMin = 0;
     int mHours = 0;
@@ -38,12 +39,13 @@ class Clock
 public:
 	Clock(QGraphicsScene* scene, const QPointF& pos, float len);
 	~Clock();
-    void start(bool isShow = true, int secReq = 0, int secInitial = 0);
+    void start(bool isShow = true, int secReq = 0, int secInitial = 0, int secMax = 0);
 	uint elapsed(); // elapsed seconds
 	void stop();
 	void update();
     void setPos(QPointF pt);
     void setRequired(int secReq, bool isShow = true);
+    void setMax(int secMax = 0){ mSecMax = secMax; }
     void toRequered();
     QPointF pos(){ return mPos; }
     QString toString(bool isPlus = false);

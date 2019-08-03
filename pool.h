@@ -71,6 +71,8 @@ public:
 
         QString name(){ return mName; }
         int priv(){ return mPriv; }
+
+        void setPriv(int priv){ mPriv = priv; }
     };
 
     bool mIsStepReady = false;
@@ -106,6 +108,7 @@ public:
 
     static OperationDesc mOperations[static_cast<int>(Operation::Last)];
     static OperationDesc& opDesc(Operation op);
+    static void setOperationPriv(Operation op, int priv);
     static inline QString opName(Pool::Operation op){ return opDesc(op).name(); }
     static inline int opPriv(Pool::Operation op){ return opDesc(op).priv(); }
     static void initOperations();
