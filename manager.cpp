@@ -269,6 +269,7 @@ Manager::Step Manager::testPools(int poolStart, int poolEnd, Step exStep)
         // if choosen pool seconds elapsed exceeded maximum
         // do not continue to test other pools
         if( choosenPool &&
+            choosenPool->recipe()->current() &&
             choosenPool->recipe()->current()->hasMax() &&
             pool->recipe()->current()->secondsMax() > pool->clock()->elapsed() )
         {
