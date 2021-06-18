@@ -409,7 +409,7 @@ bool DialogRecipe::checkRecipe()
             }
         }
 
-        if( !tm.second() && !tm.minute() ) {
+        if( !tm.hour() && !tm.second() && !tm.minute() ) {
             if( (Recipe::Step::Type::Exact == stepType && 0 != poolIndex) ||
                 (Recipe::Step::Type::Exact != stepType && Pool::Operation::Loading != poolOp) ) {
                 setStatus(QString( tr("Duration not specified for step:") + "%1").arg(i+1));
