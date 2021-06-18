@@ -113,7 +113,7 @@ bool EthernetPort::connectToController(bool isConnectLocal)
     if( mSocket->waitForConnected(300) )
 	{
         qDebug() << QString("Conected to controller %1!").arg(mAddr);
-		sendHello();
+        sendHello();
 
         if( mSocket->waitForReadyRead(500) )
 		{

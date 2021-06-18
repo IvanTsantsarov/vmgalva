@@ -85,7 +85,23 @@ void Line::addCrane()
 {
     bool index = mCranes.count();
     bool isOdd = index % 2;
-    mCranes.append( new Crane( QString("Crane %1").arg(index), isOdd ? CRANE_FRONT_COLOR : CRANE_BACK_COLOR, index, QPointF(50, 0), mScene, this) );
+    Crane* cp = mCranes.count() ? mCranes.last() : nullptr;
+    Crane* c = new Crane( QString("Crane %1").arg(index), isOdd ? CRANE_FRONT_COLOR : CRANE_BACK_COLOR,
+                          index, QPointF(50, 0), mScene, this);
+    mCranes.append(c);
+    if( cp ) {
+        c->copyFrom(cp);
+    }
+}
+
+void Line::removeCrane(uint8_t index)
+{
+    if( mCranes.count() >= index ) {
+        gLog.error(QString(tr("Crane with index %1 not existing!")).arg(index) );
+    }
+
+    delete mCranes[index];
+    mCranes.remove(index);
 }
 
 
@@ -286,6 +302,8 @@ Pool *Line::nearbyPool(int ci)
 
 void Line::sendParams()
 {
+    mEth->sendCmd(Cmd::CranesCount, mCranes.count() );
+
 	// send crane parameters
     for( uchar i = 0; i < mCranes.count(); i ++)
         mCranes[i]->sendParams();
@@ -300,6 +318,11 @@ void Line::commandReady()
 {
 	uint8_t ci = (uint8_t)mEth->index();
 	Crane* c = crane(ci);
+
+    if( nullptr == c) {
+        gLog.error("Line::commandReady(): Wrong crane index. Restart controler!");
+        return;
+    }
 	switch(mEth->cmd())
 	{
         case Cmd::CraneH:

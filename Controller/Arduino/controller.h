@@ -16,7 +16,8 @@ class Controller
     unsigned long mTimePlcSilence = 0;
     unsigned long mTimePcSilence = 0;
 
-	Crane* mCrane[CRANES_COUNT];
+    int mCranesCount = 0;
+    Crane** mCranes = nullptr;
 
 	EtherPort * mEther = nullptr;
 
@@ -42,6 +43,7 @@ class Controller
 public:
 	Controller();
     void setup(uint8_t *ip = nullptr);
+    void setupCranes(uint8_t count);
 	void update();
     void simEnable(bool is);
     void simSetSpeed(float speed);

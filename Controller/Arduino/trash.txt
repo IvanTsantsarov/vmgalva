@@ -300,11 +300,11 @@ void Crane::gotoV(float v)
 
 
 gLog.println(String(F("Sending to laser:")) + String(arg));
-mCrane[0]->laserH()->print(arg + "\r\n");
-mCrane[0]->laserH()->waitForRead(2000);
-mCrane[0]->laserH()->clear();
-mCrane[0]->laserH()->SerialPort::update();
-String str = mCrane[0]->laserH()->string();
+mCranes[0]->laserH()->print(arg + "\r\n");
+mCranes[0]->laserH()->waitForRead(2000);
+mCranes[0]->laserH()->clear();
+mCranes[0]->laserH()->SerialPort::update();
+String str = mCranes[0]->laserH()->string();
 
 if( str.length() )
     gLog.println(String(F("Laser")) + str);

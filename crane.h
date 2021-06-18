@@ -126,7 +126,6 @@ public:
 private:
 	Params mParams;
 
-
     Path mPath;
     Path::iterator mPathIt;
 
@@ -276,6 +275,8 @@ public:
     Recipe *load(QByteArray& ba, int& pos);
 
     void gotoInitial(Pool* nearbyPool);
+
+    void copyFrom(Crane* c);
 
     void retranslate() { }
 };

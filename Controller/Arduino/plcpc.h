@@ -46,7 +46,7 @@ public:
 	void sendInt(Cmd cmd, long i, uint8_t index = 0);
     void sendShort(Cmd cmd, uint16_t s, uint8_t index);
     void sendBool(Cmd cmd, bool b, uint8_t index = 0);
-	void sendHello();
+    void sendHello();
     void sendPause(bool is);
 	bool isHello();
     bool isError() { return Cmd::Error == cmd();	}

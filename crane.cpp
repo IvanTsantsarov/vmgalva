@@ -976,3 +976,9 @@ void Crane::gotoInitial(Pool *nearbyPool)
 
     mTaskLast = Task();
 }
+
+void Crane::copyFrom(Crane *c)
+{
+    mParams = c->mParams;
+    setVisualX( c->pos().x() + 1.5f * mParams.mWidth );
+}

@@ -423,7 +423,7 @@
                     <property name="spacing">
                      <number>0</number>
                     </property>
-                    <item row="6" column="6">
+                    <item row="6" column="7">
                      <widget class="QSpinBox" name="spinLineCranePoolMax">
                       <property name="toolTip">
                        <string>Maximum pool index (depends on zone)</string>
@@ -439,7 +439,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="1" column="6">
+                    <item row="1" column="7">
                      <widget class="QSpinBox" name="spinLineCraneHorizApproach">
                       <property name="toolTip">
                        <string>Horizontal approaching distance</string>
@@ -452,7 +452,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="5" column="0">
+                    <item row="5" column="1">
                      <widget class="QLabel" name="label_14">
                       <property name="toolTip">
                        <string>Operation zone vertical min</string>
@@ -465,7 +465,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="5" column="3">
+                    <item row="5" column="4">
                      <widget class="QLabel" name="label_17">
                       <property name="text">
                        <string>Empty:</string>
@@ -475,7 +475,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="3" column="5">
+                    <item row="3" column="6">
                      <widget class="QLabel" name="label_20">
                       <property name="text">
                        <string>Width:</string>
@@ -485,7 +485,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="1" column="5">
+                    <item row="1" column="6">
                      <widget class="QLabel" name="label_18">
                       <property name="text">
                        <string>Approach:</string>
@@ -495,7 +495,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="6" column="3">
+                    <item row="6" column="4">
                      <widget class="QLabel" name="label_19">
                       <property name="text">
                        <string>Drop:</string>
@@ -505,7 +505,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="1" column="3">
+                    <item row="1" column="4">
                      <widget class="QLabel" name="label_16">
                       <property name="text">
                        <string>Load:</string>
@@ -515,7 +515,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="3" column="3">
+                    <item row="3" column="4">
                      <widget class="QLabel" name="label_28">
                       <property name="text">
                        <string>Squeeze:</string>
@@ -525,7 +525,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="3" column="1">
+                    <item row="3" column="2">
                      <widget class="QSpinBox" name="spinLineCraneHorizMax">
                       <property name="enabled">
                        <bool>true</bool>
@@ -538,7 +538,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="1" column="4">
+                    <item row="1" column="5">
                      <widget class="QSpinBox" name="spinLineCraneVertLoad">
                       <property name="toolTip">
                        <string>Height when loaded</string>
@@ -551,7 +551,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="6" column="5">
+                    <item row="6" column="6">
                      <widget class="QLabel" name="label_22">
                       <property name="text">
                        <string>Pool max:</string>
@@ -561,7 +561,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="1" column="1">
+                    <item row="1" column="2">
                      <widget class="QSpinBox" name="spinLineCraneHorizMin">
                       <property name="toolTip">
                        <string>Operation zone horiz min</string>
@@ -574,7 +574,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="5" column="5">
+                    <item row="5" column="6">
                      <widget class="QLabel" name="label_21">
                       <property name="text">
                        <string>Pool min:</string>
@@ -584,7 +584,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="5" column="4">
+                    <item row="5" column="5">
                      <widget class="QSpinBox" name="spinLineCraneVertEmpty">
                       <property name="toolTip">
                        <string>Height when empty</string>
@@ -597,7 +597,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="5" column="6">
+                    <item row="5" column="7">
                      <widget class="QSpinBox" name="spinLineCranePoolMin">
                       <property name="toolTip">
                        <string>Minimum pool index (depends on zone)</string>
@@ -613,7 +613,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="1" column="0">
+                    <item row="1" column="1">
                      <widget class="QLabel" name="label_13">
                       <property name="text">
                        <string>H min:</string>
@@ -623,7 +623,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="6" column="4">
+                    <item row="6" column="5">
                      <widget class="QSpinBox" name="spinLineCraneVertDrop">
                       <property name="toolTip">
                        <string>Height of dropping</string>
@@ -636,7 +636,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="6" column="1">
+                    <item row="6" column="2">
                      <widget class="QSpinBox" name="spinLineCraneVertMax">
                       <property name="toolTip">
                        <string>Operation zone vertical max</string>
@@ -649,7 +649,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="6" column="0">
+                    <item row="6" column="1">
                      <widget class="QLabel" name="label_15">
                       <property name="toolTip">
                        <string>Operation zone horiz min</string>
@@ -662,7 +662,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="5" column="1">
+                    <item row="5" column="2">
                      <widget class="QSpinBox" name="spinLineCraneVertMin">
                       <property name="toolTip">
                        <string>Operation zone verical min</string>
@@ -675,7 +675,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="3" column="6">
+                    <item row="3" column="7">
                      <widget class="QSpinBox" name="spinCraneWidth">
                       <property name="sizePolicy">
                        <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
@@ -694,7 +694,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="3" column="0">
+                    <item row="3" column="1">
                      <widget class="QLabel" name="label_23">
                       <property name="text">
                        <string>H max:</string>
@@ -704,7 +704,7 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="3" column="4">
+                    <item row="3" column="5">
                      <widget class="QSpinBox" name="spinLineCraneVertSqueez">
                       <property name="toolTip">
                        <string>Height of squeezing</string>
@@ -714,6 +714,20 @@
                       </property>
                       <property name="value">
                        <number>0</number>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="1" column="0">
+                     <widget class="QPushButton" name="btnCraneAdd">
+                      <property name="text">
+                       <string>Add</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="3" column="0">
+                     <widget class="QPushButton" name="btnCraneRemove">
+                      <property name="text">
+                       <string>Remove</string>
                       </property>
                      </widget>
                     </item>

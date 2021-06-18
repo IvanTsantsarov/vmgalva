@@ -38,7 +38,7 @@ void Controller::processUSB()
     int relay = -1;
     int sw = -1;
 
-    Crane* crane = mCrane[0];
+    Crane* crane = mCranes[0];
     bool mIsArgInvalid = false;
 
     if( cmd.equals(F("help")) )

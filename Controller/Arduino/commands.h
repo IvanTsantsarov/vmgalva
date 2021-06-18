@@ -12,7 +12,7 @@
 
 // Command normal
 // 1 byte: enum struct Cmd
-// 1 byte: crane/pool id
+// 1 byte: crane/pool id (or cranes count in Cmd::CranesCount)
 // 6 bytes: data
 
 // Command structure on error:
@@ -50,6 +50,7 @@ enum struct Cmd
     LaserGet, // measure horizontal distance to laser
 
     /// Configurations
+    CranesCount, // sets count of cranes (index is the count)
     CraneMinH, // sets crane minimum horizontal distance
     CraneMaxH, // sets crane maximum horizontal distance
 

@@ -17,10 +17,6 @@ Controller gController;
 Controller::Controller()
 {
 	mEther = new EtherPort;
-
-    // create cranes
-    for( uint8_t i = 0; i < CRANES_COUNT; i ++)
-        mCrane[i] = new Crane(this, i, SIM_CRANE1_X, 0);
 }
 
 void Controller::setup(uint8_t* ip)
@@ -56,7 +52,39 @@ void Controller::setup(uint8_t* ip)
 
     mEther->setup(IS_SERVER, ip);
 
-	mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
+    mTimeSendInfo = millis() + SEND_INFO_TIMEOUT;
+}
+
+void Controller::setupCranes(uint8_t count)
+{
+    if( mCranes && count == mCranesCount ) {
+        return;
+    }
+
+
+    // clear cranes if neccesary
+    if( mCranesCount ) {
+        gLog.info(SF(Clearing cranes...));
+
+        for( int i = 0; i < mCranesCount; i ++) {
+            delete mCranes[i];
+            mCranes[i] = nullptr;
+        }
+
+        delete mCranes;
+        mCranes = nullptr;
+
+        mCranesCount = 0;
+    }
+
+    mCranesCount = count;
+    mCranes = new Crane* [mCranesCount];
+
+    // create cranes
+    for( uint8_t i = 0; i < mCranesCount; i ++)
+        mCranes[i] = new Crane(this, i, SIM_CRANE1_X, 0);
+
+    gLog.info(SF(Cranes count=) + mCranesCount);
 }
 
 void Controller::commandReady()
@@ -64,8 +92,8 @@ void Controller::commandReady()
     uint8_t index = static_cast<uint8_t>(mEther->index());
     Crane* crane = nullptr;
 
-    if (index < CRANES_COUNT)
-        crane = mCrane[index];
+    if ( index < mCranesCount )
+        crane = mCranes[index];
 
 	// Do not accept commands until handshake
     if (!mIsHello && !mEther->isHello() )	{
@@ -120,7 +148,9 @@ void Controller::commandReady()
         case Cmd::CraneSwitchH: crane->H().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toShort(4)); break;
         case Cmd::CraneSwitchesCountV: crane->V().setupSwitches(mEther->toShort()); break;
         case Cmd::CraneSwitchV: crane->V().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toShort(4)); break;
-        case Cmd::SetupEnd:  setupEnd(); break;
+        case Cmd::CranesCount: setupCranes(mEther->index()); break;
+        case Cmd::SetupEnd: setupEnd(); break;
+
 
         // Handshake command
         case Cmd::Hello:
@@ -131,10 +161,12 @@ void Controller::commandReady()
 
             gLog.info( F("Hello command!") );
 
-            for( unsigned char i = 0; i < CRANES_COUNT; i ++)
-            {
-                mEther->sendFloat(Cmd::CraneH, mCrane[i]->h(), i);
-                mEther->sendFloat(Cmd::CraneV, mCrane[i]->v(), i);
+            if( mCranes ) {
+                for( unsigned char i = 0; i < mCranesCount; i ++)
+                {
+                    mEther->sendFloat(Cmd::CraneH, mCranes[i]->h(), i);
+                    mEther->sendFloat(Cmd::CraneV, mCranes[i]->v(), i);
+                }
             }
 
             mEther->flush();
@@ -213,9 +245,9 @@ void Controller::update()
 
     // update cranes
     float frameSeconds = static_cast<float>(mFrameDuration * 0.000001f);
-    for( unsigned char i = 0; i < CRANES_COUNT; i ++)
+    for( unsigned char i = 0; i < mCranesCount; i ++)
     {
-        mCrane[i]->update(mIsSim, mSimSpeed, frameSeconds);
+        mCranes[i]->update(mIsSim, mSimSpeed, frameSeconds);
     }
 
 	if( !mIsHello )
@@ -223,17 +255,17 @@ void Controller::update()
 
 	if( millis() > mTimeSendInfo )
 	{
-		for( unsigned char i = 0; i < CRANES_COUNT; i ++)
+        for( unsigned char i = 0; i < mCranesCount; i ++)
 		{
             // send always position of the crane
 
-            //if( mCrane[i]->isMovingH() )
-                mEther->sendFloat(Cmd::CraneH, mCrane[i]->h(), i); // send mm
+            //if( mCranes[i]->isMovingH() )
+                mEther->sendFloat(Cmd::CraneH, mCranes[i]->h(), i); // send mm
 
-            //if( mCrane[i]->isMovingV() )
-                mEther->sendFloat(Cmd::CraneV, mCrane[i]->v(), i); // send mm
+            //if( mCranes[i]->isMovingV() )
+                mEther->sendFloat(Cmd::CraneV, mCranes[i]->v(), i); // send mm
 
-            //if( mCrane[i]->isMovingH() || mCrane[i]->isMovingV() )
+            //if( mCranes[i]->isMovingH() || mCranes[i]->isMovingV() )
 				mEther->flush();
 		}
 
@@ -250,8 +282,8 @@ void Controller::simEnable(bool is)
     if( !is)
         return;
 
-    for( int i = 0 ; i < CRANES_COUNT; i ++)
-        mCrane[i]->startSimulation();
+    for( int i = 0 ; i < mCranesCount; i ++)
+        mCranes[i]->startSimulation();
 }
 
 void Controller::simSetSpeed(float speed)
@@ -281,14 +313,17 @@ long int Controller::memFree()
 
 bool Controller::setupEnd()
 {
-    gLog.println( F("_________________________") );
     gLog.println( F("__________Setup__________") );
 
 
     // Output all params to debug console
-    for( int ci = 0; ci < CRANES_COUNT; ci ++)
+    for( int ci = 0; ci < mCranesCount; ci ++)
     {
-        Crane* c = mCrane[ci];
+        if( ci > 0 ) {
+            gLog.println( F("__________________") );
+        }
+
+        Crane* c = mCranes[ci];
         if( !c->setupEnd())
         {
             gLog.error( SF(Crane) + SD(c->index()) + F(" setup failed!") );
@@ -331,8 +366,8 @@ void Controller::restart()
 void Controller::pause(bool is)
 {
     mIsPaused = is;
-    for( int i = 0; i < CRANES_COUNT; i ++)
-        mCrane[i]->pause(is);
+    for( int i = 0; i < mCranesCount; i ++)
+        mCranes[i]->pause(is);
 
     gLog.println( mIsPaused ? F("Paused") : F("Resumed") );
     mEther->sendPause(is);

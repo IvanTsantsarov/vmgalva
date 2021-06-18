@@ -63,6 +63,7 @@ private:
 public:
     Line(uint8_t cranesCount, QGraphicsScene* scene, float width, float height, float minDistPool);
     void addCrane();
+    void removeCrane(uint8_t index);
 
 	~Line();
 

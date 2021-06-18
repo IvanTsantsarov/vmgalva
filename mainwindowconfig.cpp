@@ -175,6 +175,7 @@ void MainWindow::on_btnLineSave_clicked()
 	s.setValue("line/length", ui->spinLineLength->value());
 	s.setValue("line/height", ui->spinLineHeight->value());
 	s.setValue("line/mindistpool", ui->spinLineMinDistPool->value());
+    s.setValue("line/cranes", mLine->cranesCount() );
 
 	// save crane
     for( uchar index = 0; index < mLine->cranesCount(); index ++)

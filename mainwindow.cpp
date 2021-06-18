@@ -146,6 +146,9 @@ MainWindow::MainWindow(QWidget *parent) :
     ui->viewScene->setSceneSize(w, h);
 
     uint8_t countCranes = s.value( "line/cranes").toInt();
+    if( countCranes < 1 ) {
+        QMessageBox::critical(this, tr("Config"), tr("No cranes defined!"));
+    }
 
 	// create line
     mLine = new Line(countCranes, &mScene, w, h, s.value("line/mindistpool").toFloat());
@@ -159,6 +162,10 @@ MainWindow::MainWindow(QWidget *parent) :
 
 	// load all pools
     int countPools = s.value( "line/pools").toInt();
+    if( countPools < 1 ) {
+        QMessageBox::critical(this, tr("Config"), tr("No pools defined!"));
+    }
+
 
     for( int i = 0; i < countPools; i ++ )
 	{
@@ -440,7 +447,6 @@ void MainWindow::setupWindowSize(int screenResIndex)
 
 void MainWindow::onConnected()
 {
-
     mFormSimple->lock(false);
 
     if( ui->checkHelpArrow->isChecked() ) {
@@ -1399,3 +1405,27 @@ void MainWindow::on_comboLanguage_currentIndexChanged(int index)
     setLanguage(index);
 }
 
+
+void MainWindow::on_btnCraneAdd_clicked()
+{
+    mLine->addCrane();
+    // mLine->sel
+}
+
+void MainWindow::on_btnCraneRemove_clicked()
+{
+    if( mLine->cranesCount() < 2) {
+        msgError(tr("You cann`t delete the last crane!"));
+        return;
+    }
+
+    uint8_t newSelection = mSelectedCrane;
+    if( 0 == newSelection )
+        newSelection --;
+    else
+        newSelection ++;
+
+    mLine->crane(newSelection)->markSelected();
+    mLine->removeCrane(mSelectedCrane);
+    mSelectedCrane = newSelection;
+}

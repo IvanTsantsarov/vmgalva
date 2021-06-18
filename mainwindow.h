@@ -360,6 +360,10 @@ private slots:
     void on_comboLanguage_currentIndexChanged(int index);
 
 
+    void on_btnCraneAdd_clicked();
+
+    void on_btnCraneRemove_clicked();
+
 private:
 	Ui::MainWindow *ui;
 
