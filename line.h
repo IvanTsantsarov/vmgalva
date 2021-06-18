@@ -5,6 +5,7 @@
 #include <QVector>
 #include <QTimer>
 #include <QSize>
+#include <QSize>
 
 #include "Controller/Arduino/defines.h"
 
@@ -60,7 +61,8 @@ private:
 
 
 public:
-    Line(QGraphicsScene* scene, float width, float height, float minDistPool);
+    Line(uint8_t cranesCount, QGraphicsScene* scene, float width, float height, float minDistPool);
+    void addCrane();
 
 	~Line();
 

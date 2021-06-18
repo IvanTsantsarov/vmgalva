@@ -145,14 +145,22 @@ MainWindow::MainWindow(QWidget *parent) :
 	ui->viewScene->setRenderHint(QPainter::HighQualityAntialiasing, true);
     ui->viewScene->setSceneSize(w, h);
 
+    uint8_t countCranes = s.value( "line/cranes").toInt();
 
 	// create line
-	mLine = new Line(&mScene, w, h, s.value("line/mindistpool").toFloat());
+    mLine = new Line(countCranes, &mScene, w, h, s.value("line/mindistpool").toFloat());
+
+    // add all cranes
+    for( uint8_t i = 0; i < countCranes; i ++)
+    {
+        mLine->addCrane();
+    }
+
 
 	// load all pools
-	int count = s.value( "line/pools").toInt();
+    int countPools = s.value( "line/pools").toInt();
 
-	for( int i = 0; i < count; i ++ )
+    for( int i = 0; i < countPools; i ++ )
 	{
 		QString path = QString("pool%1/").arg(i);
         mLine->addPool( s.value(path + "operation").toUInt(), s.value(path + "dist").toFloat(), s.value(path + "offs_v").toFloat() );

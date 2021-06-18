@@ -21,7 +21,7 @@
 #define CRANE_FRONT_COLOR QColor(183, 78, 78)
 #define CRANE_BACK_COLOR QColor(78, 78, 183)
 
-Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool)
+Line::Line(uint8_t cranesCount, QGraphicsScene* scene, float width, float height, float minDistPool)
 {
     Pool::initOperations();
 
@@ -32,12 +32,7 @@ Line::Line(QGraphicsScene* scene, float width, float height, float minDistPool)
     mEth = new EthernetPort();
     mEth->setup();
 
-    mCranes.reserve(CRANES_COUNT);
-    for( uint8_t i = 0; i < CRANES_COUNT; i ++)
-    {
-        bool isOdd = i % 2;
-        mCranes.append( new Crane( tr("Front crane"), isOdd ? CRANE_FRONT_COLOR : CRANE_BACK_COLOR, i, QPointF(50, 0), scene, this) );
-    }
+    mCranes.reserve(cranesCount);
 }
 
 Line::~Line()
@@ -85,6 +80,14 @@ bool Line::setMode(const Line::Mode m)
 
     return true;
 }
+
+void Line::addCrane()
+{
+    bool index = mCranes.count();
+    bool isOdd = index % 2;
+    mCranes.append( new Crane( QString("Crane %1").arg(index), isOdd ? CRANE_FRONT_COLOR : CRANE_BACK_COLOR, index, QPointF(50, 0), mScene, this) );
+}
+
 
 int Line::addPool(uint op, float distance, float offV)
 {
