@@ -139,7 +139,7 @@ bool EthernetPort::connectToController(bool isConnectLocal)
 	}else
         qDebug() << QString("Cannot connect to Controller %1!").arg(mAddr);
 
-	return false;
+    return false;
 }
 
 void EthernetPort::close()

@@ -856,6 +856,10 @@ void MainWindow::onUpdateSerialSetup()
         }else
             setStatus("");
 	}else
+    if( ui->checkStayDisconnected->isChecked() ) {
+        setStatus( tr("Staying disconnected...") );
+        return;
+    } else
 	{
 		if( mIsConnected )
 		{
@@ -1429,3 +1433,15 @@ void MainWindow::on_btnCraneRemove_clicked()
     mLine->removeCrane(mSelectedCrane);
     mSelectedCrane = newSelection;
 }
+
+void MainWindow::on_checkStayDisconnected_toggled(bool checked)
+{
+    if( mDlgConnecting ) {
+        mDlgConnecting->setConnecting(!checked);
+    }
+
+    if( checked && mLine->eth()->isOK() ) {
+        mLine->eth()->close();
+    }
+}
+

@@ -29,3 +29,11 @@ void DialogConnecting::updatePosition()
 
     move(QPoint(p.x() + r.width() - width(), p.y()));
 }
+
+void DialogConnecting::setConnecting(bool is)
+{
+    if( is )
+        ui->labelText->setText(tr("Connecting..."));
+    else
+        ui->labelText->setText(tr("Disconected."));
+}

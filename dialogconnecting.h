@@ -15,6 +15,7 @@ public:
     explicit DialogConnecting(QWidget *parent = 0);
     ~DialogConnecting();
     void updatePosition();
+    void setConnecting(bool is);
 
 private:
     Ui::DialogConnecting *ui;

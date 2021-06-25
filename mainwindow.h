@@ -364,6 +364,8 @@ private slots:
 
     void on_btnCraneRemove_clicked();
 
+    void on_checkStayDisconnected_toggled(bool checked);
+
 private:
 	Ui::MainWindow *ui;
 
