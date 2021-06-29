@@ -377,7 +377,8 @@ void Crane::updateVisuals()
         mPathIt->line->setLine( QLineF(mMarkerPos, pt) );
         mPathIt->line->setPen( VISUAL_PEN_PATH );
 
-        QLinkedList<PathNode>::iterator nextIt = mPathIt + 1;
+        std::list<PathNode>::iterator nextIt = mPathIt;
+        nextIt ++;
 
         if( nextIt != mPath.end())
             nextIt->line->setLine( QLineF(pt, nextIt->line->line().p2()) );
@@ -506,7 +507,7 @@ void Crane::pathGotoH(float p, uint msec)
 
 	node.line = mScene->addLine( QLineF(mLastGotoPt, QPointF(p, mLastGotoPt.y())), VISUAL_PEN_PATH );
 	node.line->setZValue(5);
-	mPath.append(node);
+    mPath.push_back(node);
 
     mLastGotoPt.setX(p);
 
@@ -531,7 +532,7 @@ void Crane::pathGotoV(float p, Pool* pool, bool isPick, uint msec)
 	float pathY = len() + p;
 	node.line = mScene->addLine( QLineF(mLastGotoPt, QPointF(mLastGotoPt.x(), pathY)), VISUAL_PEN_PATH );
 	node.line->setZValue(5);
-	mPath.append(node);
+    mPath.push_back(node);
 
     mLastGotoPt.setY(pathY);
 
@@ -570,7 +571,7 @@ bool Crane::onPathNode(bool isH, uint msec)
 // msec is miliseconds since starting of the program
 void Crane::pathUpdate(ulong msec)
 {
-	if( !mPath.count() )
+    if( !mPath.size() )
 		return;
 
     if( mPathIt != mPath.begin() )
@@ -685,8 +686,8 @@ bool Crane::taskNew(Task::Type t, Pool* p, uint msec1, uint msec2)
 {
     bool isPackageBefore;
 
-    if( mTasks.count() )
-        isPackageBefore = mTasks.last().isPackageAfter();
+    if( mTasks.size() )
+        isPackageBefore = mTasks.back().isPackageAfter();
     else
     if( mCurrentTask.isValid() )
         isPackageBefore = mCurrentTask.isPackageAfter();
@@ -700,13 +701,13 @@ bool Crane::taskNew(Task::Type t, Pool* p, uint msec1, uint msec2)
         return false;
 
     Task task(t, this, p, isPackageBefore, msec1, msec2);
-	mTasks.append(task);
+    mTasks.push_back(task);
 
 	// update tasks in ui
 	gLog.taskAdd( (uint8_t) index(), &task);
 
 	// start
-	if( 1 == mTasks.count() )
+    if( 1 == mTasks.size() )
         mTasksIt = mTasks.begin();
 
     return true;
@@ -813,18 +814,18 @@ bool Crane::taskDrop(Pool *p)
 
 bool Crane::isFullAtLastTask()
 {
-    return mTasks.count() ? mTasks.last().isPackageAfter() : isFull();
+    return mTasks.size() ? mTasks.back().isPackageAfter() : isFull();
 }
 
 bool Crane::tasksAvailable()
 {
-    return mTasks.count() > 0;
+    return mTasks.size() > 0;
 }
 
 QVector<Task> Crane::tasksAll()
 {
 	QVector<Task> all;
-	all.reserve(mTasks.count());
+    all.reserve(mTasks.size());
 
 	foreach (Task t, mTasks)
 		all.append(t);
@@ -844,7 +845,7 @@ bool Crane::isOutOfArea(Pool* p)
 
 bool Crane::isBusy()
 {
-    return mPath.count() > 0;
+    return mPath.size() > 0;
 }
 
 void Crane::showDirAnim(bool isHoriz, int dir)
@@ -909,10 +910,14 @@ float Crane::calculateTimeV(float pos1, float pos2)
 
 float Crane::calculateTime(const Crane::Path &path)
 {
+    /*
     float t = 0.0f;
     foreach( const PathNode& n, path) {
 
     }
+    */
+
+    return 0.0f;
 }
 
 void Crane::save(QByteArray &ba)
@@ -920,7 +925,7 @@ void Crane::save(QByteArray &ba)
     // DO NOT SAVE TASKS!!!
     /*
     // Save tasks
-    quint8 tc = mTasks.count();
+    quint8 tc = mTasks.size();
     BYTE_ARRAY_APPEND(ba, tc);
 
     foreach( Task t,  mTasks ) {
@@ -946,7 +951,7 @@ Recipe *Crane::load(QByteArray &ba, int &pos)
         mTasks.append(t);
     }
 
-    if( mTasks.count()) {
+    if( mTasks.size()) {
         mTasksIt = mTasks.begin();
         mCurrentTask = *mTasksIt;
     }

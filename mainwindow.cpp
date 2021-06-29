@@ -158,6 +158,7 @@ MainWindow::MainWindow(QWidget *parent) :
     {
         mLine->addCrane();
     }
+    msgInfo( QString(tr("Added %1 cranes")).arg(countCranes) );
 
 
 	// load all pools
@@ -172,6 +173,7 @@ MainWindow::MainWindow(QWidget *parent) :
 		QString path = QString("pool%1/").arg(i);
         mLine->addPool( s.value(path + "operation").toUInt(), s.value(path + "dist").toFloat(), s.value(path + "offs_v").toFloat() );
 	}
+    msgInfo( QString(tr("Added %1 pools")).arg(countPools) );
 
 	// create line manager
 	mManager = new Manager(mLine);
@@ -680,7 +682,7 @@ void MainWindow::onCraneSelection()
     ui->widgetCraneMeasureV->setCrane(mSelectedCrane);
 
     // config mode
-    ui->groupBoxLineCrane->setTitle(c->name());
+    ui->groupBoxLineCrane->setTitle( QString("%1 (%2x%3)").arg(c->name()).arg(qRound(c->pos().x())).arg(qRound(c->pos().y())) );
     Crane::Params p = c->params();
 
     // load crane
@@ -1409,17 +1411,37 @@ void MainWindow::on_comboLanguage_currentIndexChanged(int index)
     setLanguage(index);
 }
 
+void MainWindow::on_checkStayDisconnected_toggled(bool checked)
+{
+    if( mDlgConnecting ) {
+        mDlgConnecting->setConnecting(!checked);
+    }
+
+    if( checked && mLine->eth()->isOK() ) {
+        mLine->eth()->close();
+    }
+}
 
 void MainWindow::on_btnCraneAdd_clicked()
 {
+    if( !msgQuestion( QString("Add %1th crane?").arg(mLine->cranesCount() + 1)) ) {
+        return;
+    }
+
     mLine->addCrane();
-    // mLine->sel
+    mSelectedCrane = mLine->cranesCount()-1;
+    mLine->crane(mSelectedCrane)->markSelected();
+    onCraneSelection();
 }
 
 void MainWindow::on_btnCraneRemove_clicked()
 {
     if( mLine->cranesCount() < 2) {
         msgError(tr("You cann`t delete the last crane!"));
+        return;
+    }
+
+    if( !msgQuestion( QString("Remove Crane %1 ?").arg(mSelectedCrane)) ) {
         return;
     }
 
@@ -1432,16 +1454,41 @@ void MainWindow::on_btnCraneRemove_clicked()
     mLine->crane(newSelection)->markSelected();
     mLine->removeCrane(mSelectedCrane);
     mSelectedCrane = newSelection;
+    onCraneSelection();
 }
 
-void MainWindow::on_checkStayDisconnected_toggled(bool checked)
+void MainWindow::on_btnCranePrev_clicked()
 {
-    if( mDlgConnecting ) {
-        mDlgConnecting->setConnecting(!checked);
+    if( !mLine->cranesCount()) {
+        msgError("No cranes!");
+        return;
     }
 
-    if( checked && mLine->eth()->isOK() ) {
-        mLine->eth()->close();
+    if( mSelectedCrane == 0 ) {
+        mSelectedCrane = mLine->cranesCount() - 1;
+    }else {
+        mSelectedCrane --;
     }
+
+    mLine->crane(mSelectedCrane)->markSelected();
+    onCraneSelection();
+}
+
+
+void MainWindow::on_btnCraneNext_clicked()
+{
+    if( !mLine->cranesCount()) {
+        msgError("No cranes!");
+        return;
+    }
+
+    if( mSelectedCrane == (mLine->cranesCount() - 1) ) {
+        mSelectedCrane = 0;
+    }else {
+        mSelectedCrane ++;
+    }
+
+    mLine->crane(mSelectedCrane)->markSelected();
+    onCraneSelection();
 }
 

@@ -97,7 +97,7 @@
              <item>
               <widget class="QTabWidget" name="tabWidgetConfig">
                <property name="currentIndex">
-                <number>0</number>
+                <number>1</number>
                </property>
                <widget class="QWidget" name="tabConfigLine">
                 <attribute name="title">
@@ -724,17 +724,31 @@
                       </property>
                      </widget>
                     </item>
-                    <item row="1" column="0">
+                    <item row="6" column="0">
+                     <widget class="QPushButton" name="btnCraneRemove">
+                      <property name="text">
+                       <string>- Remove</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="5" column="0">
                      <widget class="QPushButton" name="btnCraneAdd">
                       <property name="text">
-                       <string>Add</string>
+                       <string>+ Add</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="1" column="0">
+                     <widget class="QPushButton" name="btnCranePrev">
+                      <property name="text">
+                       <string>&lt; Prev</string>
                       </property>
                      </widget>
                     </item>
                     <item row="3" column="0">
-                     <widget class="QPushButton" name="btnCraneRemove">
+                     <widget class="QPushButton" name="btnCraneNext">
                       <property name="text">
-                       <string>Remove</string>
+                       <string>Next &gt;</string>
                       </property>
                      </widget>
                     </item>

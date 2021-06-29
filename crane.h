@@ -3,7 +3,6 @@
 
 #include <QRectF>
 #include <QPointF>
-#include <QLinkedList>
 #include <QColor>
 #include "controlelement.h"
 #include "task.h"
@@ -87,7 +86,7 @@ public:
             }
             void removeSwitch(uint index)
             {
-                Q_ASSERT(index < mSwitches.count());
+                Q_ASSERT(index < uint(mSwitches.count()) );
                 delete mSwitches[index];
                 mSwitches.removeAt(index);
             }
@@ -120,8 +119,7 @@ public:
         QGraphicsLineItem* line = nullptr; // pointer to visual line
     };
 
-    typedef QLinkedList<PathNode> Path;
-
+    typedef std::list<PathNode> Path;
 
 private:
 	Params mParams;
@@ -161,9 +159,9 @@ private:
 	float len();
 
 	// Tasks
-    typedef QLinkedList<Task> TaskList;
+    typedef std::list<Task> TaskList;
     TaskList mTasks;
-    TaskList::Iterator mTasksIt;
+    TaskList::iterator mTasksIt;
 	Task mTaskLast;
 
     bool taskNew(Task::Type t, Pool* p, uint msec1 = 0, uint msec2 = 0);
@@ -224,7 +222,7 @@ public:
 
 
     bool onPathNode(bool isH, uint msec);
-	inline bool isPath(){ return mPath.count() > 0; }
+    inline bool isPath(){ return mPath.size() > 0; }
     void pathUpdate(ulong msec);
 
 	void setVisualStatus(const QString& text = QString());

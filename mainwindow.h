@@ -366,6 +366,10 @@ private slots:
 
     void on_checkStayDisconnected_toggled(bool checked);
 
+    void on_btnCranePrev_clicked();
+
+    void on_btnCraneNext_clicked();
+
 private:
 	Ui::MainWindow *ui;
 
