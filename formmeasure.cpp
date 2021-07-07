@@ -5,6 +5,7 @@
 #include "pool.h"
 #include "line.h"
 #include "guitools.h"
+#include "mainwindow.h"
 #include "ui_formmeasure.h"
 
 
@@ -130,9 +131,10 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
     dim.mSimA = ui->spinSimA->value();
     dim.mSimF = ui->spinSimF->value();
 
-    dim.mIsPrimaryLaser = ui->radioLaserPrimary->isChecked();
-    dim.mIsOpositeLaser = ui->checkLaserOposite->isChecked();
-    dim.mLaserCraneSize = mLaserCraneSize;
+    mLaserParams.mIsPrimary = ui->radioLaserPrimary->isChecked();
+    mLaserParams.mIsOposite = ui->checkLaserOposite->isChecked();
+    mLaserParams.mDistC = ui->spinLaserCorrection->value();
+    dim.mLaser = mLaserParams;
 
     int swCount = ui->listCraneSwitches->count();
 
@@ -219,8 +221,11 @@ void FormMeasure::on_spinF_editingFinished()
 
 void FormMeasure::on_btnLaserCallibrate_clicked()
 {
+    // get primary distance from pool
+    mLaserParams.mDistP = mLine->pool(ui->comboLaserPools->currentIndex())->distance();
 
-    mLaserCommonPoolDist = ui->spinLaserCorrection->value();//mLine->pool(ui->comboLaserPools->currentIndex())->distance() - ;
-
+    Crane* crane = mLine->crane(gMainWindow->selectedCrane());
+    // get secondary distance from second laser
+    mLaserParams.mDistS = crane->pos().x(); // TODO: should be the real laser position
 }
 

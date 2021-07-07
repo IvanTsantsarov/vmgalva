@@ -22,8 +22,7 @@ class FormMeasure : public QWidget
     QListWidgetItem *addSwitch(Crane::Params::SwitchParams *swp);
 
     // only for secondary laser
-    float mLaserCommonPoolDist = 0.0f;
-    float mLaserCorrection = 0.0f;
+    Crane::Params::Dimension::Laser mLaserParams;
 
 public:
     explicit FormMeasure(QWidget *parent = nullptr);

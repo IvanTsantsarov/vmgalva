@@ -69,11 +69,14 @@ public:
             uint mDistSlow = 0;
             uint mDistStop = 0;
 
-            // only for lasers
-            bool mIsPrimaryLaser = true;
-            bool mIsOpositeLaser = false;
-            float mLasersAllDist = 0.0f; // only for secondary laser
-
+            struct Laser {
+                bool mIsPrimary = true;
+                bool mIsOposite = false;
+                float mDistP = 0.0f; // primary laser distance to common pool (from pool distance)
+                float mDistS = 0.0f; // secondary laser distance to common pool (measured while calibrating second laser)
+                float mDistC = 0.0f; // distance correction (by hand)
+            };
+            Laser mLaser;
 
             float mSlowV = 0.0f; // used for real calculation mm/second
             float mFastV = 0.0f; // used for real calculation mm/second
