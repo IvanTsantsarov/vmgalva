@@ -74,7 +74,10 @@ public:
                 bool mIsOposite = false;
                 float mDistP = 0.0f; // primary laser distance to common pool (from pool distance)
                 float mDistS = 0.0f; // secondary laser distance to common pool (measured while calibrating second laser)
-                float mDistC = 0.0f; // distance correction (by hand)
+                float mCorrection = 0.0f; // distance correction (by hand)
+                void send(EthernetPort* eth, uint8_t index) {
+
+                }
             };
             Laser mLaser;
 

@@ -112,7 +112,7 @@ bool LaserDimetix::update()
 			return false;
 		}
 
-        mDistance = (float)parseNumber(4, 8) * 0.1f; // because laser returns in 1/10 mm
+        mDistanceReal = (float)parseNumber(4, 8) * 0.1f; // because laser returns in 1/10 mm
 		mIsRunning = true;
         mIsKnown = false; // new data has arrived
         mRunningTimeout = millis() + LaserDimetix_Running_Timeout;

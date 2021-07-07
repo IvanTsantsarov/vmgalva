@@ -133,7 +133,7 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
 
     mLaserParams.mIsPrimary = ui->radioLaserPrimary->isChecked();
     mLaserParams.mIsOposite = ui->checkLaserOposite->isChecked();
-    mLaserParams.mDistC = ui->spinLaserCorrection->value();
+    mLaserParams.mCorrection = ui->spinLaserCorrection->value();
     dim.mLaser = mLaserParams;
 
     int swCount = ui->listCraneSwitches->count();
@@ -152,7 +152,6 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
 
     dim.mDistSlow = ui->spinCranDistSlow->value();
     dim.mDistStop = ui->spinCranDistStop->value();
-
 }
 
 void FormMeasure::load(Crane::Params::Dimension &dim)

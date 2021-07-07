@@ -277,7 +277,7 @@ bool Crane::Dim::stopNow()
 {
     mDP = mDPReal = mP;
     mIsAdaptCurrent = false;
-    stop();
+    return stop();
 }
 
 // returns false if update process should be interrupted

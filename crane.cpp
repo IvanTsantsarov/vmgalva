@@ -235,12 +235,19 @@ void Crane::Params::Dimension::send( EthernetPort* eth,
     eth->setByte(6, mAdaptiveStep );
     eth->sendBuffer();
 
-    eth->sendFloat(cmdSimA, mSimA);
-    eth->sendFloat(cmdSimF, mSimF);
+    eth->sendFloat(cmdSimA, mSimA, craneIndex);
+    eth->sendFloat(cmdSimF, mSimF, craneIndex);
 
     if( mIsSmoothMeasure )
     {
         eth->sendInt(Cmd::CraneLaserH, (int)mDevice, craneIndex);
+
+        eth->sendBool(Cmd::CraneIsPrimary, mLaser.mIsPrimary, craneIndex);
+        eth->sendBool(Cmd::CraneIsOposite, mLaser.mIsOposite, craneIndex);
+        eth->sendFloat(Cmd::CraneDistP, mLaser.mDistP, craneIndex);
+        eth->sendFloat(Cmd::CraneDistP, mLaser.mDistS, craneIndex);
+        eth->sendFloat(Cmd::CraneCorrection, mLaser.mCorrection, craneIndex);
+
         return;
     }
 
