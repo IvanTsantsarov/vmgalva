@@ -69,6 +69,12 @@ public:
             uint mDistSlow = 0;
             uint mDistStop = 0;
 
+            // only for lasers
+            bool mIsPrimaryLaser = true;
+            bool mIsOpositeLaser = false;
+            float mLasersAllDist = 0.0f; // only for secondary laser
+
+
             float mSlowV = 0.0f; // used for real calculation mm/second
             float mFastV = 0.0f; // used for real calculation mm/second
 

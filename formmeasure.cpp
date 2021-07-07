@@ -2,6 +2,8 @@
 #include "formmeasure.h"
 #include "ethernet.h"
 #include "crane.h"
+#include "pool.h"
+#include "line.h"
 #include "guitools.h"
 #include "ui_formmeasure.h"
 
@@ -18,11 +20,20 @@ FormMeasure::FormMeasure(QWidget *parent) :
     }
 }
 
-void FormMeasure::setParams(QGraphicsScene *scene, EthernetPort *eth, bool isHorizontal)
+void FormMeasure::setParams(QGraphicsScene *scene, EthernetPort *eth, Line* line, bool isHorizontal)
 {
     mScene = scene;
     mEth = eth;
+    mLine = line;
     mIsHoriz = isHorizontal;
+
+    ui->comboLaserPools->clear();
+    int count = mLine->poolsCount();
+    for( auto i = 0; i < count; i ++) {
+        Pool* pool = mLine->pool(i);
+        QIcon icon = QIcon(Pool::svgName(pool->operation()));
+        ui->comboLaserPools->addItem( icon, QString( "%1 %2").arg(i).arg(pool->operationName()) );
+    }
 }
 
 FormMeasure::~FormMeasure()
@@ -36,12 +47,14 @@ void FormMeasure::on_radioCraneSmoothMeasure_toggled(bool checked)
     ui->widgetDiscrette->setVisible(!checked);
     ui->labelCraneMeasureDevice->setVisible(checked);
     ui->comboBoxCraneMeasureDevice->setVisible(checked);
+    ui->comboLaserPools->setVisible(checked);
 }
 
 void FormMeasure::on_radioCraneDiscretMeasure_toggled(bool checked)
 {
     ui->widgetDiscrette->setVisible(checked);
     ui->widgetSmooth->setVisible(!checked);
+    ui->comboLaserPools->setVisible(!checked);
 }
 
  QListWidgetItem* FormMeasure::addSwitch(Crane::Params::SwitchParams* swp)
@@ -117,6 +130,9 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
     dim.mSimA = ui->spinSimA->value();
     dim.mSimF = ui->spinSimF->value();
 
+    dim.mIsPrimaryLaser = ui->radioLaserPrimary->isChecked();
+    dim.mIsOpositeLaser = ui->checkLaserOposite->isChecked();
+    dim.mLaserCraneSize = mLaserCraneSize;
 
     int swCount = ui->listCraneSwitches->count();
 
@@ -198,3 +214,13 @@ void FormMeasure::on_spinF_editingFinished()
     mEth->sendFloat(mIsHoriz ? Cmd::CraneSimHF : Cmd::CraneSimVF, ui->spinSimF->value(), mSelectedCrane);
 }
 #endif
+
+
+
+void FormMeasure::on_btnLaserCallibrate_clicked()
+{
+
+    mLaserCommonPoolDist = ui->spinLaserCorrection->value();//mLine->pool(ui->comboLaserPools->currentIndex())->distance() - ;
+
+}
+

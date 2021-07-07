@@ -14,16 +14,20 @@ class FormMeasure : public QWidget
 {
     Q_OBJECT
 
-
     uint8_t mSelectedCrane = 0;
     QGraphicsScene *mScene = nullptr;
     EthernetPort* mEth = nullptr;
+    Line* mLine = nullptr;
     bool mIsHoriz;
     QListWidgetItem *addSwitch(Crane::Params::SwitchParams *swp);
 
+    // only for secondary laser
+    float mLaserCommonPoolDist = 0.0f;
+    float mLaserCorrection = 0.0f;
+
 public:
     explicit FormMeasure(QWidget *parent = nullptr);
-    void setParams(QGraphicsScene *scene, EthernetPort* eth, bool isHorizontal);
+    void setParams(QGraphicsScene *scene, EthernetPort* eth, Line *line, bool isHorizontal);
     void setCrane(uint8_t crane){ mSelectedCrane = crane; }
     ~FormMeasure();
 
@@ -50,6 +54,8 @@ private slots:
     void on_spinA_editingFinished();
     void on_spinF_editingFinished();
 #endif
+
+    void on_btnLaserCallibrate_clicked();
 };
 
 #endif // FORMMEASURE_H
