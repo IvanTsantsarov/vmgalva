@@ -131,10 +131,16 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
     dim.mSimA = ui->spinSimA->value();
     dim.mSimF = ui->spinSimF->value();
 
+    // read real distance from laser, because it is stored directly from ethernet
+    mLaserParams.mDistS = dim.mLaser.mDistS;
+
     mLaserParams.mIsPrimary = ui->radioLaserPrimary->isChecked();
     mLaserParams.mIsOposite = ui->checkLaserOposite->isChecked();
     mLaserParams.mCorrection = ui->spinLaserCorrection->value();
     dim.mLaser = mLaserParams;
+
+    // sent new correction value to crane to test it
+    mLine->eth()->sendFloat(Cmd::CraneCorrection, mLaserParams.mCorrection);
 
     int swCount = ui->listCraneSwitches->count();
 
@@ -157,7 +163,11 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
 void FormMeasure::load(Crane::Params::Dimension &dim)
 {
     ui->comboBoxCraneMeasureDevice->setCurrentIndex(ui->comboBoxCraneMeasureDevice->findData((int)dim.mDevice));
+    mLaserParams = dim.mLaser;
 
+    ui->radioLaserPrimary->setChecked(mLaserParams.mIsPrimary);
+    ui->checkLaserOposite->setChecked(mLaserParams.mIsOposite);
+    ui->spinLaserCorrection->setValue(mLaserParams.mCorrection);
 
     ui->spinFastV->setValue(dim.mFastV);
     ui->spinSlowV->setValue(dim.mSlowV);
@@ -216,15 +226,25 @@ void FormMeasure::on_spinF_editingFinished()
 }
 #endif
 
+void FormMeasure::calibrate(float distReal)
+{
+    // get secondary distance from second laser
+    mLaserParams.mDistS = distReal;
+
+    // get primary distance from pool
+    mLaserParams.mDistP = mLine->pool(ui->comboLaserPools->currentIndex())->distance();
+}
 
 
 void FormMeasure::on_btnLaserCallibrate_clicked()
 {
-    // get primary distance from pool
-    mLaserParams.mDistP = mLine->pool(ui->comboLaserPools->currentIndex())->distance();
+    mLine->eth()->sendCmd( Cmd::CraneRealH, gMainWindow->selectedCrane() );
+}
 
-    Crane* crane = mLine->crane(gMainWindow->selectedCrane());
-    // get secondary distance from second laser
-    mLaserParams.mDistS = crane->pos().x(); // TODO: should be the real laser position
+
+void FormMeasure::on_radioLaserSecondary_toggled(bool checked)
+{
+    ui->btnLaserCallibrate->setEnabled(checked);
+    ui->comboLaserPools->setEnabled(checked);
 }
 

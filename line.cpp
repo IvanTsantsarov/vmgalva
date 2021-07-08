@@ -375,6 +375,16 @@ void Line::commandReady()
             mEth->sendAlive();
         break;
 
+        case Cmd::CraneRealH:
+        {
+            Crane* c = crane(mEth->index());
+            Crane::Params p = crane(mEth->index())->params();
+            p.mHoriz.mLaser.mDistS = mEth->toFloat();
+            c->setParams(p);
+            gLog.info(QString("DistS (real from laser) of crane %1 set to %2").arg(mEth->index()).arg(int(p.mHoriz.mLaser.mDistS)));
+        }
+        break;
+
 
 		default:
 		break;

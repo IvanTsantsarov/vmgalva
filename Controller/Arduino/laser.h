@@ -60,6 +60,13 @@ public:
         mCorrection = val;
     }
 
+    bool isPrimary(){ return mIsPrimary; }
+    bool isOposite(){ return mIsOposite; }
+    FLOAT distP(){ return mDistP; }
+    FLOAT distS(){ return mDistS; }
+    FLOAT correction(){ return mCorrection; }
+
+
     FLOAT distance(){ return mDistanceCalc; }
     FLOAT distanceReal(){ return mDistanceReal; }
 

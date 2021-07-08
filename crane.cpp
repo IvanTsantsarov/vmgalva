@@ -136,6 +136,12 @@ void Crane::showArea(bool isShow)
 
 void Crane::Params::Dimension::save(QSettings *s, const QString &section)
 {
+    s->setValue( QString( "%1/is_prim").arg(section), mLaser.mIsPrimary );
+    s->setValue( QString( "%1/is_op").arg(section), mLaser.mIsOposite );
+    s->setValue( QString( "%1/is_dp").arg(section), mLaser.mDistP );
+    s->setValue( QString( "%1/is_ds").arg(section), mLaser.mDistS );
+    s->setValue( QString( "%1/is_c").arg(section), mLaser.mCorrection );
+
     s->setValue( QString( "%1/fast_v").arg(section), mFastV );
     s->setValue( QString( "%1/slow_v").arg(section), mSlowV );
     s->setValue( QString( "%1/sim_v").arg(section), mSimV );
@@ -167,6 +173,12 @@ void Crane::Params::Dimension::save(QSettings *s, const QString &section)
 
 void Crane::Params::Dimension::load(QSettings *s, const QString &section, QGraphicsScene* scene)
 {
+    mLaser.mIsPrimary = s->value( QString( "%1/is_prim").arg(section) ).toBool();
+    mLaser.mIsOposite = s->value( QString( "%1/is_op").arg(section) ).toBool();
+    mLaser.mDistP = s->value( QString( "%1/is_dp").arg(section) ).toFloat();
+    mLaser.mDistS = s->value( QString( "%1/is_ds").arg(section) ).toFloat();
+    mLaser.mCorrection = s->value( QString( "%1/is_c").arg(section) ).toFloat();
+
     mSlowV = s->value( QString( "%1/slow_v").arg(section)).toUInt();
     mFastV = s->value( QString( "%1/fast_v").arg(section)).toUInt();
 
@@ -272,6 +284,14 @@ void Crane::sendParams()
     mLine->eth()->sendFloat(Cmd::CraneMinV, mParams.mArea.top(), index());
     mLine->eth()->sendFloat(Cmd::CraneMaxV, mParams.mArea.bottom(), index());
 
+    // secondary laser options
+    mLine->eth()->sendBool(Cmd::CraneIsPrimary, mParams.mHoriz.mLaser.mIsPrimary, index());
+    mLine->eth()->sendBool(Cmd::CraneIsOposite, mParams.mHoriz.mLaser.mIsOposite, index());
+    mLine->eth()->sendFloat(Cmd::CraneDistP, mParams.mHoriz.mLaser.mDistP, index());
+    mLine->eth()->sendFloat(Cmd::CraneDistS, mParams.mHoriz.mLaser.mDistS, index());
+    mLine->eth()->sendFloat(Cmd::CraneCorrection, mParams.mHoriz.mLaser.mCorrection, index());
+
+    // send switches
     mParams.mHoriz.send(mLine->eth(), index(), Cmd::CraneSwitchesCountH, Cmd::CraneSwitchH, Cmd::CraneDistSlowH, Cmd::CraneDistStopH, Cmd::CraneAdaptiveH, Cmd::CraneSpeedH, Cmd::CraneSimHA, Cmd::CraneSimHF);
     mParams.mVert.send(mLine->eth(), index(), Cmd::CraneSwitchesCountV, Cmd::CraneSwitchV, Cmd::CraneDistSlowV, Cmd::CraneDistStopV, Cmd::CraneAdaptiveV, Cmd::CraneSpeedV, Cmd::CraneSimVA, Cmd::CraneSimVF);
 

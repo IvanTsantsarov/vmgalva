@@ -70,6 +70,11 @@ enum struct Cmd
     CraneSimHF, // set crane simulation friction horizontal
     CraneSimVF, // set crane simulation friction vertical
 
+    // sent to/from controller to recieve real laser distance
+    CraneRealH, // returns real (in case of secondary laser) crane horizontal position
+    CraneRealV, // returns real crane vertical position, but no used
+
+    // sent to controller only
     CraneIsPrimary, // set is primary
     CraneIsOposite, // set is oposite (to primary)
     CraneDistP, // set distance to common pool (primary distance)

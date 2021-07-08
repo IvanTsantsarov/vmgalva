@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>824</width>
-    <height>271</height>
+    <width>867</width>
+    <height>317</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -122,6 +122,9 @@
             <property name="text">
              <string>Primery</string>
             </property>
+            <property name="checked">
+             <bool>true</bool>
+            </property>
            </widget>
           </item>
           <item>
@@ -145,7 +148,23 @@
            </widget>
           </item>
           <item>
+           <widget class="QSpinBox" name="spinLaserCorrection">
+            <property name="toolTip">
+             <string>Correction added to to laser measurment in mm. Can be positive and negative</string>
+            </property>
+            <property name="minimum">
+             <number>-1000</number>
+            </property>
+            <property name="maximum">
+             <number>1000</number>
+            </property>
+           </widget>
+          </item>
+          <item>
            <widget class="QPushButton" name="btnLaserCallibrate">
+            <property name="enabled">
+             <bool>false</bool>
+            </property>
             <property name="toolTip">
              <string>Choose pool and bring the crane to that pool. Then press this button to calibrate Secondary laser.</string>
             </property>
@@ -155,18 +174,9 @@
            </widget>
           </item>
           <item>
-           <widget class="QComboBox" name="comboLaserPools"/>
-          </item>
-          <item>
-           <widget class="QSpinBox" name="spinLaserCorrection">
-            <property name="toolTip">
-             <string>Correction to calibration. Can be positive and negative</string>
-            </property>
-            <property name="minimum">
-             <number>-200</number>
-            </property>
-            <property name="maximum">
-             <number>200</number>
+           <widget class="QComboBox" name="comboLaserPools">
+            <property name="enabled">
+             <bool>false</bool>
             </property>
            </widget>
           </item>
