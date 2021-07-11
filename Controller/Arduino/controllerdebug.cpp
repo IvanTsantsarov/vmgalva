@@ -38,6 +38,11 @@ void Controller::processUSB()
     int relay = -1;
     int sw = -1;
 
+    if( !mCranesCount ) {
+        gLog.error(F("No cranes!"));
+        return;
+    }
+
     Crane* crane = mCranes[0];
     bool mIsArgInvalid = false;
 
