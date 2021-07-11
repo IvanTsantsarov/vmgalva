@@ -37,7 +37,7 @@ bool LaserLidar::update()
 
 
 	// get distance in santimeters
-	mDistance = toShort(2);
+    mDistanceReal = toShort(2);
 
 	// get signal strength
 	mStrength = toShort(4);

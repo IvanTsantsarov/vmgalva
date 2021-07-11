@@ -277,7 +277,7 @@ bool Crane::Dim::stopNow()
 {
     mDP = mDPReal = mP;
     mIsAdaptCurrent = false;
-    stop();
+    return stop();
 }
 
 // returns false if update process should be interrupted
@@ -303,7 +303,7 @@ bool Crane::Dim::updateLaser()
     // for known position in the laser, so the laser
     // will put this flag down when new measure arrived
     // This will guarantie, that we wll use only updated
-    // measurement, but not old data
+    // measurement, but not the old data
     if( mLaser->isRuning() && !mLaser->isKnown() )
     {
         mPositionKnown = true;
@@ -708,8 +708,15 @@ String Crane::Dim::printParams(int spaces)
     out += s + String(F("Speed: ")) + mSpeed + F(" mm/sec") + nl;
     out += s + String(F("Sim: Accel=")) + mSimA + F(", Frict=") + mSimF + nl;
 
-    if( mLaser )
-        out += s + String(F("Laser:")) + Device::name(mLaser->type()) + nl;
+    if( mLaser ) {
+        out += s + String(F("Laser:")) + Device::name(mLaser->type()) +
+                (mLaser->isPrimary() ? F(" (primary,") : F(" (secondary,")) +
+                (mLaser->isOposite() ? F("oposite)") : F("straight)")) + nl;
+        out += s + String(F("  DistP, DistS, Corr:")) + sc +
+                int(mLaser->distP()) + sc +
+                int(mLaser->distS()) +
+                int(mLaser->correction()) + nl;
+    }
 
     out += s + F("Adaptive stop: ");
     if( mIsAdapt )

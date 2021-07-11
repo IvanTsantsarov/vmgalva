@@ -2,7 +2,10 @@
 #include "formmeasure.h"
 #include "ethernet.h"
 #include "crane.h"
+#include "pool.h"
+#include "line.h"
 #include "guitools.h"
+#include "mainwindow.h"
 #include "ui_formmeasure.h"
 
 
@@ -18,11 +21,20 @@ FormMeasure::FormMeasure(QWidget *parent) :
     }
 }
 
-void FormMeasure::setParams(QGraphicsScene *scene, EthernetPort *eth, bool isHorizontal)
+void FormMeasure::setParams(QGraphicsScene *scene, EthernetPort *eth, Line* line, bool isHorizontal)
 {
     mScene = scene;
     mEth = eth;
+    mLine = line;
     mIsHoriz = isHorizontal;
+
+    ui->comboLaserPools->clear();
+    int count = mLine->poolsCount();
+    for( auto i = 0; i < count; i ++) {
+        Pool* pool = mLine->pool(i);
+        QIcon icon = QIcon(Pool::svgName(pool->operation()));
+        ui->comboLaserPools->addItem( icon, QString( "%1 %2").arg(i).arg(pool->operationName()) );
+    }
 }
 
 FormMeasure::~FormMeasure()
@@ -36,12 +48,14 @@ void FormMeasure::on_radioCraneSmoothMeasure_toggled(bool checked)
     ui->widgetDiscrette->setVisible(!checked);
     ui->labelCraneMeasureDevice->setVisible(checked);
     ui->comboBoxCraneMeasureDevice->setVisible(checked);
+    ui->comboLaserPools->setVisible(checked);
 }
 
 void FormMeasure::on_radioCraneDiscretMeasure_toggled(bool checked)
 {
     ui->widgetDiscrette->setVisible(checked);
     ui->widgetSmooth->setVisible(!checked);
+    ui->comboLaserPools->setVisible(!checked);
 }
 
  QListWidgetItem* FormMeasure::addSwitch(Crane::Params::SwitchParams* swp)
@@ -117,6 +131,16 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
     dim.mSimA = ui->spinSimA->value();
     dim.mSimF = ui->spinSimF->value();
 
+    // read real distance from laser, because it is stored directly from ethernet
+    mLaserParams.mDistS = dim.mLaser.mDistS;
+
+    mLaserParams.mIsPrimary = ui->radioLaserPrimary->isChecked();
+    mLaserParams.mIsOposite = ui->checkLaserOposite->isChecked();
+    mLaserParams.mCorrection = ui->spinLaserCorrection->value();
+    dim.mLaser = mLaserParams;
+
+    // sent new correction value to crane to test it
+    mLine->eth()->sendFloat(Cmd::CraneCorrection, mLaserParams.mCorrection);
 
     int swCount = ui->listCraneSwitches->count();
 
@@ -134,13 +158,16 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
 
     dim.mDistSlow = ui->spinCranDistSlow->value();
     dim.mDistStop = ui->spinCranDistStop->value();
-
 }
 
 void FormMeasure::load(Crane::Params::Dimension &dim)
 {
     ui->comboBoxCraneMeasureDevice->setCurrentIndex(ui->comboBoxCraneMeasureDevice->findData((int)dim.mDevice));
+    mLaserParams = dim.mLaser;
 
+    ui->radioLaserPrimary->setChecked(mLaserParams.mIsPrimary);
+    ui->checkLaserOposite->setChecked(mLaserParams.mIsOposite);
+    ui->spinLaserCorrection->setValue(mLaserParams.mCorrection);
 
     ui->spinFastV->setValue(dim.mFastV);
     ui->spinSlowV->setValue(dim.mSlowV);
@@ -198,3 +225,26 @@ void FormMeasure::on_spinF_editingFinished()
     mEth->sendFloat(mIsHoriz ? Cmd::CraneSimHF : Cmd::CraneSimVF, ui->spinSimF->value(), mSelectedCrane);
 }
 #endif
+
+void FormMeasure::calibrate(float distReal)
+{
+    // get secondary distance from second laser
+    mLaserParams.mDistS = distReal;
+
+    // get primary distance from pool
+    mLaserParams.mDistP = mLine->pool(ui->comboLaserPools->currentIndex())->distance();
+}
+
+
+void FormMeasure::on_btnLaserCallibrate_clicked()
+{
+    mLine->eth()->sendCmd( Cmd::CraneRealH, gMainWindow->selectedCrane() );
+}
+
+
+void FormMeasure::on_radioLaserSecondary_toggled(bool checked)
+{
+    ui->btnLaserCallibrate->setEnabled(checked);
+    ui->comboLaserPools->setEnabled(checked);
+}
+

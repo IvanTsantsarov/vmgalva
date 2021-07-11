@@ -9,6 +9,7 @@
 #include "etherport.h"
 #include "crane.h"
 #include "version.h"
+#include "laser.h"
 
 extern "C" char *sbrk(int i); // black magic
 
@@ -144,6 +145,24 @@ void Controller::commandReady()
         break;
         case Cmd::CraneLaserH: crane->H().setupLaser(static_cast<Device::Type>(mEther->toInt())); break;
         case Cmd::CraneLaserV: crane->V().setupLaser(static_cast<Device::Type>(mEther->toInt())); break;
+
+        case Cmd::CraneIsPrimary: if( crane->H().laser() ) {
+            crane->H().laser()->setPrimary(mEther->toBool());
+        }break;
+        case Cmd::CraneIsOposite: if( crane->H().laser() ) {
+            crane->H().laser()->setOposite(mEther->toBool());
+        }break;
+        case Cmd::CraneDistP: if( crane->H().laser() ) {
+            crane->H().laser()->setDistP(mEther->toFloat());
+        }break;
+        case Cmd::CraneDistS: if( crane->H().laser() ) {
+            crane->H().laser()->setDistS(mEther->toFloat());
+        }break;
+        case Cmd::CraneCorrection: if( crane->H().laser() ) {
+            crane->H().laser()->setCorrection(mEther->toFloat());
+        }break;
+
+
         case Cmd::CraneSwitchesCountH: crane->H().setupSwitches(mEther->toShort()); break;
         case Cmd::CraneSwitchH: crane->H().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toShort(4)); break;
         case Cmd::CraneSwitchesCountV: crane->V().setupSwitches(mEther->toShort()); break;

@@ -18,7 +18,15 @@ class Laser : public Device, public SerialPort
 
 
 protected:
-    FLOAT mDistance = 0; // mm
+
+    FLOAT mDistanceReal = 0; // mm
+    FLOAT mDistanceCalc = 0; // mm
+
+    bool mIsPrimary = true;
+    bool mIsOposite = false;
+    FLOAT mDistP = 0;
+    FLOAT mDistS = 0;
+    FLOAT mCorrection = 0;
 
     Err mError = Err::Ok;
 	uint16_t mSubError = 0;
@@ -32,7 +40,35 @@ public:
     Laser(Device::Type type, int deviceID, uint8_t index, uint8_t* footer, uint8_t footerLen, int bufferSize);
     virtual ~Laser();
 
-    FLOAT distance(){ return mDistance; }
+    void setPrimary(bool is) {
+        mIsPrimary = is;
+    }
+
+    void setOposite(bool is) {
+        mIsOposite = is;
+    }
+
+    void setDistP(FLOAT val) {
+        mDistP = val;
+    }
+
+    void setDistS(FLOAT val) {
+        mDistS = val;
+    }
+
+    void setCorrection(FLOAT val) {
+        mCorrection = val;
+    }
+
+    bool isPrimary(){ return mIsPrimary; }
+    bool isOposite(){ return mIsOposite; }
+    FLOAT distP(){ return mDistP; }
+    FLOAT distS(){ return mDistS; }
+    FLOAT correction(){ return mCorrection; }
+
+
+    FLOAT distance(){ return mDistanceCalc; }
+    FLOAT distanceReal(){ return mDistanceReal; }
 
     virtual bool setup() = 0;
     virtual bool update(); //  must be called first in child class

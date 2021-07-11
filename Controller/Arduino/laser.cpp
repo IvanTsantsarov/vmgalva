@@ -27,6 +27,18 @@ bool Laser::update()
 {
     if( mIsRunning )
     {
+        // recalculate distance to put in the same coordinate system
+        if( !mIsPrimary ) {
+            if( mIsOposite ) {
+                mDistanceCalc = mDistP + mDistS - mDistanceReal + mCorrection;
+            } else {
+                mDistanceCalc = mDistP - mDistS + mDistanceReal + mCorrection;
+            }
+        }else {
+            mDistanceCalc = mDistanceReal + mCorrection;
+        }
+
+
         if( mIsStopping && millis() > mCmdTimeout )
         {
             stop();

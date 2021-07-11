@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>824</width>
-    <height>271</height>
+    <width>867</width>
+    <height>317</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -103,6 +103,93 @@
         </layout>
        </item>
        <item>
+        <widget class="QGroupBox" name="groupLaserSettings">
+         <property name="title">
+          <string/>
+         </property>
+         <layout class="QHBoxLayout" name="horizontalLayout_4">
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
+          <item>
+           <widget class="QRadioButton" name="radioLaserPrimary">
+            <property name="toolTip">
+             <string>Laser in the begining of the line that gives absolute coordinates of the pools.. </string>
+            </property>
+            <property name="text">
+             <string>Primery</string>
+            </property>
+            <property name="checked">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QRadioButton" name="radioLaserSecondary">
+            <property name="toolTip">
+             <string>The other laser different from Primery one. It can be calibrated on coomon pool with primary one laser.</string>
+            </property>
+            <property name="text">
+             <string>Secondary</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="checkLaserOposite">
+            <property name="toolTip">
+             <string>Secondary laser, that is in the oposite direction from the primary one</string>
+            </property>
+            <property name="text">
+             <string>Oposite</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QSpinBox" name="spinLaserCorrection">
+            <property name="toolTip">
+             <string>Correction added to to laser measurment in mm. Can be positive and negative</string>
+            </property>
+            <property name="minimum">
+             <number>-1000</number>
+            </property>
+            <property name="maximum">
+             <number>1000</number>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btnLaserCallibrate">
+            <property name="enabled">
+             <bool>false</bool>
+            </property>
+            <property name="toolTip">
+             <string>Choose pool and bring the crane to that pool. Then press this button to calibrate Secondary laser.</string>
+            </property>
+            <property name="text">
+             <string>Callibrate from:</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QComboBox" name="comboLaserPools">
+            <property name="enabled">
+             <bool>false</bool>
+            </property>
+           </widget>
+          </item>
+         </layout>
+         <zorder>radioLaserSecondary</zorder>
+         <zorder>radioLaserPrimary</zorder>
+         <zorder>checkLaserOposite</zorder>
+         <zorder>comboLaserPools</zorder>
+         <zorder>btnLaserCallibrate</zorder>
+         <zorder>spinLaserCorrection</zorder>
+        </widget>
+       </item>
+       <item>
         <widget class="QWidget" name="widgetSmooth" native="true">
          <layout class="QGridLayout" name="gridLayout_4">
           <property name="leftMargin">
@@ -125,16 +212,6 @@
             <property name="spacing">
              <number>0</number>
             </property>
-            <item row="1" column="0">
-             <widget class="QCheckBox" name="checkAdaptiwe">
-              <property name="toolTip">
-               <string>Adaptive correction of end posistion</string>
-              </property>
-              <property name="text">
-               <string>Adaptive</string>
-              </property>
-             </widget>
-            </item>
             <item row="1" column="1">
              <widget class="QSpinBox" name="spinAdaptiveDist">
               <property name="enabled">
@@ -148,6 +225,25 @@
               </property>
               <property name="maximum">
                <number>100000</number>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="3">
+             <widget class="QSpinBox" name="spinAdaptiveStep">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
+              <property name="toolTip">
+               <string>Adaptaion step in millimeters</string>
+              </property>
+              <property name="minimum">
+               <number>0</number>
+              </property>
+              <property name="maximum">
+               <number>100000</number>
+              </property>
+              <property name="value">
+               <number>5</number>
               </property>
              </widget>
             </item>
@@ -170,22 +266,13 @@
               </property>
              </widget>
             </item>
-            <item row="1" column="3">
-             <widget class="QSpinBox" name="spinAdaptiveStep">
-              <property name="enabled">
-               <bool>false</bool>
-              </property>
+            <item row="1" column="0">
+             <widget class="QCheckBox" name="checkAdaptiwe">
               <property name="toolTip">
-               <string>Adaptaion step in millimeters</string>
+               <string>Adaptive correction of end posistion</string>
               </property>
-              <property name="minimum">
-               <number>0</number>
-              </property>
-              <property name="maximum">
-               <number>100000</number>
-              </property>
-              <property name="value">
-               <number>5</number>
+              <property name="text">
+               <string>Adaptive</string>
               </property>
              </widget>
             </item>

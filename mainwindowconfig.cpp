@@ -16,8 +16,8 @@
 void MainWindow::setupConfigTab()
 {
 	mManif = new Recipe;
-    ui->widgetCraneMeasureH->setParams(&mScene, mLine->eth(), true);
-    ui->widgetCraneMeasureV->setParams(&mScene, mLine->eth(), false);
+    ui->widgetCraneMeasureH->setParams(&mScene, mLine->eth(), mLine, true);
+    ui->widgetCraneMeasureV->setParams(&mScene, mLine->eth(), mLine, false);
 
 
 	// load settings

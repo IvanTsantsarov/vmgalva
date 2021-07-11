@@ -69,6 +69,18 @@ public:
             uint mDistSlow = 0;
             uint mDistStop = 0;
 
+            struct Laser {
+                bool mIsPrimary = true;
+                bool mIsOposite = false;
+                float mDistP = 0.0f; // primary laser distance to common pool (from pool distance)
+                float mDistS = 0.0f; // secondary laser distance to common pool (measured while calibrating second laser)
+                float mCorrection = 0.0f; // distance correction (by hand)
+                void send(EthernetPort* eth, uint8_t index) {
+
+                }
+            };
+            Laser mLaser;
+
             float mSlowV = 0.0f; // used for real calculation mm/second
             float mFastV = 0.0f; // used for real calculation mm/second
 

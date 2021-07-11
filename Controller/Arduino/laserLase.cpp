@@ -27,7 +27,7 @@ bool LaserLase::update()
             digit[index++] = ch;
     }
 
-    mDistance = atoi(digit);
+    mDistanceReal = atoi(digit);
     return true;
 }
 
