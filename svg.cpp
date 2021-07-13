@@ -130,3 +130,11 @@ bool Svg::isVisible()
     return mSvgItem->isVisible();
 }
 
+void Svg::setColor(const QColor &c)
+{
+    QGraphicsColorizeEffect* ce = new QGraphicsColorizeEffect;
+    ce->setColor(c);
+    ce->setStrength(0.5f);
+    mSvgItem->setGraphicsEffect(ce);
+}
+

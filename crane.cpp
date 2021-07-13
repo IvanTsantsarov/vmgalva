@@ -1,4 +1,4 @@
-#include <QSettings>
+    #include <QSettings>
 #include <QGraphicsLineItem>
 #include "crane.h"
 #include "package.h"
@@ -80,7 +80,10 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 	addSvg(mCrane);
 	addSvg(mCraneHook);
 
-    mVisualArrowH = new Arrow(scene, true, VISUAL_ARROW_PEN, index ? 1 : -1);
+    mCrane->setColor(color);
+    mCraneHook->setColor(color);
+
+    mVisualArrowH = new Arrow(scene, true, VISUAL_ARROW_PEN, index % 2 ? -1 : 1);
 	mVisualArrowV = new Arrow(scene, false, VISUAL_ARROW_PEN, 0);
 
     mDirAnimH = new DirAnim(scene, true, 5, 250, 250);

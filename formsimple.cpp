@@ -993,6 +993,9 @@ void FormSimple::on_checkMovePackage_toggled(bool checked)
                 }
             }
 
+            // TODO: find the best crane for this operation
+
+
             if( !mLine->cranePick(gMainWindow->selectedCrane(), mPickFromPool, ui->spinDrySeconds->value()) )
                 operationNotAllowed();
 

@@ -29,7 +29,7 @@ void Arrow::update(const QPointF& p1, float len, QString str)
     if( str.isEmpty() )
         str = QString("%1").arg((int)l.length());
 
-	QPointF pt;
+    QPointF pt;
 
     mText->setText( str );
     float strW = mText->rect().width();

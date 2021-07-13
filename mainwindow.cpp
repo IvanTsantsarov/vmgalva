@@ -786,12 +786,6 @@ void MainWindow::onSceneMouseMove(QMouseEvent* mouseEvent)
 void MainWindow::onSceneMouseDoubleClick(QMouseEvent* mouseEvent)
 {
 	ControlElement* e = ControlElement::onMousePress( pointToScene(mouseEvent->pos()) );
-    if (nullptr == e)
-        return;
-
-    if( mSelectedCrane && e->type() == ControlElement::Type::Pool )
-        mLine->cranePool( mSelectedCrane, e->index() );
-    else
     if( e->isPool() )
         mFormSimple->onPoolDoubleClick();
 }

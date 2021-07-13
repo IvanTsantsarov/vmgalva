@@ -4,6 +4,7 @@
 #include <QString>
 #include <QPointF>
 #include <QRect>
+#include <QColor>
 
 #include "graphicsobjectblinker.h"
 
@@ -41,6 +42,7 @@ public:
     void show(bool is = true);
     inline void hide(bool is = true) { show(!is); }
     bool isVisible();
+    void setColor(const QColor& c);
 };
 
 

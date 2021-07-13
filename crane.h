@@ -204,6 +204,7 @@ public:
 	QString name(){ return mName; }
 	Params params(){ return mParams; }
 	Task currentTask(){ return mCurrentTask; }
+    Task lastTask(){ return mTaskLast;}
 	void updateAreaStart();
     void showAreaStart(bool is, bool isBlinking = false);
 	bool checkAreaStart();
@@ -287,6 +288,8 @@ public:
     void gotoInitial(Pool* nearbyPool);
 
     void copyFrom(Crane* c);
+
+    bool canReachPool(const int pool){ return pool >= mParams.mPoolMin && pool <= mParams.mPoolMax; }
 
     void retranslate() { }
 };

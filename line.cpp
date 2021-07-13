@@ -780,4 +780,39 @@ void Line::retranslate()
     }
 }
 
+int Line::bestCraneForTheTask(int pool1, int pool2)
+{
+    int lastCrane = -1;
+    int lastDist = mSize.width();
+    for( auto i = 0; i < mCranes.count(); i ++) {
+        Crane* c = crane(i);
+
+        if( !c->canReachPool(pool1))
+            continue;
+
+        if( -1 != pool2 ) {
+            if( !c->canReachPool(pool2))
+                continue;
+        }
+
+        float pos = c->lastTask().isValid() ?
+                    c->lastTask().pool()->pos().x() :
+                    c->pos().x();
+
+        float d = pos - mPools[pool1]->pos().x();
+        d = d * d;
+
+        if( -1 == lastCrane ) {
+            lastCrane = c->index();
+            lastDist = d;
+        }else
+        if( d < lastDist ) {
+            lastCrane = c->index();
+            lastDist = d;
+        }
+    }
+
+    return lastCrane;
+}
+
 
