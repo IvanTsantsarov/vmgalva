@@ -132,6 +132,7 @@ class MainWindow : public QMainWindow
 
 	void onPoolSelection();
 	void onCraneSelection();
+    bool selectCrane(int index);
 
 	Recipe* mManif = nullptr;
 

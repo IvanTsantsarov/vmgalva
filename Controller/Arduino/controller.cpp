@@ -266,7 +266,31 @@ void Controller::update()
     float frameSeconds = static_cast<float>(mFrameDuration * 0.000001f);
     for( unsigned char i = 0; i < mCranesCount; i ++)
     {
-        mCranes[i]->update(mIsSim, mSimSpeed, frameSeconds);
+        Crane* c = mCranes[i];
+        c->update(mIsSim, mSimSpeed, frameSeconds);
+        if( i < (mCranesCount-1) ) {
+            // Test for collision with next crane
+            Crane* cn = mCranes[i+1];
+            float dist = cn->left() - c->right();
+
+            // Test left crane
+            if( !c->isWaiting() ) {
+                if( (c->H().dir() > 0) && (dist < CRANE_MIN_DIST) )
+                    c->wait(true);
+            }else{
+                if( dist > CRANE_MIN_DIST_OK )
+                    c->wait(false);
+            }
+
+            // Test right (next) crane
+            if( !cn->isWaiting() ) {
+                if( (cn->H().dir() < 0) && (dist < CRANE_MIN_DIST) )
+                    c->wait(true);
+            }else{
+                if( dist > CRANE_MIN_DIST_OK )
+                    cn->wait(false);
+           }
+        }
     }
 
 	if( !mIsHello )

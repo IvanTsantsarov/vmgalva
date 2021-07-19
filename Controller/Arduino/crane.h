@@ -15,6 +15,8 @@ class EtherPort;
 
 #define CRANE_OPERATION_HORIZ_TIMEOUT 2000
 #define CRANE_OPERATION_VERT_TIMEOUT 20000
+#define CRANE_MIN_DIST 200
+#define CRANE_MIN_DIST_OK 400
 
 class Crane
 {
@@ -33,6 +35,7 @@ private:
         bool mIsAdaptCurrent = false; // currently in process of adaptation
         bool mIsCalm = false; // not moving
         float mSpeed = 1.0f; // in mm/second
+        float mSize = 0.0f; // size of the crane in that dimension
 
         // Simulation parameters
         float mSimP = 0.0f; // position
@@ -56,8 +59,10 @@ private:
         Laser* mLaser = nullptr;
 
         void updateDriver();
+        void stopDriver();
         bool mPositionKnown = false;
         bool mIsPaused = false;
+        bool mIsWaiting = false;
         bool mIsHoriz;
 
         void notifyForDriverChange(Relay* r, bool isOn);
@@ -70,7 +75,7 @@ private:
         String dbgStr();
 
 	public:
-        Dim(Crane* crane, bool isHoriz, float p = 0.0f );
+        Dim(Crane* crane, bool isHoriz, float p = 0.0f, float sz = 0.0f );
 
         // setup inverted pin relays
         void setupDriver(uint8_t relayDirMin, uint8_t relayDirPlus, uint8_t relayDirSlow);
@@ -90,6 +95,8 @@ private:
         float get(){ return mP; }
         void set(float p, bool fromSwitch);
 
+        float size(){ return mSize; }
+
         bool isManual(){ return mIsDestination; }
 
         bool moveDst(float p);
@@ -104,6 +111,9 @@ private:
 
         void pause(bool is);
         bool isPaused(){ return mIsPaused; }
+
+        void wait(bool is);
+        bool isWaiting(){ return mIsWaiting; }
 
 		inline bool isMoving(){ return (0 != mDir); }
 
@@ -178,11 +188,16 @@ public:
 
     void pause(bool is);
 
+    void wait(bool is) { mH.wait(is); }
+    bool isWaiting(){ return mH.isWaiting(); }
+
 	bool isMoving(){ return mH.isMoving() && mV.isMoving(); }
 
     void update(bool isSimulation, float simSpeed, float frameSeconds);
 
     float measureH();
+    float left();
+    float right();
 
     void startSimulation();
 

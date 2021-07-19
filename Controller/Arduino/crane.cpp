@@ -401,8 +401,8 @@ String Crane::Dim::dbgStr()
                 SD(static_cast<int>(mP)) + SPACE;
 }
 
-Crane::Dim::Dim(Crane *crane, bool isHoriz, float p)
-    : mP(p), mCrane(crane), mIsHoriz(isHoriz)
+Crane::Dim::Dim(Crane *crane, bool isHoriz, float p, float sz)
+    : mP(p), mCrane(crane), mIsHoriz(isHoriz), mSize(sz)
 {
 
 }
@@ -487,7 +487,7 @@ bool Crane::Dim::updateDestination()
 bool Crane::Dim::update(bool isSimulation, float simSpeed, float frameSeconds)
 {
     // do not update if paused
-    if( mIsPaused )
+    if( mIsPaused || mIsWaiting )
         return false;
 
 
@@ -754,23 +754,39 @@ void Crane::Dim::startSimulation()
     }
 }
 
+
+void Crane::Dim::stopDriver()
+{
+    // stop all movement
+    if( mDriverDirMin )
+        mDriverDirMin->off();
+
+    if( mDriverDirPlus )
+        mDriverDirPlus->off();
+
+    if( mLaser )
+        mLaser->stopLater(LASER_STOP_AFTER_MSEK);
+
+    mPositionKnown = false;
+}
+
 void Crane::Dim::pause(bool is)
 {
     mIsPaused = is;
-    mPositionKnown = false;
 
-    if( is )
-    {
-        // stop all movement
-        if( mDriverDirMin )
-            mDriverDirMin->off();
-
-        if( mDriverDirPlus )
-            mDriverDirPlus->off();
-
-        if( mLaser )
-            mLaser->stopLater(LASER_STOP_AFTER_MSEK);
+    if( is ) {
+        stopDriver();
     }
+}
+
+void Crane::Dim::wait(bool is)
+{
+    mIsWaiting = is;
+
+    if( is ) {
+        stopDriver();
+    }
+
 }
 
 
@@ -830,6 +846,26 @@ void Crane::update(bool isSimulation, float simSpeed, float frameSeconds)
 float Crane::measureH()
 {
     return mH.measure();
+}
+
+float Crane::left()
+{
+    if( !mH.laser() ) {
+        return mH.get();
+    }
+
+    // in case of a laser
+    return mH.laser()->isPrimary() ? mH.get() : mH.get() + mH.size();
+}
+
+float Crane::right()
+{
+    if( !mH.laser() ) {
+        return mH.get();
+    }
+
+    // in case of a laser
+    return mH.laser()->isPrimary() ? mH.get() + mH.size() : mH.get();
 }
 
 void Crane::startSimulation()

@@ -712,6 +712,18 @@ void MainWindow::onCraneSelection()
     ui->spinPinDriverSlow->setValue(p.mPinDriverSlow);
 }
 
+bool MainWindow::selectCrane(int index)
+{
+    if( !mLine->crane(index) ) {
+        return false;
+    }
+
+    mSelectedCrane = index;
+    mLine->crane(mSelectedCrane)->markSelected();
+    onCraneSelection();
+    return true;
+}
+
 
 void MainWindow::selectControlElement(ControlElement* e)
 {
@@ -1458,14 +1470,15 @@ void MainWindow::on_btnCranePrev_clicked()
         return;
     }
 
-    if( mSelectedCrane == 0 ) {
-        mSelectedCrane = mLine->cranesCount() - 1;
+    int selectedCrane = mSelectedCrane;
+
+    if( selectedCrane == 0 ) {
+        selectedCrane = mLine->cranesCount() - 1;
     }else {
-        mSelectedCrane --;
+        selectedCrane --;
     }
 
-    mLine->crane(mSelectedCrane)->markSelected();
-    onCraneSelection();
+    selectCrane(selectedCrane);
 }
 
 
@@ -1476,13 +1489,14 @@ void MainWindow::on_btnCraneNext_clicked()
         return;
     }
 
-    if( mSelectedCrane == (mLine->cranesCount() - 1) ) {
-        mSelectedCrane = 0;
+    int selectedCrane = mSelectedCrane;
+
+    if( selectedCrane == (mLine->cranesCount() - 1) ) {
+        selectedCrane = 0;
     }else {
-        mSelectedCrane ++;
+        selectedCrane ++;
     }
 
-    mLine->crane(mSelectedCrane)->markSelected();
-    onCraneSelection();
+    selectCrane(selectedCrane);
 }
 
