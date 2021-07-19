@@ -278,7 +278,7 @@ void Controller::update()
                 if( (c->H().dir() > 0) && (dist < CRANE_MIN_DIST) )
                     c->wait(true);
             }else{
-                if( dist > CRANE_MIN_DIST_OK )
+                if( (dist > CRANE_MIN_DIST_OK) || (c->H().dir() < 0) )
                     c->wait(false);
             }
 
@@ -287,7 +287,7 @@ void Controller::update()
                 if( (cn->H().dir() < 0) && (dist < CRANE_MIN_DIST) )
                     c->wait(true);
             }else{
-                if( dist > CRANE_MIN_DIST_OK )
+                if( (dist > CRANE_MIN_DIST_OK) || (c->H().dir() > 0) )
                     cn->wait(false);
            }
         }
