@@ -165,9 +165,11 @@ void FormMeasure::load(Crane::Params::Dimension &dim)
     ui->comboBoxCraneMeasureDevice->setCurrentIndex(ui->comboBoxCraneMeasureDevice->findData((int)dim.mDevice));
     mLaserParams = dim.mLaser;
 
-    ui->radioLaserPrimary->setChecked(mLaserParams.mIsPrimary);
-    ui->checkLaserOposite->setChecked(mLaserParams.mIsOposite);
-    ui->spinLaserCorrection->setValue(mLaserParams.mCorrection);
+    if( dim.mIsSmoothMeasure ) {
+        ui->radioLaserPrimary->setChecked(mLaserParams.mIsPrimary);
+        ui->checkLaserOposite->setChecked(mLaserParams.mIsOposite);
+        ui->spinLaserCorrection->setValue(mLaserParams.mCorrection);
+    }
 
     ui->spinFastV->setValue(dim.mFastV);
     ui->spinSlowV->setValue(dim.mSlowV);
