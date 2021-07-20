@@ -270,7 +270,8 @@ void Controller::update()
         Crane* c = mCranes[i];
         c->update(mIsSim, mSimSpeed, frameSeconds);
         if( i < (mCranesCount-1) ) {
-            // Test for collision with next crane
+
+            // Test for collision
             Crane* cn = mCranes[i+1];
             float dist = cn->left() - c->right();
 

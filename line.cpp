@@ -529,6 +529,8 @@ bool Line::cranePick(uint8_t ci, int fromPool, uint secDry)
     if( !c->taskPick(pool(fromPool), pool(fromPool)->operation() == Pool::Operation::Loading ? 0 : secDry * 1000))
         return false;
 
+    // TODO: check to remove other cranes from the pathway
+
     pool(fromPool)->showPickAnim();
 	return true;
 }
