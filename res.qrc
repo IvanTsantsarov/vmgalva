@@ -163,5 +163,7 @@
         <file>res/pool_loading_drum_to.svg</file>
         <file>res/drum_stuck.svg</file>
         <file>res/package_question.svg</file>
+        <file>res/wait_left.svg</file>
+        <file>res/wait_right.svg</file>
     </qresource>
 </RCC>

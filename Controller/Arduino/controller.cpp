@@ -162,6 +162,7 @@ void Controller::commandReady()
             crane->H().laser()->setCorrection(mEther->toFloat());
         }break;
 
+        case Cmd::CraneWidth: crane->setWidth( mEther->toFloat()); break;
 
         case Cmd::CraneSwitchesCountH: crane->H().setupSwitches(mEther->toShort()); break;
         case Cmd::CraneSwitchH: crane->H().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toShort(4)); break;
@@ -275,20 +276,28 @@ void Controller::update()
 
             // Test left crane
             if( !c->isWaiting() ) {
-                if( (c->H().dir() > 0) && (dist < CRANE_MIN_DIST) )
+                if( (c->H().dir() > 0) && (dist < CRANE_MIN_DIST) ) {
                     c->wait(true);
+                    mEther->sendCmd(Cmd::CraneRightWait, c->index());
+                }
             }else{
-                if( (dist > CRANE_MIN_DIST_OK) || (c->H().dir() < 0) )
+                if( (dist > CRANE_MIN_DIST_OK) || (c->H().dir() < 0) ) {
                     c->wait(false);
+                    mEther->sendCmd(Cmd::CraneRightNoWait, c->index());
+                }
             }
 
             // Test right (next) crane
             if( !cn->isWaiting() ) {
-                if( (cn->H().dir() < 0) && (dist < CRANE_MIN_DIST) )
-                    c->wait(true);
+                if( (cn->H().dir() < 0) && (dist < CRANE_MIN_DIST) ) {
+                    cn->wait(true);
+                    mEther->sendCmd(Cmd::CraneLeftWait, cn->index());
+                }
             }else{
-                if( (dist > CRANE_MIN_DIST_OK) || (c->H().dir() > 0) )
+                if( (dist > CRANE_MIN_DIST_OK) || (cn->H().dir() > 0) ) {
                     cn->wait(false);
+                    mEther->sendCmd(Cmd::CraneLeftNoWait, cn->index());
+                }
            }
         }
     }
@@ -373,7 +382,7 @@ bool Controller::setupEnd()
             return false;
         }
 
-        gLog.println( SF(Crane) + ci);
+        gLog.println( SF(Crane) + ci + F(" Width(mm):") + c->width() );
         gLog.println( SF(  Horizontal:) + c->h() );
         gLog.println(c->H().printParams(4));
         gLog.println( SF(  Vertical:) + c->v() );

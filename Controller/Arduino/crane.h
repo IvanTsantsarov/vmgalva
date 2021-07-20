@@ -35,7 +35,6 @@ private:
         bool mIsAdaptCurrent = false; // currently in process of adaptation
         bool mIsCalm = false; // not moving
         float mSpeed = 1.0f; // in mm/second
-        float mSize = 0.0f; // size of the crane in that dimension
 
         // Simulation parameters
         float mSimP = 0.0f; // position
@@ -75,7 +74,7 @@ private:
         String dbgStr();
 
 	public:
-        Dim(Crane* crane, bool isHoriz, float p = 0.0f, float sz = 0.0f );
+        Dim(Crane* crane, bool isHoriz, float p = 0.0f);
 
         // setup inverted pin relays
         void setupDriver(uint8_t relayDirMin, uint8_t relayDirPlus, uint8_t relayDirSlow);
@@ -92,10 +91,8 @@ private:
         // called when setup is ended
         bool setupEnd();
 
-        float get(){ return mP; }
+        inline float get(){ return mP; }
         void set(float p, bool fromSwitch);
-
-        float size(){ return mSize; }
 
         bool isManual(){ return mIsDestination; }
 
@@ -161,10 +158,14 @@ private:
     Controller* mPlc = nullptr;
     uint8_t mIndex;
     Dim mH, mV;
+    float mWidth = 0.0f;
 
 public:
 
     Crane(Controller* plc, uint8_t index, float h, float v );
+
+    void setWidth(float w){ mWidth = w;}
+    inline float width(){ return mWidth; }
 
     void setupDrivers(uint8_t relayMinH, uint8_t relayPlusH,
                uint8_t relayMinV, uint8_t relayPlusV, uint8_t relaySlow)
@@ -175,12 +176,12 @@ public:
 
     bool setupEnd();
 
-    uint8_t index(){ return mIndex; }
+    inline uint8_t index(){ return mIndex; }
 
-    float h() { return mH.get(); }
-    float v() { return mV.get(); }
-    Dim& H(){ return mH;}
-    Dim& V(){ return mV;}
+    inline float h() { return mH.get(); }
+    inline float v() { return mV.get(); }
+    inline Dim& H(){ return mH;}
+    inline Dim& V(){ return mV;}
 
 	// manual movement [-1, 0, 1]. Zero is stop
     void stop();

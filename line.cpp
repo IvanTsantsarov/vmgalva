@@ -351,6 +351,20 @@ void Line::commandReady()
             c->showDirAnim(false, mEth->toInt());
         break;
 
+        case Cmd::CraneLeftWait:
+            crane(mEth->index())->setWaitingLeft(true);
+        break;
+        case Cmd::CraneLeftNoWait:
+            crane(mEth->index())->setWaitingLeft(false);
+        break;
+        case Cmd::CraneRightWait:
+            crane(mEth->index())->setWaitingRight(true);
+        break;
+        case Cmd::CraneRightNoWait:
+            crane(mEth->index())->setWaitingRight(false);
+        break;
+
+
         case Cmd::Log:
             // text is comming with specieid size
             mEth->freeBufferInit(mEth->toShort());

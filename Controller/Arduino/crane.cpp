@@ -401,8 +401,8 @@ String Crane::Dim::dbgStr()
                 SD(static_cast<int>(mP)) + SPACE;
 }
 
-Crane::Dim::Dim(Crane *crane, bool isHoriz, float p, float sz)
-    : mP(p), mCrane(crane), mIsHoriz(isHoriz), mSize(sz)
+Crane::Dim::Dim(Crane *crane, bool isHoriz, float p)
+    : mP(p), mCrane(crane), mIsHoriz(isHoriz)
 {
 
 }
@@ -855,7 +855,7 @@ float Crane::left()
     }
 
     // in case of a laser
-    return mH.laser()->isPrimary() ? mH.get() : mH.get() + mH.size();
+    return mH.laser()->isPrimary() ? mH.get() : mH.get() + mWidth;
 }
 
 float Crane::right()
@@ -865,7 +865,7 @@ float Crane::right()
     }
 
     // in case of a laser
-    return mH.laser()->isPrimary() ? mH.get() + mH.size() : mH.get();
+    return mH.laser()->isPrimary() ? mH.get() + mWidth : mH.get();
 }
 
 void Crane::startSimulation()

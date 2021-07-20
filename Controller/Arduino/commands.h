@@ -57,6 +57,8 @@ enum struct Cmd
     CraneMinV, // sets crane minimum vertical distance
     CraneMaxV, // sets crane maximum horizontal distance
 
+    CraneWidth, // sets crane width (to avoid collision)
+
     CraneDistSlowH, // sets crane horizontal distance to slowdown
     CraneDistStopH, // sets crane horizontal distance to stop
     CraneDistSlowV, // sets crane vertical distance to slowdown
@@ -127,6 +129,12 @@ enum struct Cmd
     CraneDriverV, // returns vertical driver (inverter) state
 
     CraneStopNow, // stop immediately crane
+
+    CraneLeftWait, // crane waiting to avoid left crash
+    CraneRightWait,  // crane waiting to avoid right crash
+
+    CraneLeftNoWait, // crane stop waiting to avoid left crash
+    CraneRightNoWait,  // crane stop waiting to avoid right crash
 
     SwitchVOn,  // vert switch on, sub arg is switch index
     SwitchVOff,  // vert switch off, sub arg is switch index

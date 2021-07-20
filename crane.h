@@ -157,6 +157,7 @@ private:
 	QPointF mPosition;
 
 	Svg *mCrane = nullptr, *mCraneHook = nullptr;
+    Svg *mWaitLeft = nullptr, *mWaitRight = nullptr;
 
     void updateVisuals();
     bool nextNode();
@@ -290,6 +291,9 @@ public:
     void copyFrom(Crane* c);
 
     bool canReachPool(const int pool){ return pool >= mParams.mPoolMin && pool <= mParams.mPoolMax; }
+
+    void setWaitingLeft(bool is);
+    void setWaitingRight(bool is);
 
     void retranslate() { }
 };

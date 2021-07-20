@@ -1,4 +1,4 @@
-    #include <QSettings>
+#include <QSettings>
 #include <QGraphicsLineItem>
 #include "crane.h"
 #include "package.h"
@@ -43,6 +43,11 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 	mScene = scene;
     mPathIt = mPath.end();
     mTasksIt = mTasks.end();
+
+    mWaitLeft = new Svg(":/res/wait_left.svg", scene);
+    mWaitLeft->show(false);
+    mWaitRight = new Svg(":/res/wait_right.svg", scene);
+    mWaitRight->show(false);
 
 	QFont f = mScene->font();
 	//f.setBold(true);
@@ -287,6 +292,8 @@ void Crane::sendParams()
     mLine->eth()->sendFloat(Cmd::CraneMinV, mParams.mArea.top(), index());
     mLine->eth()->sendFloat(Cmd::CraneMaxV, mParams.mArea.bottom(), index());
 
+    mLine->eth()->sendFloat(Cmd::CraneWidth, mParams.mWidth, index());
+
     // secondary laser options
     mLine->eth()->sendBool(Cmd::CraneIsPrimary, mParams.mHoriz.mLaser.mIsPrimary, index());
     mLine->eth()->sendBool(Cmd::CraneIsOposite, mParams.mHoriz.mLaser.mIsOposite, index());
@@ -481,6 +488,15 @@ void Crane::updateVisuals()
             showAreaStart(true);
         }
     }
+
+    if( mWaitLeft ) {
+        mWaitLeft->setPos(QPointF(mCrane->pos().x() - mWaitLeft->rect().width(), mCrane->pos().y()));
+    }
+
+    if( mWaitRight ) {
+        mWaitRight->setPos(QPointF(mCrane->pos().x() + mParams.mWidth, mCrane->pos().y()));
+    }
+
 }
 
 
@@ -1016,4 +1032,14 @@ void Crane::copyFrom(Crane *c)
 {
     mParams = c->mParams;
     setVisualX( c->pos().x() + 1.5f * mParams.mWidth );
+}
+
+void Crane::setWaitingLeft(bool is)
+{
+    mWaitLeft->show(is);
+}
+
+void Crane::setWaitingRight(bool is)
+{
+    mWaitRight->show(is);
 }
