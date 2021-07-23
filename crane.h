@@ -295,6 +295,8 @@ public:
     void setWaitingLeft(bool is);
     void setWaitingRight(bool is);
 
+    inline float width(){ return mParams.mWidth;}
+
     void retranslate() { }
 };
 

@@ -513,7 +513,29 @@ void Line::craneMoveV(uint8_t ci, int dir)
 
 bool Line::craneTaskCheck(Crane* c, int poolIndex)
 {
-	return c && isReadyForAuto() && pool(poolIndex);
+    // perform simple check
+    if( !c || !isReadyForAuto() || !pool(poolIndex) )
+        return false;
+
+    /*
+    // left collision test
+    if( c->index() > 0 ) {
+        Crane* cl = crane(c->index() - 1);
+        //Pool* pl = nearbyPool(cl->pos().x());
+
+        float left = cl->pos().x() + cl->width() * 0.5;
+
+        if( pool(poolIndex)->pos().x() < left ) {
+            if( !cl->currentTask().isValid()) {
+                craneGoto(cl->index(), poolIndex - 1);
+            }
+
+        }
+    }
+*/
+
+    // TODO: check other cranes tasks
+    return true ;
 }
 
 bool Line::cranePick(uint8_t ci, int fromPool, uint secDry)

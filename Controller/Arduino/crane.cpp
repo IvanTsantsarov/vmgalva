@@ -848,26 +848,6 @@ float Crane::measureH()
     return mH.measure();
 }
 
-float Crane::left()
-{
-    if( !mH.laser() ) {
-        return mH.get();
-    }
-
-    // in case of a laser
-    return mH.laser()->isPrimary() ? mH.get() : mH.get() + mWidth;
-}
-
-float Crane::right()
-{
-    if( !mH.laser() ) {
-        return mH.get();
-    }
-
-    // in case of a laser
-    return mH.laser()->isPrimary() ? mH.get() + mWidth : mH.get();
-}
-
 void Crane::startSimulation()
 {
     stop();

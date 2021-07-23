@@ -94,7 +94,7 @@ private:
         inline float get(){ return mP; }
         void set(float p, bool fromSwitch);
 
-        bool isManual(){ return mIsDestination; }
+        bool hasDestination(){ return mIsDestination; }
 
         bool moveDst(float p);
         bool moveDir(int dir, bool isFast = false);
@@ -130,6 +130,7 @@ private:
         void setSimF(float simF);
 
         int dir(){ return mDir; }
+        inline float destination(){ return mDP; }
 
         float getMax(){ return mMax; }
         float getMin(){ return mMin; }
@@ -197,8 +198,9 @@ public:
     void update(bool isSimulation, float simSpeed, float frameSeconds);
 
     float measureH();
-    float left();
-    float right();
+
+    float left() { return mH.get(); }
+    float right() { return mH.get() + mWidth; }
 
     void startSimulation();
 

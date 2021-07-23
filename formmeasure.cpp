@@ -167,6 +167,7 @@ void FormMeasure::load(Crane::Params::Dimension &dim)
 
     if( dim.mIsSmoothMeasure ) {
         ui->radioLaserPrimary->setChecked(mLaserParams.mIsPrimary);
+        ui->radioLaserSecondary->setChecked(!mLaserParams.mIsPrimary);
         ui->checkLaserOposite->setChecked(mLaserParams.mIsOposite);
         ui->spinLaserCorrection->setValue(mLaserParams.mCorrection);
     }
