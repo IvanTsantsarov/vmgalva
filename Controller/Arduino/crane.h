@@ -15,8 +15,6 @@ class EtherPort;
 
 #define CRANE_OPERATION_HORIZ_TIMEOUT 2000
 #define CRANE_OPERATION_VERT_TIMEOUT 20000
-#define CRANE_MIN_DIST 200
-#define CRANE_MIN_DIST_OK 400
 
 class Crane
 {
@@ -206,6 +204,8 @@ public:
 
     void emergencyStop();
     EtherPort* eth();
+
+    bool dealWith(Crane* other);
 };
 
 #endif // CRANE_H

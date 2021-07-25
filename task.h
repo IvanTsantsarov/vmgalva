@@ -63,8 +63,8 @@ public:
     Task(Type t, Crane* c, Pool* p, bool isPackage, uint msec1, uint msec2);
 
     inline Type type(){ return mType; }
-    inline Pool *pool(){ return mPool; }
-    inline Crane *crane(){ return mCrane; }
+    inline Pool* pool(){ return mPool; }
+    inline Crane* crane(){ return mCrane; }
 
 	Status work(Task& lastTask);
 	bool check();

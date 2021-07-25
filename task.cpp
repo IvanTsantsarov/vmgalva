@@ -98,9 +98,10 @@ Task::Status Task::work(Task& lastTask)
             // or it needs to go to the pools
             // approach at specified distance
             if( (Type::Goto == mType) ||
-                (ICAST(mCrane->pos().y()) != ICAST(h)) )
+                (ICAST(mCrane->pos().y()) != int(h)) )
             {
-                mCrane->pathGotoH( d > mCrane->pos().x() ? d - p.mApprH : d + p.mApprH );
+                // the only one interruptable path element
+                mCrane->pathGotoH( d > mCrane->pos().x() ? d - p.mApprH : d + p.mApprH, true );
             }
 
 

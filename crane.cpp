@@ -538,10 +538,11 @@ void Crane::pathClear()
     stop();
 }
 
-void Crane::pathGotoH(float p, uint msec)
+void Crane::pathGotoH(float p, bool isInterruptable, uint msec)
 {
 	PathNode node;
 	node.isH = true;
+    node.isInterruptable = isInterruptable;
 	node.msec = msec;
 	node.pos = p;
 
@@ -558,6 +559,24 @@ void Crane::pathGotoH(float p, uint msec)
     mLastGotoPt.setX(p);
 
     qDebug() << "GotoH " << mLastGotoPt.x() << "," << mLastGotoPt.y();
+}
+
+void Crane::pathEscapeH(float p)
+{
+
+    PathNode node;
+    node.isH = true;
+    node.pos = p;
+
+    qDebug() << "EscapeH ===> ";
+
+    // TODO: Edit path to realise escape plan
+
+    node.line = mScene->addLine( QLineF(pos(), QPointF(p, mLastGotoPt.y())), VISUAL_PEN_PATH );
+    node.line->setZValue(5);
+    mPath.insert(mPath.begin(), node);
+
+    mLastGotoPt.setX(p);
 }
 
 void Crane::pathGotoV(float p, Pool* pool, bool isPick, uint msec)
@@ -1034,12 +1053,77 @@ void Crane::copyFrom(Crane *c)
     setVisualX( c->pos().x() + 1.5f * mParams.mWidth );
 }
 
-void Crane::setWaitingLeft(bool is)
+void Crane::onCollitionTo(uint8_t ci)
 {
-    mWaitLeft->show(is);
+    mCraneCollisionTo = mLine->crane(ci);
+
+    bool isLeft = index() > ci;
+    if( isLeft) mWaitLeft->show(true);
+    else mWaitRight->show(true);
 }
 
-void Crane::setWaitingRight(bool is)
+void Crane::onCollitionToEnd(uint8_t ci)
 {
-    mWaitRight->show(is);
+    mCraneCollisionTo = nullptr;
+
+    bool isLeft = index() > ci;
+    if( isLeft) mWaitLeft->show(false);
+    else mWaitRight->show(false);
+}
+
+void Crane::onCollisionFrom(uint8_t ci)
+{
+    mCraneCollisionFrom = mLine->crane(ci);
+
+    bool isLeft = index() < ci;
+
+    // calculate save distance as both half width plus save distance
+    float saveDistance = 0.5f*width() + 0.5f*mCraneCollisionFrom->width() + CRANE_MIN_DIST_OK;
+    Task thisTask = currentTask();
+    Task otherTask = mCraneCollisionFrom->currentTask();
+
+    if( !currentTask().isValid() || !otherTask.isValid() ) {
+        return;
+    }
+
+    if( !isBusy() ) {
+        escapeFrom(mCraneCollisionFrom->currentTask().pool(), isLeft, saveDistance);
+    }else {
+        // if( mPath.cur)
+        // if it's bussy calculate witch one is closer to the goal pool
+        float distThis = qAbs(thisTask.pool()->pos().x() - pos().x());
+        float distOther = qAbs(otherTask.pool()->pos().x() - mCraneCollisionFrom->pos().x());
+
+        if( distThis < distOther ) {
+
+        }else {
+
+        }
+    }
+}
+
+void Crane::onCollisionFromEnd(uint8_t ci)
+{
+    mCraneCollisionFrom = nullptr;
+}
+
+void Crane::escapeFrom(Pool* p, bool isLeft, float saveDistance)
+{
+    if( isLeft ) {
+        saveDistance = -saveDistance;
+    }
+
+    float dstPos = float(p->pos().x() + saveDistance);
+    Pool* dstPool = mLine->nearbyPool( dstPos );
+    int dstPoolIndex = dstPool->index();
+
+    if( isLeft ) {
+        if( dstPool->pos().x() > dstPos )
+            dstPoolIndex --;
+    }else {
+        if( dstPool->pos().x() < dstPos )
+            dstPoolIndex ++;
+    }
+
+    taskGoto(mLine->pool(dstPoolIndex));
 }

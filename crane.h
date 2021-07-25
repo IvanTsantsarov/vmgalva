@@ -128,6 +128,7 @@ public:
         uint when = 0; // when to lieve this position
         Pool* pool = nullptr; // pool pointer must be specified if package must be picked/dropped
         bool isPick = false; // pick or drop from specified pool
+        bool isInterruptable = false; // crane can be interupted during this movement, and the path can be changed here
         QGraphicsLineItem* line = nullptr; // pointer to visual line
     };
 
@@ -199,6 +200,9 @@ private:
 
     bool mShowInMM = false;
 
+    Crane* mCraneCollisionTo = nullptr;
+    Crane* mCraneCollisionFrom = nullptr;
+
 public:
 
     Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene, Line* line);
@@ -224,6 +228,8 @@ public:
 	QPointF posHook();
 	QRectF rect();
 
+    inline float width(){ return mParams.mWidth;}
+
 	// update visual position of the crane
 	// comming from the controller
 	void setVisualX(float x);
@@ -231,7 +237,8 @@ public:
 
 	// Path functions
 	void pathClear();
-	void pathGotoH(float p, uint msec = 0); // add to path a horizontal node, msec is delay on this node
+    void pathGotoH(float p, bool isInterruptable = false, uint msec = 0); // add to path a horizontal node, msec is delay on this node
+    void pathEscapeH(float p); // escape on horizontal dimention
 	void pathGotoV(float p, Pool* pool = nullptr, bool isPick = false, uint msec = 0); // add to path a vertical node, msec is delay on this node
 
 
@@ -292,10 +299,14 @@ public:
 
     bool canReachPool(const int pool){ return pool >= mParams.mPoolMin && pool <= mParams.mPoolMax; }
 
-    void setWaitingLeft(bool is);
-    void setWaitingRight(bool is);
+    void onCollitionTo(uint8_t ci);
+    void onCollitionToEnd(uint8_t ci);
 
-    inline float width(){ return mParams.mWidth;}
+    void onCollisionFrom(uint8_t ci);
+    void onCollisionFromEnd(uint8_t ci);
+
+
+    void escapeFrom(Pool *p, bool isLeft, float saveDistance);
 
     void retranslate() { }
 };

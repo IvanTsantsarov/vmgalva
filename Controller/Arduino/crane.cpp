@@ -872,4 +872,47 @@ EtherPort *Crane::eth()
 }
 
 
+// Desides where to stop, or to push other crane
+bool Crane::dealWith(Crane *other)
+{
+    EtherPort* e = eth();
+
+    if( !e) {
+        return false;
+    }
+
+    bool isLeft = index() < other->index();
+
+    float dist = isLeft ?
+                other->left() - right() :
+                left() - other->right();
+
+    // travel in the direction of collition
+    bool isInCollisionDir = isLeft ? H().dir() > 0 : H().dir() < 0;
+
+    // there is a danger of collision
+    bool isCollisionDanger = (dist < CRANE_MIN_DIST) && isInCollisionDir;
+
+    // no danger of collition if not too close or it travels in the other direction
+    bool isCollisionSave = (dist > CRANE_MIN_DIST_OK) || (H().dir() && !isInCollisionDir);
+
+    // test if it's not wating
+    if( !isWaiting() ) {
+        if( isCollisionDanger ) {
+            wait(true);
+            e->sendInt(isLeft ? Cmd::CraneRightCollision : Cmd::CraneLeftCollision, other->index(), index());
+        }
+    }else{
+        // if it's waiting
+        if( isCollisionSave ) {
+            // and there is no danger of collision - just free it from waiting
+            wait(false);
+            e->sendInt(isLeft ? Cmd::CraneRightNoCollision : Cmd::CraneLeftNoCollision, other->index(), index());
+        }
+    }
+
+    return true;
+}
+
+
 

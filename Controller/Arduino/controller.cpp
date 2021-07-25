@@ -274,52 +274,10 @@ void Controller::update()
             continue;
         }
 
-        // Test for collision
-        Crane* cn = mCranes[i + 1];
-        float dist = cn->left() - c->right();
-
-        // gLog.print( String(F(", ")) + SD(int(dist)));
-
-        // Test left crane
-        if( !c->isWaiting() ) {
-            if( (c->H().dir() > 0) && (dist < CRANE_MIN_DIST) ) {
-                c->wait(true);
-                mEther->sendCmd(Cmd::CraneRightWait, c->index());
-
-                // try to push it
-                if( !cn->isMoving() && c->H().hasDestination() ) {
-                    cn->H().moveDst(c->H().destination() + 1.5f * c->width());
-                }else {
-                // TODO: when the other crane is moving
-                }
-            }
-        }else{
-            if( (dist > CRANE_MIN_DIST_OK) || (c->H().dir() < 0) ) {
-                c->wait(false);
-                mEther->sendCmd(Cmd::CraneRightNoWait, c->index());
-            }
-        }
-
-        // Test right (next) crane
-        if( !cn->isWaiting() ) {
-            if( (cn->H().dir() < 0) && (dist < CRANE_MIN_DIST) ) {
-                cn->wait(true);
-                mEther->sendCmd(Cmd::CraneLeftWait, cn->index());
-
-                // try to push it
-                if( !c->isMoving() && cn->H().hasDestination() ) {
-                    c->H().moveDst(cn->H().destination() - 1.5f * c->width());
-                }else {
-                    // TODO: when the other crane is moving
-                }
-            }
-        }else{
-            if( (dist > CRANE_MIN_DIST_OK) || (cn->H().dir() > 0) ) {
-                cn->wait(false);
-                mEther->sendCmd(Cmd::CraneLeftNoWait, cn->index());
-            }
-       }
-
+        // next crane (on the right)
+        Crane* cr = mCranes[i + 1];
+        c->dealWith(cr);
+        cr->dealWith(c);
     }
 
 	if( !mIsHello )

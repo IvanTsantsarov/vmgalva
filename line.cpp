@@ -283,13 +283,17 @@ Crane* Line::crane(int index)
 
 Pool *Line::nearbyPool(int ci)
 {
-    QPointF pt = crane(ci)->pos();
+    float pos = crane(ci)->pos().x();
+    return nearbyPool(pos);
+}
 
+Pool *Line::nearbyPool(float pos)
+{
     int minDist = mSize.width();
     int index = 0;
     for( int i = 0; i < mPools.count(); i ++)
     {
-        int dist = qAbs( static_cast<int>(pt.x() - pool(i)->pos().x()) );
+        int dist = qAbs( static_cast<int>(pos - pool(i)->pos().x()) );
         if( dist < minDist)
         {
             minDist = dist;
@@ -351,17 +355,21 @@ void Line::commandReady()
             c->showDirAnim(false, mEth->toInt());
         break;
 
-        case Cmd::CraneLeftWait:
-            crane(mEth->index())->setWaitingLeft(true);
+        case Cmd::CraneLeftCollision:
+            crane(mEth->index())->onCollitionTo(mEth->toInt());
+            crane(mEth->toInt())->onCollisionFrom(mEth->index());
         break;
-        case Cmd::CraneLeftNoWait:
-            crane(mEth->index())->setWaitingLeft(false);
+        case Cmd::CraneLeftNoCollision:
+            crane(mEth->index())->onCollitionToEnd(mEth->toInt());
+            crane(mEth->toInt())->onCollitionToEnd(mEth->index());
         break;
-        case Cmd::CraneRightWait:
-            crane(mEth->index())->setWaitingRight(true);
+        case Cmd::CraneRightCollision:
+            crane(mEth->index())->onCollitionTo(mEth->toInt());
+            crane(mEth->toInt())->onCollisionFrom(mEth->index());
         break;
-        case Cmd::CraneRightNoWait:
-            crane(mEth->index())->setWaitingRight(false);
+        case Cmd::CraneRightNoCollision:
+            crane(mEth->index())->onCollitionToEnd(mEth->toInt());
+            crane(mEth->toInt())->onCollitionToEnd(mEth->index());
         break;
 
 

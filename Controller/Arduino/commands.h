@@ -130,11 +130,11 @@ enum struct Cmd
 
     CraneStopNow, // stop immediately crane
 
-    CraneLeftWait, // crane waiting to avoid left crash
-    CraneRightWait,  // crane waiting to avoid right crash
+    CraneLeftCollision, // crane waiting to avoid left crash
+    CraneRightCollision,  // crane waiting to avoid right crash
 
-    CraneLeftNoWait, // crane stop waiting to avoid left crash
-    CraneRightNoWait,  // crane stop waiting to avoid right crash
+    CraneLeftNoCollision, // crane stop waiting to avoid left crash
+    CraneRightNoCollision,  // crane stop waiting to avoid right crash
 
     SwitchVOn,  // vert switch on, sub arg is switch index
     SwitchVOff,  // vert switch off, sub arg is switch index

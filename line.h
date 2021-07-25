@@ -108,6 +108,7 @@ public:
 	EthernetPort* eth(){ return mEth; }
 
     Pool* nearbyPool(int ci);
+    Pool* nearbyPool(float pos);
 
 	void sendParams();
 
