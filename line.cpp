@@ -477,27 +477,26 @@ bool Line::update()
 
         Crane* cc = c->craneCollisionFrom() ? c->craneCollisionFrom() : c->craneCollisionTo();
 
-        if( !c->isTaskInteruptable() || !cc->isTaskInteruptable() ) {
-            // some task is not interuptable - have to wait
-            continue;
-        }
-
         // both cranes have interuptable tasks, now it's time to make a dessision
-        bool isLeft = c->index() < cc->index();
-
         Task thisTask = c->currentTask();
         Task otherTask = cc->currentTask();
 
         if( !thisTask.isValid() || !otherTask.isValid() ) {
             // should not be here!!
+            // TODO: put some notifications here!
+            continue;
+        }
+
+        if( !c->isTaskInteruptable() || !cc->isTaskInteruptable() ) {
+            // some task is not interuptable - have to wait
             continue;
         }
 
         // calculate save distance as both half width plus save distance
-        float saveDistance = 0.5f * c->width() + 0.5f * cc->width() + mParams.mMinDistCraneOk;
-
+        float saveDistance = c->calculateSaveDistance(cc, mParams.mMinDistCrane );
         float distThis = qAbs(thisTask.pool()->pos().x() - c->pos().x());
         float distOther = qAbs(otherTask.pool()->pos().x() - cc->pos().x());
+        bool isLeft = c->index() < cc->index();
 
         // TODO: insert in the path few nodes
         if( distThis < distOther ) {
