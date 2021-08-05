@@ -214,6 +214,9 @@ public:
     void showAreaStart(bool is, bool isBlinking = false);
 	bool checkAreaStart();
 
+    Crane* craneCollisionFrom(){ return mCraneCollisionFrom; }
+    Crane* craneCollisionTo(){ return mCraneCollisionTo; }
+
     void setParams(const Crane::Params& p);
 	void showArea(bool isShow = true);
     void sendParams();

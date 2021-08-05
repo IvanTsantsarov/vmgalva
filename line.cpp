@@ -468,6 +468,43 @@ bool Line::update()
                            .arg(t.pool() ? t.pool()->index() : -1), true);
 			}
         }
+
+        // check for current collision
+        if( !c->craneCollisionFrom() && !c->craneCollisionTo() ) {
+            // no collision - continue
+            continue;
+        }
+
+        Crane* cc = c->craneCollisionFrom() ? c->craneCollisionFrom() : c->craneCollisionTo();
+
+        if( !c->isTaskInteruptable() || !cc->isTaskInteruptable() ) {
+            // some task is not interuptable - have to wait
+            continue;
+        }
+
+        // both cranes have interuptable tasks, now it's time to make a dessision
+        bool isLeft = c->index() < cc->index();
+
+        Task thisTask = c->currentTask();
+        Task otherTask = cc->currentTask();
+
+        if( !thisTask.isValid() || !otherTask.isValid() ) {
+            // should not be here!!
+            continue;
+        }
+
+        // calculate save distance as both half width plus save distance
+        float saveDistance = 0.5f * c->width() + 0.5f * cc->width() + mParams.mMinDistCraneOk;
+
+        float distThis = qAbs(thisTask.pool()->pos().x() - c->pos().x());
+        float distOther = qAbs(otherTask.pool()->pos().x() - cc->pos().x());
+
+        // TODO: insert in the path few nodes
+        if( distThis < distOther ) {
+
+        }else {
+
+        }
 	}
 
     // update pools
