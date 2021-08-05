@@ -51,9 +51,11 @@ enum struct Cmd
 
     /// Configurations
     CranesCount, // sets count of cranes (index is the count)
+    CraneMinDist, // set horiz collision distance between 2 cranes
+    CraneMinDistOk, // set additional horiz collision distance between 2 cranes, after blocked crane is free
+
     CraneMinH, // sets crane minimum horizontal distance
     CraneMaxH, // sets crane maximum horizontal distance
-
     CraneMinV, // sets crane minimum vertical distance
     CraneMaxV, // sets crane maximum horizontal distance
 

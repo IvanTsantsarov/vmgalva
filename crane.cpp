@@ -1071,40 +1071,27 @@ void Crane::onCollitionToEnd(uint8_t ci)
     else mWaitRight->show(false);
 }
 
-void Crane::onCollisionFrom(uint8_t ci)
+void Crane::onCollisionFrom(uint8_t ci, float craneMinDistOk)
 {
     mCraneCollisionFrom = mLine->crane(ci);
 
-    bool isLeft = index() < ci;
-
-    // calculate save distance as both half width plus save distance
-    float saveDistance = 0.5f*width() + 0.5f*mCraneCollisionFrom->width() + CRANE_MIN_DIST_OK;
-    Task thisTask = currentTask();
-    Task otherTask = mCraneCollisionFrom->currentTask();
-
-    if( !currentTask().isValid() || !otherTask.isValid() ) {
+    if( mLine->isManual() ) {
         return;
     }
 
     if( !isBusy() ) {
-        escapeFrom(mCraneCollisionFrom->currentTask().pool(), isLeft, saveDistance);
-    }else {
-        // if( mPath.cur)
-        // if it's bussy calculate witch one is closer to the goal pool
-        float distThis = qAbs(thisTask.pool()->pos().x() - pos().x());
-        float distOther = qAbs(otherTask.pool()->pos().x() - mCraneCollisionFrom->pos().x());
-
-        if( distThis < distOther ) {
-
-        }else {
-
-        }
+        escapeFrom(mCraneCollisionFrom->currentTask().pool(), index() < ci, calculateSaveDistance(mCraneCollisionFrom, craneMinDistOk));
     }
 }
 
 void Crane::onCollisionFromEnd(uint8_t ci)
 {
     mCraneCollisionFrom = nullptr;
+}
+
+float Crane::calculateSaveDistance(Crane *fromCrane, float craneMinDistOk)
+{
+    return 0.5f * width() + 0.5f * fromCrane->width() + craneMinDistOk;
 }
 
 void Crane::escapeFrom(Pool* p, bool isLeft, float saveDistance)
@@ -1126,4 +1113,12 @@ void Crane::escapeFrom(Pool* p, bool isLeft, float saveDistance)
     }
 
     taskGoto(mLine->pool(dstPoolIndex));
+}
+
+bool Crane::isTaskInteruptable(){
+    if( !isBusy() ) {
+        return true;
+    }
+
+    return mPathIt->isInterruptable;
 }

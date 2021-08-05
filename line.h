@@ -32,14 +32,20 @@ public:
 		Game
 	};
 
+    struct Params {
+        float mMinDistPool = 0.0f;
+        float mMinDistCrane = 0.0f;
+        float mMinDistCraneOk = 0.0f;
+    };
+
 private:
     Mode mMode = Mode::Off;
     Mode mModePrev = Mode::Off;
+    Params mParams;
 
 	QList<Package*> mPackages;
 	QVector<Pool*> mPools;
 	QSize mSize;
-	float mMinDistPool;
 	QGraphicsScene* mScene = nullptr;
 
 	void deselectAllPools();
@@ -59,11 +65,16 @@ private:
     bool mIsPaused = false;
     bool mIsLoadingState = false;
 
-
 public:
     Line(uint8_t cranesCount, QGraphicsScene* scene, float width, float height, float minDistPool);
     void addCrane();
     void removeCrane(uint8_t index);
+
+    void setParams(float minDistCrane, float minDistCraneOk){
+        mParams.mMinDistCrane = minDistCrane;
+        mParams.mMinDistCraneOk = minDistCraneOk;
+    }
+    Params params(){ return mParams; }
 
 	~Line();
 

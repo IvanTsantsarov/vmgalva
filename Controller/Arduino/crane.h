@@ -205,7 +205,7 @@ public:
     void emergencyStop();
     EtherPort* eth();
 
-    bool dealWith(Crane* other);
+    bool checkCollision(Crane* other, float minDistance);
 };
 
 #endif // CRANE_H

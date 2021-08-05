@@ -302,11 +302,13 @@ public:
     void onCollitionTo(uint8_t ci);
     void onCollitionToEnd(uint8_t ci);
 
-    void onCollisionFrom(uint8_t ci);
+    void onCollisionFrom(uint8_t ci, float craneMinDistOk);
     void onCollisionFromEnd(uint8_t ci);
 
-
+    float calculateSaveDistance(Crane* fromCrane, float craneMinDistOk);
     void escapeFrom(Pool *p, bool isLeft, float saveDistance);
+
+    bool isTaskInteruptable();
 
     void retranslate() { }
 };

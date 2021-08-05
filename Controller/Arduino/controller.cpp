@@ -163,12 +163,13 @@ void Controller::commandReady()
         }break;
 
         case Cmd::CraneWidth: crane->setWidth( mEther->toFloat()); break;
-
         case Cmd::CraneSwitchesCountH: crane->H().setupSwitches(mEther->toShort()); break;
         case Cmd::CraneSwitchH: crane->H().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toShort(4)); break;
         case Cmd::CraneSwitchesCountV: crane->V().setupSwitches(mEther->toShort()); break;
         case Cmd::CraneSwitchV: crane->V().setupSwitch(mEther->toByte(2), mEther->toByte(3), mEther->toShort(4)); break;
         case Cmd::CranesCount: setupCranes(mEther->index()); break;
+        case Cmd::CraneMinDist: mCraneMinDist = mEther->toInt(); break;
+        case Cmd::CraneMinDistOk: mCraneMinDist = mEther->toInt(); break;
         case Cmd::SetupEnd: setupEnd(); break;
 
 
@@ -276,8 +277,8 @@ void Controller::update()
 
         // next crane (on the right)
         Crane* cr = mCranes[i + 1];
-        c->dealWith(cr);
-        cr->dealWith(c);
+        c->checkCollision(cr, mCraneMinDist);
+        cr->checkCollision(c, mCraneMinDist);
     }
 
 	if( !mIsHello )

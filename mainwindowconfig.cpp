@@ -27,6 +27,9 @@ void MainWindow::setupConfigTab()
 	ui->spinLineLength->setValue( s.value("line/length").toInt() );
 	ui->spinLineHeight->setValue( s.value("line/height").toInt() );
 	ui->spinLineMinDistPool->setValue( s.value("line/mindistpool").toInt() );
+    ui->spinLineMinDistCrane->setValue( s.value("line/mindistcrane").toInt() );
+    ui->spinLineMinDistCraneOk->setValue( s.value("line/mindistcraneok").toInt() );
+    mLine->setParams(ui->spinLineMinDistCrane->value(), ui->spinLineMinDistCraneOk->value());
 
 
     for( uchar i = 0; i < mLine->cranesCount(); i ++ )
@@ -175,6 +178,9 @@ void MainWindow::on_btnLineSave_clicked()
 	s.setValue("line/length", ui->spinLineLength->value());
 	s.setValue("line/height", ui->spinLineHeight->value());
 	s.setValue("line/mindistpool", ui->spinLineMinDistPool->value());
+    s.setValue("line/mindistcrane", ui->spinLineMinDistCrane->value());
+    s.setValue("line/mindistcraneok", ui->spinLineMinDistCraneOk->value());
+    mLine->setParams(ui->spinLineMinDistCrane->value(), ui->spinLineMinDistCraneOk->value());
     s.setValue("line/cranes", mLine->cranesCount() );
 
 	// save crane

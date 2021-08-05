@@ -873,7 +873,7 @@ EtherPort *Crane::eth()
 
 
 // Desides where to stop, or to push other crane
-bool Crane::dealWith(Crane *other)
+bool Crane::checkCollision(Crane *other, float minDistance)
 {
     EtherPort* e = eth();
 
@@ -891,10 +891,12 @@ bool Crane::dealWith(Crane *other)
     bool isInCollisionDir = isLeft ? H().dir() > 0 : H().dir() < 0;
 
     // there is a danger of collision
-    bool isCollisionDanger = (dist < CRANE_MIN_DIST) && isInCollisionDir;
+    bool isCollisionDanger = (dist < minDistance) && isInCollisionDir;
+
+    float minDistOK = minDistance + mWidth * 0.25f;
 
     // no danger of collition if not too close or it travels in the other direction
-    bool isCollisionSave = (dist > CRANE_MIN_DIST_OK) || (H().dir() && !isInCollisionDir);
+    bool isCollisionSave = (dist > minDistOK) || (H().dir() && !isInCollisionDir);
 
     // test if it's not wating
     if( !isWaiting() ) {

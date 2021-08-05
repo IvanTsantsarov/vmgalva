@@ -27,7 +27,7 @@ Line::Line(uint8_t cranesCount, QGraphicsScene* scene, float width, float height
 
 	mScene = scene;
 	mSize = QSize(width, height);
-	mMinDistPool = minDistPool;
+    mParams.mMinDistPool = minDistPool;
 
     mEth = new EthernetPort();
     mEth->setup();
@@ -107,7 +107,7 @@ void Line::removeCrane(uint8_t index)
 
 int Line::addPool(uint op, float distance, float offV)
 {
-	int minDist = mPools.size() ? mPools.last()->distance() + mMinDistPool : mMinDistPool;
+    int minDist = mPools.size() ? mPools.last()->distance() + mParams.mMinDistPool : mParams.mMinDistPool;
 	if( distance < minDist )
 	{
         gLog.error(QString(tr("Pool should be on minimum distance of") + " %1" + tr("mm")).arg(minDist) );
@@ -306,7 +306,9 @@ Pool *Line::nearbyPool(float pos)
 
 void Line::sendParams()
 {
-    mEth->sendCmd(Cmd::CranesCount, mCranes.count() );
+    mEth->sendCmd( Cmd::CranesCount, mCranes.count() );
+    mEth->sendInt( Cmd::CraneMinDist, int(mParams.mMinDistCrane) );
+    mEth->sendInt( Cmd::CraneMinDistOk, int(mParams.mMinDistCraneOk) );
 
 	// send crane parameters
     for( uchar i = 0; i < mCranes.count(); i ++)
@@ -357,7 +359,7 @@ void Line::commandReady()
 
         case Cmd::CraneLeftCollision:
             crane(mEth->index())->onCollitionTo(mEth->toInt());
-            crane(mEth->toInt())->onCollisionFrom(mEth->index());
+            crane(mEth->toInt())->onCollisionFrom(mEth->index(), mParams.mMinDistCraneOk );
         break;
         case Cmd::CraneLeftNoCollision:
             crane(mEth->index())->onCollitionToEnd(mEth->toInt());
@@ -365,7 +367,7 @@ void Line::commandReady()
         break;
         case Cmd::CraneRightCollision:
             crane(mEth->index())->onCollitionTo(mEth->toInt());
-            crane(mEth->toInt())->onCollisionFrom(mEth->index());
+            crane(mEth->toInt())->onCollisionFrom(mEth->index(), mParams.mMinDistCraneOk );
         break;
         case Cmd::CraneRightNoCollision:
             crane(mEth->index())->onCollitionToEnd(mEth->toInt());
@@ -451,7 +453,7 @@ bool Line::update()
 		Crane* c = mCranes[i];
         c->pathUpdate(gLog.msec());
 
-		if( !c->isPath() )
+        if( !c->isPath() ) {
 			if( (c->tasksAvailable() || c->currentTask().isValid()) && Task::Status::Error == c->taskNext())
 			{
 				Task t = c->currentTask();
@@ -465,6 +467,7 @@ bool Line::update()
 						   .arg(t.typeString())
                            .arg(t.pool() ? t.pool()->index() : -1), true);
 			}
+        }
 	}
 
     // update pools
