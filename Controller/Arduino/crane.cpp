@@ -806,8 +806,12 @@ Crane::Crane(Controller *plc, uint8_t index, float h, float v) :
 
 bool Crane::setupEnd()
 {
-    if( mH.setupEnd() && mV.setupEnd() )
+    mH.wait(false);
+    mV.wait(false);
+    if( mH.setupEnd() && mV.setupEnd() ) {
             return true;
+    }
+
     mPlc->eth()->sendError(Err::SetupError, index());
     return false;
 }

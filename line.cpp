@@ -59,9 +59,10 @@ bool Line::setMode(const Line::Mode m)
 
     for(uchar i = 0; i < mCranes.count(); i ++)
 	{
-        mCranes[i]->taskCancelAll();
-        mCranes[i]->showAreaStart(m == Mode::Manual);
-        mCranes[i]->stopNow();
+        Crane* c = mCranes[i];
+        c->taskCancelAll();
+        c->showAreaStart(m == Mode::Manual);
+        c->stopNow();
 	}
 
     // unlock all pools
@@ -358,20 +359,20 @@ void Line::commandReady()
         break;
 
         case Cmd::CraneLeftCollision:
-            crane(mEth->index())->onCollitionTo(mEth->toInt());
+            crane(mEth->index())->onCollisionTo(mEth->toInt());
             crane(mEth->toInt())->onCollisionFrom(mEth->index(), mParams.mMinDistCraneOk );
         break;
         case Cmd::CraneLeftNoCollision:
-            crane(mEth->index())->onCollitionToEnd(mEth->toInt());
-            crane(mEth->toInt())->onCollitionToEnd(mEth->index());
+            crane(mEth->index())->onCollisionToEnd(mEth->toInt());
+            crane(mEth->toInt())->onCollisionToEnd(mEth->index());
         break;
         case Cmd::CraneRightCollision:
-            crane(mEth->index())->onCollitionTo(mEth->toInt());
+            crane(mEth->index())->onCollisionTo(mEth->toInt());
             crane(mEth->toInt())->onCollisionFrom(mEth->index(), mParams.mMinDistCraneOk );
         break;
         case Cmd::CraneRightNoCollision:
-            crane(mEth->index())->onCollitionToEnd(mEth->toInt());
-            crane(mEth->toInt())->onCollitionToEnd(mEth->index());
+            crane(mEth->index())->onCollisionToEnd(mEth->toInt());
+            crane(mEth->toInt())->onCollisionToEnd(mEth->index());
         break;
 
 
@@ -469,13 +470,31 @@ bool Line::update()
 			}
         }
 
+        // check escape condition
+        c->updateEscape();
+
         // check for current collision
-        if( !c->craneCollisionFrom() && !c->craneCollisionTo() ) {
-            // no collision - continue
+        if( c->isEscaping() || !c->hasCollision() ) {
+            // no collision, or there is an escape - continue
             continue;
         }
 
         Crane* cc = c->craneCollisionFrom() ? c->craneCollisionFrom() : c->craneCollisionTo();
+
+        // escape those whose not busy
+        if( !c->isBusy() && cc->isBusy() ) {
+            c->escapeFrom(cc, mParams.mMinDistCrane);
+            continue;
+        }else
+        if( c->isBusy() && !cc->isBusy() ) {
+            cc->escapeFrom(c, mParams.mMinDistCrane);
+            continue;
+        }
+
+        if( isManual() ) {
+            // next steps works only in semi and full auto
+            continue;
+        }
 
         // both cranes have interuptable tasks, now it's time to make a dessision
         Task thisTask = c->currentTask();
@@ -487,10 +506,26 @@ bool Line::update()
             continue;
         }
 
-        if( !c->isTaskInteruptable() || !cc->isTaskInteruptable() ) {
-            // some task is not interuptable - have to wait
+        // Continue if both crane tasks are not interruptable
+        // and show error message
+        if( !c->isInteruptable() && !cc->isInteruptable() ) {
+            gLog.error(tr("Both cranes collided in not interuptable movement! Change save distance!"));
             continue;
         }
+
+        // retreat those who's is interuptable
+        if( cc->isInteruptable() && !c->isInteruptable() ) {
+            cc->escapeFrom(c, mParams.mMinDistCrane);
+            continue;
+        }else
+        if( c->isInteruptable() && !cc->isInteruptable() ) {
+            c->escapeFrom(cc, mParams.mMinDistCrane);
+            continue;
+        }
+
+
+        // if both cranes are interuptable
+        // choose who to retreat by the distance
 
         // calculate save distance as both half width plus save distance
         float saveDistance = c->calculateSaveDistance(cc, mParams.mMinDistCrane );
@@ -498,11 +533,11 @@ bool Line::update()
         float distOther = qAbs(otherTask.pool()->pos().x() - cc->pos().x());
         bool isLeft = c->index() < cc->index();
 
-        // TODO: insert in the path few nodes
+        // choose who to retreat by the distance
         if( distThis < distOther ) {
-
+            cc->escapeFrom(c, mParams.mMinDistCrane);
         }else {
-
+            c->escapeFrom(cc, mParams.mMinDistCrane);
         }
 	}
 

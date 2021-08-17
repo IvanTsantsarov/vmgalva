@@ -44,6 +44,8 @@ public:
 	};
 
 private:
+    static uint64_t mTaskId;
+    uint32_t mId = 0;
 	Type mType = Type::None;
 	Pool* mPool = nullptr;
 	Crane* mCrane = nullptr;
@@ -53,15 +55,17 @@ private:
     bool mIsPackageBefore = false;
     bool mIsPackageAfter = false;
 
+
 public:
 	static QString mTypeNames[(int)Type::Last];
 
-	Task(){}
+    Task();
     Task(const Task& t);
     void operator = (const Task* t);
     void operator = (const Task& t);
     Task(Type t, Crane* c, Pool* p, bool isPackage, uint msec1, uint msec2);
 
+    inline uint64_t id(){ return mId; }
     inline Type type(){ return mType; }
     inline Pool* pool(){ return mPool; }
     inline Crane* crane(){ return mCrane; }

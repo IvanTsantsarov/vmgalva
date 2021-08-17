@@ -534,6 +534,10 @@ void Crane::pathClear()
 	mVisualProgress->hide();
     mVisualProgressTxt->hide();
 
+    mCraneEscape = nullptr;
+    mCraneEscapeTaskId = 0;
+
+    clearEscape();
 
     stop();
 }
@@ -563,20 +567,21 @@ void Crane::pathGotoH(float p, bool isInterruptable, uint msec)
 
 void Crane::pathEscapeH(float p)
 {
-
     PathNode node;
     node.isH = true;
     node.pos = p;
+    node.isEscape = true;
 
     qDebug() << "EscapeH ===> ";
 
-    // TODO: Edit path to realise escape plan
-
-    node.line = mScene->addLine( QLineF(pos(), QPointF(p, mLastGotoPt.y())), VISUAL_PEN_PATH );
+    node.line = mScene->addLine( QLineF(mLastGotoPt, QPointF(p, mLastGotoPt.y())), VISUAL_PEN_PATH );
     node.line->setZValue(5);
-    mPath.insert(mPath.begin(), node);
-
     mLastGotoPt.setX(p);
+
+    mPath.push_front(node);
+    mPathIt = mPath.begin();
+
+    mLine->eth()->sendFloat( Cmd::CraneGotoH, node.pos, index());
 }
 
 void Crane::pathGotoV(float p, Pool* pool, bool isPick, uint msec)
@@ -612,10 +617,19 @@ bool Crane::onPathNode(bool isH, uint msec)
 		return false;
 
     PathNode& node = *mPathIt;
-	if(node.isH != isH)
+    if(node.isH != isH){
 		// ups! recieved signal is not for us...
 		return false;
+    }
 
+    // check if there is crane to wait it fo finish the task
+    if( mCraneEscape ) {
+        Task t = mCraneEscape->currentTask();
+        if( t.isValid() && mCraneEscapeTaskId == t.id() ){
+            // wait for other crane to finish job
+            return false;
+        }
+    }
 
 	// if there is no delay on this position
 	// move to next
@@ -913,6 +927,16 @@ bool Crane::isBusy()
     return mPath.size() > 0;
 }
 
+bool Crane::isEscaping()
+{
+    return mPath.size() ? mPathIt->isEscape : false;
+}
+
+bool Crane::isInteruptable()
+{
+    return mPath.size() ? mPathIt->isInterruptable : true;
+}
+
 void Crane::showDirAnim(bool isHoriz, int dir)
 {
     DirAnim* anim = isHoriz ? mDirAnimH : mDirAnimV;
@@ -1053,7 +1077,7 @@ void Crane::copyFrom(Crane *c)
     setVisualX( c->pos().x() + 1.5f * mParams.mWidth );
 }
 
-void Crane::onCollitionTo(uint8_t ci)
+void Crane::onCollisionTo(uint8_t ci)
 {
     mCraneCollisionTo = mLine->crane(ci);
 
@@ -1062,7 +1086,7 @@ void Crane::onCollitionTo(uint8_t ci)
     else mWaitRight->show(true);
 }
 
-void Crane::onCollitionToEnd(uint8_t ci)
+void Crane::onCollisionToEnd(uint8_t ci)
 {
     mCraneCollisionTo = nullptr;
 
@@ -1074,14 +1098,6 @@ void Crane::onCollitionToEnd(uint8_t ci)
 void Crane::onCollisionFrom(uint8_t ci, float craneMinDistOk)
 {
     mCraneCollisionFrom = mLine->crane(ci);
-
-    if( mLine->isManual() ) {
-        return;
-    }
-
-    if( !isBusy() ) {
-        escapeFrom(mCraneCollisionFrom->currentTask().pool(), index() < ci, calculateSaveDistance(mCraneCollisionFrom, craneMinDistOk));
-    }
 }
 
 void Crane::onCollisionFromEnd(uint8_t ci)
@@ -1091,34 +1107,52 @@ void Crane::onCollisionFromEnd(uint8_t ci)
 
 float Crane::calculateSaveDistance(Crane *fromCrane, float craneMinDistOk)
 {
-    return 0.5f * width() + 0.5f * fromCrane->width() + craneMinDistOk;
+    return 0.25f * width() + 0.25f * fromCrane->width() + craneMinDistOk;
 }
 
-void Crane::escapeFrom(Pool* p, bool isLeft, float saveDistance)
+
+// Retreat from other busy crane
+bool Crane::escapeFrom(Crane *c, float minDist)
 {
-    if( isLeft ) {
-        saveDistance = -saveDistance;
-    }
+    Task t = c->currentTask();
+    float endX;
 
-    float dstPos = float(p->pos().x() + saveDistance);
-    Pool* dstPool = mLine->nearbyPool( dstPos );
-    int dstPoolIndex = dstPool->index();
-
-    if( isLeft ) {
-        if( dstPool->pos().x() > dstPos )
-            dstPoolIndex --;
+    // find Horizontal endpoint of the crane
+    // or return false if there is no way
+    if( t.isValid() && t.pool() ) {
+        endX = t.pool()->pos().x();
     }else {
-        if( dstPool->pos().x() < dstPos )
-            dstPoolIndex ++;
+        if( c->isBusy() && c->mPathIt->isH ) {
+            endX = c->mPathIt->pos;
+        }else {
+            return false;
+        }
     }
 
-    taskGoto(mLine->pool(dstPoolIndex));
+    mCraneEscape = c;
+    mCraneEscapeTaskId = t.id();
+
+    float safeDist = calculateSaveDistance(c, minDist);
+    endX += (index() < c->index()) ? -safeDist : safeDist;
+    pathEscapeH(endX);
+
+    return true;
 }
 
-bool Crane::isTaskInteruptable(){
-    if( !isBusy() ) {
-        return true;
+void Crane::updateEscape()
+{
+    if( mCraneEscape ) {
+        Task t = mCraneEscape->currentTask();
+        if( !mCraneEscape->isBusy() ||
+            !t.isValid() ||
+            t.id() != mCraneEscapeTaskId ) {
+            clearEscape();
+        }
     }
+}
 
-    return mPathIt->isInterruptable;
+void Crane::clearEscape()
+{
+    mCraneEscape = nullptr;
+    mCraneEscapeTaskId = 0;
 }

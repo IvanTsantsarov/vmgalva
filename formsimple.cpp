@@ -113,7 +113,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
 //    mHelp->addImage(ui->checkCraneM, "10.mp4");
 
 
-//#ifdef Q_RELEASE
+#ifdef Q_RELEASE
     QFile simulatorExec(SIMULATOR_PATH);
 
     if( !simulatorExec.exists() ) {
@@ -130,7 +130,7 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
             qDebug() << "   " << "😀 " << "Simulator is running:" << SIMULATOR_PATH << "😀 ";
         }
     }
-//#endif
+#endif
 
     connect( &mTimerInfo, SIGNAL(timeout()), this, SLOT(updatePackageInfoAuto()) );
     mTimerInfo.start(SIMPLE_UPDATE_TIMER_INFO_INTERVAL);

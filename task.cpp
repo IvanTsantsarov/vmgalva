@@ -6,6 +6,7 @@
 #include "logger.h"
 #include "macros.h"
 
+uint64_t Task::mTaskId = 0;
 
 QString Task::mTypeNames[(int)Task::Type::Last] =
 {
@@ -17,12 +18,18 @@ QString Task::mTypeNames[(int)Task::Type::Last] =
     tr("Going to")
 };
 
+Task::Task(){
+    mId = ++mTaskId;
+}
+
 Task::Task(Task::Type t, Crane *c, Pool *p, bool isPackage, uint msec1, uint msec2)
 {
     Q_ASSERT(t != Type::None);
     Q_ASSERT(c);
     Q_ASSERT(p);
     Q_ASSERT(Task::isCompatible(t, isPackage));
+
+    mId = ++mTaskId;
 
     mType = t;
     mCrane = c;
@@ -53,6 +60,8 @@ void Task::operator =(const Task &t)
 
 void Task::operator = (const Task* t)
 {
+    mId = t->mId;
+
     mType = t->mType;
     mPool = t->mPool;
     mCrane = t->mCrane;
@@ -62,9 +71,6 @@ void Task::operator = (const Task* t)
     mIsPackageBefore = t->mIsPackageBefore;
     mIsPackageAfter = t->mIsPackageAfter;
 }
-
-
-
 
 Task::Status Task::work(Task& lastTask)
 {
@@ -100,7 +106,7 @@ Task::Status Task::work(Task& lastTask)
             if( (Type::Goto == mType) ||
                 (ICAST(mCrane->pos().y()) != int(h)) )
             {
-                // the only one interruptable path element
+                // first interruptable path element (there are only two interruptable H elements)
                 mCrane->pathGotoH( d > mCrane->pos().x() ? d - p.mApprH : d + p.mApprH, true );
             }
 
@@ -128,7 +134,10 @@ Task::Status Task::work(Task& lastTask)
 		case Type::Dropick:
 		case Type::Drop:
 
-			mCrane->pathGotoH(d);
+            // second interruptable path element (there are only two interruptable H elements)
+            mCrane->pathGotoH(d, true);
+
+            // drop to pool's height
             mCrane->pathGotoV(p.mDropV + mPool->offsetV(), mPool, false, mMsec2 ); // mMsec2 is how long should stay in the pool
 
 			if( Type::Dropick == mType)

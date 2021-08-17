@@ -129,6 +129,7 @@ public:
         Pool* pool = nullptr; // pool pointer must be specified if package must be picked/dropped
         bool isPick = false; // pick or drop from specified pool
         bool isInterruptable = false; // crane can be interupted during this movement, and the path can be changed here
+        bool isEscape = false; // crane is escaping from horisontal collision witj other crane
         QGraphicsLineItem* line = nullptr; // pointer to visual line
     };
 
@@ -202,6 +203,8 @@ private:
 
     Crane* mCraneCollisionTo = nullptr;
     Crane* mCraneCollisionFrom = nullptr;
+    Crane* mCraneEscape = nullptr;
+    uint64_t mCraneEscapeTaskId = 0;
 
 public:
 
@@ -272,6 +275,8 @@ public:
 	bool isReachable(Pool* p);
 	bool isOutOfArea(Pool* p);
 	bool isBusy();
+    bool isEscaping();
+    bool isInteruptable();
 
     void showDirAnim(bool isHoriz, int dir);
     void blinkAreaStart(uint msec = 0);
@@ -302,16 +307,20 @@ public:
 
     bool canReachPool(const int pool){ return pool >= mParams.mPoolMin && pool <= mParams.mPoolMax; }
 
-    void onCollitionTo(uint8_t ci);
-    void onCollitionToEnd(uint8_t ci);
+    void onCollisionTo(uint8_t ci);
+    void onCollisionToEnd(uint8_t ci);
+
+    bool hasCollision(){
+        return (nullptr != mCraneCollisionFrom) || (nullptr != mCraneCollisionTo);
+    }
 
     void onCollisionFrom(uint8_t ci, float craneMinDistOk);
     void onCollisionFromEnd(uint8_t ci);
 
     float calculateSaveDistance(Crane* fromCrane, float craneMinDistOk);
-    void escapeFrom(Pool *p, bool isLeft, float saveDistance);
-
-    bool isTaskInteruptable();
+    bool escapeFrom(Crane *c, float minDistance);
+    void updateEscape();
+    void clearEscape();
 
     void retranslate() { }
 };
