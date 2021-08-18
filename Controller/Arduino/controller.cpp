@@ -58,11 +58,6 @@ void Controller::setup(uint8_t* ip)
 
 void Controller::setupCranes(uint8_t count)
 {
-    if( mCranes && count == mCranesCount ) {
-        return;
-    }
-
-
     // clear cranes if neccesary
     if( mCranesCount ) {
         gLog.info(SF(Clearing cranes...));
@@ -82,8 +77,9 @@ void Controller::setupCranes(uint8_t count)
     mCranes = new Crane* [mCranesCount];
 
     // create cranes
-    for( uint8_t i = 0; i < mCranesCount; i ++)
-        mCranes[i] = new Crane(this, i, SIM_CRANE1_X, 0);
+    for( uint8_t i = 0; i < mCranesCount; i ++){
+        mCranes[i] = new Crane(this, i, (i+1)*SIM_CRANE_DIST, 0);
+    }
 
     gLog.info(SF(Cranes count=) + mCranesCount);
 }
@@ -271,14 +267,15 @@ void Controller::update()
         Crane* c = mCranes[i];
         c->update(mIsSim, mSimSpeed, frameSeconds);
 
-        if( i == mCranesCount-1 ) {
-            continue;
+        // check with prev crane (on the left)
+        if( i > 0 ) {
+            c->checkCollision(mCranes[i-1], mCraneMinDist);
         }
 
-        // next crane (on the right)
-        Crane* cr = mCranes[i + 1];
-        c->checkCollision(cr, mCraneMinDist);
-        cr->checkCollision(c, mCraneMinDist);
+        // check with next crane (on the right)
+        if( (i + 1) < mCranesCount ) {
+            c->checkCollision(mCranes[i + 1], mCraneMinDist);
+        }
     }
 
 	if( !mIsHello )
@@ -379,9 +376,11 @@ bool Controller::setupEnd()
 
 void Controller::simStart()
 {
-	// send all pools started
-    for( uint8_t i = 0; i < 26; i++)
+    /*
+    // send all pools started
+    for( uint8_t i = 0; i < mPoolsCount; i++)
         mEther->sendInt(Cmd::Pool, static_cast<int>(PoolStatus::Start), i);
+    */
 }
 
 

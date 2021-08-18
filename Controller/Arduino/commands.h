@@ -135,9 +135,6 @@ enum struct Cmd
     CraneLeftCollision, // crane waiting to avoid left crash
     CraneRightCollision,  // crane waiting to avoid right crash
 
-    CraneLeftNoCollision, // crane stop waiting to avoid left crash
-    CraneRightNoCollision,  // crane stop waiting to avoid right crash
-
     SwitchVOn,  // vert switch on, sub arg is switch index
     SwitchVOff,  // vert switch off, sub arg is switch index
     SwitchHOn,  // horiz switch on, sub arg is switch index

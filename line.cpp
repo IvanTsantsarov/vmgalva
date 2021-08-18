@@ -359,22 +359,11 @@ void Line::commandReady()
         break;
 
         case Cmd::CraneLeftCollision:
-            crane(mEth->index())->onCollisionTo(mEth->toInt());
-            crane(mEth->toInt())->onCollisionFrom(mEth->index(), mParams.mMinDistCraneOk );
-        break;
-        case Cmd::CraneLeftNoCollision:
-            crane(mEth->index())->onCollisionToEnd(mEth->toInt());
-            crane(mEth->toInt())->onCollisionToEnd(mEth->index());
+            crane(mEth->index())->onCollisionLeft(mEth->toBool());
         break;
         case Cmd::CraneRightCollision:
-            crane(mEth->index())->onCollisionTo(mEth->toInt());
-            crane(mEth->toInt())->onCollisionFrom(mEth->index(), mParams.mMinDistCraneOk );
+            crane(mEth->index())->onCollisionRight(mEth->toBool());
         break;
-        case Cmd::CraneRightNoCollision:
-            crane(mEth->index())->onCollisionToEnd(mEth->toInt());
-            crane(mEth->toInt())->onCollisionToEnd(mEth->index());
-        break;
-
 
         case Cmd::Log:
             // text is comming with specieid size
@@ -470,16 +459,13 @@ bool Line::update()
 			}
         }
 
-        // check escape condition
-        c->updateEscape();
-
         // check for current collision
         if( c->isEscaping() || !c->hasCollision() ) {
             // no collision, or there is an escape - continue
             continue;
         }
 
-        Crane* cc = c->craneCollisionFrom() ? c->craneCollisionFrom() : c->craneCollisionTo();
+        Crane* cc = c->craneCollisionLeft() ? c->craneCollisionLeft() : c->craneCollisionRight();
 
         // escape those whose not busy
         if( !c->isBusy() && cc->isBusy() ) {

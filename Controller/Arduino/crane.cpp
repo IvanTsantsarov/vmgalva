@@ -906,19 +906,63 @@ bool Crane::checkCollision(Crane *other, float minDistance)
     if( !isWaiting() ) {
         if( isCollisionDanger ) {
             wait(true);
-            e->sendInt(isLeft ? Cmd::CraneRightCollision : Cmd::CraneLeftCollision, other->index(), index());
+            e->sendBool(isLeft ? Cmd::CraneRightCollision : Cmd::CraneLeftCollision, true, index());
         }
     }else{
         // if it's waiting
         if( isCollisionSave ) {
             // and there is no danger of collision - just free it from waiting
             wait(false);
-            e->sendInt(isLeft ? Cmd::CraneRightNoCollision : Cmd::CraneLeftNoCollision, other->index(), index());
+            e->sendBool(isLeft ? Cmd::CraneRightCollision : Cmd::CraneLeftCollision, false, index());
         }
     }
 
     return true;
 }
 
+/*
+// Desides where to stop, or to push other crane
+bool Crane::checkCollision(Crane *rightCrane, float minDistance)
+{
+    EtherPort* e = eth();
 
+    if( !e) {
+        return false;
+    }
+
+    float dist = rightCrane->left() - right();
+    // travel in the direction of collition
+    bool isInCollisionDir = H().dir() > 0;
+
+    // there is a danger of collision
+    bool isCollisionDanger = (dist < minDistance) && isInCollisionDir;
+
+    float minDistOK = minDistance + mWidth * 0.25f;
+
+    // no danger of collition if not too close or it travels in the other direction
+    bool isCollisionSave = (dist > minDistOK) || (H().dir() && !isInCollisionDir);
+
+    // test if it's not wating
+    if( !isWaiting() ) {
+        if( isCollisionDanger ) {
+            wait(true);
+            rightCrane->wait(true);
+            e->sendBool(Cmd::CraneRightCollision, true, index());
+            e->sendBool(Cmd::CraneLeftCollision, true, rightCrane->index());
+        }
+    }else{
+        // if it's waiting
+        if( isCollisionSave ) {
+            // and there is no danger of collision - just free it from waiting
+            wait(false);
+            rightCrane->wait(false);
+            e->sendBool(Cmd::CraneRightCollision, false, index() );
+            e->sendBool(Cmd::CraneLeftCollision, false, rightCrane->index() );
+        }
+    }
+
+    return true;
+}
+
+*/
 

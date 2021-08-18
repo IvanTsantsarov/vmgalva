@@ -147,6 +147,8 @@ private:
     QGraphicsEllipseItem* mVisualProgress = nullptr;
     Label* mVisualProgressTxt = nullptr;
 
+    Svg* mEscape = nullptr;
+
 	Arrow* mVisualArrowH = nullptr;
 	Arrow* mVisualArrowV = nullptr;
 
@@ -201,10 +203,13 @@ private:
 
     bool mShowInMM = false;
 
-    Crane* mCraneCollisionTo = nullptr;
-    Crane* mCraneCollisionFrom = nullptr;
+    bool mIsCollisionLeft = false; // with crane with smaller coordinates (index() - 1)
+    bool mIsCollisionRight = false; // with crane with bigger coordinates (index() + 1)
     Crane* mCraneEscape = nullptr;
     uint64_t mCraneEscapeTaskId = 0;
+
+    void updateEscape();
+    void clearEscape();
 
 public:
 
@@ -217,8 +222,8 @@ public:
     void showAreaStart(bool is, bool isBlinking = false);
 	bool checkAreaStart();
 
-    Crane* craneCollisionFrom(){ return mCraneCollisionFrom; }
-    Crane* craneCollisionTo(){ return mCraneCollisionTo; }
+    Crane* craneCollisionLeft();
+    Crane* craneCollisionRight();
 
     void setParams(const Crane::Params& p);
 	void showArea(bool isShow = true);
@@ -307,20 +312,17 @@ public:
 
     bool canReachPool(const int pool){ return pool >= mParams.mPoolMin && pool <= mParams.mPoolMax; }
 
-    void onCollisionTo(uint8_t ci);
-    void onCollisionToEnd(uint8_t ci);
+    void onCollisionRight(bool is);
+    void onCollisionLeft(bool is);
 
     bool hasCollision(){
-        return (nullptr != mCraneCollisionFrom) || (nullptr != mCraneCollisionTo);
+        return mIsCollisionLeft || mIsCollisionRight;
     }
 
-    void onCollisionFrom(uint8_t ci, float craneMinDistOk);
-    void onCollisionFromEnd(uint8_t ci);
 
     float calculateSaveDistance(Crane* fromCrane, float craneMinDistOk);
     bool escapeFrom(Crane *c, float minDistance);
-    void updateEscape();
-    void clearEscape();
+    inline Crane * escapeCrane(){ return mCraneEscape; }
 
     void retranslate() { }
 };

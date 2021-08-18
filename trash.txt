@@ -3047,19 +3047,19 @@ for( Pool::Operation op = Pool::Operation::None; op < Pool::Operation::Last; op 
 bool isLeft = index() < ci;
 
 // calculate save distance as both half width plus save distance
-float saveDistance = 0.5f*width() + 0.5f*mCraneCollisionFrom->width() + craneMinDistOk;
+float saveDistance = 0.5f*width() + 0.5f*mCraneCollisionLeft->width() + craneMinDistOk;
 Task thisTask = currentTask();
-Task otherTask = mCraneCollisionFrom->currentTask();
+Task otherTask = mCraneCollisionLeft->currentTask();
 
 if( !isBusy() ) {
-    escapeFrom(mCraneCollisionFrom->currentTask().pool(), isLeft, saveDistance);
+    escapeFrom(mCraneCollisionLeft->currentTask().pool(), isLeft, saveDistance);
 }else {
     if( !thisTask.isValid() || !otherTask.isValid() ) {
         return; // should not be here!
     }
 
     // if both cranes has interruptable tasks - wait for one of them to finish
-    if( !isTaskInteruptable() || !mCraneCollisionFrom->isTaskInteruptable()  ) {
+    if( !isTaskInteruptable() || !mCraneCollisionLeft->isTaskInteruptable()  ) {
         //
         return;
     }
@@ -3067,7 +3067,7 @@ if( !isBusy() ) {
     // if( mPath.cur)
     // if it's bussy calculate witch one is closer to the goal pool
     float distThis = qAbs(thisTask.pool()->pos().x() - pos().x());
-    float distOther = qAbs(otherTask.pool()->pos().x() - mCraneCollisionFrom->pos().x());
+    float distOther = qAbs(otherTask.pool()->pos().x() - mCraneCollisionLeft->pos().x());
 
 
 
@@ -3077,3 +3077,14 @@ if( !isBusy() ) {
 
     }
 }
+
+/*
+// check if there is crane to wait it fo finish the task
+if( !node.isEscape && mCraneEscape ) {
+    Task t = mCraneEscape->currentTask();
+    if( t.isValid() && mCraneEscapeTaskId == t.id() ){
+        // wait for other crane to finish job
+        return false;
+    }
+}
+*/

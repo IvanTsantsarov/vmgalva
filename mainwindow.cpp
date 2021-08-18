@@ -601,9 +601,8 @@ uint MainWindow::msec()
 
 uint MainWindow::msecReal()
 {
-    if( nullptr == mLine )
-        return 0;
-    return static_cast<uint>( mTime.elapsed() );
+    // return static_cast<uint>( mTime.elapsed() );
+    return QTime::currentTime().msecsSinceStartOfDay();
 }
 
 void MainWindow::output(const QString& str, QIcon icon)

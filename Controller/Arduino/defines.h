@@ -22,8 +22,8 @@ extern unsigned char ETH_DNS[4];
 
 #define SIM_CRANE_V 0.5f
 
-#define SIM_CRANE1_X 400
-#define SIM_CRANE2_X 1910
+#define SIM_CRANE_DIST 2000
+
 
 #ifndef __PC__
 #define SF(__str__) String(F(#__str__))

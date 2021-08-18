@@ -165,5 +165,6 @@
         <file>res/package_question.svg</file>
         <file>res/wait_left.svg</file>
         <file>res/wait_right.svg</file>
+        <file>res/escape.svg</file>
     </qresource>
 </RCC>

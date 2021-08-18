@@ -58,6 +58,11 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 	mVisualStatus->setPenBack(VISUAL_PEN_STATUS);
 	mVisualStatus->setBrushBack(VISUAL_BRUSH_STATUS_BACK);
 
+    // load escape sign
+    mEscape = new Svg(":/res/escape.svg", scene);
+    mEscape->setZValue(5);
+    mEscape->startBlink(600, 300);
+    mEscape->hide();
 
 	mNameText = mScene->addSimpleText(mName);
 	mNameText->setPen(Qt::NoPen);
@@ -341,14 +346,24 @@ bool Crane::checkAreaStart()
                       mPosition.y() <= mParams.mLoadV;
 }
 
-
-bool Crane::attach(Package* p)
+Crane *Crane::craneCollisionLeft()
 {
-    if( mPackage || !p )
-		return false;
+    return mIsCollisionLeft ? mLine->crane(index() - 1) : nullptr;
+}
 
-	mPackage = p;
-	mPackage->setRotation(0);
+Crane *Crane::craneCollisionRight()
+{
+    return mIsCollisionRight ? mLine->crane(index() + 1) : nullptr;
+}
+
+
+    bool Crane::attach(Package* p)
+    {
+    if( mPackage || !p )
+    return false;
+
+                                     mPackage = p;
+                                                                    mPackage->setRotation(0);
     mPackage->setCrane(craneIndex());
 
 	updateVisuals();
@@ -466,14 +481,24 @@ void Crane::updateVisuals()
 	mNameText->setRotation(90);
     mNameText->setPos(mCrane->pos() + QPointF(100, 200));
 
+
+
     // Progress
+    QPointF vp = QPointF(mCraneHook->pos().x() + mCraneHook->rect().width() * 0.5f, mCraneHook->pos().y() + len() - VISUAL_PROGRESS_RADIUS*6);
     if( mVisualProgress->isVisible() ) {
-        QPointF vp = QPointF(mCraneHook->pos().x() + mCraneHook->rect().width() * 0.5f, mCraneHook->pos().y() + len() - VISUAL_PROGRESS_RADIUS*6);
+
         mVisualProgress->setPos( vp );
         qreal offsX = mVisualProgressTxt->rect().width() * 0.5;
         qreal offsY = mVisualProgressTxt->rect().height() + VISUAL_PROGRESS_RADIUS * 1.3;
         QPointF vpt = QPointF(vp.x() - offsX, vp.y() - offsY );
         mVisualProgressTxt->setPos( vpt );
+    }
+
+    // Escape icon
+    if( mEscape->isVisible() ) {
+        QRectF re = mEscape->rect();
+        QPointF vpe = vp - QPointF( re.width() * 0.5f, re.height() * 0.5f );
+        mEscape->setPos( vpe );
     }
 
     // update area blinkin
@@ -613,8 +638,9 @@ void Crane::pathGotoV(float p, Pool* pool, bool isPick, uint msec)
 // and returns true if switched to the next node
 bool Crane::onPathNode(bool isH, uint msec)
 {
-	if( !isPath() )
+    if( !isPath() ) {
 		return false;
+    }
 
     PathNode& node = *mPathIt;
     if(node.isH != isH){
@@ -622,28 +648,28 @@ bool Crane::onPathNode(bool isH, uint msec)
 		return false;
     }
 
-    // check if there is crane to wait it fo finish the task
-    if( mCraneEscape ) {
-        Task t = mCraneEscape->currentTask();
-        if( t.isValid() && mCraneEscapeTaskId == t.id() ){
-            // wait for other crane to finish job
-            return false;
-        }
-    }
-
 	// if there is no delay on this position
 	// move to next
-	if( !node.msec )
+    if( !node.msec && !node.isEscape )
 	{
         nextNode();
 		return true;
 	}
 
-    // for drop-pick
-    decidePickDrop(false);
+    // show escape sign
+    if( node.isEscape ) {
+        mEscape->show();
+    }
 
-	// store when it started waiting
-	node.when = msec;
+    // if there is waiting
+    if( node.msec ) {
+        // for drop-pick
+        decidePickDrop(false);
+
+        // store when it started waiting
+        node.when = msec;
+    }
+
 	return false;
 }
 
@@ -659,7 +685,6 @@ void Crane::pathUpdate(ulong msec)
         decidePickDrop(true);
     }
 
-
     PathNode& node = *mPathIt;
 	if( mIsPathFinished )
 	{
@@ -670,18 +695,39 @@ void Crane::pathUpdate(ulong msec)
 		return;
 	}
 
-	if( !node.when )
-		return;
-
-    if( msec <= (node.when + node.msec) ) {
-		// show progress of waiting
-        ulong msecCurrent = msec-node.when;
-        float progress = (float)msecCurrent / (float)node.msec;
-        setVisualProgress( progress, QString("%1/%2").arg(msecCurrent/1000).arg(node.msec/1000) );
-    } else {
-        nextNode(); // if delay expired - move to next path node
+    // check for waiting node
+    if( node.when )
+    {
+        if( msec <= (node.when + node.msec) ) {
+            // show progress of waiting
+            ulong msecCurrent = msec-node.when;
+            float progress = (float)msecCurrent / (float)node.msec;
+            setVisualProgress( progress, QString("%1/%2").arg(msecCurrent/1000).arg(node.msec/1000) );
+        } else {
+            nextNode(); // if delay expired - move to next path node
+        }
     }
+
+    // check for waiting for other crane (while in escape mode)
+    if( node.isEscape ) {
+
+        updateEscape();
+
+        if( !mCraneEscape ) {
+            mEscape->hide();
+            nextNode(); // proceed
+        }else{
+            Task t = mCraneEscape->currentTask();
+            if( !t.isValid() || mCraneEscapeTaskId != t.id() ){
+                mEscape->hide();
+                nextNode(); // proceed
+            }
+        }
+    }
+
 }
+
+
 
 void Crane::setVisualStatus(const QString& text)
 {
@@ -1077,32 +1123,16 @@ void Crane::copyFrom(Crane *c)
     setVisualX( c->pos().x() + 1.5f * mParams.mWidth );
 }
 
-void Crane::onCollisionTo(uint8_t ci)
+void Crane::onCollisionLeft(bool is)
 {
-    mCraneCollisionTo = mLine->crane(ci);
-
-    bool isLeft = index() > ci;
-    if( isLeft) mWaitLeft->show(true);
-    else mWaitRight->show(true);
+    mIsCollisionLeft = is;
+    mWaitLeft->show(is);
 }
 
-void Crane::onCollisionToEnd(uint8_t ci)
+void Crane::onCollisionRight(bool is)
 {
-    mCraneCollisionTo = nullptr;
-
-    bool isLeft = index() > ci;
-    if( isLeft) mWaitLeft->show(false);
-    else mWaitRight->show(false);
-}
-
-void Crane::onCollisionFrom(uint8_t ci, float craneMinDistOk)
-{
-    mCraneCollisionFrom = mLine->crane(ci);
-}
-
-void Crane::onCollisionFromEnd(uint8_t ci)
-{
-    mCraneCollisionFrom = nullptr;
+    mIsCollisionRight = is;
+    mWaitRight->show(is);
 }
 
 float Crane::calculateSaveDistance(Crane *fromCrane, float craneMinDistOk)
@@ -1114,6 +1144,11 @@ float Crane::calculateSaveDistance(Crane *fromCrane, float craneMinDistOk)
 // Retreat from other busy crane
 bool Crane::escapeFrom(Crane *c, float minDist)
 {
+    // do not escape from escaping crane
+    if( c->isEscaping() && c->escapeCrane() == c ){
+        return true;
+    }
+
     Task t = c->currentTask();
     float endX;
 
