@@ -656,11 +656,6 @@ bool Crane::onPathNode(bool isH, uint msec)
 		return true;
 	}
 
-    // show escape sign
-    if( node.isEscape ) {
-        mEscape->show();
-    }
-
     // if there is waiting
     if( node.msec ) {
         // for drop-pick
@@ -975,7 +970,8 @@ bool Crane::isBusy()
 
 bool Crane::isEscaping()
 {
-    return mPath.size() ? mPathIt->isEscape : false;
+    return nullptr != mCraneEscape;
+    //return mPath.size() ? mPathIt->isEscape : false;
 }
 
 bool Crane::isInteruptable()
@@ -1170,6 +1166,9 @@ bool Crane::escapeFrom(Crane *c, float minDist)
     float safeDist = calculateSaveDistance(c, minDist);
     endX += (index() < c->index()) ? -safeDist : safeDist;
     pathEscapeH(endX);
+
+    // show escape sign
+    mEscape->show();
 
     return true;
 }

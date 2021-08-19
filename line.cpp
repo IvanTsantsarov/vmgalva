@@ -467,6 +467,12 @@ bool Line::update()
 
         Crane* cc = c->craneCollisionLeft() ? c->craneCollisionLeft() : c->craneCollisionRight();
 
+        // it other crane is already escaping from this one
+        // proceed with course
+        if( cc->isEscaping() && cc->escapeCrane() == c ) {
+            continue;
+        }
+
         // escape those whose not busy
         if( !c->isBusy() && cc->isBusy() ) {
             c->escapeFrom(cc, mParams.mMinDistCrane);
