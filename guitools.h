@@ -88,6 +88,7 @@ public:
     static void tableSetCellBorder(QTableWidget* table, int border);
     static void tableSetGridColor(QTableWidget* table, const QColor& col);
 
+
 private slots:
     void onAnimUpdate();
 };

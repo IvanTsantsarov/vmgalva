@@ -709,6 +709,8 @@ void MainWindow::onCraneSelection()
     ui->spinPinDriverMinusV->setValue(p.mPinDriverMinusV);
     ui->spinPinDriverPlusV->setValue(p.mPinDriverPlusV);
     ui->spinPinDriverSlow->setValue(p.mPinDriverSlow);
+
+    mFormSimple->onCraneSelect();
 }
 
 bool MainWindow::selectCrane(int index)

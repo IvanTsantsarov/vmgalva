@@ -3088,3 +3088,28 @@ if( !node.isEscape && mCraneEscape ) {
     }
 }
 */
+
+
+static QIcon colorizeIcon(const QString& resFileName, const QColor &color, const QSize &sz, QIcon::Mode mode);
+// not working
+QIcon GuiTools::colorizeIcon(const QString &resFileName, const QColor& color, const QSize& sz, QIcon::Mode mode)
+{
+    QString path = QString(":/res/%1").arg(resFileName);
+    QGraphicsSvgItem svg(path);
+/*
+    QGraphicsColorizeEffect* ce = new QGraphicsColorizeEffect;
+    ce->setColor(color);
+    ce->setStrength(0.5f);
+    svg.setGraphicsEffect(ce);
+*/
+    QSvgRenderer r(path);
+
+    QPixmap pm(sz);
+    pm.fill(QColor( 0, 0, 0, 0));
+    QPainter painter(&pm);
+//    QStyleOptionGraphicsItem style;
+//    svg.paint(&painter, &style);
+    r.render(&painter);
+
+    return QIcon(pm);
+}

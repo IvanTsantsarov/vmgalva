@@ -806,6 +806,10 @@ bool Crane::taskNew(Task::Type t, Pool* p, uint msec1, uint msec2)
 {
     bool isPackageBefore;
 
+    if( !canReachPool(p->index()) ){
+        return false;
+    }
+
     if( mTasks.size() )
         isPackageBefore = mTasks.back().isPackageAfter();
     else

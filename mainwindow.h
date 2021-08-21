@@ -132,7 +132,7 @@ class MainWindow : public QMainWindow
 
 	void onPoolSelection();
 	void onCraneSelection();
-    bool selectCrane(int index);
+
 
 	Recipe* mManif = nullptr;
 
@@ -218,6 +218,7 @@ public:
 
     bool isLoaded(){ return mIsLoaded; }
 
+    bool selectCrane(int index);
     uint8_t selectedCrane(){ return mSelectedCrane; }
     Crane* selectedCranePtr();
     uint selectedPool(){ return mSelectedPool; }

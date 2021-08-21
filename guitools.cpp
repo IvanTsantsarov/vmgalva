@@ -9,6 +9,9 @@
 #include <QTableWidget>
 #include <QHeaderView>
 #include <QScrollBar>
+#include <QGraphicsSvgItem>
+#include <QGraphicsColorizeEffect>
+#include <QSvgRenderer>
 
 #include "guiarrow.h"
 #include "macros.h"
@@ -256,7 +259,6 @@ void GuiTools::tableSetGridColor(QTableWidget *table, const QColor &col)
 {
     table->setStyleSheet( QString("QTableWidget { gridline-color: %1; }" ).arg(col.name()) );
 }
-
 
 QColor GuiTools::backColor(QWidget *widget)
 {

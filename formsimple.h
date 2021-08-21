@@ -2,6 +2,7 @@
 #define FORMSIMPLE_H
 
 #include <QWidget>
+#include <QRadioButton>
 #include <QTimer>
 #include "Controller/Arduino/defines.h"
 
@@ -17,7 +18,6 @@ namespace Ui {
 class FormSimple;
 }
 
-class QRadioButton;
 class QPushButton;
 class DialogHelp;
 
@@ -76,6 +76,8 @@ class FormSimple : public QWidget
     QPixmap mPixOk, mPixOkMove, mPixOkWork, mPixImpossible;
     bool mIsBlinkAutoTime = false;
 
+    QVector<QRadioButton*> mBtnsSelectCrane;
+
 
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);
@@ -92,6 +94,7 @@ public:
     void onEndTask(uint8_t ci, Task* current);
 
 
+    void onCraneSelect();
     void onCraneClick();
     void onPoolClick();
     void onPoolDoubleClick();
@@ -119,6 +122,7 @@ public:
     void updateBtnAutoMove();
 
     void retranslate();
+    void onCraneSelectUI(uint8_t craneIndex);
 private slots:
 
     void updatePackageInfoAuto();
@@ -216,5 +220,18 @@ private slots:
 private:
 	Ui::FormSimple *ui;
 };
+
+class CraneSelectRadio : public QRadioButton
+{
+    uint8_t mCraneIndex = 0;
+    FormSimple* mFS = nullptr;
+protected:
+    void nextCheckState();
+public:
+     CraneSelectRadio( QWidget* group, FormSimple* fs, uint8_t craneIndex);
+
+
+};
+
 
 #endif // FORMSIMPLE_H

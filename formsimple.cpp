@@ -30,6 +30,32 @@
 
 #define RECIPE_STEP_PROPERTY "s"
 
+void CraneSelectRadio::nextCheckState()
+{
+    if( nullptr == mFS ) {
+        return;
+    }
+
+    if( !isChecked() ) {
+        mFS->onCraneSelectUI(mCraneIndex);
+    }
+}
+
+void FormSimple::onCraneSelectUI(uint8_t craneIndex)
+{
+    if( gMainWindow->selectedCrane() == craneIndex ) {
+        return;
+    }
+    gMainWindow->selectCrane(craneIndex);
+}
+
+CraneSelectRadio::CraneSelectRadio( QWidget* group, FormSimple* fs, uint8_t craneIndex)
+{
+    mCraneIndex = craneIndex;
+    mFS = fs;
+
+}
+
 FormSimple::FormSimple(Line* line, QWidget *parent) :
     QWidget(parent),
     mLine(line),
@@ -200,8 +226,23 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     mPixOkMove = QPixmap(":/res/okmove.png");
     mPixOkWork = QPixmap(":/res/okwork.png");
     mPixImpossible = QPixmap(":/res/cancel.png");
-}
 
+    ui->groupCranes->setMinimumHeight(60);
+
+    QSize btnSize = QSize(40, 40);
+    for( auto i = 0; i < mLine->cranesCount(); i ++) {
+        CraneSelectRadio* btn = new CraneSelectRadio(ui->groupCranes, this, i);
+        mBtnsSelectCrane.append(btn);
+        GuiTools::setRadioIcons(btn, "crane_move.svg", "crane_inactive.svg");
+        btn->setMinimumSize(btnSize);
+        ui->groupCranes->layout()->addWidget(btn);
+        btn->setText( QString("%1").arg(i+1) );
+        QFont f = btn->font();
+        f.setPixelSize(40);
+        btn->setFont(f);
+
+    }
+}
 
 
 FormSimple::~FormSimple()
@@ -661,6 +702,11 @@ void FormSimple::onEndTask(uint8_t ci, Task *current)
 {
 }
 
+void FormSimple::onCraneSelect()
+{
+    mBtnsSelectCrane[gMainWindow->selectedCrane()]->setChecked(true);
+}
+
 void FormSimple::onCraneClick()
 {
     mDlgLock->reset();
@@ -675,7 +721,6 @@ void FormSimple::onCraneClick()
             mLine->removePackageCrane(c->index());
         }
     }
-
 }
 
 void FormSimple:: updatePackageInfo(Package* package, const QString& info)
