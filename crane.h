@@ -69,6 +69,8 @@ public:
             uint mDistSlow = 0;
             uint mDistStop = 0;
 
+            bool mIsSoftwareSerial = false;
+            uint8_t mSerialRX = 0, mSerialTX = 0;
             struct Laser {
                 bool mIsPrimary = true;
                 bool mIsOposite = false;
@@ -105,7 +107,7 @@ public:
 
             Device::Type mDevice = Device::Type::None;
 
-            void send( EthernetPort* eth, uint8_t index, Cmd cmdSwitchesCount, Cmd cmdSwitch,
+            void send(EthernetPort* eth, uint8_t index, Cmd cmdCraneLaser, Cmd cmdSwitchesCount, Cmd cmdSwitch,
                        Cmd cmdDistSlow, Cmd cmdDistStop, Cmd cmdAdaptive, Cmd cmdSpeed, Cmd cmdSimA, Cmd cmdSimF );
 
             void save(QSettings* s, const QString& section );

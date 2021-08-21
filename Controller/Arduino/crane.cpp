@@ -111,7 +111,7 @@ void Crane::Dim::setupSwitch(uint8_t inputPin, bool normalOn, float value)
     mSwitchSetupIndex++;
 }
 
-bool Crane::Dim::setupLaser(Device::Type type)
+bool Crane::Dim::setupLaser(Device::Type type, bool isSoftwareSerial, uint8_t rx, uint8_t tx)
 {
     if( mLaser )
         delete mLaser;
@@ -127,7 +127,10 @@ bool Crane::Dim::setupLaser(Device::Type type)
     default: return false;
     }
 
-    if( !mLaser->setup() )
+    mIsSoftwareSerial = isSoftwareSerial;
+    mSerialRX = rx;
+    mSerialTX = tx;
+    if( !mLaser->setup(isSoftwareSerial, rx, tx) )
         mCrane->eth()->sendError(Err::LaserNoSignal, mLaser->id(), 0, mLaser->type() );
 
     return true;
@@ -717,6 +720,10 @@ String Crane::Dim::printParams(int spaces)
                 int(mLaser->distS()) +
                 int(mLaser->correction()) + nl;
     }
+
+    out += s + String(F("Software serial:")) + (mIsSoftwareSerial ? F("Yes") : F("No"))
+            + F(" Rx:") + mSerialRX + sc +
+            + F(" Tx:") + mSerialTX + nl;
 
     out += s + F("Adaptive stop: ");
     if( mIsAdapt )

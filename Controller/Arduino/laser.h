@@ -70,7 +70,7 @@ public:
     FLOAT distance(){ return mDistanceCalc; }
     FLOAT distanceReal(){ return mDistanceReal; }
 
-    virtual bool setup() = 0;
+    virtual bool setup(bool isSoftwareSerial, uint8_t rx, uint8_t tx); //  must be called first in child class
     virtual bool update(); //  must be called first in child class
     virtual bool measure() = 0; // measure one time
     virtual void start(); // start meaasuring - must be called first in child class

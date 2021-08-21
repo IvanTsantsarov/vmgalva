@@ -46,6 +46,8 @@ void Controller::setup(uint8_t* ip)
     gLog.printColor(F("DIRECT connection (Network class A)"), false, Logger::Color::FG_GREEN);
 #else
     gLog.printColor(F("ROUTER connection (Network class C)"), false, Logger::Color::FG_GREEN);
+    gLog.printColor(String(F("A0 pin is:")) + CONTROLLINO_A0, false, Logger::Color::FG_BLUE);
+    gLog.printColor(String(F("R0 pin is:")) + CONTROLLINO_R0, false, Logger::Color::FG_BLUE);
 #endif
     gLog.printColor(F("Type \"help\" to see available commands..."), false, Logger::Color::FG_MAGENTA);
     gLog.printColor(F(
@@ -139,8 +141,14 @@ void Controller::commandReady()
         case Cmd::CraneDrivers:
             crane->setupDrivers( mEther->toByte(2), mEther->toByte(3), mEther->toByte(4), mEther->toByte(5), mEther->toByte(6) );
         break;
-        case Cmd::CraneLaserH: crane->H().setupLaser(static_cast<Device::Type>(mEther->toInt())); break;
-        case Cmd::CraneLaserV: crane->V().setupLaser(static_cast<Device::Type>(mEther->toInt())); break;
+
+        case Cmd::CraneLaserH:
+            crane->H().setupLaser(static_cast<Device::Type>(mEther->toByte(2)), mEther->toByte(3), mEther->toByte(4), mEther->toByte(5));
+        break;
+
+        case Cmd::CraneLaserV:
+            crane->V().setupLaser(static_cast<Device::Type>(mEther->toByte(2)), mEther->toByte(3), mEther->toByte(4), mEther->toByte(5));
+        break;
 
         case Cmd::CraneIsPrimary: if( crane->H().laser() ) {
             crane->H().laser()->setPrimary(mEther->toBool());

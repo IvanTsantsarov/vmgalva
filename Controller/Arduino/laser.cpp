@@ -23,6 +23,13 @@ Laser::~Laser()
 
 }
 
+bool Laser::setup(bool isSoftwareSerial, uint8_t rx, uint8_t tx)
+{
+    if( isSoftwareSerial)    {
+        enableSoftwareSerial(rx, tx);
+    }
+}
+
 bool Laser::update()
 {
     if( mIsRunning )

@@ -57,6 +57,7 @@ private slots:
 
     void on_btnLaserCallibrate_clicked();
     void on_radioLaserSecondary_toggled(bool checked);
+    void on_checkDeviceSerial_toggled(bool checked);
 };
 
 #endif // FORMMEASURE_H

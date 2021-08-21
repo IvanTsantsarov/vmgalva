@@ -52,13 +52,23 @@ struct SerialParams
 class SerialPort : public SCom
 {
 	uint8_t mIndex = 0;
-    bool mIs485 = false;
+    SoftwareSerial* mSS = nullptr;
+
+    enum SerialType
+    {
+        Invalid = -1,
+        Normal = 0,
+        RS485,
+        Software
+    };
+
+    SerialType mSerialType = SerialType::Invalid;
 
     void setReadMode485(bool isRead);
 
 public:
 
-    SerialPort(uint8_t index, int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0);
+    SerialPort(uint8_t index, int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0 );
     SerialPort(uint8_t index, uint8_t* footer, uint8_t footerLen, int bufferSize);
 
 #ifdef __PC__
@@ -67,6 +77,7 @@ public:
     void begin(uint32_t baudrate = BAUDRATE, unsigned int params = SERIAL_8N1 );
 #endif
     void enable485();
+    void enableSoftwareSerial(uint8_t rx, uint8_t tx);
 
     int available();
 	char recieveChar();

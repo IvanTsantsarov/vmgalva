@@ -36,8 +36,10 @@ void SerialPort::setReadMode485(bool isRead)
 SerialPort::SerialPort(uint8_t index, int bufferSize, uint8_t* header, int headerLen)
 	: SCom(bufferSize, header, headerLen)
 {
-	mIndex = index;
+    mIndex = index;
+    mSerialType = SerialType::Normal;
 }
+
 
 SerialPort::SerialPort(uint8_t index, uint8_t* footer, uint8_t footerLen, int bufferSize)
 	: SCom(footer, footerLen, bufferSize)
@@ -48,7 +50,7 @@ SerialPort::SerialPort(uint8_t index, uint8_t* footer, uint8_t footerLen, int bu
 
 
 #ifdef __PC__
-void SerialPort::begin(uint32_t baudrate, SerialParams *params)
+void SerialPort::begin(uint32_t baudrate, SerialParams *params )
 #else
 void SerialPort::begin(uint32_t baudrate, unsigned int params)
 #endif
@@ -65,12 +67,22 @@ void SerialPort::begin(uint32_t baudrate, unsigned int params)
 void SerialPort::enable485()
 {
     Controllino_RS485Init();
-    mIs485 = true;
+    mSerialType = SerialType::RS485;
     setReadMode485(true);
+}
+
+void SerialPort::enableSoftwareSerial(uint8_t rx, uint8_t tx)
+{
+    mSS = new SoftwareSerial(rx, tx);
+    mSerialType = SerialType::Software;
 }
 
 int SerialPort::available()
 {
+    if( mSS ) {
+        return mSS->available();
+    }
+
 	switch(mIndex)
 	{
 		case 0: return  Serial.available();
@@ -85,6 +97,10 @@ int SerialPort::available()
 
 char SerialPort::recieveChar()
 {
+    if( mSS ) {
+        return mSS->read();
+    }
+
 	switch(mIndex)
 	{
 		case 0: return  Serial.read();
@@ -104,46 +120,65 @@ void SerialPort::sendBuffer()
 
 void SerialPort::print(const String& str)
 {
-    if( mIs485 )
+    if( mSS ) {
+        mSS->print(str);
+        return;
+    }
+
+    bool is485 = SerialType::RS485 == mSerialType;
+
+    if( is485 )
     {
         setReadMode485(false);
     }
 
 	switch(mIndex)
 	{
-        case 0:   Serial.print(str); if( mIs485 ) { Serial.flush(); } break;
-        case 1:  Serial1.print(str); if( mIs485 ) { Serial1.flush(); } break;
-        case 2:  Serial2.print(str); if( mIs485 ) { Serial2.flush(); } break;
-        case 3:  Serial3.print(str); if( mIs485 ) { Serial3.flush(); } break;
+        case 0:   Serial.print(str); if( is485 ) { Serial.flush(); } break;
+        case 1:  Serial1.print(str); if( is485 ) { Serial1.flush(); } break;
+        case 2:  Serial2.print(str); if( is485 ) { Serial2.flush(); } break;
+        case 3:  Serial3.print(str); if( is485 ) { Serial3.flush(); } break;
 	}
 
-    if( mIs485 )
+    if( is485 )
         setReadMode485(true);
 }
 
 
 void SerialPort::println(const String& str)
 {
-    if( mIs485 )
+    if( mSS ) {
+        mSS->println(str);
+        return;
+    }
+
+    bool is485 = SerialType::RS485 == mSerialType;
+
+    if( is485 )
     {
         setReadMode485(false);
     }
 
 	switch(mIndex)
 	{
-        case 0:   Serial.println(str); if( mIs485 ) { Serial.flush(); } break;
-        case 1:  Serial1.println(str); if( mIs485 ) { Serial1.flush(); } break;
-        case 2:  Serial2.println(str); if( mIs485 ) { Serial2.flush(); } break;
-        case 3:  Serial3.println(str); if( mIs485 ) { Serial3.flush(); } break;
+        case 0:   Serial.println(str); if( is485 ) { Serial.flush(); } break;
+        case 1:  Serial1.println(str); if( is485 ) { Serial1.flush(); } break;
+        case 2:  Serial2.println(str); if( is485 ) { Serial2.flush(); } break;
+        case 3:  Serial3.println(str); if( is485 ) { Serial3.flush(); } break;
 	}
 
-    if( mIs485 )
+    if( is485 )
         setReadMode485(true);
 }
 
 
 void SerialPort::flush()
 {
+    if( mSS ) {
+        mSS->flush();
+        return;
+    }
+
 	switch(mIndex)
 	{
 		case 0:   Serial.flush(); break;
@@ -186,13 +221,7 @@ bool SerialPort::waitForRead(unsigned long msec, unsigned long msecStep)
     bool result = false;
     unsigned long duration = 0;
     do{
-        switch(mIndex)
-        {
-            case 0:  result = Serial.available(); break;
-            case 1:  result = Serial1.available(); break;
-            case 2:  result = Serial2.available(); break;
-            case 3:  result = Serial3.available(); break;
-        }
+        result = available();
 
         if( result )
             return true;

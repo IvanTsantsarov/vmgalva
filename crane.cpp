@@ -182,6 +182,9 @@ void Crane::Params::Dimension::save(QSettings *s, const QString &section)
     s->setValue( QString( "%1/dist_stop").arg(section), mDistStop);
     s->setValue( QString( "%1/dist_slow").arg(section), mDistSlow);
 
+    s->setValue(QString( "%1/soft_serial").arg(section), mIsSoftwareSerial);
+    s->setValue(QString( "%1/serial_rx").arg(section), mSerialRX);
+    s->setValue(QString( "%1/serial_tx").arg(section), mSerialTX);
 }
 
 void Crane::Params::Dimension::load(QSettings *s, const QString &section, QGraphicsScene* scene)
@@ -220,6 +223,9 @@ void Crane::Params::Dimension::load(QSettings *s, const QString &section, QGraph
     mDistSlow = s->value(QString( "%1/dist_slow").arg(section)).toUInt();
     mDistStop = s->value(QString( "%1/dist_stop").arg(section)).toUInt();
 
+    mIsSoftwareSerial = s->value(QString( "%1/soft_serial").arg(section)).toBool();
+    mSerialRX = s->value(QString( "%1/serial_rx").arg(section)).toUInt();
+    mSerialTX = s->value(QString( "%1/serial_tx").arg(section)).toUInt();
 }
 
 float Crane::Params::Dimension::calculateTime(float pos1, float pos2)
@@ -237,7 +243,8 @@ float Crane::Params::Dimension::calculateTime(float pos1, float pos2)
 }
 
 void Crane::Params::Dimension::send( EthernetPort* eth,
-                                        uint8_t craneIndex,
+                                     uint8_t craneIndex,
+                                     Cmd cmdCraneLaser,
                                      Cmd cmdSwitchesCount,
                                      Cmd cmdSwitch,
                                      Cmd cmdDistSlow,
@@ -245,7 +252,7 @@ void Crane::Params::Dimension::send( EthernetPort* eth,
                                      Cmd cmdAdaptive,
                                      Cmd cmdSpeed,
                                      Cmd cmdSimA,
-                                     Cmd cmdSimF)
+                                     Cmd cmdSimF )
 {
     eth->sendInt(cmdDistSlow, mDistSlow, craneIndex );
     eth->sendInt(cmdDistStop, mDistStop, craneIndex );
@@ -265,7 +272,15 @@ void Crane::Params::Dimension::send( EthernetPort* eth,
 
     if( mIsSmoothMeasure )
     {
-        eth->sendInt(Cmd::CraneLaserH, (int)mDevice, craneIndex);
+
+        // send software serial params
+        eth->setByte(0, (uint8_t) cmdCraneLaser);
+        eth->setByte(1, craneIndex);
+        eth->setByte(2, (uint8_t)mDevice );
+        eth->setByte(3, mIsSoftwareSerial);
+        eth->setByte(4, mSerialRX );
+        eth->setByte(5, mSerialTX );
+        eth->sendBuffer();
 
         eth->sendBool(Cmd::CraneIsPrimary, mLaser.mIsPrimary, craneIndex);
         eth->sendBool(Cmd::CraneIsOposite, mLaser.mIsOposite, craneIndex);
@@ -307,8 +322,8 @@ void Crane::sendParams()
     mLine->eth()->sendFloat(Cmd::CraneCorrection, mParams.mHoriz.mLaser.mCorrection, index());
 
     // send switches
-    mParams.mHoriz.send(mLine->eth(), index(), Cmd::CraneSwitchesCountH, Cmd::CraneSwitchH, Cmd::CraneDistSlowH, Cmd::CraneDistStopH, Cmd::CraneAdaptiveH, Cmd::CraneSpeedH, Cmd::CraneSimHA, Cmd::CraneSimHF);
-    mParams.mVert.send(mLine->eth(), index(), Cmd::CraneSwitchesCountV, Cmd::CraneSwitchV, Cmd::CraneDistSlowV, Cmd::CraneDistStopV, Cmd::CraneAdaptiveV, Cmd::CraneSpeedV, Cmd::CraneSimVA, Cmd::CraneSimVF);
+    mParams.mHoriz.send(mLine->eth(), index(), Cmd::CraneLaserH, Cmd::CraneSwitchesCountH, Cmd::CraneSwitchH, Cmd::CraneDistSlowH, Cmd::CraneDistStopH, Cmd::CraneAdaptiveH, Cmd::CraneSpeedH, Cmd::CraneSimHA, Cmd::CraneSimHF );
+    mParams.mVert.send( mLine->eth(), index(), Cmd::CraneLaserV, Cmd::CraneSwitchesCountV, Cmd::CraneSwitchV, Cmd::CraneDistSlowV, Cmd::CraneDistStopV, Cmd::CraneAdaptiveV, Cmd::CraneSpeedV, Cmd::CraneSimVA, Cmd::CraneSimVF);
 
     // send control pins
     mLine->eth()->setByte(0, (uint8_t)Cmd::CraneDrivers );

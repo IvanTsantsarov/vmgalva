@@ -158,6 +158,11 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
 
     dim.mDistSlow = ui->spinCranDistSlow->value();
     dim.mDistStop = ui->spinCranDistStop->value();
+
+    dim.mIsSoftwareSerial = ui->checkDeviceSerial->isChecked();
+    dim.mSerialRX = ui->spinSerialRX->value();
+    dim.mSerialTX = ui->spinSerialTX->value();
+
 }
 
 void FormMeasure::load(Crane::Params::Dimension &dim)
@@ -201,6 +206,9 @@ void FormMeasure::load(Crane::Params::Dimension &dim)
     ui->spinAdaptiveDist->setValue(dim.mAdaptiveDist);
     ui->spinAdaptiveError->setValue(dim.mAdaptiveStep);
 
+    ui->checkDeviceSerial->setChecked(dim.mIsSoftwareSerial);
+    ui->spinSerialRX->setValue(dim.mSerialRX);
+    ui->spinSerialTX->setValue(dim.mSerialTX);
 }
 
 
@@ -249,5 +257,12 @@ void FormMeasure::on_radioLaserSecondary_toggled(bool checked)
 {
     ui->btnLaserCallibrate->setEnabled(checked);
     ui->comboLaserPools->setEnabled(checked);
+}
+
+
+void FormMeasure::on_checkDeviceSerial_toggled(bool checked)
+{
+    ui->spinSerialTX->setEnabled(checked);
+    ui->spinSerialRX->setEnabled(checked);
 }
 
