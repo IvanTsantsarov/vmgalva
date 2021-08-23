@@ -19,7 +19,7 @@ cd ~/vmgalva
 echo "Current dir is $PWD"
 
 echo "-------------------------"
-echo "vmFalva version"| tr '\n' ' '
+echo "vmGalva version"| tr '\n' ' '
 cat "./version"
 echo ''
 echo "-------------------------"

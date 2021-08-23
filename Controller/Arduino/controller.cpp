@@ -47,7 +47,9 @@ void Controller::setup(uint8_t* ip)
 #else
     gLog.printColor(F("ROUTER connection (Network class C)"), false, Logger::Color::FG_GREEN);
     gLog.printColor(String(F("A0 pin is:")) + CONTROLLINO_A0, false, Logger::Color::FG_BLUE);
+    gLog.printColor(String(F("D0 pin is:")) + CONTROLLINO_D0, false, Logger::Color::FG_BLUE);
     gLog.printColor(String(F("R0 pin is:")) + CONTROLLINO_R0, false, Logger::Color::FG_BLUE);
+
 #endif
     gLog.printColor(F("Type \"help\" to see available commands..."), false, Logger::Color::FG_MAGENTA);
     gLog.printColor(F(
