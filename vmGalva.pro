@@ -154,6 +154,7 @@ RESOURCES += \
     tr.qrc
 
 DISTFILES += \
+    install/build_package.sh \
     questions.txt \
     trash.txt \
     todo.txt \
