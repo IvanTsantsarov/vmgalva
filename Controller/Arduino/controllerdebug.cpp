@@ -51,11 +51,11 @@ void Controller::processUSB()
         gLog.setCurrentColor(Logger::Color::FG_YELLOW_BR);
         gLog.println(F("=== COMMANDS =================================================="));
         gLog.println(F("color <on/off>______On/off color output"));
-        gLog.println(F("crane <num>______set current crane"));
+        gLog.println(F("crane <num>_________Set current crane"));
         gLog.println(F("dbg <on/off>________On/off debug output"));
         gLog.println(F("exit________________Quit program for PC, or handgs on PLC"));
         gLog.println(F("ip <new IP>_________Set IP4. If argument is missing - returns IP4"));
-        gLog.println(F("laser <on/off/get>__Start/Stop laser and get distance in mm"));
+        gLog.println(F("laser <on/off/get/pon/poff>__Start/Stop laser and get distance in mm"));
         gLog.println(F("mac_________________Print MAC address"));
         gLog.println(F("mem_________________Get free memory"));
         gLog.println(F("p___________________toggle pause"));
@@ -189,6 +189,15 @@ void Controller::processUSB()
                     gLog.error( String((int)crane->H().laser()->error(), DEC) );
                 }
             }else
+            if( arg.equals("pon")){
+                gLog.println(F("Laser pointer on..."));
+                crane->H().laser()->pointerOn(true);
+            }else
+            if( arg.equals("poff")){
+                gLog.println(F("Laser pointer off..."));
+                crane->H().laser()->pointerOn(false);
+            }
+            else
                 mIsArgInvalid = true;
 
         }else

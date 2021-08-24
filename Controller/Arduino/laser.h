@@ -75,6 +75,7 @@ public:
     virtual bool measure() = 0; // measure one time
     virtual void start(); // start meaasuring - must be called first in child class
     virtual void stop();; // stop measuring
+    virtual void pointerOn(bool is) = 0;
     void stopLater(unsigned long msec = LASER_STOP_LATER_TIMEOUT); // stop measuring
     bool isRuning(){ return mIsRunning; } // is measuring started
     bool isSetup(){ return mIsSetup; }

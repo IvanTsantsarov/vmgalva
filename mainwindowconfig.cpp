@@ -164,6 +164,7 @@ void MainWindow::on_btnLineCraneSave_clicked()
     p.mPinDriverPlusV = ui->spinPinDriverPlusV->value();
     p.mPinDriverSlow = ui->spinPinDriverSlow->value();
 
+
     mLine->crane(mSelectedCrane)->setParams(p);
 
     setStatus("Crane is configured, but the line still not saved!");

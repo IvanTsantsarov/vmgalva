@@ -17,7 +17,7 @@
 //////////////////////////////////////////////////////////////////////////////////////////
 
 
-void Crane::Dim::notifyForDriverChange(Relay* r, bool isOn)
+void Crane::Dim::driverChange(Relay* r, bool isOn)
 {
     if( r->isOn() == isOn )
         return;
@@ -26,14 +26,17 @@ void Crane::Dim::notifyForDriverChange(Relay* r, bool isOn)
         mCrane->eth()->sendInt(Cmd::CraneDriverH, mDir);
     else
         mCrane->eth()->sendInt(Cmd::CraneDriverV, mDir);
+
+    r->on(isOn);
 }
 
 void Crane::Dim::updateDriver()
 {
     // TODO:
     // PREVENT FROM RUNNING WITHOUT LASER !!!
-//    if( mDir && mLaser && !mLaser->isRuning() )
-//        return;
+    if( mIsDestination && mLaser && !mLaser->isRuning() ) {
+            return;
+    }
 
     // if not initialized - exit
     if( !mDriverDirMin || !mDriverDirPlus )
@@ -43,25 +46,16 @@ void Crane::Dim::updateDriver()
     switch(mDir)
     {
         case -1:
-            notifyForDriverChange(mDriverDirPlus, false);
-            mDriverDirPlus->off();
-
-            notifyForDriverChange(mDriverDirMin, true);
-            mDriverDirMin->on();
+            driverChange(mDriverDirPlus, false);
+            driverChange(mDriverDirMin, true);
         break;
         case  0:
-            notifyForDriverChange(mDriverDirMin, false);
-            mDriverDirMin->off();
-
-            notifyForDriverChange(mDriverDirPlus, false);
-            mDriverDirPlus->off();
+            driverChange(mDriverDirMin, false);
+            driverChange(mDriverDirPlus, false);
         break;
         case +1:
-            notifyForDriverChange(mDriverDirMin, false);
-            mDriverDirMin->off();
-
-            notifyForDriverChange(mDriverDirPlus, true);
-            mDriverDirPlus->on();
+            driverChange(mDriverDirMin, false);
+            driverChange(mDriverDirPlus, true);
         break;
     }
 }
@@ -241,6 +235,9 @@ bool Crane::Dim::moveDir(int dir, bool isFast)
 
     if( dir )
         gLog.debug( dbgStr() + F("MOVE") );
+    else
+        gLog.debug( dbgStr() + F("STOP") );
+
 
     return true;
 }

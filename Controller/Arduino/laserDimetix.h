@@ -32,6 +32,8 @@ public:
 	void start(); // start meaasuring
 	void stop(); // stop measuring
 
+    void pointerOn(bool is){};
+
 	Err error(){ return mError; }
 	bool isOk(){ return Err::Ok == mError; }
 	uint16_t subError(){ return mSubError; }
