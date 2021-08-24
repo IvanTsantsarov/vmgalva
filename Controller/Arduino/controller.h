@@ -18,6 +18,7 @@ class Controller
 
     int mCranesCount = 0;
     Crane** mCranes = nullptr;
+    int mCurrentCrane = 0;
 
 	EtherPort * mEther = nullptr;
 

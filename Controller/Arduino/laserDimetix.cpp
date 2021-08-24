@@ -13,8 +13,10 @@ LaserDimetix::~LaserDimetix()
     stop();
 }
 
-bool LaserDimetix::setup()
+bool LaserDimetix::setup(bool isSoftwareSerial, uint8_t rx, uint8_t tx)
 {
+    Laser::setup(isSoftwareSerial, rx, tx);
+
 #ifdef __PC__
     SerialParams* p = new SerialParams;
     p->mDataBits = SerialParams::DataBits::Data7;

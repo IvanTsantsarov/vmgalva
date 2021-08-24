@@ -43,7 +43,7 @@ void Controller::processUSB()
         return;
     }
 
-    Crane* crane = mCranes[0];
+    Crane* crane = mCranes[mCurrentCrane];
     bool mIsArgInvalid = false;
 
     if( cmd.equals(F("help")) )
@@ -51,6 +51,7 @@ void Controller::processUSB()
         gLog.setCurrentColor(Logger::Color::FG_YELLOW_BR);
         gLog.println(F("=== COMMANDS =================================================="));
         gLog.println(F("color <on/off>______On/off color output"));
+        gLog.println(F("crane <num>______set current crane"));
         gLog.println(F("dbg <on/off>________On/off debug output"));
         gLog.println(F("exit________________Quit program for PC, or handgs on PLC"));
         gLog.println(F("ip <new IP>_________Set IP4. If argument is missing - returns IP4"));
@@ -79,6 +80,13 @@ void Controller::processUSB()
             gLog.setColor(false);
         }else
             mIsArgInvalid = true;
+    }else
+    if(cmd.equals(F("crane"))) {
+        mCurrentCrane = arg.toInt();
+        if( mCurrentCrane < 0) mCurrentCrane = 0;
+        else
+        if( mCurrentCrane >= mCranesCount ) mCurrentCrane = mCranesCount - 1;
+        gLog.println( String(F("Current crane set to:")) + mCurrentCrane);
     }else
     if( cmd.equals(F("dbg")) )
     {

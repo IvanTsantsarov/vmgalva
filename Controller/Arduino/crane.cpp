@@ -30,9 +30,10 @@ void Crane::Dim::notifyForDriverChange(Relay* r, bool isOn)
 
 void Crane::Dim::updateDriver()
 {
+    // TODO:
     // PREVENT FROM RUNNING WITHOUT LASER !!!
-    if( mDir && mLaser && !mLaser->isRuning() )
-        return;
+//    if( mDir && mLaser && !mLaser->isRuning() )
+//        return;
 
     // if not initialized - exit
     if( !mDriverDirMin || !mDriverDirPlus )
