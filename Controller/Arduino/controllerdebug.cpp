@@ -61,6 +61,7 @@ void Controller::processUSB()
         gLog.println(F("p___________________toggle pause"));
         gLog.println(F("r[0..15] <on/off>___Relay on/off"));
         gLog.println(F("rst_________________Reset"));
+        gLog.println(F("seth <pos>__________Set crane horizontal position"));
         gLog.println(F("sw[0..2]____________Returns t-switch status"));
         gLog.println(F("================================================================="));
         gLog.setCurrentColor();
@@ -235,7 +236,9 @@ void Controller::processUSB()
     else if( cmd.equals(F("r15")) ) relay = 15;
 
     else if( cmd.equals(F("rst")) ) restart();
-
+    else if( cmd.equals(F("seth")) ) {
+        crane->H().set(arg.toFloat(), false);
+    }
     else if( cmd.equals(F("sw0")) ) sw = 0;
     else if( cmd.equals(F("sw1")) ) sw = 1;
     else if( cmd.equals(F("sw2")) ) sw = 2;
