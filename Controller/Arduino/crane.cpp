@@ -806,12 +806,12 @@ Crane::Crane(Controller *plc, uint8_t index, float h, float v) :
     mH(this, true, h),
     mV(this, false, v)
 {
-    // trash begin
-    /*
+    //trash begin
+
     if( mIndex > 0) {
         mH.set(24000, false);
     }
-    */
+
     // trash end
 
 }
