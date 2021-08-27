@@ -23,6 +23,7 @@ public:
     virtual bool measure(){ return false; } // measure one time
     virtual void start(){} // start meaasuring
     virtual void stop(){} // stop measuring
+    void pointerOn(bool is){}
 
 	uint16_t strength(){ return mStrength; }
 	bool isRelaible(){ return mReliab >= 7; }

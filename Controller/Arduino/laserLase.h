@@ -21,6 +21,7 @@ public:
     bool measure(){ return false; } // measure one time
     void start(); // start meaasuring
     void stop(); // stop measuring
+    void pointerOn(bool is);
 
 };
 

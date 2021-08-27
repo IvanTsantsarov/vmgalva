@@ -799,7 +799,7 @@ void MainWindow::onSceneMouseMove(QMouseEvent* mouseEvent)
 void MainWindow::onSceneMouseDoubleClick(QMouseEvent* mouseEvent)
 {
 	ControlElement* e = ControlElement::onMousePress( pointToScene(mouseEvent->pos()) );
-    if( e->isPool() )
+    if( e && e->isPool() )
         mFormSimple->onPoolDoubleClick();
 }
 

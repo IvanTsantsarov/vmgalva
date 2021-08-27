@@ -43,7 +43,7 @@ void Controller::processUSB()
         return;
     }
 
-    Crane* crane = mCranes[0];
+    Crane* crane = mCranes[mCurrentCrane];
     bool mIsArgInvalid = false;
 
     if( cmd.equals(F("help")) )
@@ -51,15 +51,17 @@ void Controller::processUSB()
         gLog.setCurrentColor(Logger::Color::FG_YELLOW_BR);
         gLog.println(F("=== COMMANDS =================================================="));
         gLog.println(F("color <on/off>______On/off color output"));
+        gLog.println(F("crane <num>_________Set current crane"));
         gLog.println(F("dbg <on/off>________On/off debug output"));
         gLog.println(F("exit________________Quit program for PC, or handgs on PLC"));
         gLog.println(F("ip <new IP>_________Set IP4. If argument is missing - returns IP4"));
-        gLog.println(F("laser <on/off/get>__Start/Stop laser and get distance in mm"));
+        gLog.println(F("laser <on/off/get/pon/poff>__Start/Stop laser and get distance in mm"));
         gLog.println(F("mac_________________Print MAC address"));
         gLog.println(F("mem_________________Get free memory"));
         gLog.println(F("p___________________toggle pause"));
         gLog.println(F("r[0..15] <on/off>___Relay on/off"));
         gLog.println(F("rst_________________Reset"));
+        gLog.println(F("seth <pos>__________Set crane horizontal position"));
         gLog.println(F("sw[0..2]____________Returns t-switch status"));
         gLog.println(F("================================================================="));
         gLog.setCurrentColor();
@@ -79,6 +81,13 @@ void Controller::processUSB()
             gLog.setColor(false);
         }else
             mIsArgInvalid = true;
+    }else
+    if(cmd.equals(F("crane"))) {
+        mCurrentCrane = arg.toInt();
+        if( mCurrentCrane < 0) mCurrentCrane = 0;
+        else
+        if( mCurrentCrane >= mCranesCount ) mCurrentCrane = mCranesCount - 1;
+        gLog.println( String(F("Current crane set to:")) + mCurrentCrane);
     }else
     if( cmd.equals(F("dbg")) )
     {
@@ -181,6 +190,15 @@ void Controller::processUSB()
                     gLog.error( String((int)crane->H().laser()->error(), DEC) );
                 }
             }else
+            if( arg.equals("pon")){
+                gLog.println(F("Laser pointer on..."));
+                crane->H().laser()->pointerOn(true);
+            }else
+            if( arg.equals("poff")){
+                gLog.println(F("Laser pointer off..."));
+                crane->H().laser()->pointerOn(false);
+            }
+            else
                 mIsArgInvalid = true;
 
         }else
@@ -218,7 +236,9 @@ void Controller::processUSB()
     else if( cmd.equals(F("r15")) ) relay = 15;
 
     else if( cmd.equals(F("rst")) ) restart();
-
+    else if( cmd.equals(F("seth")) ) {
+        crane->H().set(arg.toFloat(), false);
+    }
     else if( cmd.equals(F("sw0")) ) sw = 0;
     else if( cmd.equals(F("sw1")) ) sw = 1;
     else if( cmd.equals(F("sw2")) ) sw = 2;

@@ -66,7 +66,7 @@ private:
         bool mIsWaiting = false;
         bool mIsHoriz;
 
-        void notifyForDriverChange(Relay* r, bool isOn);
+        void driverChange(Relay* r, bool isOn);
 
         bool updateLaser();
         bool updateSwitches(bool isRead);
