@@ -823,6 +823,7 @@ bool Crane::taskNew(Task::Type t, Pool* p, uint msec1, uint msec2)
     bool isPackageBefore;
 
     if( !canReachPool(p->index()) ){
+        gLog.error( QString( QObject::tr("Selected crane %1 cannot access this pool!" )).arg(index()+1), true);
         return false;
     }
 

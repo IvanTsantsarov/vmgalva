@@ -814,6 +814,7 @@ Crane::Crane(Controller *plc, uint8_t index, float h, float v) :
     mH(this, true, h),
     mV(this, false, v)
 {
+    /*
     //trash begin
 
     if( mIndex > 0) {
@@ -821,6 +822,7 @@ Crane::Crane(Controller *plc, uint8_t index, float h, float v) :
     }
 
     // trash end
+    */
 
 }
 
