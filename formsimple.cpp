@@ -1654,3 +1654,4 @@ void FormSimple::retranslate()
 {
     ui->retranslateUi(this);
 }
+

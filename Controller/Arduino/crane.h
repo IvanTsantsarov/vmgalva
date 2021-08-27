@@ -46,6 +46,7 @@ private:
 
 
 		int mDir = 0; // -1, 0, 1
+        int mDirPrev = 0; // -1, 0, 1
         uint16_t mSwitchSetupIndex = 0;
         bool mIsDestination = false;
 		float mV = SIM_CRANE_V;

@@ -140,7 +140,7 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
     dim.mLaser = mLaserParams;
 
     // sent new correction value to crane to test it
-    mLine->eth()->sendFloat(Cmd::CraneCorrection, mLaserParams.mCorrection);
+    mLine->eth()->sendFloat(Cmd::CraneCorrection, mLaserParams.mCorrection, gMainWindow->selectedCrane() );
 
     int swCount = ui->listCraneSwitches->count();
 

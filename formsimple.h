@@ -217,6 +217,7 @@ private slots:
 
     void on_btnPoolCalib_clicked();
 
+
 private:
 	Ui::FormSimple *ui;
 };

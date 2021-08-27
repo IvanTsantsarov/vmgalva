@@ -32,7 +32,7 @@ public:
     bool isConnected();
 
     // send null terminated log from PLC to PC
-    void sendLog(const String& str, uint8_t index = 0);
+    void sendLog(const String& str, uint8_t index );
 
     String mac(); // returns MAC
 

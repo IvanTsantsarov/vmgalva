@@ -156,6 +156,7 @@ private:
 
     DirAnim* mDirAnimH = nullptr;
     DirAnim* mDirAnimV = nullptr;
+    void updateDirAnimPos();
 
     Line* mLine = nullptr;
 

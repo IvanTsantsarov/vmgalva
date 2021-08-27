@@ -58,14 +58,14 @@ void PlcPc::sendBool(Cmd cmd, bool b, uint8_t index)
 
 void PlcPc::sendHello()
 {
-	fillCmd(Cmd::Hello);
+    fillCmd(Cmd::Hello, 0);
     setInt(PLC_PC_VALUE_INDEX, HELLO);
     sendBuffer();
 }
 
 void PlcPc::sendPause(bool is)
 {
-    fillCmd(Cmd::Pause);
+    fillCmd(Cmd::Pause, 0);
     setByte(PLC_PC_VALUE_INDEX, is);
     sendBuffer();
 }
@@ -77,7 +77,7 @@ bool PlcPc::isHello()
 
 void PlcPc::sendVersion(char major, char minor)
 {
-	fillCmd(Cmd::Version);
+    fillCmd(Cmd::Version, 0);
     setByte(2, static_cast<uint8_t>(major));
     setByte(3, static_cast<uint8_t>(minor));
 }
@@ -102,7 +102,7 @@ float PlcPc::getVersion()
 
 void PlcPc::sendAlive()
 {
-    sendCmd(Cmd::Alive);
+    sendCmd(Cmd::Alive, 0);
 }
 
 

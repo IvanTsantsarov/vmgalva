@@ -2,6 +2,7 @@
 #include "diranim.h"
 #include "mainwindow.h"
 #include "svg.h"
+#include "logger.h"
 
 
 DirAnim::DirAnim(QGraphicsScene* scene, bool isHoriz, int arrowsCount, int blinkInterval, int blinkPause) :
@@ -24,17 +25,13 @@ DirAnim::DirAnim(QGraphicsScene* scene, bool isHoriz, int arrowsCount, int blink
 
 void DirAnim::show()
 {
-    foreach( Svg* svg, mArrows)
+    float step = 1.0f / float(mArrows.count());
+    float phase = mIsInvertedSeq ? 1.0f : 0.0f;
+    //float phase = 1.0f;
+    foreach( Svg* svg, mArrows) {
         svg->show();
-
-    if( !mIsInvertedSeq )
-    {
-        mArrows[0]->startBlink(mBlinkInterval, mBlinkPause);
-        mIndex = 1;
-    }else
-    {
-        mArrows[mArrows.count()-1]->startBlink(mBlinkInterval, mBlinkPause);
-        mIndex = mArrows.count()-2;
+        svg->startBlink(mBlinkInterval, mBlinkPause, phase);
+        phase += mIsInvertedSeq ? -step : step;
     }
 
     mTime = gMainWindow->msec() + mBlinkDistance;
@@ -43,7 +40,6 @@ void DirAnim::show()
 void DirAnim::hide()
 {
     mTime = 0;
-    mIndex = 0;
 
     foreach( Svg* svg, mArrows)
         svg->hide();
@@ -60,37 +56,21 @@ void DirAnim::setDir(int dir)
     mDir = dir;
     if( !dir )
     {
+        foreach( Svg* arrow, mArrows)
+            arrow->stopBlink();
+
         hide();
         return;
     }
 
+
     mAngle = mDir < 0 ? 0 : 180;
-    mIsInvertedSeq = mDir < 0;
+    mIsInvertedSeq = mDir > 0;
 
     for( int i = 0; i < mArrows.count(); i ++)
         mArrows[i]->rotate(mAngle);
 
     show();
-}
-
-void DirAnim::update()
-{
-    if( !gMainWindow->isLoaded())
-        return;
-
-    if( mDir && mTime && gMainWindow->msec() > mTime )
-    {
-        mTime = gMainWindow->msec() + mBlinkDistance;
-
-        mArrows[mIndex]->startBlink(mBlinkInterval, mBlinkPause);
-
-        mIndex += mIsInvertedSeq ? -1 : 1;
-        if( (!mIsInvertedSeq && mIndex >= mArrows.count()) ||
-            (mIsInvertedSeq && mIndex < 0) )
-        {
-            mTime = 0;
-        }
-    }
 }
 
 int DirAnim::width()
