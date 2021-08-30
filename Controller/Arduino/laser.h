@@ -34,10 +34,12 @@ protected:
     bool mIsRunning = false;
     bool mIsSetup = false;
     bool mIsKnown = false;
+    bool mIsShowInLogger = false;
 
     bool mIsSimulation = false;
     uint mSimulatationPos = 0;
     virtual void simulate() = 0;
+
 public:
     Laser(Device::Type type, int deviceID, uint8_t index, int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0);
     Laser(Device::Type type, int deviceID, uint8_t index, uint8_t* footer, uint8_t footerLen, int bufferSize);
@@ -96,6 +98,8 @@ public:
 
     void enableSimulation(bool is){ mIsSimulation = is; }
     void simulatePos(uint pos) { mSimulatationPos  = pos; }
+
+    void showInLogger(bool is){ mIsShowInLogger = is; }
 };
 
 #endif // LASER_H

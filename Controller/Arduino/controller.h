@@ -41,6 +41,7 @@ class Controller
     bool mIsExit = false; // in exit mode controller doesn't work
 
     int mCraneMinDist = 0, mCraneMinDistOk = 0;
+    bool mIsLaserOutput = false;
 
 public:
 	Controller();

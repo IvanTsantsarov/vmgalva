@@ -107,7 +107,18 @@ public:
     void toUpperCase();
     void replace(char what, char with);
 
-    static int baseFromNumberType(StringNumberType type);
+    static int baseFromNumberType(StringNumberType type)
+    {
+        int base = 10;
+
+        switch(type)
+        {
+        case DEC: base = 10; break;
+        case HEX: base = 16; break;
+        }
+
+        return base;
+    }
     char* data()
     {
         mLocalStr = mString.toLocal8Bit();
