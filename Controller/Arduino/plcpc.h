@@ -29,7 +29,7 @@ class PlcPc : public SCom
 	};
 
 	// ErrorLog mErrors[(uint8_t) Err::Last];
-	void fillCmd(Cmd cmd, uint8_t index = 0);
+    void fillCmd(Cmd cmd, uint8_t index );
 
 public:
 	PlcPc() : SCom(CMD_SIZE){}
@@ -40,12 +40,12 @@ public:
     inline Err error(){ return static_cast<Err>(toByte(2));}
 	inline uint8_t errorSub(){ return toByte(3);}
 
-	void sendCmd(Cmd cmd, uint8_t index = 0);
-    void sendError(Err err, uint8_t index = 0, uint16_t subError = 0, Device::Type dev = Device::Type::None);
-	void sendFloat(Cmd cmd, FLOAT f, uint8_t index = 0);
-	void sendInt(Cmd cmd, long i, uint8_t index = 0);
+    void sendCmd(Cmd cmd, uint8_t index);
+    void sendError(Err err, uint8_t index, uint16_t subError = 0, Device::Type dev = Device::Type::None);
+    void sendFloat(Cmd cmd, FLOAT f, uint8_t index);
+    void sendInt(Cmd cmd, long i, uint8_t index);
     void sendShort(Cmd cmd, uint16_t s, uint8_t index);
-    void sendBool(Cmd cmd, bool b, uint8_t index = 0);
+    void sendBool(Cmd cmd, bool b, uint8_t index);
     void sendHello();
     void sendPause(bool is);
 	bool isHello();

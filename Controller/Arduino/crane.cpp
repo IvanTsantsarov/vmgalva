@@ -8,7 +8,6 @@
 #include "laserDimetix.h"
 #include "laserLidar.h"
 #include "laserLase.h"
-#include "laserSim.h"
 
 #define LASER_STOP_AFTER_MSEK (2ul*60ul*60ul*1000ul)
 
@@ -23,15 +22,23 @@ void Crane::Dim::driverChange(Relay* r, bool isOn)
         return;
 
     if( mIsHoriz )
-        mCrane->eth()->sendInt(Cmd::CraneDriverH, mDir);
+        mCrane->eth()->sendInt(Cmd::CraneDriverH, mDir, mCrane->index());
     else
-        mCrane->eth()->sendInt(Cmd::CraneDriverV, mDir);
+        mCrane->eth()->sendInt(Cmd::CraneDriverV, mDir, mCrane->index());
 
     r->on(isOn);
 }
 
 void Crane::Dim::updateDriver()
 {
+    if( mDirPrev == mDir ) {
+        // nothing changed
+        return;
+    }
+
+    // save prev direction
+    mDirPrev = mDir;
+
     // TODO:
     // PREVENT FROM RUNNING WITHOUT LASER !!!
     if( mIsDestination && mLaser && !mLaser->isRuning() ) {
@@ -806,6 +813,7 @@ Crane::Crane(Controller *plc, uint8_t index, float h, float v) :
     mH(this, true, h),
     mV(this, false, v)
 {
+    /*
     //trash begin
 
     if( mIndex > 0) {
@@ -813,6 +821,7 @@ Crane::Crane(Controller *plc, uint8_t index, float h, float v) :
     }
 
     // trash end
+    */
 
 }
 

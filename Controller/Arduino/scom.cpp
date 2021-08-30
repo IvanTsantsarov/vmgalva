@@ -30,6 +30,7 @@ SCom::SCom(uint8_t *footer, uint8_t footerLen, int bufferSize) :
 }
 
 
+
 SCom::~SCom()
 {
     delete [] mBuffer;
@@ -146,6 +147,14 @@ void SCom::freeBufferRelease()
     }
 }
 
+void SCom::inject(const char *txt)
+{
+    int i = 0;
+    while( txt[i] && (mBufferIndex < mBufferLen) ) {
+        mBuffer[mBufferIndex++] = txt[i++];
+    }
+}
+
 
 void SCom::freeBufferInit(uint16_t len)
 {
@@ -168,3 +177,36 @@ void SCom::clear()
 }
 
 
+String SCom::toString()
+{
+    String result;
+    bool isHex = false;
+    for( int i = 0; i < mBufferSize; i ++) {
+        char ch = mBuffer[i];
+
+        if( !ch){
+            break;
+        }
+
+        if( ch < 32 || ch > 126 ) {
+            isHex = true;
+        }
+    }
+
+
+    for( int i = 0; i < mBufferSize; i ++) {
+        char ch = mBuffer[i];
+
+        if( !ch){
+            break;
+        }
+
+        if( isHex ) {
+            result += String(F("0x")) + String(ch, HEX);
+        }else {
+            result += ch;
+        }
+    }
+
+    return result;
+}

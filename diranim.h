@@ -10,12 +10,12 @@ class DirAnim
     QVector<Svg*> mArrows;
     int mBlinkInterval, mBlinkPause;
     bool mIsHorizontal;
+    bool mIsInvertedSeq;
     int mBlinkDistance;
 
-    bool mIsInvertedSeq;
+
     int mDir = 0;
     float mAngle = 0;
-    int mIndex = 0;
     uint mTime = 0;
     float mWidth = 0.0f;
     float mHeight = 0.0f;
@@ -31,9 +31,6 @@ public:
     int height();
     void scale(float s);
     void setZValue(uint z);
-
-    void update();
-
 };
 
 

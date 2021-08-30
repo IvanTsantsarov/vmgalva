@@ -67,6 +67,7 @@ public:
     FLOAT toFloat(int index) { return toValue<FLOAT>(index);	}
     long toInt(int index) { return toValue<long>(index); }
     uint16_t toShort(int index){ return toValue<uint16_t>(index); }
+    String toString();
 
     virtual int available() = 0;
     virtual char recieveChar() = 0;
@@ -88,6 +89,7 @@ public:
     uint8_t* freeBuffer(){ return mFreeBuffer; }
     uint16_t freeBufferLen(){ return mFreeBufferLen; }
     void freeBufferRelease();
+    void inject(const char *txt);
 };
 
 

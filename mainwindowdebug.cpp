@@ -46,7 +46,7 @@ void MainWindow::setupDebugTab()
 
 void MainWindow::on_btnDebugControllerFreeMem_clicked()
 {
-	mLine->eth()->sendCmd(Cmd::MemFree);
+    mLine->eth()->sendCmd(Cmd::MemFree, 0);
 }
 
 
@@ -58,12 +58,12 @@ void MainWindow::on_btnDebugControllerReconect_clicked()
 
 void MainWindow::on_btnDebugControllerRestart_clicked()
 {
-    mLine->eth()->sendCmd(Cmd::Restart);
+    mLine->eth()->sendCmd(Cmd::Restart, 0);
 }
 
 void MainWindow::on_btnDebugControllerReconRest_clicked()
 {
-    mLine->eth()->sendCmd(Cmd::Restart);
+    mLine->eth()->sendCmd(Cmd::Restart, 0);
     mLine->eth()->close();
     mIsConnected = false;
 }

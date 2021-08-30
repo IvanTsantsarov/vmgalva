@@ -22,6 +22,7 @@ public:
     void start(); // start meaasuring
     void stop(); // stop measuring
     void pointerOn(bool is);
+    void simulate();
 
 };
 

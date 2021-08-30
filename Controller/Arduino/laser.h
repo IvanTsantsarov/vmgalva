@@ -34,6 +34,11 @@ protected:
     bool mIsRunning = false;
     bool mIsSetup = false;
     bool mIsKnown = false;
+    bool mIsShowInLogger = false;
+
+    bool mIsSimulation = false;
+    uint mSimulatationPos = 0;
+    virtual void simulate() = 0;
 
 public:
     Laser(Device::Type type, int deviceID, uint8_t index, int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0);
@@ -74,7 +79,7 @@ public:
     virtual bool update(); //  must be called first in child class
     virtual bool measure() = 0; // measure one time
     virtual void start(); // start meaasuring - must be called first in child class
-    virtual void stop();; // stop measuring
+    virtual void stop(); // stop measuring
     virtual void pointerOn(bool is) = 0;
     void stopLater(unsigned long msec = LASER_STOP_LATER_TIMEOUT); // stop measuring
     bool isRuning(){ return mIsRunning; } // is measuring started
@@ -90,6 +95,11 @@ public:
 
     void setKnown(){ mIsKnown = true;}
     bool isKnown(){ return mIsKnown; }
+
+    void enableSimulation(bool is){ mIsSimulation = is; }
+    void simulatePos(uint pos) { mSimulatationPos  = pos; }
+
+    void showInLogger(bool is){ mIsShowInLogger = is; }
 };
 
 #endif // LASER_H

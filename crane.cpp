@@ -406,6 +406,23 @@ QRectF Crane::rect()
 	return r;
 }
 
+void Crane::updateDirAnimPos()
+{
+    if( mDirAnimH )
+    {
+        float h = rect().height() - mDirAnimH->height() * 0.5f;
+        if( mDirAnimH->dir() > 0 )
+            mDirAnimH->setPos(pos().x() + rect().width() * 0.6f, h);
+        else
+            mDirAnimH->setPos(pos().x() - rect().width() * 0.6f - mDirAnimH->width(), h);
+    }
+
+    if( mDirAnimV )
+    {
+        mDirAnimV->setPos(pos().x(), mCraneHook->pos().y() + mCraneHook->rect().height());
+    }
+}
+
 void Crane::updateVisuals()
 {
 	QRectF r = mCrane->rect();
@@ -475,23 +492,7 @@ void Crane::updateVisuals()
         mVisualArrowV->update( QPointF(pos().x(), 200), pos().y() + rect().height() - 680, posStr );
 	}
 
-    if( mDirAnimH )
-    {
-        float h = rect().height() - mDirAnimH->height() * 0.5f;
-        if( mDirAnimH->dir() > 0 )
-            mDirAnimH->setPos(pos().x() + rect().width() * 0.6f, h);
-        else
-            mDirAnimH->setPos(pos().x() - rect().width() * 0.6f - mDirAnimH->width(), h);
-
-        mDirAnimH->update();
-    }
-
-    if( mDirAnimV )
-    {
-        mDirAnimV->setPos(pos().x(), mCraneHook->pos().y() + mCraneHook->rect().height());
-        mDirAnimV->update();
-    }
-
+    updateDirAnimPos();
 
 	mNameText->setRotation(90);
     mNameText->setPos(mCrane->pos() + QPointF(100, 200));
@@ -822,6 +823,7 @@ bool Crane::taskNew(Task::Type t, Pool* p, uint msec1, uint msec2)
     bool isPackageBefore;
 
     if( !canReachPool(p->index()) ){
+        gLog.error( QString( QObject::tr("Selected crane %1 cannot access this pool!" )).arg(index()+1), true);
         return false;
     }
 
@@ -1000,6 +1002,10 @@ bool Crane::isInteruptable()
 
 void Crane::showDirAnim(bool isHoriz, int dir)
 {
+    if( dir ) {
+        updateDirAnimPos();
+    }
+
     DirAnim* anim = isHoriz ? mDirAnimH : mDirAnimV;
     anim->setDir(dir);
 }

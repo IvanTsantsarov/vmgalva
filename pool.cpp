@@ -291,8 +291,6 @@ void Pool::update()
             }
         }
 	}
-
-    mAnimDropPick->update();
 }
 
 

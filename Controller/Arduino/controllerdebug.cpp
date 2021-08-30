@@ -55,7 +55,9 @@ void Controller::processUSB()
         gLog.println(F("dbg <on/off>________On/off debug output"));
         gLog.println(F("exit________________Quit program for PC, or handgs on PLC"));
         gLog.println(F("ip <new IP>_________Set IP4. If argument is missing - returns IP4"));
-        gLog.println(F("laser <on/off/get/pon/poff>__Start/Stop laser and get distance in mm"));
+        gLog.println(F("laser <on/off/get>__Laser start/stop and get distance in mm"));
+        gLog.println(F("laser <pon/poff>____Laser pointer on/off"));
+        gLog.println(F("laser <out>_________Laser on/off output"));
         gLog.println(F("mac_________________Print MAC address"));
         gLog.println(F("mem_________________Get free memory"));
         gLog.println(F("p___________________toggle pause"));
@@ -197,6 +199,11 @@ void Controller::processUSB()
             if( arg.equals("poff")){
                 gLog.println(F("Laser pointer off..."));
                 crane->H().laser()->pointerOn(false);
+            }
+            if( arg.equals("out")){
+                mIsLaserOutput = !mIsLaserOutput;
+                gLog.println( String(F("Laser output ")) + (mIsLaserOutput? F("ON") : F("OFF")) );
+                crane->H().laser()->showInLogger(mIsLaserOutput);
             }
             else
                 mIsArgInvalid = true;

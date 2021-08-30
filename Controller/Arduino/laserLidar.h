@@ -28,6 +28,8 @@ public:
 	uint16_t strength(){ return mStrength; }
 	bool isRelaible(){ return mReliab >= 7; }
 
+    void simulate();
+
 };
 
 #endif // LaserLidar_H

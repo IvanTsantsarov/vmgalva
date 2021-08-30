@@ -98,7 +98,7 @@ void Controller::commandReady()
 
 	// Do not accept commands until handshake
     if (!mIsHello && !mEther->isHello() )	{
-        mEther->sendError(Err::WrongHello);
+        mEther->sendError(Err::WrongHello, 0);
         gLog.error("Wrong Hello!");
         return;
 	}
@@ -207,7 +207,7 @@ void Controller::commandReady()
         break;
 
         case Cmd::MemFree:
-            mEther->sendInt( Cmd::MemFree, memFree() );
+            mEther->sendInt( Cmd::MemFree, memFree(), 0 );
         break;
 
         case Cmd::LaserGet:
@@ -223,7 +223,7 @@ void Controller::commandReady()
         break;
 
 		default:
-			mEther->sendError(Err::UnknownCommand);
+            mEther->sendError(Err::UnknownCommand, 0);
             return;
     }
 
@@ -244,7 +244,7 @@ void Controller::update()
 
         if( millis() > mTimePlcSilence )
         {
-            mEther->sendCmd(Cmd::Alive);
+            mEther->sendCmd(Cmd::Alive, 0);
             mTimePlcSilence = millis() + PLC_SILENCE_TIMEOUT;
         }
 #ifndef QT_DEBUG

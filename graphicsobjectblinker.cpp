@@ -9,7 +9,7 @@ GraphicsObjectBlinker::GraphicsObjectBlinker(QGraphicsItem *graphItem) :
 
 }
 
-void GraphicsObjectBlinker::startBlink(int interval, int pause)
+void GraphicsObjectBlinker::startBlink(int interval, int pause, float phase)
 {
     if( mTime > 0 ) {
         return;
@@ -17,7 +17,8 @@ void GraphicsObjectBlinker::startBlink(int interval, int pause)
 
     mInterval = interval;
     mPause = pause;
-    mTime = gMainWindow->msecReal();
+    mWholeTime = interval + pause;
+    mTime = gMainWindow->msecReal() - phase * mInterval;
 }
 
 void GraphicsObjectBlinker::stopBlink(bool isHide)
@@ -38,13 +39,13 @@ void GraphicsObjectBlinker::updateBlink()
         return;
     }
 
-    int delta = (int)gMainWindow->msecReal() - mTime;
-    int intervals = delta / (mInterval + mPause);
-    int tm = delta - intervals * (mInterval + mPause);
+    int delta = gMainWindow->msecReal() - mTime;
+    int intervals = delta / mWholeTime;
+    int tm = delta - intervals * mWholeTime;
     if( tm > mInterval )
         return;
 
-    int halfInterval = mInterval / 2;
+    float halfInterval = float(mInterval) * 0.5f;
     float opacity;
     if( tm < halfInterval )
         opacity = (float)tm / (float)halfInterval;

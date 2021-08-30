@@ -43,13 +43,13 @@ Line::~Line()
 void Line::simEnable(bool is)
 {
     mIsSimulation = is;
-    mEth->sendBool(Cmd::Simulation, mIsSimulation );
+    mEth->sendBool(Cmd::Simulation, mIsSimulation, 0 );
 }
 
 void Line::simSetSpeed(float k)
 {
 	mSimSpeed = k;
-    mEth->sendFloat(Cmd::SimulationSpeed, k);
+    mEth->sendFloat(Cmd::SimulationSpeed, k, 0);
 }
 
 bool Line::setMode(const Line::Mode m)
@@ -308,8 +308,8 @@ Pool *Line::nearbyPool(float pos)
 void Line::sendParams()
 {
     mEth->sendCmd( Cmd::CranesCount, mCranes.count() );
-    mEth->sendInt( Cmd::CraneMinDist, int(mParams.mMinDistCrane) );
-    mEth->sendInt( Cmd::CraneMinDistOk, int(mParams.mMinDistCraneOk) );
+    mEth->sendInt( Cmd::CraneMinDist, int(mParams.mMinDistCrane), 0 );
+    mEth->sendInt( Cmd::CraneMinDistOk, int(mParams.mMinDistCraneOk), 0 );
 
 	// send crane parameters
     for( uchar i = 0; i < mCranes.count(); i ++)
@@ -317,7 +317,7 @@ void Line::sendParams()
 
     simSetSpeed(mSimSpeed);
     simEnable(mIsSimulation);
-    mEth->sendCmd(Cmd::SetupEnd);
+    mEth->sendCmd(Cmd::SetupEnd, 0);
     qDebug() << "Params sent to controller";
 }
 

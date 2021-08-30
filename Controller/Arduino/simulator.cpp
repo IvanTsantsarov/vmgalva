@@ -105,18 +105,7 @@ void Simulator::update()
 /// String
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-int String::baseFromNumberType(StringNumberType type)
-{
-    int base = 10;
 
-    switch(type)
-    {
-    case DEC: base = 10; break;
-    case HEX: base = 16; break;
-    }
-
-    return base;
-}
 
 String String::substring(uint left, uint right) const
 {

@@ -59,7 +59,7 @@ void Logger::printColor(const String &str, bool isSend, Logger::Color fg, Logger
     delay(LOGGER_DELAY);
 
     if( isSend && mEther )
-        mEther->sendLog(msg);
+        mEther->sendLog(msg, 0);
 
     if( mIsColor )
         print( makeColor() );

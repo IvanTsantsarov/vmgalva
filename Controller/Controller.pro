@@ -37,7 +37,6 @@ SOURCES += main.cpp \
     Arduino/analog420.cpp \
     Arduino/sensorproximity.cpp \
     Arduino/laserLase.cpp \
-    Arduino/laserSim.cpp \
     Arduino/relay.cpp \
     Arduino/tswitch.cpp \
     Arduino/controllerdebug.cpp
@@ -76,7 +75,6 @@ HEADERS += \
     Arduino/analog420.h \
     Arduino/sensorproximity.h \
     Arduino/laserLase.h \
-    Arduino/laserSim.h \
     Arduino/relay.h \
     Arduino/tswitch.h \
     Arduino/version.h
