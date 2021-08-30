@@ -8,7 +8,6 @@
 #include "laserDimetix.h"
 #include "laserLidar.h"
 #include "laserLase.h"
-#include "laserSim.h"
 
 #define LASER_STOP_AFTER_MSEK (2ul*60ul*60ul*1000ul)
 

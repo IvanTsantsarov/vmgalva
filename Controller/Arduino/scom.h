@@ -88,6 +88,7 @@ public:
     uint8_t* freeBuffer(){ return mFreeBuffer; }
     uint16_t freeBufferLen(){ return mFreeBufferLen; }
     void freeBufferRelease();
+    void inject(const char *txt);
 };
 
 

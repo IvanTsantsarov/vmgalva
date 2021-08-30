@@ -47,4 +47,9 @@ void LaserLase::pointerOn(bool is)
     print(is ? "P" : "O");
 }
 
+void LaserLase::simulate()
+{
+
+}
+
 

@@ -40,6 +40,7 @@ public:
 	uint16_t subError(){ return mSubError; }
 
 	String errorStringSub();
+    void simulate();
 };
 
 #endif // LaserDimetix_H

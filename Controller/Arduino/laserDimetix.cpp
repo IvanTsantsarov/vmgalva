@@ -151,6 +151,13 @@ bool LaserDimetix::update()
 	return true;
 }
 
+void LaserDimetix::simulate()
+{
+    String a = String('            ') + String(float(mSimulatationPos)) + F("m");
+    inject(a.c_str());
+}
+
+
 bool LaserDimetix::measure()
 {
     if( !isSetup())
@@ -240,9 +247,8 @@ String LaserDimetix::errorStringSub()
 		default:   return F("Unknown error");
 	}
 
-	return "";
+    return "";
 }
-
 
 void LaserDimetix::sendCmd(const String& str, const String& param)
 {

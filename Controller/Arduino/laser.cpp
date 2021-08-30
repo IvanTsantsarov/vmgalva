@@ -34,6 +34,10 @@ bool Laser::setup(bool isSoftwareSerial, uint8_t rx, uint8_t tx)
 
 bool Laser::update()
 {
+    if( mIsSimulation) {
+
+    }
+
     if( mIsRunning )
     {
         // recalculate distance to put in the same coordinate system

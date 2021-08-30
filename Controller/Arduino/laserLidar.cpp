@@ -64,9 +64,10 @@ bool LaserLidar::update()
 
 
     mError = Err::Ok;
-	return true;
+    return true;
 }
 
+void LaserLidar::simulate()
+{
 
-
-
+}
