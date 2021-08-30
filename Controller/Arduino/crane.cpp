@@ -977,4 +977,3 @@ bool Crane::checkCollision(Crane *rightCrane, float minDistance)
 }
 
 */
-
