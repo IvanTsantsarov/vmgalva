@@ -9,7 +9,6 @@ public:
     {
         None = 0,
         Proximity,
-        LaserSim,
         TSwitch,
 
         LidarTF,
