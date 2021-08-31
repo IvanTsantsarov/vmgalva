@@ -6,8 +6,26 @@ LaserLase::LaserLase(uint8_t deviceID) :
 
 }
 
-bool LaserLase::setup()
+bool LaserLase::setup(bool isSoftwareSerial, uint8_t rx, uint8_t tx)
 {
+#ifdef __PC__
+    SerialParams* p = new SerialParams;
+    p->mDataBits = SerialParams::DataBits::Data7;
+    p->mParity = SerialParams::Parity::Even;
+    p->mStopBits = SerialParams::StopBits::One;
+    p->mFC = SerialParams::FlowControl::SW;
+
+#ifdef __linux__
+    p->mName = "ttyUSB0";
+#else
+    p->mName = "COM7";
+#endif
+#else
+    unsigned int p = SERIAL_7E1;
+#endif
+
+    // Laser::setup(isSoftwareSerial, rx, tx);
+    SerialPort::begin( LaserLase_BAUDRATE, p );
     print("P");
     return true;
 }
