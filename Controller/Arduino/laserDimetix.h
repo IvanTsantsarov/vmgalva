@@ -19,7 +19,7 @@ class LaserDimetix : public Laser
 	void sendCmd(const String& str, const String& param = String());
     unsigned long mIdTimeout = 0;
     unsigned long mRunningTimeout = 0;
-    bool mIsShowWating = false;
+    bool mIsPrintWating = true;
 
 public:
     LaserDimetix();

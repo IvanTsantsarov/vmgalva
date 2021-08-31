@@ -45,12 +45,15 @@ bool LaserDimetix::update()
     mSubError = 0;
 
     // if no ID
-    if( (id() < 0) && (millis() > mIdTimeout) && mIsShowWating )
+    if( (id() < 0) && (millis() > mIdTimeout) )
     {
         print( String("dg") + LaserDimetix_FOOTER );
         mIdTimeout = LaserDimetix_ID_Timeout + millis();
-        gLog.println(F("Waiting for Dimetix lazer"));
-        mIsShowWating = false;
+
+        if( mIsPrintWating ) {
+            gLog.println(F("Waiting for Dimetix lazer"));
+            mIsPrintWating = false;
+        }
     }
 
 	if( !SerialPort::update())
@@ -87,7 +90,7 @@ bool LaserDimetix::update()
             String str = String( F("Laser Dimetrix ID = ")) + String(id(), DEC);
             gLog.info(str);
             mIsSetup = true;
-            mIsShowWating = true;
+            mIsPrintWating = true;
             return true;
         }
     }
@@ -120,7 +123,7 @@ bool LaserDimetix::update()
 		mIsRunning = true;
         mIsKnown = false; // new data has arrived
         mRunningTimeout = millis() + LaserDimetix_Running_Timeout;
-        mIsShowWating = true;
+        mIsPrintWating = true;
 		return true;
 	}
 
