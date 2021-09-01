@@ -278,15 +278,16 @@ void Label::update()
 
     if( !mText->isVisible() )  {
         mPath->setVisible(false);
-    } else
-	if( mIsShadow )
-	{
-		QGraphicsDropShadowEffect* shadow = new QGraphicsDropShadowEffect();
-		shadow->setBlurRadius(LABEL_SHADOW_SIZE);
-		shadow->setOffset(QPointF(LABEL_SHADOW_SIZE/2, LABEL_SHADOW_SIZE/2));
-		shadow->setColor(LABEL_SHADOW_COLOR);
-		mPath->setGraphicsEffect(shadow);
-	}
+    } else {
+        if( mIsShadow )
+        {
+            QGraphicsDropShadowEffect* shadow = new QGraphicsDropShadowEffect();
+            shadow->setBlurRadius(LABEL_SHADOW_SIZE);
+            shadow->setOffset(QPointF(LABEL_SHADOW_SIZE/2, LABEL_SHADOW_SIZE/2));
+            shadow->setColor(LABEL_SHADOW_COLOR);
+            mPath->setGraphicsEffect(shadow);
+        }
+    }
 
 	if( mIcon )
 		mIcon->setZValue(11);

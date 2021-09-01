@@ -46,6 +46,8 @@ TimeEditStep::TimeEditStep(QWidget *parent, DialogRecipe *dlg = nullptr, TimeEdi
 
 void TimeEditStep::changed(const QTime &time)
 {
+    Q_UNUSED(time);
+
     if( mDlgRecipe ) {
         mDlgRecipe->setChanged();
     }
@@ -100,7 +102,6 @@ DialogRecipe::DialogRecipe(bool isChoice, Line* line, Pool* pool, QWidget *paren
     GuiTools::setPushIcons( ui->btnAdd, "plus.png", "plus.png", 50, 50 );
     GuiTools::setPushIcons( ui->btnRemove, "minus.png", "minus.png", 50, 50 );
 
-    int h = ui->comboRecepies->height();
     refreshRecipies();
 
     connect(&mTimer, SIGNAL(timeout()), this, SLOT(onUpdateStatus()) );
@@ -237,7 +238,7 @@ void DialogRecipe::loadRecipe(const QString &name)
     // for selected pool
     QList<int> values;
     Pool::Operation op = mPool->operation();
-    for( int i = 0; i < mRecipe.count(); i ++ ) {
+    for( int i = 0; i < int(mRecipe.count()); i ++ ) {
         Recipe::Step s = mRecipe.at(i);
 
         bool isAdd = false;
@@ -368,9 +369,6 @@ bool DialogRecipe::checkRecipe()
         QTimeEdit* te = reinterpret_cast<QTimeEdit*>( ui->tableSteps->cellWidget(i, 3) );
         QTime tm = te->time();
 
-        PushButtonType* cdip = reinterpret_cast<PushButtonType*>( ui->tableSteps->cellWidget(i, 4) );
-        bool idDip = cdip->isChecked();
-
         if( Recipe::Step::Type::Exact != stepType ) {
 
             if( -1 == mOperations.indexOf(static_cast<int>(poolOp)) ) {
@@ -402,7 +400,7 @@ bool DialogRecipe::checkRecipe()
         } else {
             currentPool = poolIndex;
 
-            if( poolIndex < 0 || poolIndex >= mLine->poolsCount() ) {
+            if( int(poolIndex) >= mLine->poolsCount() ) {
                 setStatus(QString( tr("Invalid pool index for step:") + "%1" ).arg(i+1));
                 ui->tableSteps->cellWidget(i, 0)->setFocus();
                 return false;
@@ -475,7 +473,7 @@ int DialogRecipe::addStep(int insertAfter, Recipe* r)
     connect(comboOp, SIGNAL(currentIndexChanged(int)), this, SLOT(onOperationChanged(int)) );
 
     ComboType* comboPool = new ComboType();
-    for( uint i = 0; i < mLine->poolsCount(); i ++) {
+    for( int i = 0; i < mLine->poolsCount(); i ++) {
         Pool::Operation op = mLine->pool(i)->operation();
         comboPool->addItem(QIcon(Pool::svgName(op)),
                            QString("%1 (%2)").arg(i).arg(Pool::opName(op)));
@@ -622,6 +620,8 @@ void DialogRecipe::on_btnCancel_clicked()
 
 void DialogRecipe::resizeEvent(QResizeEvent *e)
 {
+    Q_UNUSED(e);
+
     updateWidth();
 }
 
@@ -641,32 +641,39 @@ void DialogRecipe::onUpdateStatus()
 
 void DialogRecipe::onOperationChanged(int index)
 {
+    Q_UNUSED(index);
+
     setChanged();
 }
 
 void DialogRecipe::onPoolChanged(int index)
 {
+    Q_UNUSED(index);
     setChanged();
 }
 
 void DialogRecipe::onDirChanged(int index)
 {
+    Q_UNUSED(index);
     setChanged();
 }
 
 void DialogRecipe::onNumChanged(int index)
 {
+    Q_UNUSED(index);
     setChanged();
 }
 
 
 void DialogRecipe::onTimeChanged(const QTime &time)
 {
+    Q_UNUSED(time);
     setChanged();
 }
 
 void DialogRecipe::onIsDipChanged(int state)
 {
+    Q_UNUSED(state);
     setChanged();
 }
 
@@ -792,6 +799,7 @@ void ComboType::paintEvent(QPaintEvent *e)
 ComboType::ComboType(DialogRecipe *dlgRecipe, ComboType *comboOp, ComboType *comboPool, QWidget *parent) :
     mDlgRecipe(dlgRecipe), mComboOp(comboOp), mComboPool(comboPool)
 {
+    Q_UNUSED(parent);
     setFocusPolicy(Qt::FocusPolicy::StrongFocus);
 }
 
@@ -824,6 +832,7 @@ void PushButtonType::onToggled(bool checked)
 
 void DialogRecipe::on_spinDrySec_valueChanged(int arg1)
 {
+    Q_UNUSED(arg1);
     setChanged(true);
 }
 

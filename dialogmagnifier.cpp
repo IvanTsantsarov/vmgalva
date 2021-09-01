@@ -88,6 +88,8 @@ void DialogMagnifier::on_btn_pressed()
 
 void DialogMagnifier::mouseReleaseEvent(QMouseEvent *event)
 {
+    Q_UNUSED(event);
+
     releaseMouse();
     setMouseTracking(false);
 }
@@ -109,7 +111,7 @@ void DialogMagnifier::updateMagnify()
     mField.setMinimumSize(szSmall);
     mField.setMaximumSize(szSmall);
 
-    QWidget* prn = mField.parentWidget();
+
     QPoint p = mField.pos();
     // THIS HERE IS A QT BUG ! Coordinates must not be calculated like this!
     p = gMainWindow->mapFromGlobal(p);
@@ -156,6 +158,8 @@ void DialogMagnifierLens::onMagnify()
 
 void DialogMagnifierLens::mousePressEvent(QMouseEvent *event)
 {
+    Q_UNUSED(event);
+
     int w = size().width();
     int h = size().height();
 
@@ -189,6 +193,8 @@ void DialogMagnifierLens::mouseMoveEvent(QMouseEvent *event)
 
 void DialogMagnifierLens::mouseReleaseEvent(QMouseEvent *event)
 {
+    Q_UNUSED(event);
+
     releaseMouse();
     setMouseTracking(false);
 }

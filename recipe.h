@@ -109,7 +109,7 @@ public:
     void commitStep(uint poolIndex){ mStepPool = static_cast<int>(poolIndex); }
     inline bool isCommitedStep(){ return mStepPool >= 0; }
     bool stepBack();
-    bool setCurrentStep(int index);
+    bool setCurrentStep(uint index);
 
     void add(Step step, int before = -1);
     inline uint count() { return mSteps.count(); }

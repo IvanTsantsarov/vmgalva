@@ -4,6 +4,8 @@ QT -= gui
 
 CONFIG += c++11
 
+QMAKE_CXXFLAGS += -Wno-implicit-function-declaration
+
 TARGET = vmGalvaController
 CONFIG += console
 CONFIG -= app_bundle

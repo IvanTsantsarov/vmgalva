@@ -117,11 +117,11 @@ bool EthernetPort::connectToController(bool isConnectLocal)
 
         if( mSocket->waitForReadyRead(500) )
 		{
-            mIsOK = isHello();
+            mIsConnected = isHello();
 
             qDebug() << QString("Controller %1 answer %2!").arg(mAddr).arg((ushort)cmd());
 
-			if( mIsOK )
+            if( mIsConnected )
 			{
                 qDebug() << QString("Controller %1 connected!").arg(mAddr);
 				return true;
@@ -146,7 +146,7 @@ void EthernetPort::close()
 {
 	if( mSocket )
 		mSocket->close();
-    mIsOK = false;
+    mIsConnected = false;
 
     qDebug() << QString("Socket closed external!");
 }
@@ -165,7 +165,7 @@ int EthernetPort::available()
 //#ifdef Q_RELEASE
         // timeout available only in release build
         // because drops connection while in breakpoint
-        if( gLog.msecReal() > mSilenceTime && isOK() )
+        if( gLog.msecReal() > mSilenceTime && isConnected() )
         {
             close();
             qDebug() << "Ether port connection timeout!";

@@ -164,7 +164,7 @@ void Manager::update()
     // get remaining seconds for end of recipe
     mSecondsRemaining = -1;
 
-    for( uint i = 0; i < mLine->packagesCount(); i ++) {
+    for( int i = 0; i < mLine->packagesCount(); i ++) {
         Package* pack = mLine->package(i);
         if( pack->recipe() && pack->recipe()->isValid() ) {
             pack->updateRecipe(mLine);
@@ -178,7 +178,7 @@ void Manager::update()
 
 
     // only packages end of the dip step (package is on crane)
-    for( uint i = 0; i < mLine->cranesCount(); i ++) {
+    for( int i = 0; i < mLine->cranesCount(); i ++) {
         Crane* c = mLine->crane(i);
         Package* pack = c->package();
         if( pack &&
@@ -271,7 +271,7 @@ Manager::Step Manager::testPools(int poolStart, int poolEnd, Step exStep)
         if( choosenPool &&
             choosenPool->recipe()->current() &&
             choosenPool->recipe()->current()->hasMax() &&
-            pool->recipe()->current()->secondsMax() > pool->clock()->elapsed() )
+            pool->recipe()->current()->secondsMax() > int(pool->clock()->elapsed()) )
         {
             isEmergencyPool = true;
             break;
@@ -397,7 +397,7 @@ Manager::Step Manager::nextStep(Package* p, bool isMakeStep )
         // find suitable crane to move the package
         // the crane must reach both source and destination pools
         // must be free and empty also
-        for( uint i = 0; i < mLine->cranesCount(); i ++ )
+        for( int i = 0; i < mLine->cranesCount(); i ++ )
         {
             crane = mLine->crane((uint8_t)i);
 

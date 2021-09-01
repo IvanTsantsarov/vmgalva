@@ -9,6 +9,7 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include "guitools.h"
+#include "ethernet.h"
 
 #include "recipe.h"
 #include "task.h"
@@ -218,7 +219,7 @@ void MainWindow::on_btnLineSave_clicked()
 	// save all pools
 	s.setValue( "line/pools", mLine->poolsCount());
 
-	for( uint i = 0; i < mLine->poolsCount(); i ++ )
+    for( int i = 0; i < mLine->poolsCount(); i ++ )
 	{
 		QString path = QString("pool%1/").arg(i);
         s.setValue( path + "dist", (int)mLine->pool(i)->distance());
@@ -242,10 +243,17 @@ void MainWindow::on_btnLineSave_clicked()
 		s.sync();
         gMainWindow->msgInfo( "Line saved!" );
 	}
-	else
-        gMainWindow->msgError("Line CANNOT be saved!");
+    else {
+        gMainWindow->msgError( QString("Line CANNOT be saved! Is %1 file readonly?").arg(LineSettingsPath) );
+    }
 
-    setStatus("Line saved!");
+
+    // restart controller if nessecary
+    if( mLine->eth()->isConnected()) {
+        setStatus("Restarting controller...");
+        mLine->eth()->sendCmd(Cmd::Restart, 0);
+    };
+
 }
 
 void MainWindow::on_btnLinePoolAdd_clicked()

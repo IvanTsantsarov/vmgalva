@@ -124,7 +124,6 @@ int Line::addPool(uint op, float distance, float offV)
 
 bool Line::addPackageCrane(int ci, const QString& recipe, uint initialSeconds)
 {
-	Crane* c = crane(ci);
     return addPackageCrane( ci, Recipe::createObject(recipe), initialSeconds);
 }
 
@@ -145,7 +144,7 @@ bool Line::addPackagePool(int poolIndex, const QString& recipe, uint initialSeco
 
 bool Line::addPackagePool(int poolIndex, Recipe* recipe, int initialSeconds )
 {
-	if( poolIndex >= (uint)mPools.size() )
+    if( poolIndex >= mPools.size() )
 		return false;
 
 	Pool* p = pool(poolIndex);
@@ -422,7 +421,7 @@ void Line::handleError()
 
 bool Line::update()
 {
-	if( !mEth->isOK())
+	if( !mEth->isConnected())
         return false;
 
     // update first commands
@@ -520,10 +519,8 @@ bool Line::update()
         // choose who to retreat by the distance
 
         // calculate save distance as both half width plus save distance
-        float saveDistance = c->calculateSaveDistance(cc, mParams.mMinDistCrane );
         float distThis = qAbs(thisTask.pool()->pos().x() - c->pos().x());
         float distOther = qAbs(otherTask.pool()->pos().x() - cc->pos().x());
-        bool isLeft = c->index() < cc->index();
 
         // choose who to retreat by the distance
         if( distThis < distOther ) {

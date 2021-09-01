@@ -153,7 +153,7 @@ bool LaserDimetix::update()
 
 void LaserDimetix::simulate()
 {
-    String a = String('            ') + String(float(mSimulatationPos)) + F("m");
+    String a = String(F("            ")) + String(float(mSimulatationPos)) + F("m");
     inject(a.c_str());
 }
 

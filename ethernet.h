@@ -9,7 +9,7 @@ class EthernetPort : public QObject, public PlcPc
 {
 	Q_OBJECT
 
-	bool mIsOK = false;
+    bool mIsConnected = false;
 	QTcpSocket* mSocket = nullptr;
 
 	bool mIsQuit = false;
@@ -21,7 +21,7 @@ public:
 	void setup();
     bool connectToController(bool isConnectLocal = false);
 
-	bool isOK(){ return mIsOK; }
+    bool isConnected(){ return mIsConnected; }
 	virtual ~EthernetPort();
 	void close();
 

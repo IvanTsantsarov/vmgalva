@@ -350,6 +350,9 @@ Battery::Battery(const QString &name)
 
     connect(mProc, static_cast<void(QProcess::*)(int, QProcess::ExitStatus)>(&QProcess::finished),
           [=](int exitCode, QProcess::ExitStatus exitStatus){
+        Q_UNUSED(exitCode);
+        Q_UNUSED(exitStatus);
+
         // qDebug() << "Updating battery finished!"; // trash
         mIsUpdating  = false;
     });

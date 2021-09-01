@@ -1579,7 +1579,7 @@ void on_spinSimVF_valueChanged(const QString &arg1);
 
 void MainWindow::on_spinSimHA_valueChanged(const QString &arg1)
 {
-    if( !mIsLoaded || !mLine->eth()->isOK() )
+    if( !mIsLoaded || !mLine->eth()->isConnected() )
         return;
 
     mLine->eth()->sendFloat(Cmd::CraneSimHA, ui->spinSimHA->value(), mSelectedCrane);
@@ -1587,7 +1587,7 @@ void MainWindow::on_spinSimHA_valueChanged(const QString &arg1)
 
 void MainWindow::on_spinSimVA_valueChanged(const QString &arg1)
 {
-    if( !mIsLoaded || !mLine->eth()->isOK() )
+    if( !mIsLoaded || !mLine->eth()->isConnected() )
         return;
 
     mLine->eth()->sendFloat(Cmd::CraneSimVA, ui->spinSimVA->value(), mSelectedCrane);
@@ -1595,7 +1595,7 @@ void MainWindow::on_spinSimVA_valueChanged(const QString &arg1)
 
 void MainWindow::on_spinSimHF_valueChanged(const QString &arg1)
 {
-    if( !mIsLoaded || !mLine->eth()->isOK() )
+    if( !mIsLoaded || !mLine->eth()->isConnected() )
         return;
 
     mLine->eth()->sendFloat(Cmd::CraneSimHA, ui->spinSimHF->value(), mSelectedCrane);
@@ -1603,7 +1603,7 @@ void MainWindow::on_spinSimHF_valueChanged(const QString &arg1)
 
 void MainWindow::on_spinSimVF_valueChanged(const QString &arg1)
 {
-    if( !mIsLoaded || !mLine->eth()->isOK() )
+    if( !mIsLoaded || !mLine->eth()->isConnected() )
         return;
 
     mLine->eth()->sendFloat(Cmd::CraneSimHA, ui->spinSimVF->value(), mSelectedCrane);

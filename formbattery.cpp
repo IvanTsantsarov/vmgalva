@@ -195,7 +195,6 @@ void FormBattery::paintEvent(QPaintEvent *)
     QFontMetrics fm(f);
     painter.setFont(f);
     QString str = QString("%1").arg(qRound(QFCAST(mCharge) * 100.0));
-    qreal fw = fm.width(str);
     qreal fh = fm.height();
     qreal fx = rectPlus.right() + 2.0 * lineW;
     qreal fy = (r.height() - fh) * 0.5;

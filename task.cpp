@@ -288,7 +288,8 @@ bool Task::isCompatible(Type t, bool isPackage)
 
 float Task::calculateDuration()
 {
-
+    // TODO
+    return -1.0f;
 }
 
 void Task::save(QByteArray &ba)

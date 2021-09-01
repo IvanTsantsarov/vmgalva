@@ -86,7 +86,6 @@ void FormMeasure::on_btnCraneSwRemove_clicked()
     }
 
     QListWidgetItem* item = ui->listCraneSwitches->currentItem();
-    uint row = ui->listCraneSwitches->currentRow();
     delete item;
 }
 
@@ -222,7 +221,7 @@ void FormMeasure::on_checkAdaptiwe_toggled(bool checked)
 #ifdef Q_DEBUG
 void FormMeasure::on_spinA_editingFinished()
 {
-    if( !mEth || !mEth->isOK() )
+    if( !mEth || !mEth->isConnected() )
         return;
 
     mEth->sendFloat(mIsHoriz ? Cmd::CraneSimHA : Cmd::CraneSimVA, ui->spinSimA->value(), mSelectedCrane);
@@ -230,7 +229,7 @@ void FormMeasure::on_spinA_editingFinished()
 
 void FormMeasure::on_spinF_editingFinished()
 {
-    if( !mEth || !mEth->isOK() )
+    if( !mEth || !mEth->isConnected() )
         return;
 
     mEth->sendFloat(mIsHoriz ? Cmd::CraneSimHF : Cmd::CraneSimVF, ui->spinSimF->value(), mSelectedCrane);

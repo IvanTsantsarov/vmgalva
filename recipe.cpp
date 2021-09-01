@@ -229,7 +229,7 @@ Recipe::Step Recipe::impossibleStep()
 
 void Recipe::clearImpossibles()
 {
-    for( int i = 0; i < count(); i ++ ) {
+    for( uint i = 0; i < count(); i ++ ) {
         mSteps[i].setPossible(true);
     }
 }
@@ -273,9 +273,9 @@ bool Recipe::stepBack()
     return true;
 }
 
-bool Recipe::setCurrentStep(int index)
+bool Recipe::setCurrentStep(uint index)
 {
-    if( index < 0 || index >= count() ) {
+    if( index >= count() ) {
         return false;
     }
 

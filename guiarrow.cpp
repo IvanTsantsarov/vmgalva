@@ -48,11 +48,13 @@ void GuiArrow::put(QWidget* widget, int msec)
 
 void GuiArrow::hideEvent(QHideEvent *event)
 {
+    Q_UNUSED(event);
     releaseMouse();
 }
 
 void GuiArrow::mousePressEvent(QMouseEvent *event)
 {
+    Q_UNUSED(event);
     hide();
 }
 

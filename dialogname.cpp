@@ -5,6 +5,8 @@ DialogName::DialogName(const QString &caption, QWidget *parent) :
     QDialog(parent),
     ui(new Ui::DialogName)
 {
+    Q_UNUSED(caption);
+
     ui->setupUi(this);
 }
 

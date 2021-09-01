@@ -37,7 +37,7 @@ protected:
     bool mIsShowInLogger = false;
 
     bool mIsSimulation = false;
-    uint mSimulatationPos = 0;
+    uint32_t mSimulatationPos = 0;
     virtual void simulate() = 0;
 
 public:
@@ -97,7 +97,7 @@ public:
     bool isKnown(){ return mIsKnown; }
 
     void enableSimulation(bool is){ mIsSimulation = is; }
-    void simulatePos(uint pos) { mSimulatationPos  = pos; }
+    void simulatePos(uint32_t pos) { mSimulatationPos  = pos; }
 
     void showInLogger(bool is){ mIsShowInLogger = is; }
 };

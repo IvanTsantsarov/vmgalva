@@ -8,6 +8,9 @@ QT       += core gui svg network serialport
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets multimedia multimediawidgets
 
+QMAKE_CXXFLAGS += -Wno-implicit-function-declaration -Wno-deprecated-copy
+
+
 TARGET = vmgalva
 TEMPLATE = app
 CONFIG += warn_on
@@ -77,7 +80,6 @@ SOURCES += \
     dialogname.cpp \
     packageholder.cpp \
     formbattery.cpp \
-    testunit.cpp \
     dialoghelp.cpp \
     guiarrow.cpp \
     dialoglock.cpp \

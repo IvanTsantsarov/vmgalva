@@ -206,10 +206,12 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     ui->tableRecipe->setColumnWidth(3, c34w + border);
     ui->tableRecipe->setColumnWidth(4, c34w  + border);
 
+    /*
     int tableWidth = 5*border + 120 + c2w + 2*c34w +
             ui->tableRecipe->verticalHeader()->width() +
             ui->tableRecipe->verticalScrollBar()->width();
     // ui->tableRecipe->setMinimumWidth(tableWidth);
+    */
 
     mIsInitialized = true;
 
@@ -779,7 +781,7 @@ void FormSimple:: updatePackageInfo(Package* package, const QString& info)
     }
 
     // if rows added/removed
-    if( ui->tableRecipe->rowCount() != r->count()) {
+    if( ui->tableRecipe->rowCount() != int(r->count() )) {
         isRefillAll = true;
     }
 
@@ -841,7 +843,7 @@ void FormSimple:: updatePackageInfo(Package* package, const QString& info)
             // actual time
             label = new QLabel(ui->tableRecipe);
             ui->tableRecipe->setCellWidget(row, 4, label );
-            if( r->current() && r->current()->index() >= i ) {
+            if( r->current() && r->current()->index() >= int(i) ) {
                 timeString = QString(" %1 ").arg(Clock::stringFromSec(s.elapsed()));
                 label->setText( timeString );
             }
@@ -854,7 +856,7 @@ void FormSimple:: updatePackageInfo(Package* package, const QString& info)
 
     // update icons
     const int curentStepIndex = r->current() ? r->current()->index() : -1;
-    for( int i = 0; i < r->count(); i ++) {
+    for( int i = 0; i < int(r->count()); i ++) {
         const Recipe::Step& s = r->at(i);
 
         QWidget * w = ui->tableRecipe->cellWidget( i, 0 );
@@ -879,7 +881,7 @@ void FormSimple:: updatePackageInfo(Package* package, const QString& info)
         }
 
         // Current step
-        if( curentStepIndex >= (r->count()-1) &&
+        if( curentStepIndex >= int(r->count()-1) &&
                 mCurrentPackage->pool() == s.poolIndex() ) {
             // finished!
             label->setPixmap(mPixOk);
@@ -958,7 +960,6 @@ void FormSimple::onPoolClick()
 {
     mDlgLock->reset();
 
-    uint poolIndex = gMainWindow->selectedPool();
     Pool* p = mLine->pool(gMainWindow->selectedPool());
 
     updatePackageInfo(p->package(), tr("Pool"));
@@ -1024,7 +1025,7 @@ void FormSimple::on_checkMovePackage_toggled(bool checked)
         if( mPickFromPool < 0 )
             return;
 
-        if( gMainWindow->selectedPool() == mPickFromPool)
+        if( int(gMainWindow->selectedPool()) == mPickFromPool)
             gMainWindow->msgInfo( tr("Transportation canceled.") );
         else
         if( !mLine->pool(gMainWindow->selectedPool())->isEmpty() )

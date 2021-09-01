@@ -20,6 +20,7 @@ DialogHelp::DialogHelp(QWidget *parent) :
 
     connect(mPlayer, static_cast<void(QMediaPlayer::*)(QMediaPlayer::Error)>(&QMediaPlayer::error),
          [=](QMediaPlayer::Error error){
+        Q_UNUSED(error);
         gLog.error( QString("Help error:%1").arg(mPlayer->errorString()) );
         hide();
     });
@@ -35,6 +36,9 @@ DialogHelp::DialogHelp(QWidget *parent) :
                 setMinimumSize(sz);
                 setMaximumSize(sz);
             }
+            break;
+        default:
+            // just to avoid warning
             break;
 
         }
@@ -79,6 +83,7 @@ void DialogHelp::play(QWidget *widget)
 
 void DialogHelp::mousePressEvent(QMouseEvent *event)
 {
+    Q_UNUSED(event);
     releaseMouse();
     mPlayer->stop();
     hide();

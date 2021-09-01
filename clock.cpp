@@ -83,7 +83,7 @@ Clock::~Clock()
 	delete mTimeAdd;
 }
 
-void Clock::start(bool isShow, int secReq, int secInitial, int secMax)
+void Clock::start(bool isShow, int secReq, int secInitial)
 {
     if( isShow ) {
         mTime->show();

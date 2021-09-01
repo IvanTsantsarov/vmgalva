@@ -97,7 +97,7 @@
              <item>
               <widget class="QTabWidget" name="tabWidgetConfig">
                <property name="currentIndex">
-                <number>1</number>
+                <number>5</number>
                </property>
                <widget class="QWidget" name="tabConfigLine">
                 <attribute name="title">
@@ -215,16 +215,6 @@
                  </item>
                  <item row="0" column="0">
                   <layout class="QGridLayout" name="gridLayout_13">
-                   <item row="5" column="1">
-                    <widget class="QPushButton" name="btnLineSave">
-                     <property name="toolTip">
-                      <string>Save line (cranes + pools) into the config file</string>
-                     </property>
-                     <property name="text">
-                      <string>SAVE</string>
-                     </property>
-                    </widget>
-                   </item>
                    <item row="0" column="1">
                     <widget class="QSpinBox" name="spinLineLength">
                      <property name="sizePolicy">
@@ -373,6 +363,16 @@
                      </property>
                      <property name="value">
                       <number>0</number>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="5" column="1">
+                    <widget class="QPushButton" name="btnLineSave">
+                     <property name="toolTip">
+                      <string>Save line (cranes + pools) into the config file</string>
+                     </property>
+                     <property name="text">
+                      <string>SAVE</string>
                      </property>
                     </widget>
                    </item>

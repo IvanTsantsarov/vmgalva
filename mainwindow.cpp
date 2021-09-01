@@ -850,7 +850,7 @@ void MainWindow::onUpdate()
 
 void MainWindow::onUpdateSerialSetup()
 {
-    bool isConnected = mLine->eth()->isOK();
+    bool isConnected = mLine->eth()->isConnected();
 
     if( isConnected )
 	{
@@ -1424,7 +1424,7 @@ void MainWindow::on_checkStayDisconnected_toggled(bool checked)
         mDlgConnecting->setConnecting(!checked);
     }
 
-    if( checked && mLine->eth()->isOK() ) {
+    if( checked && mLine->eth()->isConnected() ) {
         mLine->eth()->close();
     }
 }
