@@ -456,3 +456,9 @@ else
 // start fast always
 // slowdown(false);
 // updateDestination(); // for sure if need to slowdown
+
+
+/*
+    if( !mLaser->setup(isSoftwareSerial, rx, tx) )
+        mCrane->eth()->sendError(Err::LaserNoSignal, mLaser->id(), 0, mLaser->type() );
+*/

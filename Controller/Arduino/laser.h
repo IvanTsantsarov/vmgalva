@@ -41,8 +41,8 @@ protected:
     virtual void simulate() = 0;
 
 public:
-    Laser(Device::Type type, int deviceID, uint8_t index, int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0);
-    Laser(Device::Type type, int deviceID, uint8_t index, uint8_t* footer, uint8_t footerLen, int bufferSize);
+    Laser(Device::Type type, int deviceID, int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0);
+    Laser(Device::Type type, int deviceID, uint8_t* footer, uint8_t footerLen, int bufferSize);
     virtual ~Laser();
 
     void setPrimary(bool is) {
@@ -75,8 +75,8 @@ public:
     FLOAT distance(){ return mDistanceCalc; }
     FLOAT distanceReal(){ return mDistanceReal; }
 
-    virtual bool setup(bool isSoftwareSerial, uint8_t rx, uint8_t tx); //  must be called first in child class
-    virtual bool update(); //  must be called first in child class
+    virtual bool setupLaser() = 0;
+    virtual bool update(); //  must be called in child class to recalculate position
     virtual bool measure() = 0; // measure one time
     virtual void start(); // start meaasuring - must be called first in child class
     virtual void stop(); // stop measuring

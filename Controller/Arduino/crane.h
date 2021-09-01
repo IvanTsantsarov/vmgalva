@@ -34,10 +34,6 @@ private:
         bool mIsCalm = false; // not moving
         float mSpeed = 1.0f; // in mm/second
 
-        bool mIsSoftwareSerial = false;
-        uint8_t mSerialRX = 0;
-        uint8_t mSerialTX = 0;
-
         // Simulation parameters
         float mSimP = 0.0f; // position
         float mSimV = 0.0f; // velocity
@@ -89,7 +85,8 @@ private:
         void setupSwitch(uint8_t inputPin, bool normalOn, float value);
 
         //setup with a laser
-        bool setupLaser(Device::Type type, bool isSoftwareSerial, uint8_t rx, uint8_t tx);
+        bool setupLaser(Device::Type type, SerialType serialType, SerialBaudrate serialBaudrate,
+                        uint8_t serialIndex, uint8_t rx, uint8_t tx);
 
         // called when setup is ended
         bool setupEnd();

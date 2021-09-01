@@ -51,33 +51,38 @@ struct SerialParams
 
 class SerialPort : public SCom
 {
+    SerialType mSerialType = SerialType::Invalid;
+    uint32_t mBaudRateReal = 0;
 	uint8_t mIndex = 0;
+    uint8_t mRx = 0, mTx = 0;
     SoftwareSerial* mSS = nullptr;
 
-    enum SerialType
-    {
-        Invalid = -1,
-        Normal = 0,
-        RS485,
-        Software
-    };
+    // For not full duplex communications:
+    // if read is enabled then write is disabled and vice versa
+    void enableRead();
+    void enableWrite();
 
-    SerialType mSerialType = SerialType::Invalid;
 
-    void setReadMode485(bool isRead);
+    void begin(SerialBaudrate baudrate);
+
+#ifdef __PC__
+    virtual SerialParams* bitParams();
+#else
+    virtual unsigned int bitParams();
+#endif
 
 public:
 
-    SerialPort(uint8_t index, int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0 );
-    SerialPort(uint8_t index, uint8_t* footer, uint8_t footerLen, int bufferSize);
+    SerialPort(int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0 );
+    SerialPort(uint8_t* footer, uint8_t footerLen, int bufferSize);
 
-#ifdef __PC__
-    void begin(uint32_t baudrate = BAUDRATE, SerialParams *params = nullptr);
-#else
-    void begin(uint32_t baudrate = BAUDRATE, unsigned int params = SERIAL_8N1 );
-#endif
-    void enable485();
-    void enableSoftwareSerial(uint8_t rx, uint8_t tx);
+    void setupNormal(uint8_t index, SerialBaudrate baudrate = SerialBaudrate::_9600);
+    void setupSoftware( uint8_t rx, uint8_t tx, SerialBaudrate baudrate = SerialBaudrate::_9600);
+    void setupRS485( SerialBaudrate baudrate = SerialBaudrate::_9600);
+
+    inline bool isNormal(){ return SerialType::Normal == mSerialType; }
+    inline bool isSofware(){ return SerialType::Software == mSerialType; }
+    inline bool isRS485(){ return SerialType::RS485 == mSerialType; }
 
     int available();
 	char recieveChar();
@@ -88,6 +93,7 @@ public:
 	virtual bool update(){ return SCom::update(); }
 	String stringHex();
     String string();
+    String portSettingsString();
 
     bool waitForRead(unsigned long msec, unsigned long msecStep = 10);
 };

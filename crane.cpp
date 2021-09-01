@@ -151,9 +151,9 @@ void Crane::Params::Dimension::save(QSettings *s, const QString &section)
 {
     s->setValue( QString( "%1/is_prim").arg(section), mLaser.mIsPrimary );
     s->setValue( QString( "%1/is_op").arg(section), mLaser.mIsOposite );
-    s->setValue( QString( "%1/is_dp").arg(section), mLaser.mDistP );
-    s->setValue( QString( "%1/is_ds").arg(section), mLaser.mDistS );
-    s->setValue( QString( "%1/is_c").arg(section), mLaser.mCorrection );
+    s->setValue( QString( "%1/dp").arg(section), mLaser.mDistP );
+    s->setValue( QString( "%1/ds").arg(section), mLaser.mDistS );
+    s->setValue( QString( "%1/corr").arg(section), mLaser.mCorrection );
 
     s->setValue( QString( "%1/fast_v").arg(section), mFastV );
     s->setValue( QString( "%1/slow_v").arg(section), mSlowV );
@@ -182,7 +182,9 @@ void Crane::Params::Dimension::save(QSettings *s, const QString &section)
     s->setValue( QString( "%1/dist_stop").arg(section), mDistStop);
     s->setValue( QString( "%1/dist_slow").arg(section), mDistSlow);
 
-    s->setValue(QString( "%1/soft_serial").arg(section), mIsSoftwareSerial);
+    s->setValue(QString( "%1/serial_type").arg(section), int(mSerialType));
+    s->setValue(QString( "%1/serial_index").arg(section), mSerialIndex);
+    s->setValue(QString( "%1/serial_br").arg(section), int(mSerialBaudrate));
     s->setValue(QString( "%1/serial_rx").arg(section), mSerialRX);
     s->setValue(QString( "%1/serial_tx").arg(section), mSerialTX);
 }
@@ -191,9 +193,9 @@ void Crane::Params::Dimension::load(QSettings *s, const QString &section, QGraph
 {
     mLaser.mIsPrimary = s->value( QString( "%1/is_prim").arg(section) ).toBool();
     mLaser.mIsOposite = s->value( QString( "%1/is_op").arg(section) ).toBool();
-    mLaser.mDistP = s->value( QString( "%1/is_dp").arg(section) ).toFloat();
-    mLaser.mDistS = s->value( QString( "%1/is_ds").arg(section) ).toFloat();
-    mLaser.mCorrection = s->value( QString( "%1/is_c").arg(section) ).toFloat();
+    mLaser.mDistP = s->value( QString( "%1/dp").arg(section) ).toFloat();
+    mLaser.mDistS = s->value( QString( "%1/ds").arg(section) ).toFloat();
+    mLaser.mCorrection = s->value( QString( "%1/corr").arg(section) ).toFloat();
 
     mSlowV = s->value( QString( "%1/slow_v").arg(section)).toUInt();
     mFastV = s->value( QString( "%1/fast_v").arg(section)).toUInt();
@@ -223,7 +225,9 @@ void Crane::Params::Dimension::load(QSettings *s, const QString &section, QGraph
     mDistSlow = s->value(QString( "%1/dist_slow").arg(section)).toUInt();
     mDistStop = s->value(QString( "%1/dist_stop").arg(section)).toUInt();
 
-    mIsSoftwareSerial = s->value(QString( "%1/soft_serial").arg(section)).toBool();
+    mSerialType = (SerialType)s->value(QString( "%1/serial_type").arg(section)).toInt();
+    mSerialIndex = s->value(QString( "%1/serial_index").arg(section)).toInt();
+    mSerialBaudrate = (SerialBaudrate)s->value(QString( "%1/serial_br").arg(section)).toInt();
     mSerialRX = s->value(QString( "%1/serial_rx").arg(section)).toUInt();
     mSerialTX = s->value(QString( "%1/serial_tx").arg(section)).toUInt();
 }
@@ -272,21 +276,16 @@ void Crane::Params::Dimension::send( EthernetPort* eth,
 
     if( mIsSmoothMeasure )
     {
-
         // send software serial params
         eth->setByte(0, (uint8_t) cmdCraneLaser);
         eth->setByte(1, craneIndex);
         eth->setByte(2, (uint8_t)mDevice );
-        eth->setByte(3, mIsSoftwareSerial);
-        eth->setByte(4, mSerialRX );
-        eth->setByte(5, mSerialTX );
+        eth->setByte(3, mSerialType);
+        eth->setByte(4, mSerialBaudrate);
+        eth->setByte(5, mSerialIndex);
+        eth->setByte(6, mSerialRX );
+        eth->setByte(7, mSerialTX );
         eth->sendBuffer();
-
-        eth->sendBool(Cmd::CraneIsPrimary, mLaser.mIsPrimary, craneIndex);
-        eth->sendBool(Cmd::CraneIsOposite, mLaser.mIsOposite, craneIndex);
-        eth->sendFloat(Cmd::CraneDistP, mLaser.mDistP, craneIndex);
-        eth->sendFloat(Cmd::CraneDistP, mLaser.mDistS, craneIndex);
-        eth->sendFloat(Cmd::CraneCorrection, mLaser.mCorrection, craneIndex);
 
         return;
     }
@@ -307,6 +306,10 @@ void Crane::Params::Dimension::send( EthernetPort* eth,
 
 void Crane::sendParams()
 {
+    // send dimension params (and create laser object in controler)
+    mParams.mHoriz.send(mLine->eth(), index(), Cmd::CraneLaserH, Cmd::CraneSwitchesCountH, Cmd::CraneSwitchH, Cmd::CraneDistSlowH, Cmd::CraneDistStopH, Cmd::CraneAdaptiveH, Cmd::CraneSpeedH, Cmd::CraneSimHA, Cmd::CraneSimHF );
+    mParams.mVert.send( mLine->eth(), index(), Cmd::CraneLaserV, Cmd::CraneSwitchesCountV, Cmd::CraneSwitchV, Cmd::CraneDistSlowV, Cmd::CraneDistStopV, Cmd::CraneAdaptiveV, Cmd::CraneSpeedV, Cmd::CraneSimVA, Cmd::CraneSimVF);
+
     mLine->eth()->sendFloat(Cmd::CraneMinH, mParams.mArea.left(), index());
     mLine->eth()->sendFloat(Cmd::CraneMaxH, mParams.mArea.right(), index());
     mLine->eth()->sendFloat(Cmd::CraneMinV, mParams.mArea.top(), index());
@@ -320,10 +323,6 @@ void Crane::sendParams()
     mLine->eth()->sendFloat(Cmd::CraneDistP, mParams.mHoriz.mLaser.mDistP, index());
     mLine->eth()->sendFloat(Cmd::CraneDistS, mParams.mHoriz.mLaser.mDistS, index());
     mLine->eth()->sendFloat(Cmd::CraneCorrection, mParams.mHoriz.mLaser.mCorrection, index());
-
-    // send switches
-    mParams.mHoriz.send(mLine->eth(), index(), Cmd::CraneLaserH, Cmd::CraneSwitchesCountH, Cmd::CraneSwitchH, Cmd::CraneDistSlowH, Cmd::CraneDistStopH, Cmd::CraneAdaptiveH, Cmd::CraneSpeedH, Cmd::CraneSimHA, Cmd::CraneSimHF );
-    mParams.mVert.send( mLine->eth(), index(), Cmd::CraneLaserV, Cmd::CraneSwitchesCountV, Cmd::CraneSwitchV, Cmd::CraneDistSlowV, Cmd::CraneDistStopV, Cmd::CraneAdaptiveV, Cmd::CraneSpeedV, Cmd::CraneSimVA, Cmd::CraneSimVF);
 
     // send control pins
     mLine->eth()->setByte(0, (uint8_t)Cmd::CraneDrivers );

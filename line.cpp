@@ -393,8 +393,22 @@ void Line::commandReady()
             Crane* c = crane(mEth->index());
             Crane::Params p = crane(mEth->index())->params();
             p.mHoriz.mLaser.mDistS = mEth->toFloat();
+            p.mHoriz.mLaser.mDistP = pool(selectedPool())->distance();
             c->setParams(p);
-            gLog.info(QString("DistS (real from laser) of crane %1 set to %2").arg(mEth->index()).arg(int(p.mHoriz.mLaser.mDistS)));
+            gLog.onRefreshMeasure(c, true);
+            gLog.info(QString("Horizontal DistS (real from laser) of crane %1 set to %2").arg(mEth->index()).arg(int(p.mHoriz.mLaser.mDistS)));
+        }
+        break;
+
+        case Cmd::CraneRealV:
+        {
+            Crane* c = crane(mEth->index());
+            Crane::Params p = crane(mEth->index())->params();
+            p.mVert.mLaser.mDistS = mEth->toFloat();
+            p.mVert.mLaser.mDistP = pool(selectedPool())->distance();
+            c->setParams(p);
+            gLog.onRefreshMeasure(c, false);
+            gLog.info(QString("Vertical DistS (real from laser) of crane %1 set to %2").arg(mEth->index()).arg(int(p.mHoriz.mLaser.mDistS)));
         }
         break;
 

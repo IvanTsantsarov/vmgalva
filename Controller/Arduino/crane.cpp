@@ -113,7 +113,11 @@ void Crane::Dim::setupSwitch(uint8_t inputPin, bool normalOn, float value)
     mSwitchSetupIndex++;
 }
 
-bool Crane::Dim::setupLaser(Device::Type type, bool isSoftwareSerial, uint8_t rx, uint8_t tx)
+bool Crane::Dim::setupLaser(Device::Type type,
+                            SerialType serialType,
+                            SerialBaudrate serialBaudrate,
+                            uint8_t serialIndex,
+                            uint8_t rx, uint8_t tx)
 {
     if( mLaser )
         delete mLaser;
@@ -126,16 +130,27 @@ bool Crane::Dim::setupLaser(Device::Type type, bool isSoftwareSerial, uint8_t rx
     case Device::Type::LidarTF: mLaser = new LaserLidar; break;
     case Device::Type::DimetixDLS: mLaser = new LaserDimetix; break;
     case Device::Type::LaseELD_P: mLaser = new LaserLase; break;
-    default: return false;
+    default:
+        gLog.error(String(F("Laser unknown device type!")));
+        return false;
     }
 
-    mIsSoftwareSerial = isSoftwareSerial;
-    mSerialRX = rx;
-    mSerialTX = tx;
-    if( !mLaser->setup(isSoftwareSerial, rx, tx) )
-        mCrane->eth()->sendError(Err::LaserNoSignal, mLaser->id(), 0, mLaser->type() );
+    switch(serialType) {
+    case SerialType::Normal:
+        mLaser->setupNormal(serialIndex, serialBaudrate);
+        break;
+    case SerialType::Software:
+        mLaser->setupSoftware(rx, tx, serialBaudrate);
+        break;
+    case SerialType::RS485:
+        mLaser->setupRS485(serialBaudrate);
+        break;
+    default:
+        gLog.error(String(F("Laser unknown serial type:")) + mLaser->getName());
+        return false;
+    }
 
-    return true;
+    return mLaser->setupLaser();
 }
 
 bool Crane::Dim::setupEnd()
@@ -716,20 +731,6 @@ String Crane::Dim::printParams(int spaces)
     out += s + String(F("Speed: ")) + mSpeed + F(" mm/sec") + nl;
     out += s + String(F("Sim: Accel=")) + mSimA + F(", Frict=") + mSimF + nl;
 
-    if( mLaser ) {
-        out += s + String(F("Laser:")) + Device::name(mLaser->type()) +
-                (mLaser->isPrimary() ? F(" (primary,") : F(" (secondary,")) +
-                (mLaser->isOposite() ? F("oposite)") : F("straight)")) + nl;
-        out += s + String(F("  DistP, DistS, Corr:")) + sc +
-                int(mLaser->distP()) + sc +
-                int(mLaser->distS()) +
-                int(mLaser->correction()) + nl;
-    }
-
-    out += s + String(F("Software serial:")) + (mIsSoftwareSerial ? F("Yes") : F("No"))
-            + F(" Rx:") + mSerialRX + sc +
-            + F(" Tx:") + mSerialTX + nl;
-
     out += s + F("Adaptive stop: ");
     if( mIsAdapt )
         out += String(F("YES, dist=")) + static_cast<uint16_t>(mAdaptDist) +
@@ -737,6 +738,20 @@ String Crane::Dim::printParams(int spaces)
                 String(F(", step=")) + static_cast<uint8_t>(mAdaptStep) + nl;
     else
         out += SF(NO) + nl;
+
+
+    if( mLaser ) {
+        out += s + String(F("Laser:")) + Device::name(mLaser->type()) +
+                (mLaser->isPrimary() ? F(" (primary,") : F(" (secondary,")) +
+                (mLaser->isOposite() ? F("oposite)") : F("straight)")) + nl;
+        out += s + String(F("  DistP:")) + int(mLaser->distP()) + sc +
+                   String(F(" DistS:")) + int(mLaser->distS()) + sc +
+                   String(F(" Corr:")) + int(mLaser->correction()) + nl;
+
+        out += s + String(F("  ") + mLaser->portSettingsString()) + nl;
+    }
+
+
 
     if( mSwitches )
     {
@@ -815,11 +830,11 @@ Crane::Crane(Controller *plc, uint8_t index, float h, float v) :
 {
 
     //trash begin
-
+/*
     if( mIndex > 0) {
         mH.set(24000, false);
     }
-
+*/
     // trash end
 
 

@@ -13,10 +13,11 @@
 
 class LaserLase : public Laser
 {
+    bool mIsStartCall = false;
 public:
     LaserLase(uint8_t deviceID = -1);
 
-    bool setup(bool isSoftwareSerial, uint8_t rx, uint8_t tx);
+    bool setupLaser();
     bool update();
     bool measure(){ return false; } // measure one time
     void start(); // start meaasuring

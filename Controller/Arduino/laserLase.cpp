@@ -14,39 +14,28 @@ Protocol: none
 */
 
 LaserLase::LaserLase(uint8_t deviceID) :
-    Laser(Device::Type::LaseELD_P, deviceID, LaserLase_SERIAL_ID, (uint8_t*)LaserLase_FOOTER, LaserLase_FOOTER_LEN, LaserLase_BYTES_NUM)
+    Laser(Device::Type::LaseELD_P, deviceID, (uint8_t*)LaserLase_FOOTER, LaserLase_FOOTER_LEN, LaserLase_BYTES_NUM)
 {
 
 }
 
-bool LaserLase::setup(bool isSoftwareSerial, uint8_t rx, uint8_t tx)
+bool LaserLase::setupLaser()
 {
-#ifdef __PC__
-    SerialParams* p = new SerialParams;
-    p->mDataBits = SerialParams::DataBits::Data7;
-    p->mParity = SerialParams::Parity::Even;
-    p->mStopBits = SerialParams::StopBits::One;
-    p->mFC = SerialParams::FlowControl::SW;
-
-#ifdef __linux__
-    p->mName = "ttyUSB0";
-#else
-    p->mName = "COM7";
-#endif
-#else
-    unsigned int p = SERIAL_7E1;
-#endif
-
-    // Laser::setup(isSoftwareSerial, rx, tx);
-    SerialPort::begin( LaserLase_BAUDRATE, p );
-    print("P");
+    start();
     return true;
 }
 
 bool LaserLase::update()
 {
+/* trash
+    if( mIsStartCall ) {
+        inject("No Echo!\nA:       10.923 m \n", true); // trash
+    }
+*/
+    // trash comment
     if( !SerialPort::update())
         return false;
+     // trash comment
 
     char digit[10] = {0};
     int len = bufferLen();
@@ -56,31 +45,41 @@ bool LaserLase::update()
         char ch = toByte(i);
         if( ch >= '0' && ch <= '9')
             digit[index++] = ch;
+        if( 'm' == ch) {
+            break;
+        }
     }
 
     mDistanceReal = atoi(digit);
-    return true;
+    mIsRunning = mDistanceReal > 0;
+    return Laser::update();
 }
 
 
 void LaserLase::start()
 {
     print("M");
+    mIsStartCall = true;
 }
 
 void LaserLase::stop()
 {
     print("S");
+    mIsStartCall = false;
 }
 
 void LaserLase::pointerOn(bool is)
 {
+    if( is ) {
+        stop();
+    }
+
     print(is ? "P" : "O");
 }
 
 void LaserLase::simulate()
 {
-
+    // mSimulatationPos
 }
 
 

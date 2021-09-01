@@ -19,6 +19,13 @@ FormMeasure::FormMeasure(QWidget *parent) :
     {
         ui->comboBoxCraneMeasureDevice->addItem(QString(Device::name((Device::Type)i)), i);
     }
+
+
+    for( int i = (int)SerialBaudrate::_9600; i <= (int)SerialBaudrate::_256000; i ++) {
+        uint32_t br = SCom::getBaudrate((SerialBaudrate)i);
+        ui->comboSerialBaudrate->addItem(QString("%1").arg(br), i);
+    }
+
 }
 
 void FormMeasure::setParams(QGraphicsScene *scene, EthernetPort *eth, Line* line, bool isHorizontal)
@@ -27,14 +34,6 @@ void FormMeasure::setParams(QGraphicsScene *scene, EthernetPort *eth, Line* line
     mEth = eth;
     mLine = line;
     mIsHoriz = isHorizontal;
-
-    ui->comboLaserPools->clear();
-    int count = mLine->poolsCount();
-    for( auto i = 0; i < count; i ++) {
-        Pool* pool = mLine->pool(i);
-        QIcon icon = QIcon(Pool::svgName(pool->operation()));
-        ui->comboLaserPools->addItem( icon, QString( "%1 %2").arg(i).arg(pool->operationName()) );
-    }
 }
 
 FormMeasure::~FormMeasure()
@@ -48,14 +47,18 @@ void FormMeasure::on_radioCraneSmoothMeasure_toggled(bool checked)
     ui->widgetDiscrette->setVisible(!checked);
     ui->labelCraneMeasureDevice->setVisible(checked);
     ui->comboBoxCraneMeasureDevice->setVisible(checked);
-    ui->comboLaserPools->setVisible(checked);
+    ui->spinLaserCorrection->setVisible(checked);
+    ui->editLaserDistP->setVisible(checked);
+    ui->editLaserDistS->setVisible(checked);
 }
 
 void FormMeasure::on_radioCraneDiscretMeasure_toggled(bool checked)
 {
     ui->widgetDiscrette->setVisible(checked);
     ui->widgetSmooth->setVisible(!checked);
-    ui->comboLaserPools->setVisible(!checked);
+    ui->editLaserDistP->setVisible(!checked);
+    ui->editLaserDistS->setVisible(!checked);
+
 }
 
  QListWidgetItem* FormMeasure::addSwitch(Crane::Params::SwitchParams* swp)
@@ -130,8 +133,7 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
     dim.mSimA = ui->spinSimA->value();
     dim.mSimF = ui->spinSimF->value();
 
-    // read real distance from laser, because it is stored directly from ethernet
-    mLaserParams.mDistS = dim.mLaser.mDistS;
+    // DistP  & DistS are uploaded to crane settings from ethernet
 
     mLaserParams.mIsPrimary = ui->radioLaserPrimary->isChecked();
     mLaserParams.mIsOposite = ui->checkLaserOposite->isChecked();
@@ -158,7 +160,9 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
     dim.mDistSlow = ui->spinCranDistSlow->value();
     dim.mDistStop = ui->spinCranDistStop->value();
 
-    dim.mIsSoftwareSerial = ui->checkDeviceSerial->isChecked();
+    dim.mSerialType = (SerialType)ui->comboDeviceSerial->currentIndex();
+    dim.mSerialBaudrate = (SerialBaudrate)ui->comboSerialBaudrate->currentIndex();
+    dim.mSerialIndex = (SerialBaudrate)ui->spinSerialIndex->value();
     dim.mSerialRX = ui->spinSerialRX->value();
     dim.mSerialTX = ui->spinSerialTX->value();
 
@@ -205,7 +209,9 @@ void FormMeasure::load(Crane::Params::Dimension &dim)
     ui->spinAdaptiveDist->setValue(dim.mAdaptiveDist);
     ui->spinAdaptiveError->setValue(dim.mAdaptiveStep);
 
-    ui->checkDeviceSerial->setChecked(dim.mIsSoftwareSerial);
+    ui->comboDeviceSerial->setCurrentIndex((int)dim.mSerialType);
+    ui->spinSerialIndex->setValue((int)dim.mSerialIndex);
+    ui->comboSerialBaudrate->setCurrentIndex((int)dim.mSerialBaudrate);
     ui->spinSerialRX->setValue(dim.mSerialRX);
     ui->spinSerialTX->setValue(dim.mSerialTX);
 }
@@ -236,18 +242,31 @@ void FormMeasure::on_spinF_editingFinished()
 }
 #endif
 
-void FormMeasure::calibrate(float distReal)
-{
-    // get secondary distance from second laser
-    mLaserParams.mDistS = distReal;
 
-    // get primary distance from pool
-    mLaserParams.mDistP = mLine->pool(ui->comboLaserPools->currentIndex())->distance();
+void FormMeasure::refreshFromParams(Crane::Params& p)
+{
+    if( mIsHoriz ) {
+        // get primary distance from pool
+        mLaserParams.mDistP = p.mHoriz.mLaser.mDistP;
+
+        // get secondary distance from second laser
+        mLaserParams.mDistS = p.mHoriz.mLaser.mDistS;
+    }else {
+        // get primary distance from pool
+        mLaserParams.mDistP = p.mVert.mLaser.mDistP;
+
+        // get secondary distance from second laser
+        mLaserParams.mDistS = p.mVert.mLaser.mDistS;
+    }
+
+    ui->editLaserDistS->setText(QString("%1").arg( int(mLaserParams.mDistS)) );
+    ui->editLaserDistP->setText(QString("%1").arg( int(mLaserParams.mDistP)) );
 }
 
 
 void FormMeasure::on_btnLaserCallibrate_clicked()
 {
+    // request secondary distance
     mLine->eth()->sendCmd( Cmd::CraneRealH, gMainWindow->selectedCrane() );
 }
 
@@ -255,7 +274,6 @@ void FormMeasure::on_btnLaserCallibrate_clicked()
 void FormMeasure::on_radioLaserSecondary_toggled(bool checked)
 {
     ui->btnLaserCallibrate->setEnabled(checked);
-    ui->comboLaserPools->setEnabled(checked);
 }
 
 
@@ -265,3 +283,10 @@ void FormMeasure::on_checkDeviceSerial_toggled(bool checked)
     ui->spinSerialRX->setEnabled(checked);
 }
 
+
+void FormMeasure::on_comboDeviceSerial_currentIndexChanged(int index)
+{
+    ui->spinSerialIndex->setEnabled(0 == index);
+    ui->spinSerialRX->setEnabled(1 == index);
+    ui->spinSerialTX->setEnabled(1 == index);
+}

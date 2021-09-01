@@ -10,6 +10,7 @@
 #include "Controller/Arduino/device.h"
 #include "Controller/Arduino/defines.h"
 #include "Controller/Arduino/commands.h"
+#include "Controller/Arduino/scom.h"
 
 class Pool;
 class Package;
@@ -69,8 +70,11 @@ public:
             uint mDistSlow = 0;
             uint mDistStop = 0;
 
-            bool mIsSoftwareSerial = false;
+            SerialType mSerialType;
+            uint8_t mSerialIndex = 0;
+            SerialBaudrate mSerialBaudrate = SerialBaudrate::_9600;
             uint8_t mSerialRX = 0, mSerialTX = 0;
+
             struct Laser {
                 bool mIsPrimary = true;
                 bool mIsOposite = false;

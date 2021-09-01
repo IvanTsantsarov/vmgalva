@@ -3,6 +3,26 @@
 
 #include "includes.h"
 
+enum SerialType
+{
+    Invalid = -1,
+    Normal = 0, // with provided index: Serial1, Serial2, Serial3 etc...
+    Software,   // wtih provided rx, tx pin number
+    RS485
+};
+
+enum SerialBaudrate {
+    _9600 = 0,
+    _14400,
+    _19200,
+    _38400,
+    _57600,
+    _115200,
+    _128000,
+    _256000
+};
+
+
 class SCom
 {
     uint8_t* mBuffer = nullptr;
@@ -57,6 +77,33 @@ public:
     SCom(int bufferSize, uint8_t* header = nullptr, int len = 0 );
     SCom(uint8_t* footer, uint8_t footerLen, int bufferSize );
 
+    static uint32_t getBaudrate(SerialBaudrate br){
+
+        switch(br) {
+        case SerialBaudrate::_9600: return 9600;
+        case SerialBaudrate::_14400: return 14400;
+        case SerialBaudrate::_19200: return 19200;
+        case SerialBaudrate::_38400: return 38400;
+        case SerialBaudrate::_57600: return 57600;
+        case SerialBaudrate::_115200: return 115200;
+        case SerialBaudrate::_128000: return 128000;
+        case SerialBaudrate::_256000: return 256000;
+        }
+
+        return 0;
+    }
+
+    static const String getTypeName(SerialType type) {
+        switch(type) {
+        case SerialType::Invalid: return String(F("Invalid"));
+        case SerialType::Normal: return String(F("Normal"));
+        case SerialType::RS485: return String(F("RS485"));
+        case SerialType::Software:  return String(F("Software"));
+        }
+
+        return String(F("Unknown"));
+    }
+
     void setByte(int index, uint8_t b) { mBuffer[index] = b;	}
     void setShort(int index, uint16_t v){ setValue<uint16_t>(v, index); }
     void setFloat(int index, FLOAT v){ setValue<FLOAT>(v, index); }
@@ -89,7 +136,7 @@ public:
     uint8_t* freeBuffer(){ return mFreeBuffer; }
     uint16_t freeBufferLen(){ return mFreeBufferLen; }
     void freeBufferRelease();
-    void inject(const char *txt);
+    void inject(const char *txt, bool isReplace = false);
 };
 
 

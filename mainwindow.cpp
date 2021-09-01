@@ -1342,6 +1342,17 @@ void MainWindow::onRemovePackage(Package *pack)
     mFormSimple->onRemovePackage(pack);
 }
 
+void MainWindow::onRefreshMeasure(Crane* c, bool isHorizontal)
+{
+    Crane::Params p = c->params();
+
+    if( isHorizontal ) {
+        ui->widgetCraneMeasureH->refreshFromParams(p);
+    }else {
+        ui->widgetCraneMeasureV->refreshFromParams(p);
+    }
+}
+
 void MainWindow::setImpossiblePacksCount(uint count)
 {
     mImpossibleLabel->setText(QString("%1").arg(count));

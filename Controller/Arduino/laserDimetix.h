@@ -25,9 +25,15 @@ public:
     LaserDimetix();
     ~LaserDimetix();
 
-    bool setup(bool isSoftwareSerial, uint8_t rx, uint8_t tx);
-    bool update();
+#ifdef __PC__
+    SerialParams* bitParams();
+#else
+    unsigned int bitParams();
+#endif
 
+
+    bool setupLaser(){ return true;}
+    bool update();
     bool measure(); // measure one time
 
 	void start(); // start meaasuring

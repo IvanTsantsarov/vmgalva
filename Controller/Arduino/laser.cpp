@@ -4,16 +4,16 @@
 
 #define LASER_NEVER_STOP 1
 
-Laser::Laser(Device::Type type, int deviceID, uint8_t index, int bufferSize, uint8_t *header, int headerLen) :
+Laser::Laser(Device::Type type, int deviceID, int bufferSize, uint8_t *header, int headerLen) :
     Device(type, deviceID),
-    SerialPort( index, bufferSize, header, headerLen )
+    SerialPort(bufferSize, header, headerLen)
 {
 
 }
 
-Laser::Laser(Device::Type type, int deviceID, uint8_t index, uint8_t* footer, uint8_t footerLen, int bufferSize) :
+Laser::Laser(Device::Type type, int deviceID, uint8_t* footer, uint8_t footerLen, int bufferSize) :
     Device(type, deviceID),
-    SerialPort (index, footer, footerLen, bufferSize )
+    SerialPort(footer, footerLen, bufferSize )
 {
 
 }
@@ -23,14 +23,6 @@ Laser::~Laser()
 
 }
 
-bool Laser::setup(bool isSoftwareSerial, uint8_t rx, uint8_t tx)
-{
-    if( isSoftwareSerial)    {
-        enableSoftwareSerial(rx, tx);
-    }
-
-    return true;
-}
 
 bool Laser::update()
 {
@@ -56,6 +48,9 @@ bool Laser::update()
             mDistanceCalc = mDistanceReal + mCorrection;
         }
 
+        if( mDistanceCalc < 0 ) {
+            mDistanceCalc = 0;
+        }
 
         if( mIsStopping && millis() > mCmdTimeout )
         {

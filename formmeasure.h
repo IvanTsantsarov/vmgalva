@@ -32,7 +32,7 @@ public:
 
     void save(Crane::Params::Dimension& dim);
     void load(Crane::Params::Dimension& dim);
-    void calibrate(float distReal);
+    void refreshFromParams(Crane::Params& p);
 
 private:
     Ui::FormMeasure *ui;
@@ -58,6 +58,7 @@ private slots:
     void on_btnLaserCallibrate_clicked();
     void on_radioLaserSecondary_toggled(bool checked);
     void on_checkDeviceSerial_toggled(bool checked);
+    void on_comboDeviceSerial_currentIndexChanged(int index);
 };
 
 #endif // FORMMEASURE_H

@@ -270,19 +270,24 @@ int OS::chargingBatteries()
 
 bool OS::play(const QString &fileName)
 {
+#ifndef Q_DEBUG
     if( !OS::fileExists(fileName))
         return false;
     QSound::play(fileName);
+#endif
     return true;
 }
 
 int OS::playSound(const QString &fileName, int loops)
 {
+#ifndef Q_DEBUG
     QSound* snd = new QSound(fileName, this);
     snd->setLoops(loops < 0 ? QSound::Infinite : loops);
     snd->play();
     snd->deleteLater();
     mSound[++mSoundId] = snd;
+#endif
+
     return mSoundId;
 }
 

@@ -24,7 +24,6 @@ void Controller::setup(uint8_t* ip)
 {
 //    gLog.setDebug(true); // trash
 
-    gLog.begin();
     gLog.setup(mEther);
 
 
@@ -145,11 +144,19 @@ void Controller::commandReady()
         break;
 
         case Cmd::CraneLaserH:
-            crane->H().setupLaser(static_cast<Device::Type>(mEther->toByte(2)), mEther->toByte(3), mEther->toByte(4), mEther->toByte(5));
+            crane->H().setupLaser(static_cast<Device::Type>(mEther->toByte(2)),
+                                  static_cast<SerialType>(mEther->toByte(3)),
+                                  static_cast<SerialBaudrate>(mEther->toByte(4)),
+                                  mEther->toByte(5), // serial index
+                                  mEther->toByte(6), mEther->toByte(7)); // serial rx, tx
         break;
 
         case Cmd::CraneLaserV:
-            crane->V().setupLaser(static_cast<Device::Type>(mEther->toByte(2)), mEther->toByte(3), mEther->toByte(4), mEther->toByte(5));
+        crane->V().setupLaser(static_cast<Device::Type>(mEther->toByte(2)),
+                              static_cast<SerialType>(mEther->toByte(3)),
+                              static_cast<SerialBaudrate>(mEther->toByte(4)),
+                              mEther->toByte(5), // serial index
+                              mEther->toByte(6), mEther->toByte(7)); // serial rx, tx
         break;
 
         case Cmd::CraneIsPrimary: if( crane->H().laser() ) {
@@ -166,6 +173,12 @@ void Controller::commandReady()
         }break;
         case Cmd::CraneCorrection: if( crane->H().laser() ) {
             crane->H().laser()->setCorrection(mEther->toFloat());
+        }break;
+        case Cmd::CraneRealH:if( crane->H().laser() ) {
+            mEther->sendFloat(Cmd::CraneRealH, crane->H().laser()->distanceReal(), index);
+        }break;
+        case Cmd::CraneRealV:if( crane->V().laser() ) {
+            mEther->sendFloat(Cmd::CraneRealV, crane->V().laser()->distanceReal(), index);
         }break;
 
         case Cmd::CraneWidth: crane->setWidth( mEther->toFloat()); break;

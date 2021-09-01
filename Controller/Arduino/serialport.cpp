@@ -27,62 +27,103 @@ int SerialPort::
 
 */
 
-void SerialPort::setReadMode485(bool isRead)
+void SerialPort::enableRead()
 {
-    /* old style
-    Controllino_SwitchRS485DE( isRead ? LOW : HIGH );
-    Controllino_SwitchRS485RE( isRead ? LOW : HIGH );
-    */
-
-    if( isRead ) {
-        Controllino_RS485RxEnable();
-    }else {
-        Controllino_RS485TxEnable();
-    }
+    Controllino_RS485RxEnable();
 }
 
-SerialPort::SerialPort(uint8_t index, int bufferSize, uint8_t* header, int headerLen)
+void SerialPort::enableWrite()
+{
+    Controllino_RS485TxEnable();
+}
+
+
+SerialPort::SerialPort(int bufferSize, uint8_t* header, int headerLen)
 	: SCom(bufferSize, header, headerLen)
 {
-    mIndex = index;
-    mSerialType = SerialType::Normal;
 }
 
 
-SerialPort::SerialPort(uint8_t index, uint8_t* footer, uint8_t footerLen, int bufferSize)
+SerialPort::SerialPort(uint8_t* footer, uint8_t footerLen, int bufferSize)
 	: SCom(footer, footerLen, bufferSize)
 {
-	mIndex = index;
+
 }
 
+void SerialPort::setupNormal(uint8_t index, SerialBaudrate baudrate)
+{
+    mSerialType = SerialType::Normal;
+    mIndex = index;
+    begin(baudrate);
+}
 
+void SerialPort::setupSoftware(uint8_t rx, uint8_t tx, SerialBaudrate baudrate)
+{
+    mSerialType = SerialType::Software;
+    mSS = new SoftwareSerial(rx, tx);
+    begin(baudrate);
+}
 
+void SerialPort::setupRS485(SerialBaudrate baudrate)
+{
+    mSerialType = SerialType::RS485;
+    Controllino_RS485Init();
+    enableRead();
+    begin(baudrate);
+}
+
+// These params are individual for each device
+// and must be overloaded in each device like lasers etc.
 #ifdef __PC__
-void SerialPort::begin(uint32_t baudrate, SerialParams *params )
+    SerialParams* SerialPort::bitParams()
 #else
-void SerialPort::begin(uint32_t baudrate, unsigned int params)
+    unsigned int params SerialPort::bitParams()
 #endif
 {
+#ifdef __PC__
+    SerialParams* p = new SerialParams;
+    p->mDataBits = SerialParams::DataBits::Data8;
+    p->mParity = SerialParams::Parity::No;
+    p->mStopBits = SerialParams::StopBits::One;
+    p->mFC = SerialParams::FlowControl::SW;
+
+#ifdef __linux__
+    p->mName = "ttyUSB0";
+#else
+    p->mName = "COM7";
+#endif
+#else
+    unsigned int p = SERIAL_8N1;
+#endif
+
+    return p;
+}
+
+
+
+
+void SerialPort::begin(SerialBaudrate baudrate)
+{
+    mBaudRateReal = SCom::getBaudrate(baudrate);
+
+#ifdef __PC__
+    SerialParams* params = bitParams();
+#else
+    unsigned int params = bitParams();
+#endif
+
+    if( mSS ) {
+        mSS->begin(mBaudRateReal, params);
+        return;
+    }
+
 	switch(mIndex)
 	{
-        case 0:  Serial.begin(baudrate, params); while( !Serial ){}; break;
-        case 1: Serial1.begin(baudrate, params); while( !Serial1){}; break;
-        case 2: Serial2.begin(baudrate, params); while( !Serial2){}; break;
-        case 3: Serial3.begin(baudrate, params); while( !Serial3){}; break;
-	}
-}
-
-void SerialPort::enable485()
-{
-    Controllino_RS485Init();
-    mSerialType = SerialType::RS485;
-    setReadMode485(true);
-}
-
-void SerialPort::enableSoftwareSerial(uint8_t rx, uint8_t tx)
-{
-    mSS = new SoftwareSerial(rx, tx);
-    mSerialType = SerialType::Software;
+        case 0:  Serial.begin(mBaudRateReal, params); while( !Serial ){}; break;
+        case 1: Serial1.begin(mBaudRateReal, params); while( !Serial1){}; break;
+        case 2: Serial2.begin(mBaudRateReal, params); while( !Serial2){}; break;
+        case 3: Serial3.begin(mBaudRateReal, params); while( !Serial3){}; break;
+    }
 }
 
 int SerialPort::available()
@@ -133,23 +174,21 @@ void SerialPort::print(const String& str)
         return;
     }
 
-    bool is485 = SerialType::RS485 == mSerialType;
-
-    if( is485 )
-    {
-        setReadMode485(false);
+    if( isRS485() )    {
+        enableWrite();
     }
 
 	switch(mIndex)
 	{
-        case 0:   Serial.print(str); if( is485 ) { Serial.flush(); } break;
-        case 1:  Serial1.print(str); if( is485 ) { Serial1.flush(); } break;
-        case 2:  Serial2.print(str); if( is485 ) { Serial2.flush(); } break;
-        case 3:  Serial3.print(str); if( is485 ) { Serial3.flush(); } break;
+        case 0:  Serial.print(str); if( isRS485() ) { Serial.flush(); } break;
+        case 1:  Serial1.print(str); if( isRS485() ) { Serial1.flush(); } break;
+        case 2:  Serial2.print(str); if( isRS485() ) { Serial2.flush(); } break;
+        case 3:  Serial3.print(str); if( isRS485() ) { Serial3.flush(); } break;
 	}
 
-    if( is485 )
-        setReadMode485(true);
+    if( isRS485() ) {
+        enableRead();
+    }
 }
 
 
@@ -160,23 +199,21 @@ void SerialPort::println(const String& str)
         return;
     }
 
-    bool is485 = SerialType::RS485 == mSerialType;
-
-    if( is485 )
-    {
-        setReadMode485(false);
+    if( isRS485() )    {
+        enableWrite();
     }
 
 	switch(mIndex)
 	{
-        case 0:   Serial.println(str); if( is485 ) { Serial.flush(); } break;
-        case 1:  Serial1.println(str); if( is485 ) { Serial1.flush(); } break;
-        case 2:  Serial2.println(str); if( is485 ) { Serial2.flush(); } break;
-        case 3:  Serial3.println(str); if( is485 ) { Serial3.flush(); } break;
+        case 0:   Serial.println(str); if( isRS485() ) { Serial.flush(); } break;
+        case 1:  Serial1.println(str); if( isRS485() ) { Serial1.flush(); } break;
+        case 2:  Serial2.println(str); if( isRS485() ) { Serial2.flush(); } break;
+        case 3:  Serial3.println(str); if( isRS485() ) { Serial3.flush(); } break;
 	}
 
-    if( is485 )
-        setReadMode485(true);
+    if( isRS485() ) {
+        enableRead();
+    }
 }
 
 
@@ -222,6 +259,22 @@ String SerialPort::string()
     }
 
     return str;
+}
+
+String SerialPort::portSettingsString()
+{
+    String result = String("Serial: ") + mBaudRateReal + F("bps, ") + SCom::getTypeName(mSerialType) + F(" ");
+
+    switch (mSerialType) {
+    case SerialType::Normal: return result + mIndex;
+    case SerialType::RS485: return result;
+    case SerialType::Software: return result + F("Rx:") + mRx + F("Tx:") + mTx;
+    default:
+        break;
+
+    }
+
+    return result;
 }
 
 bool SerialPort::waitForRead(unsigned long msec, unsigned long msecStep)

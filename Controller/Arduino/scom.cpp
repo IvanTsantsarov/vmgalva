@@ -147,12 +147,20 @@ void SCom::freeBufferRelease()
     }
 }
 
-void SCom::inject(const char *txt)
+void SCom::inject(const char *txt, bool isReplace)
 {
     int i = 0;
+    mBufferLen = mBufferSize - 1;
+
+    if(isReplace) {
+        mBufferIndex = 0;
+    }
+
     while( txt[i] && (mBufferIndex < mBufferLen) ) {
         mBuffer[mBufferIndex++] = txt[i++];
     }
+
+    mBuffer[mBufferIndex] = 0;
 }
 
 

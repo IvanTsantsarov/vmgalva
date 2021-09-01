@@ -97,6 +97,7 @@ public:
     void operator +=(const String& str){ mString += str.mString; }
     bool operator ==(const String& str) const{ return mString == str.mString; }
     String operator +(const char str[]) const{ return String(mString + String(str).mString); }
+    void operator =(const String& str){ mString = str.mString; }
 
     int toInt() const;
     FLOAT toFloat() const;

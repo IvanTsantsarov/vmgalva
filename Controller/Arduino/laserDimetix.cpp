@@ -3,7 +3,7 @@
 #include "laserDimetix.h"
 
 LaserDimetix::LaserDimetix() :
-    Laser(Device::Type::DimetixDLS, -1, LaserDimetix_SERIAL_ID, (uint8_t*)LaserDimetix_FOOTER, LaserDimetix_FOOTER_LEN, LaserDimetix_BYTES_NUM)
+    Laser(Device::Type::DimetixDLS, -1, (uint8_t*)LaserDimetix_FOOTER, LaserDimetix_FOOTER_LEN, LaserDimetix_BYTES_NUM)
 {
     // init laser
 }
@@ -13,10 +13,14 @@ LaserDimetix::~LaserDimetix()
     stop();
 }
 
-bool LaserDimetix::setup(bool isSoftwareSerial, uint8_t rx, uint8_t tx)
-{
-    Laser::setup(isSoftwareSerial, rx, tx);
 
+
+#ifdef __PC__
+    SerialParams* LaserDimetix::bitParams()
+#else
+    unsigned int params LaserDimetix::bitParams()
+#endif
+{
 #ifdef __PC__
     SerialParams* p = new SerialParams;
     p->mDataBits = SerialParams::DataBits::Data7;
@@ -33,11 +37,9 @@ bool LaserDimetix::setup(bool isSoftwareSerial, uint8_t rx, uint8_t tx)
     unsigned int p = SERIAL_7E1;
 #endif
 
-    SerialPort::begin( LaserDimetix_BAUDRATE, p );
-    enable485();
-
-    return true;
+    return p;
 }
+
 
 bool LaserDimetix::update()
 {

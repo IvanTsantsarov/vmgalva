@@ -18,7 +18,7 @@ private:
 public:
     LaserLidar();
 
-    virtual bool setup(){return true;}
+    bool setupLaser(){return true;}
     bool update();
     virtual bool measure(){ return false; } // measure one time
     virtual void start(){} // start meaasuring

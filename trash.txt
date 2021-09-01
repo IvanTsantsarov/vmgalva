@@ -3113,3 +3113,12 @@ QIcon GuiTools::colorizeIcon(const QString &resFileName, const QColor& color, co
 
     return QIcon(pm);
 }
+
+
+ui->comboLaserPools->clear();
+int count = mLine->poolsCount();
+for( auto i = 0; i < count; i ++) {
+    Pool* pool = mLine->pool(i);
+    QIcon icon = QIcon(Pool::svgName(pool->operation()));
+    ui->comboLaserPools->addItem( icon, QString( "%1 %2").arg(i).arg(pool->operationName()) );
+}

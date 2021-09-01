@@ -3,7 +3,7 @@
 
 Logger gLog;
 
-Logger::Logger() : SerialPort(0, 200)
+Logger::Logger() : SerialPort(200)
 {
 }
 
@@ -17,6 +17,8 @@ String Logger::makeColor(Logger::Color fg, Logger::Color bk)
 
 void Logger::setup(EtherPort *ether)
 {
+    setupNormal(0);
+
     mEther = ether;
 #ifdef __PC__
     printColor( F("ASCII table:"), false, Color::FG_YELLOW);

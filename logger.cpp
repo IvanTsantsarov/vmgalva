@@ -143,3 +143,8 @@ void Logger::onRemovePackage(Package *pack)
 {
     gMainWindow->onRemovePackage(pack);
 }
+
+void Logger::onRefreshMeasure(Crane *c, bool isHorizontal)
+{
+    gMainWindow->onRefreshMeasure(c, isHorizontal);
+}

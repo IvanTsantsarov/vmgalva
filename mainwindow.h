@@ -14,6 +14,7 @@
 
 #include "Controller/Arduino/defines.h"
 
+
 class Package;
 
 namespace Ui {
@@ -243,6 +244,7 @@ public:
     void onRemoveFromPool(uint poolIndex);
     void onLockPool(uint poolIndex, bool isLock);
     void onRemovePackage(Package* pack);
+    void onRefreshMeasure(Crane* c, bool isHorizontal);
 
     void setImpossiblePacksCount(uint count);
 
