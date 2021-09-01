@@ -29,8 +29,16 @@ int SerialPort::
 
 void SerialPort::setReadMode485(bool isRead)
 {
+    /* old style
     Controllino_SwitchRS485DE( isRead ? LOW : HIGH );
     Controllino_SwitchRS485RE( isRead ? LOW : HIGH );
+    */
+
+    if( isRead ) {
+        Controllino_RS485RxEnable();
+    }else {
+        Controllino_RS485TxEnable();
+    }
 }
 
 SerialPort::SerialPort(uint8_t index, int bufferSize, uint8_t* header, int headerLen)

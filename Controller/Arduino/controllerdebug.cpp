@@ -199,7 +199,7 @@ void Controller::processUSB()
             if( arg.equals("poff")){
                 gLog.println(F("Laser pointer off..."));
                 crane->H().laser()->pointerOn(false);
-            }
+            }else
             if( arg.equals("out")){
                 mIsLaserOutput = !mIsLaserOutput;
                 gLog.println( String(F("Laser output ")) + (mIsLaserOutput? F("ON") : F("OFF")) );

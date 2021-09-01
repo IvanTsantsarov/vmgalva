@@ -514,8 +514,10 @@ protected slots:
 };
 
 
-inline void Controllino_SwitchRS485DE(int state) { }
-inline void Controllino_SwitchRS485RE(int state){ }
+//inline void Controllino_SwitchRS485DE(int state) { }
+//inline void Controllino_SwitchRS485RE(int state){ }
+inline void Controllino_RS485RxEnable(){}
+inline void Controllino_RS485TxEnable(){}
 inline void Controllino_RS485Init(){ }
 
 #endif // #ifdef SIMULATOR

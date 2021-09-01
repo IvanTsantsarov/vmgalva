@@ -52,7 +52,6 @@ const char gDeviceNames[][30] PROGMEM =
 {
     "None",
     "Proximity",
-    "Sim. laser",
     "T-Switch",
     "Lidar TF",
     "Dimetix DLS",

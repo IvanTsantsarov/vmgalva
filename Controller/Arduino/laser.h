@@ -103,5 +103,3 @@ public:
 };
 
 #endif // LASER_H
-
-
