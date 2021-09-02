@@ -48,7 +48,9 @@ const char *Device::subErrorString(unsigned short suberror)
 
 #endif
 
-const char gDeviceNames[][30] PROGMEM =
+// const char gDeviceNames[][30] PROGMEM =
+// TODO: must be like upper row to save memory
+const char gDeviceNames[][30] =
 {
     "None",
     "Proximity",

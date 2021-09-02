@@ -143,7 +143,7 @@ bool Crane::Dim::setupLaser(Device::Type type,
         mLaser->setupSoftware(rx, tx, serialBaudrate);
         break;
     case SerialType::RS485:
-        mLaser->setupRS485(serialBaudrate);
+        mLaser->setupRS485(serialIndex, serialBaudrate);
         break;
     default:
         gLog.error(String(F("Laser unknown serial type:")) + mLaser->getName());

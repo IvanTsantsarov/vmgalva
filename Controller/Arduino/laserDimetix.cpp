@@ -90,6 +90,7 @@ bool LaserDimetix::update()
         {
             changeId( static_cast<int8_t>(toByte(1)) - '0' );
             String str = String( F("Laser Dimetrix ID = ")) + String(id(), DEC);
+            start();
             gLog.info(str);
             mIsSetup = true;
             mIsPrintWating = true;

@@ -1,33 +1,8 @@
 #include "serialport.h"
 
-/*
-int SerialPort::
-{
-	switch(mIndex)
-	{
-		case 0: return  Serial.;
-		case 1: return Serial1.;
-		case 2: return Serial2.;
-		case 3: return Serial3.;
-	}
 
-	return ;
-}
+bool SerialPort::mUsed[SERIAL_PORTS_COUNT] = {0};
 
-int SerialPort::
-{
-	switch(mIndex)
-	{
-		case 0:   Serial.; break;
-		case 1:  Serial1.; break;
-		case 2:  Serial2.; break;
-		case 3:  Serial3.; break;
-	}
-}
-
-*/
-
-bool gSerialPortUsed[4] = {0};
 
 void SerialPort::enableRead()
 {
@@ -66,9 +41,10 @@ void SerialPort::setupSoftware(uint8_t rx, uint8_t tx, SerialBaudrate baudrate)
     begin(baudrate);
 }
 
-void SerialPort::setupRS485(SerialBaudrate baudrate)
+void SerialPort::setupRS485(uint8_t index, SerialBaudrate baudrate)
 {
     mSerialType = SerialType::RS485;
+    mIndex = index;
     Controllino_RS485Init();
     enableRead();
     begin(baudrate);
@@ -101,6 +77,13 @@ void SerialPort::setupRS485(SerialBaudrate baudrate)
     return p;
 }
 
+void SerialPort::clearAll()
+{
+    for( int i = 0; i < SERIAL_PORTS_COUNT; i ++ ) {
+        SerialPort::mUsed[i] = false;
+    }
+}
+
 
 
 
@@ -122,44 +105,44 @@ void SerialPort::begin(SerialBaudrate baudrate)
 	switch(mIndex)
 	{
         case 0:
-            if( gSerialPortUsed[0] ) { return; }
+            if( SerialPort::mUsed[0] ) { return; }
             Serial.begin(mBaudRateReal, params);
             while( !Serial ){delay(10);};
-            gSerialPortUsed[0] = true;
+            SerialPort::mUsed[0] = true;
         break;
 
         case 1:
-            if( gSerialPortUsed[1] ) {
+            if( SerialPort::mUsed[1] ) {
                 Serial.println("Error: Serial1 already open!");
                 return;
             }
 
             Serial1.begin(mBaudRateReal, params);
             while( !Serial1){delay(10);};
-            gSerialPortUsed[1] = true;
+            SerialPort::mUsed[1] = true;
         break;
 
         case 2:
-            if( gSerialPortUsed[2] ) {
+            if( SerialPort::mUsed[2] ) {
                 Serial.println("Error: Serial2 already open!");
                 return;
             }
 
             Serial2.begin(mBaudRateReal, params);
             while( !Serial2){delay(10);};
-            gSerialPortUsed[2] = true;
+            SerialPort::mUsed[2] = true;
         break;
 
         case 3:
 
-            if( gSerialPortUsed[3] ) {
+            if( SerialPort::mUsed[3] ) {
                 Serial.println("Error: Serial1 already open!");
                 return;
             }
 
             Serial3.begin(mBaudRateReal, params);
             while( !Serial3){delay(10);};
-            gSerialPortUsed[3] = true;
+            SerialPort::mUsed[3] = true;
         break;
     }
 }
@@ -301,10 +284,10 @@ String SerialPort::string()
 
 String SerialPort::portSettingsString()
 {
-    String result = String("Serial: ") + mBaudRateReal + F("bps, ") + SCom::getTypeName(mSerialType) + F(" ");
+    String result = String(F("Serial(")) + mIndex + F("): ") + mBaudRateReal + F("bps, ") + SCom::getTypeName(mSerialType) + F(" ");
 
     switch (mSerialType) {
-    case SerialType::Normal: return result + mIndex;
+    case SerialType::Normal: return result;
     case SerialType::RS485: return result;
     case SerialType::Software: return result + F("Rx:") + mRx + F("Tx:") + mTx;
     default:

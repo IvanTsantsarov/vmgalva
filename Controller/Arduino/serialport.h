@@ -5,6 +5,8 @@
 #include "defines.h"
 #include "scom.h"
 
+#define SERIAL_PORTS_COUNT 4
+
 struct SerialParams
 {
     enum struct DataBits {
@@ -53,9 +55,10 @@ class SerialPort : public SCom
 {
     SerialType mSerialType = SerialType::Invalid;
     uint32_t mBaudRateReal = 0;
-	uint8_t mIndex = 0;
+    uint8_t mIndex = 255;
     uint8_t mRx = 0, mTx = 0;
     SoftwareSerial* mSS = nullptr;
+    static bool mUsed[SERIAL_PORTS_COUNT];
 
     // For not full duplex communications:
     // if read is enabled then write is disabled and vice versa
@@ -73,12 +76,14 @@ class SerialPort : public SCom
 
 public:
 
+    static void clearAll();
+
     SerialPort(int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0 );
     SerialPort(uint8_t* footer, uint8_t footerLen, int bufferSize);
 
-    void setupNormal(uint8_t index, SerialBaudrate baudrate = SerialBaudrate::_9600);
-    void setupSoftware( uint8_t rx, uint8_t tx, SerialBaudrate baudrate = SerialBaudrate::_9600);
-    void setupRS485( SerialBaudrate baudrate = SerialBaudrate::_9600);
+    void setupNormal(uint8_t index, SerialBaudrate baudrate);
+    void setupSoftware( uint8_t rx, uint8_t tx, SerialBaudrate baudrate );
+    void setupRS485(uint8_t index, SerialBaudrate baudrate);
 
     inline bool isNormal(){ return SerialType::Normal == mSerialType; }
     inline bool isSofware(){ return SerialType::Software == mSerialType; }
