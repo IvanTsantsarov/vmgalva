@@ -748,7 +748,7 @@ String Crane::Dim::printParams(int spaces)
                    String(F(" DistS:")) + int(mLaser->distS()) + sc +
                    String(F(" Corr:")) + int(mLaser->correction()) + nl;
 
-        out += s + String(F("  ") + mLaser->portSettingsString()) + nl;
+        out += s + String(F("  ")) + mLaser->portSettingsString() + nl;
     }
 
 

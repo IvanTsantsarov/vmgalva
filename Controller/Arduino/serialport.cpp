@@ -77,7 +77,7 @@ void SerialPort::setupRS485(SerialBaudrate baudrate)
 #ifdef __PC__
     SerialParams* SerialPort::bitParams()
 #else
-    unsigned int params SerialPort::bitParams()
+    unsigned int SerialPort::bitParams()
 #endif
 {
 #ifdef __PC__
@@ -113,7 +113,7 @@ void SerialPort::begin(SerialBaudrate baudrate)
 #endif
 
     if( mSS ) {
-        mSS->begin(mBaudRateReal, params);
+        mSS->begin(mBaudRateReal);
         return;
     }
 
@@ -294,5 +294,3 @@ bool SerialPort::waitForRead(unsigned long msec, unsigned long msecStep)
 
     return false;
 }
-
-

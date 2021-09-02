@@ -18,7 +18,7 @@ LaserDimetix::~LaserDimetix()
 #ifdef __PC__
     SerialParams* LaserDimetix::bitParams()
 #else
-    unsigned int params LaserDimetix::bitParams()
+    unsigned int LaserDimetix::bitParams()
 #endif
 {
 #ifdef __PC__
@@ -266,6 +266,3 @@ void LaserDimetix::sendCmd(const String& str, const String& param)
 
     print(cmd);
 }
-
-
-
