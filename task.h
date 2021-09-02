@@ -87,5 +87,7 @@ public:
     void save(QByteArray &ba);
     void load(QByteArray& ba, int& pos, Line* line);
 
+    void clearPool(){ mPool = nullptr; }
+
 };
 #endif // TASK_H

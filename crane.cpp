@@ -1191,6 +1191,9 @@ bool Crane::escapeFrom(Crane *c, float minDist)
     endX += (index() < c->index()) ? -safeDist : safeDist;
     pathEscapeH(endX);
 
+    // forget last pool
+    mTaskLast.clearPool();
+
     // show escape sign
     mEscape->show();
 
