@@ -27,6 +27,8 @@ int SerialPort::
 
 */
 
+bool gSerialPortUsed[4] = {0};
+
 void SerialPort::enableRead()
 {
     Controllino_RS485RxEnable();
@@ -119,10 +121,46 @@ void SerialPort::begin(SerialBaudrate baudrate)
 
 	switch(mIndex)
 	{
-        case 0:  Serial.begin(mBaudRateReal, params); while( !Serial ){}; break;
-        case 1: Serial1.begin(mBaudRateReal, params); while( !Serial1){}; break;
-        case 2: Serial2.begin(mBaudRateReal, params); while( !Serial2){}; break;
-        case 3: Serial3.begin(mBaudRateReal, params); while( !Serial3){}; break;
+        case 0:
+            if( gSerialPortUsed[0] ) { return; }
+            Serial.begin(mBaudRateReal, params);
+            while( !Serial ){delay(10);};
+            gSerialPortUsed[0] = true;
+        break;
+
+        case 1:
+            if( gSerialPortUsed[1] ) {
+                Serial.println("Error: Serial1 already open!");
+                return;
+            }
+
+            Serial1.begin(mBaudRateReal, params);
+            while( !Serial1){delay(10);};
+            gSerialPortUsed[1] = true;
+        break;
+
+        case 2:
+            if( gSerialPortUsed[2] ) {
+                Serial.println("Error: Serial2 already open!");
+                return;
+            }
+
+            Serial2.begin(mBaudRateReal, params);
+            while( !Serial2){delay(10);};
+            gSerialPortUsed[2] = true;
+        break;
+
+        case 3:
+
+            if( gSerialPortUsed[3] ) {
+                Serial.println("Error: Serial1 already open!");
+                return;
+            }
+
+            Serial3.begin(mBaudRateReal, params);
+            while( !Serial3){delay(10);};
+            gSerialPortUsed[3] = true;
+        break;
     }
 }
 

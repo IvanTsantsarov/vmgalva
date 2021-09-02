@@ -17,7 +17,7 @@ String Logger::makeColor(Logger::Color fg, Logger::Color bk)
 
 void Logger::setup(EtherPort *ether)
 {
-    setupNormal(0);
+    setupNormal( 0, SerialBaudrate::_115200 );
 
     mEther = ether;
 #ifdef __PC__

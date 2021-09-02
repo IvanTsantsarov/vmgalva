@@ -194,6 +194,7 @@ public:
     QByteArray& buffer(){ return mBuffer; }
 
     bool operator !();
+    operator bool();
     void flush();
 
 

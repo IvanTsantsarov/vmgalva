@@ -286,7 +286,7 @@ void FormMeasure::on_checkDeviceSerial_toggled(bool checked)
 
 void FormMeasure::on_comboDeviceSerial_currentIndexChanged(int index)
 {
-    ui->spinSerialIndex->setEnabled(0 == index);
+    ui->spinSerialIndex->setEnabled(1 != index);
     ui->spinSerialRX->setEnabled(1 == index);
     ui->spinSerialTX->setEnabled(1 == index);
 }
