@@ -274,6 +274,8 @@ bool OS::play(const QString &fileName)
     if( !OS::fileExists(fileName))
         return false;
     QSound::play(fileName);
+#else
+    Q_UNUSED(fileName);
 #endif
     return true;
 }
@@ -286,7 +288,11 @@ int OS::playSound(const QString &fileName, int loops)
     snd->play();
     snd->deleteLater();
     mSound[++mSoundId] = snd;
+#else
+    Q_UNUSED(fileName);
+    Q_UNUSED(loops);
 #endif
+
 
     return mSoundId;
 }

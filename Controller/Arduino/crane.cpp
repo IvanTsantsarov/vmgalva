@@ -281,7 +281,7 @@ bool Crane::Dim::isSlowdown()
     if( !mDriverDirSlow )
         return false;
 
-    return mDriverDirSlow->isOn(); // TODO: isOn or isOff ?????
+    return mDriverDirSlow->isOff(); // TODO: isOn or isOff ?????
 }
 
 bool Crane::Dim::stop()
