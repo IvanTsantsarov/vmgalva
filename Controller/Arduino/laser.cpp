@@ -85,6 +85,28 @@ bool Laser::update()
     return false;
 }
 
+void Laser::calcPosition()
+{
+    if( !isRuning()) {
+        return;
+    }
+
+    // recalculate distance to put in the same coordinate system
+    if( !mIsPrimary ) {
+        if( mIsOposite ) {
+            mDistanceCalc = mDistP + mDistS - mDistanceReal + mCorrection;
+        } else {
+            mDistanceCalc = mDistP - mDistS + mDistanceReal + mCorrection;
+        }
+    }else {
+        mDistanceCalc = mDistanceReal + mCorrection;
+    }
+
+    if( mDistanceCalc < 0 ) {
+        mDistanceCalc = 0;
+    }
+}
+
 void Laser::start()
 {
     if( mIsStarting )

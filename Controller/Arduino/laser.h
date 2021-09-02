@@ -76,7 +76,8 @@ public:
     FLOAT distanceReal(){ return mDistanceReal; }
 
     virtual bool setupLaser() = 0;
-    virtual bool update(); //  must be called in child class to recalculate position
+    virtual bool update(); //  must be called in child class before update
+    void calcPosition(); // must be called in child class to recalculate position
     virtual bool measure() = 0; // measure one time
     virtual void start(); // start meaasuring - must be called first in child class
     virtual void stop(); // stop measuring

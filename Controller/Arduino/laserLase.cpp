@@ -31,6 +31,9 @@ bool LaserLase::update()
     if( !SerialPort::update())
         return false;
 
+    // here for stopLater() update
+    Laser::update();
+
     char digit[10] = {0};
     int len = bufferLen();
     int index = 0;
@@ -44,10 +47,16 @@ bool LaserLase::update()
         }
     }
 
-    mIsMeasurementOk = true;
     mDistanceReal = atoi(digit);
+
+    // Serial.println(digit); // trash
+    // Serial.println(mDistanceReal); // trash
+
+    mIsKnown = false; // new data has arrived
     mIsRunning = mDistanceReal > 0;
-    return Laser::update();
+
+    calcPosition();
+    return true;
 }
 
 bool LaserLase::measure()
