@@ -57,7 +57,7 @@ void Logger::printColor(const String &str, bool isSend, Logger::Color fg, Logger
 {
     String msg = mIsColor ? makeColor(fg, bk) + str : str;
 
-    Serial.println(msg);
+    println(msg);
     delay(LOGGER_DELAY);
 
     if( isSend && mEther )
@@ -85,9 +85,9 @@ void Logger::warning(const String &str)
 void Logger::debug(const String &str)
 {
     if( !mIsDebug) return;
-    Serial.print(timeString());
-    Serial.print(F("D:"));
-    Serial.println(str);
+    print(timeString());
+    print(F("D:"));
+    println(str);
     delay(LOGGER_DELAY);
 }
 

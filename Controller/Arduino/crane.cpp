@@ -273,7 +273,7 @@ void Crane::Dim::slowdown(bool is)
     }
 
     mDriverDirSlow->off(is);
-    gLog.debug( dbgStr() +( is > 0 ? F("SLOW") : F("FAST")) );
+    gLog.debug( dbgStr() +( is ? F("SLOW") : F("FAST")) );
 }
 
 bool Crane::Dim::isSlowdown()
@@ -281,7 +281,7 @@ bool Crane::Dim::isSlowdown()
     if( !mDriverDirSlow )
         return false;
 
-    return mDriverDirSlow->isOff();
+    return mDriverDirSlow->isOn(); // TODO: isOn or isOff ?????
 }
 
 bool Crane::Dim::stop()
@@ -324,8 +324,8 @@ bool Crane::Dim::updateLaser()
     // if the laser is running, but position is not read
     // read the position from the laser and set flag
     // for known position in the laser, so the laser
-    // will put this flag down when new measure arrived
-    // This will guarantie, that we wll use only updated
+    // will put this flag down when new measurement arrived
+    // This will guarantie, that we will use only updated
     // measurement, but not the old data
     if( mLaser->isRuning() && !mLaser->isKnown() )
     {
@@ -955,49 +955,3 @@ bool Crane::checkCollision(Crane *other, float minDistance)
 
     return true;
 }
-
-/*
-// Desides where to stop, or to push other crane
-bool Crane::checkCollision(Crane *rightCrane, float minDistance)
-{
-    EtherPort* e = eth();
-
-    if( !e) {
-        return false;
-    }
-
-    float dist = rightCrane->left() - right();
-    // travel in the direction of collition
-    bool isInCollisionDir = H().dir() > 0;
-
-    // there is a danger of collision
-    bool isCollisionDanger = (dist < minDistance) && isInCollisionDir;
-
-    float minDistOK = minDistance + mWidth * 0.25f;
-
-    // no danger of collition if not too close or it travels in the other direction
-    bool isCollisionSave = (dist > minDistOK) || (H().dir() && !isInCollisionDir);
-
-    // test if it's not wating
-    if( !isWaiting() ) {
-        if( isCollisionDanger ) {
-            wait(true);
-            rightCrane->wait(true);
-            e->sendBool(Cmd::CraneRightCollision, true, index());
-            e->sendBool(Cmd::CraneLeftCollision, true, rightCrane->index());
-        }
-    }else{
-        // if it's waiting
-        if( isCollisionSave ) {
-            // and there is no danger of collision - just free it from waiting
-            wait(false);
-            rightCrane->wait(false);
-            e->sendBool(Cmd::CraneRightCollision, false, index() );
-            e->sendBool(Cmd::CraneLeftCollision, false, rightCrane->index() );
-        }
-    }
-
-    return true;
-}
-
-*/
