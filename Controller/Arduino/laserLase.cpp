@@ -21,21 +21,15 @@ LaserLase::LaserLase(uint8_t deviceID) :
 
 bool LaserLase::setupLaser()
 {
+    mIsMeasurementOk = false;
     start();
     return true;
 }
 
 bool LaserLase::update()
 {
-/* trash
-    if( mIsStartCall ) {
-        inject("No Echo!\nA:       10.923 m \n", true); // trash
-    }
-*/
-    // trash comment
     if( !SerialPort::update())
         return false;
-     // trash comment
 
     char digit[10] = {0};
     int len = bufferLen();
@@ -50,9 +44,15 @@ bool LaserLase::update()
         }
     }
 
+    mIsMeasurementOk = true;
     mDistanceReal = atoi(digit);
     mIsRunning = mDistanceReal > 0;
     return Laser::update();
+}
+
+bool LaserLase::measure()
+{
+    return mIsMeasurementOk;
 }
 
 

@@ -118,6 +118,20 @@ bool SCom::update()
     return false;
 }
 
+bool SCom::updateSimple()
+{
+    mBufferIndex = 0;
+    mBufferLen = 0;
+    mBufferIndex = 0;
+    while(available() && mBufferLen < (mBufferSize-1) ) {
+        mBuffer[mBufferLen++] = recieveChar();
+    }
+
+    mBuffer[mBufferLen] = 0;
+
+    return mBufferLen > 0;
+}
+
 
 uint32_t SCom::parseNumber(int byteIndex, int len)
 {

@@ -190,6 +190,8 @@ void Controller::processUSB()
                 {
                     gLog.error( String(F("Laser measurment failed!")) + String(errString(crane->H().laser()->error())) );
                     gLog.error( String((int)crane->H().laser()->error(), DEC) );
+                }else {
+                    gLog.info(String(F("dist=")) + crane->H().laser()->distance());
                 }
             }else
             if( arg.equals("pon")){

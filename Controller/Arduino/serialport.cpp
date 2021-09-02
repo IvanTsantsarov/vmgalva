@@ -251,8 +251,9 @@ void SerialPort::flush()
 		case 1:  Serial1.flush(); break;
 		case 2:  Serial2.flush(); break;
 		case 3:  Serial3.flush(); break;
-	}
+    }
 }
+
 
 String SerialPort::stringHex()
 {

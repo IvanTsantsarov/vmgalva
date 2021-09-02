@@ -122,6 +122,7 @@ public:
     virtual void flush() = 0;
 
     virtual bool update();
+    virtual bool updateSimple();
 
     int bufferLen(){ return mBufferLen; }
     void restartBuffer(){ mBufferIndex = 0; }
