@@ -48,7 +48,7 @@ Task::Task(Task::Type t, Crane *c, Pool *p, bool isPackage, uint msec1, uint mse
         mIsPackageAfter = mIsPackageBefore;
 }
 
-Task::Task(const Task &t)
+Task::Task(const Task &t) : QObject(nullptr)
 {
     *this = &t;
 }

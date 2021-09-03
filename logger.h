@@ -4,6 +4,9 @@
 #include <QString>
 #include <QRectF>
 
+// replace tr macro when not recognised
+#define TR(__txt__) QObject::tr(__txt__)
+
 #include "Controller/Arduino/defines.h"
 
 class Crane;

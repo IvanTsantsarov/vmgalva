@@ -587,20 +587,17 @@ void FormSimple::on_btnCraneGotoInitial_clicked()
 {
     mDlgLock->reset();
 
-    Crane* c = mLine->crane(gMainWindow->selectedCrane());
-    if( !c)
-        return;
 
-    if( c->checkAreaStart() )
+    if( mLine->areCranesInitial() )
     {
-        gMainWindow->msgInfo( tr("Crane is in an initial position") );
+        gMainWindow->msgInfo( tr("Cranes are in an initial position") );
         return;
     }
 
-    if( !gMainWindow->msgQuestion( tr("Auto move crane in initial position?")) )
+    if( !gMainWindow->msgQuestion( tr("Auto move cranes in initial position?")) )
         return;
 
-    mLine->craneGotoInitial(c->craneIndex());
+    mLine->cranesGotoInitial();
 }
 
 void FormSimple::on_btnCraneGotoInitialCancel_clicked()

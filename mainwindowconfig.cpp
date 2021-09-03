@@ -10,6 +10,7 @@
 #include "ui_mainwindow.h"
 #include "guitools.h"
 #include "ethernet.h"
+#include "logger.h"
 
 #include "recipe.h"
 #include "task.h"
@@ -168,7 +169,7 @@ void MainWindow::on_btnLineCraneSave_clicked()
 
     mLine->crane(mSelectedCrane)->setParams(p);
 
-    setStatus("Crane is configured, but the line still not saved!");
+    gLog.info("Crane is configured, but the line still not saved!", true);
 }
 
 
@@ -241,19 +242,19 @@ void MainWindow::on_btnLineSave_clicked()
 	if( s.isWritable() )
 	{
 		s.sync();
-        gMainWindow->msgInfo( "Line saved!" );
+
+        // restart controller if nessecary
+        if( mLine->eth()->isConnected()) {
+            gLog.info("Line saved! Restarting controller...");
+            mLine->eth()->sendCmd(Cmd::Restart, 0);
+        }else {
+            gLog.info( "Line saved!" );
+        }
+
 	}
     else {
         gMainWindow->msgError( QString("Line CANNOT be saved! Is %1 file readonly?").arg(LineSettingsPath) );
     }
-
-
-    // restart controller if nessecary
-    if( mLine->eth()->isConnected()) {
-        setStatus("Restarting controller...");
-        mLine->eth()->sendCmd(Cmd::Restart, 0);
-    };
-
 }
 
 void MainWindow::on_btnLinePoolAdd_clicked()

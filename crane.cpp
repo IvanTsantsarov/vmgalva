@@ -723,15 +723,8 @@ void Crane::pathUpdate(ulong msec)
 
         updateEscape();
 
-        if( !mCraneEscape ) {
-            mEscape->hide();
+        if( !isEscaping() ) {
             nextNode(); // proceed
-        }else{
-            Task t = mCraneEscape->currentTask();
-            if( !t.isValid() || mCraneEscapeTaskId != t.id() ){
-                mEscape->hide();
-                nextNode(); // proceed
-            }
         }
     }
 
@@ -834,11 +827,15 @@ bool Crane::taskNew(Task::Type t, Pool* p, uint msec1, uint msec2)
     else
         isPackageBefore = isFull();
 
-    if( p && p->isBlocked() )
+    if( p && p->isBlocked() ) {
+        gLog.error(TR("Selected pool is blocked!"), true);
         return false;
+    }
 
-    if( !Task::isCompatible(t, isPackageBefore))
+    if( !Task::isCompatible(t, isPackageBefore)) {
+        gLog.error(TR("This task is incompatible!"), true);
         return false;
+    }
 
     Task task(t, this, p, isPackageBefore, msec1, msec2);
     mTasks.push_back(task);
@@ -1155,9 +1152,9 @@ void Crane::onCollisionRight(bool is)
     mWaitRight->show(is);
 }
 
-float Crane::calculateSaveDistance(Crane *fromCrane, float craneMinDistOk)
+float Crane::calculateSaveDistance(Crane *fromCrane, float craneMinDist)
 {
-    return 0.25f * width() + 0.25f * fromCrane->width() + craneMinDistOk;
+    return 0.5f * width() + 0.5f * fromCrane->width() + craneMinDist;
 }
 
 
@@ -1216,4 +1213,5 @@ void Crane::clearEscape()
 {
     mCraneEscape = nullptr;
     mCraneEscapeTaskId = 0;
+    mEscape->hide();
 }

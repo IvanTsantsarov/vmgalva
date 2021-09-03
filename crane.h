@@ -323,8 +323,7 @@ public:
         return mIsCollisionLeft || mIsCollisionRight;
     }
 
-
-    float calculateSaveDistance(Crane* fromCrane, float craneMinDistOk);
+    float calculateSaveDistance(Crane* fromCrane, float craneMinDist);
     bool escapeFrom(Crane *c, float minDistance);
     inline Crane * escapeCrane(){ return mCraneEscape; }
 

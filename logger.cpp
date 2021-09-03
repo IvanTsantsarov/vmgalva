@@ -3,7 +3,6 @@
 #include <QDebug>
 #include <QDir>
 #include <QFile>
-
 #define LOG_DIR "log"
 
 Logger gLog;

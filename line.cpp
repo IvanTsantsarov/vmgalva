@@ -10,6 +10,7 @@
 #include "recipe.h"
 #include "settings.h"
 #include "macros.h"
+#include "line.h"
 #include "Controller/Arduino/device.h"
 #include "Controller/Arduino/version.h"
 
@@ -456,10 +457,16 @@ bool Line::update()
 		Crane* c = mCranes[i];
         c->pathUpdate(gLog.msec());
 
+
         if( !c->isPath() ) {
-			if( (c->tasksAvailable() || c->currentTask().isValid()) && Task::Status::Error == c->taskNext())
+
+            // call taskNext
+            Task::Status nextTaskStatus = c->taskNext();
+
+            if( Task::Status::Error == nextTaskStatus && (c->tasksAvailable() || c->currentTask().isValid()) )
 			{
-				Task t = c->currentTask();
+
+                Task t = c->currentTask();
 
                 if( t.pool() )
                     t.pool()->hideAnim();
@@ -471,6 +478,7 @@ bool Line::update()
                            .arg(t.pool() ? t.pool()->index() : -1), true);
 			}
         }
+
 
         // check for current collision
         if( c->isEscaping() || !c->hasCollision() ) {
@@ -698,11 +706,28 @@ bool Line::craneGoto(uint8_t ci, int atPool)
     return c->taskGoto(pool(atPool));
 }
 
-void Line::craneGotoInitial(uint8_t ci)
+void Line::cranesGotoInitial()
 {
-    Crane* c = crane(ci);
-    Pool* p = nearbyPool((uint8_t)c->index());
-    c->gotoInitial(p);
+    for( int i = 0; i < cranesCount(); i ++ ) {
+
+        Crane* c = crane(i);
+        Pool* p = nearbyPool((uint8_t)c->index());
+        c->gotoInitial(p);
+    }
+}
+
+bool Line::areCranesInitial()
+{
+    for( int i = 0; i < cranesCount(); i ++ ) {
+
+        Crane* c = crane(i);
+        Pool* p = nearbyPool((uint8_t)c->index());
+        if( !c->checkAreaStart()) {
+            return false;
+        }
+    }
+
+    return true;
 }
 
 void Line::craneCancelCurrentTask(uint8_t ci)

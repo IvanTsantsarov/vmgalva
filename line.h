@@ -148,8 +148,12 @@ public:
 	// go to pool
 	bool craneGoto(uint8_t ci, int atPool);
 
-    // goto initial posision
-    void craneGotoInitial(uint8_t ci);
+    // all cranes goes in initial position
+    void cranesGotoInitial();
+
+    // returns true if all cranes goes in initial position
+    bool areCranesInitial();
+
 
 	// cancel current task
 	void craneCancelCurrentTask(uint8_t ci);
