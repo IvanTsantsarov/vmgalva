@@ -277,7 +277,7 @@
         </sizepolicy>
        </property>
        <property name="currentIndex">
-        <number>0</number>
+        <number>1</number>
        </property>
        <widget class="QWidget" name="tabManual">
         <attribute name="title">
@@ -872,6 +872,13 @@
             <widget class="QSpinBox" name="spinDrySeconds">
              <property name="toolTip">
               <string>Squeezing seconds</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QCheckBox" name="checkSimpleWait">
+             <property name="text">
+              <string/>
              </property>
             </widget>
            </item>

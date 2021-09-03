@@ -89,6 +89,8 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     GuiTools::setCheckIcons(ui->checkManualFast, "fast.png", "fast_unchecked.png", 100, 100);
     GuiTools::setCheckIcons(ui->checkMovePackage, "btn_move_checked.svg.png", "btn_move.svg.png", 100, 100);
 
+    GuiTools::setCheckIcons(ui->checkSimpleWait, "wait_on.svg", "wait_off.svg", 50, 30);
+
     GuiTools::setPushIcons(ui->btnRemoveTask, "remove_selected_task.png", "remove_selected_task.png", 50, 50);
     GuiTools::setPushIcons(ui->btnRemoveCurrentTask, "remove_current_task.png", "remove_current_task.png", 50, 50);
 
@@ -370,6 +372,7 @@ void FormSimple::onModeChanged()
 
     mPickFromPool = -1;
     ui->checkMovePackage->setChecked(false);
+    ui->checkSimpleWait->setChecked(false);
     ui->listTasks->clear();
 
     ui->checkAddRemovePackages->setEnabled(mLine->mode() == Line::Mode::Manual);
@@ -512,11 +515,14 @@ void FormSimple::on_btnSimpleReadyIn_clicked()
 
     if( !mLine->addPackagePool(0) )
         gMainWindow->msgError( tr("Error loading with a drum! Is it Loading pool empty?"), true);
+
+    ui->checkSimpleWait->setChecked(false);
 }
 
 void FormSimple::on_btnSimpleLoad_clicked()
 {
     mDlgLock->reset();
+    ui->checkSimpleWait->setChecked(false);
 
     if( !mLine->cranePick(gMainWindow->selectedCrane(), 0, ui->spinDrySeconds->value())) {
         if( mLine->crane(gMainWindow->selectedCrane())->isFull() ) {
@@ -527,6 +533,8 @@ void FormSimple::on_btnSimpleLoad_clicked()
             gMainWindow->msgError( tr("Errro picking from Loading pool") );
         }
     }
+
+
 }
 
 void FormSimple::operationNotAllowed()
@@ -542,37 +550,47 @@ void FormSimple::on_btnSimpleSink_clicked()
     // if loading pool selected
     if( mLine->pool(gMainWindow->selectedPool())->operation() == Pool::Operation::Loading )
     {
+        ui->checkSimpleWait->setChecked(false);
         on_btnSimpleReturn_clicked();
         return;
     }
 
-    if( !mLine->craneDrop(gMainWindow->selectedCrane(), gMainWindow->selectedPool()))
+    if( !mLine->craneDrop(gMainWindow->selectedCrane(), gMainWindow->selectedPool(), ui->checkSimpleWait->isChecked()))
         operationNotAllowed();
+
+    ui->checkSimpleWait->setChecked(false);
 }
 
 void FormSimple::on_btnSimplePick_clicked()
 {
     mDlgLock->reset();
 
-    if( !mLine->cranePick(gMainWindow->selectedCrane(), gMainWindow->selectedPool(), ui->spinDrySeconds->value()))
+    if( !mLine->cranePick(gMainWindow->selectedCrane(), gMainWindow->selectedPool(), ui->spinDrySeconds->value(), ui->checkSimpleWait->isChecked()))
         operationNotAllowed();
+
+    ui->checkSimpleWait->setChecked(false);
 }
 
 void FormSimple::on_btnSimpleDip_clicked()
 {
     mDlgLock->reset();
 
+
     int secondsDown = ui->comboDipSeconds->currentIndex() * 5 + 10;
-    if( !mLine->craneDropick(gMainWindow->selectedCrane(), gMainWindow->selectedPool(), secondsDown, ui->spinDrySeconds->value()) )
+    if( !mLine->craneDropick(gMainWindow->selectedCrane(), gMainWindow->selectedPool(), secondsDown, ui->spinDrySeconds->value(), ui->checkSimpleWait->isChecked()) )
         operationNotAllowed();
+
+    ui->checkSimpleWait->setChecked(false);
 }
 
 void FormSimple::on_btnSimpleReturn_clicked()
 {
     mDlgLock->reset();
 
-    if( !mLine->craneDropret(gMainWindow->selectedCrane(), 0))
-        return;
+    if( !mLine->craneDropret(gMainWindow->selectedCrane(), 0, ui->checkSimpleWait->isChecked()))
+        operationNotAllowed();
+
+    ui->checkSimpleWait->setChecked(false);
 }
 
 void FormSimple::on_btnSimpleReadyOut_clicked()
@@ -1012,6 +1030,7 @@ void FormSimple::on_checkMovePackage_toggled(bool checked)
             mPickFromPool = -1;
             gMainWindow->msgError( tr("Source pool is empty!") );
             ui->checkMovePackage->setChecked(false);
+            ui->checkSimpleWait->setChecked(false);
             return;
         }
         mPickFromPool = gMainWindow->selectedPool();
@@ -1019,8 +1038,10 @@ void FormSimple::on_checkMovePackage_toggled(bool checked)
     }
     else
     {
-        if( mPickFromPool < 0 )
+        if( mPickFromPool < 0 ) {
+            ui->checkSimpleWait->setChecked(false);
             return;
+        }
 
         if( int(gMainWindow->selectedPool()) == mPickFromPool)
             gMainWindow->msgInfo( tr("Transportation canceled.") );
@@ -1032,6 +1053,7 @@ void FormSimple::on_checkMovePackage_toggled(bool checked)
             if( mLine->mode() == Line::Mode::Auto) {
                 if( mLine->pool(mPickFromPool) && mLine->pool(mPickFromPool)->hasRecipe() ) {
                     gMainWindow->msgError( tr("Drum has a recipe and cannot be removed that way.") );
+                    ui->checkSimpleWait->setChecked(false);
                     return;
                 }
             }
@@ -1046,11 +1068,14 @@ void FormSimple::on_checkMovePackage_toggled(bool checked)
             if( mLine->pool(gMainWindow->selectedPool())->operation() == Pool::Operation::Loading )
             {
                 on_btnSimpleReturn_clicked();
+                ui->checkSimpleWait->setChecked(false);
                 return;
             }
 
             if( !mLine->craneDrop(gMainWindow->selectedCrane(), gMainWindow->selectedPool()))
                 operationNotAllowed();
+
+            ui->checkSimpleWait->setChecked(false);
         }
 
         mPickFromPool = -1;
@@ -1652,4 +1677,3 @@ void FormSimple::retranslate()
 {
     ui->retranslateUi(this);
 }
-

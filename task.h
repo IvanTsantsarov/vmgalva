@@ -47,6 +47,7 @@ private:
     static uint64_t mTaskId;
     uint32_t mId = 0;
 	Type mType = Type::None;
+    bool mIsWait = false;
 	Pool* mPool = nullptr;
 	Crane* mCrane = nullptr;
 	uint mMsec1 = 0;
@@ -63,12 +64,14 @@ public:
     Task(const Task& t);
     void operator = (const Task* t);
     void operator = (const Task& t);
-    Task(Type t, Crane* c, Pool* p, bool isPackage, uint msec1, uint msec2);
+    Task(bool isWait, Type t, Crane* c, Pool* p, bool isPackage, uint msec1, uint msec2);
 
     inline uint64_t id(){ return mId; }
     inline Type type(){ return mType; }
     inline Pool* pool(){ return mPool; }
     inline Crane* crane(){ return mCrane; }
+    inline bool isWait(){ return mIsWait; }
+    inline void waitFinished(){ mIsWait = false; }
 
 	Status work(Task& lastTask);
 	bool check();

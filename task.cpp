@@ -22,7 +22,7 @@ Task::Task(){
     mId = ++mTaskId;
 }
 
-Task::Task(Task::Type t, Crane *c, Pool *p, bool isPackage, uint msec1, uint msec2)
+Task::Task(bool isWait, Task::Type t, Crane *c, Pool *p, bool isPackage, uint msec1, uint msec2)
 {
     Q_ASSERT(t != Type::None);
     Q_ASSERT(c);
@@ -31,7 +31,9 @@ Task::Task(Task::Type t, Crane *c, Pool *p, bool isPackage, uint msec1, uint mse
 
     mId = ++mTaskId;
 
+
     mType = t;
+    mIsWait = isWait;
     mCrane = c;
     mPool = p;
     mMsec1 = msec1;
@@ -61,7 +63,7 @@ void Task::operator =(const Task &t)
 void Task::operator = (const Task* t)
 {
     mId = t->mId;
-
+    mIsWait = t->mIsWait;
     mType = t->mType;
     mPool = t->mPool;
     mCrane = t->mCrane;
@@ -167,7 +169,7 @@ Task::Status Task::work(Task& lastTask)
 
 bool Task::check()
 {
-	if( mPool->isLocked())
+    if( mPool->isLocked() && !isWait() )
 	{
 		mError = Error::PoolLocked;
 		return false;
@@ -196,7 +198,7 @@ bool Task::check()
 				mError = Error::CraneFull;
 				return false;
 			}
-			if( !mPool->package() )
+            if( !mPool->package() && !isWait() )
 			{
 				mError = Error::PoolEmpty;
 				return false;
@@ -211,7 +213,7 @@ bool Task::check()
 				mError = Error::CraneEmpty;
 				return false;
 			}
-			if( mPool->package() )
+            if( mPool->package() && !isWait() )
 			{
 				mError = Error::PoolFull;
 				return false;

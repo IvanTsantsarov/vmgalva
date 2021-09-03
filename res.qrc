@@ -167,5 +167,9 @@
         <file>res/wait_right.svg</file>
         <file>res/escape.svg</file>
         <file>res/crane_inactive.svg</file>
+        <file>res/wait_on.svg</file>
+        <file>res/wait_off.svg</file>
+        <file>res/wait_off.png</file>
+        <file>res/wait_on.png</file>
     </qresource>
 </RCC>

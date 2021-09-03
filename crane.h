@@ -151,6 +151,7 @@ private:
     Label* mVisualProgressTxt = nullptr;
 
     Svg* mEscape = nullptr;
+    Svg* mWaitTask = nullptr;
 
 	Arrow* mVisualArrowH = nullptr;
 	Arrow* mVisualArrowV = nullptr;
@@ -185,7 +186,7 @@ private:
     TaskList::iterator mTasksIt;
 	Task mTaskLast;
 
-    bool taskNew(Task::Type t, Pool* p, uint msec1 = 0, uint msec2 = 0);
+    bool taskNew(bool isWait, Task::Type t, Pool* p, uint msec1 = 0, uint msec2 = 0);
 
     bool mAreaStartBlink = true;
     uint mAreaStartBlinkTime = 0;
@@ -273,11 +274,11 @@ public:
     void taskCancelCurrent(bool isWarning = true);
     void taskCancelAll();
 
-    bool taskPick(Pool* p, uint msec);
-    bool taskDrop(Pool* p);
-    bool taskDropick(Pool* p, uint msecDry, uint msecDown){ return taskNew(Task::Type::Dropick, p, msecDry, msecDown); }
-    bool taskDropret(Pool* p){ return taskNew(Task::Type::Dropret, p); }
-    bool taskGoto(Pool* p, uint msecDry = 0){ return taskNew(Task::Type::Goto, p, msecDry); }
+    bool taskPick(bool isWait,Pool* p, uint msec);
+    bool taskDrop(bool isWait,Pool* p);
+    bool taskDropick(bool isWait, Pool* p, uint msecDry, uint msecDown){ return taskNew(isWait, Task::Type::Dropick, p, msecDry, msecDown); }
+    bool taskDropret(bool isWait, Pool* p){ return taskNew(isWait, Task::Type::Dropret, p); }
+    bool taskGoto(Pool* p, uint msecDry = 0){ return taskNew(false, Task::Type::Goto, p, msecDry); }
 
     bool isFullAtLastTask();
 

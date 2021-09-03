@@ -610,28 +610,10 @@ bool Line::craneTaskCheck(Crane* c, int poolIndex)
     if( !c || !isReadyForAuto() || !pool(poolIndex) )
         return false;
 
-    /*
-    // left collision test
-    if( c->index() > 0 ) {
-        Crane* cl = crane(c->index() - 1);
-        //Pool* pl = nearbyPool(cl->pos().x());
-
-        float left = cl->pos().x() + cl->width() * 0.5;
-
-        if( pool(poolIndex)->pos().x() < left ) {
-            if( !cl->currentTask().isValid()) {
-                craneGoto(cl->index(), poolIndex - 1);
-            }
-
-        }
-    }
-*/
-
-    // TODO: check other cranes tasks
     return true ;
 }
 
-bool Line::cranePick(uint8_t ci, int fromPool, uint secDry)
+bool Line::cranePick(uint8_t ci, int fromPool, uint secDry, bool isWait)
 {
     if( isPaused() ) {
         return false;
@@ -641,7 +623,7 @@ bool Line::cranePick(uint8_t ci, int fromPool, uint secDry)
 	if( !craneTaskCheck(c, fromPool) )
 		return false;
 
-    if( !c->taskPick(pool(fromPool), pool(fromPool)->operation() == Pool::Operation::Loading ? 0 : secDry * 1000))
+    if( !c->taskPick(isWait, pool(fromPool), pool(fromPool)->operation() == Pool::Operation::Loading ? 0 : secDry * 1000))
         return false;
 
     // TODO: check to remove other cranes from the pathway
@@ -650,7 +632,7 @@ bool Line::cranePick(uint8_t ci, int fromPool, uint secDry)
 	return true;
 }
 
-bool Line::craneDrop(uint8_t ci, int atPool)
+bool Line::craneDrop(uint8_t ci, int atPool, bool isWait)
 {
     if( isPaused() ) {
         return false;
@@ -660,36 +642,40 @@ bool Line::craneDrop(uint8_t ci, int atPool)
 	if( !craneTaskCheck(c, atPool) )
 		return false;
 
-    if( !c->taskDrop(pool(atPool)))
+    if( !c->taskDrop(isWait, pool(atPool)))
         return false;
 
     pool(atPool)->showDropAnim();
 	return true;
 }
 
-bool Line::craneDropick(uint8_t ci, int atPool, uint secDown, uint secDry)
+bool Line::craneDropick(uint8_t ci, int atPool, uint secDown, uint secDry, bool isWait)
 {
     if( isPaused() ) {
         return false;
     }
 
 	Crane* c = crane(ci);
-	if( !craneTaskCheck(c, atPool) )
-		return false;
-    return c->taskDropick(pool(atPool), secDry * 1000, secDown * 1000);
+    if( !craneTaskCheck(c, atPool) )
+        return false;
+
+    return c->taskDropick(isWait, pool(atPool), secDry * 1000, secDown * 1000);
 }
 
-bool Line::craneDropret(uint8_t ci, int atPool)
+bool Line::craneDropret(uint8_t ci, int atPool, bool isWait)
 {
     if( isPaused() ) {
         return false;
     }
 
 	Crane* c = crane(ci);
-	if( !craneTaskCheck(c, atPool) )
-		return false;
-    if( !c->taskDropret(pool(atPool)))
+
+    if( !craneTaskCheck(c, atPool) )
         return false;
+
+    if( !c->taskDropret(isWait, pool(atPool)))
+        return false;
+
     pool(atPool)->showDropAnim();
 	return true;
 }
@@ -721,7 +707,6 @@ bool Line::areCranesInitial()
     for( int i = 0; i < cranesCount(); i ++ ) {
 
         Crane* c = crane(i);
-        Pool* p = nearbyPool((uint8_t)c->index());
         if( !c->checkAreaStart()) {
             return false;
         }

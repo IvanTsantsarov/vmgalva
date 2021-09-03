@@ -134,16 +134,16 @@ public:
 	void craneMoveV(uint8_t ci, int dir = 0);
 
 	// pick package from the pool
-    bool cranePick(uint8_t ci, int fromPool, uint secDry);
+    bool cranePick(uint8_t ci, int fromPool, uint secDry, bool isWait = false);
 
 	// drop package from the pool
-	bool craneDrop(uint8_t ci, int atPool);
+    bool craneDrop(uint8_t ci, int atPool, bool isWait  = false);
 
 	// drop and pick for specified seconds
-	bool craneDropick(uint8_t ci, int atPool, uint secDown, uint secDry);
+    bool craneDropick(uint8_t ci, int atPool, uint secDown, uint secDry, bool isWait  = false);
 
 	// drop and return back in mpty position
-	bool craneDropret(uint8_t ci, int atPool);
+    bool craneDropret(uint8_t ci, int atPool, bool isWait  = false);
 
 	// go to pool
 	bool craneGoto(uint8_t ci, int atPool);

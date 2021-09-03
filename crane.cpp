@@ -64,6 +64,12 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
     mEscape->startBlink(600, 300);
     mEscape->hide();
 
+    // waiting for pool to be free or to package to arrive
+    mWaitTask = new Svg(":/res/wait_on.svg", scene);
+    mWaitTask->setZValue(5);
+    mWaitTask->startBlink(600, 300);
+    mWaitTask->hide();
+
 	mNameText = mScene->addSimpleText(mName);
 	mNameText->setPen(Qt::NoPen);
 
@@ -516,6 +522,14 @@ void Crane::updateVisuals()
         mEscape->setPos( vpe );
     }
 
+    // Escape icon
+    if( mWaitTask->isVisible() ) {
+        QRectF cr = mCraneHook->rect();
+        QRectF wtr = mWaitTask->rect();
+        QPointF wtp = QPointF( mCraneHook->pos().x() - cr.width() * 0.5f + wtr.width(), mCrane->rect().height() - wtr.height() );
+        mWaitTask->setPos( wtp );
+    }
+
     // update area blinkin
     if( mAreaStartBlinkTime && gLog.msecReal() > mAreaStartBlinkTime)
     {
@@ -689,6 +703,28 @@ void Crane::pathUpdate(ulong msec)
     if( !mPath.size() )
 		return;
 
+    // Check if the crane is stil waiting for the pool to be ready
+    if( mCurrentTask.isValid() && mCurrentTask.isWait()) {
+        bool waitingFinished = false;
+        switch( mCurrentTask.type() ) {
+        case Task::Type::Drop:
+        case Task::Type::Dropick:
+            waitingFinished = mCurrentTask.pool()->isFree();
+            break;
+        case Task::Type::Pick:
+            waitingFinished = !mCurrentTask.pool()->isEmpty() && !mCurrentTask.pool()->isLockedOrBlocked();
+            break;
+         default: break;
+         }
+
+        if( !waitingFinished) {
+            return;
+        }
+
+        mCurrentTask.waitFinished();
+        mWaitTask->hide();
+    }
+
     if( mPathIt != mPath.begin() )
     {
         mPathIt = mPath.begin();
@@ -810,7 +846,7 @@ float Crane::len()
 
 
 
-bool Crane::taskNew(Task::Type t, Pool* p, uint msec1, uint msec2)
+bool Crane::taskNew(bool isWait, Task::Type t, Pool* p, uint msec1, uint msec2)
 {
     bool isPackageBefore;
 
@@ -837,7 +873,7 @@ bool Crane::taskNew(Task::Type t, Pool* p, uint msec1, uint msec2)
         return false;
     }
 
-    Task task(t, this, p, isPackageBefore, msec1, msec2);
+    Task task(isWait, t, this, p, isPackageBefore, msec1, msec2);
     mTasks.push_back(task);
 
 	// update tasks in ui
@@ -873,6 +909,11 @@ Task::Status Crane::taskNext()
 	if( mCurrentTask.isValid() && mCurrentTask.pool()->isLocked() && mCurrentTask.pool()->isLockedByCrane(this) )
 		mCurrentTask.pool()->unlock(this);
 
+    // hide wait_on blink
+    if( mCurrentTask.isWait() ) {
+        mWaitTask->hide();
+    }
+
 	if( mTasks.end() == mTasksIt )
 	{
         gLog.taskEnd((uint8_t)index(), &mCurrentTask);
@@ -892,15 +933,22 @@ Task::Status Crane::taskNext()
 	// update tasks in ui
 	gLog.taskNew((uint8_t) index(), &mCurrentTask);
 
-
 	// begin working
 	const Task::Status status = mCurrentTask.work(mTaskLast);
 
 	// check for errors and eventualy build a crane's path
-	if( Task::Status::Working ==  status)
+    if( Task::Status::Working == status)
 	{
-		// lock pool
-		mCurrentTask.pool()->lock(this);
+        // lock pool
+        if( mCurrentTask.isWait() ) {
+            // if task is waiting
+            // lock pool when path it starting
+            mWaitTask->show();
+        }else {
+            // lock pool
+            mCurrentTask.pool()->lock(this);
+        }
+
 		setVisualStatus(mCurrentTask.makeInfo(true)); // show task on the crane
 	}
 	else
@@ -925,11 +973,15 @@ void Crane::taskCancelCurrent(bool isWarning)
 	pathClear();
     stop();
 
-    if( isWarning && mCurrentTask.isValid() )
-	{
-        gLog.warning(QString("Task '%1' canceled").arg(mCurrentTask.makeInfo()));
-		mCurrentTask = Task();
-	}
+    mWaitTask->hide();
+
+    if( mCurrentTask.isValid() ) {
+        if( isWarning  )
+        {
+            gLog.warning(QString("Task '%1' canceled").arg(mCurrentTask.makeInfo()));
+            mCurrentTask = Task();
+        }
+    }
 }
 
 void Crane::taskCancelAll()
@@ -939,14 +991,15 @@ void Crane::taskCancelAll()
 	mTasksIt = mTasks.end();
 }
 
-bool Crane::taskPick(Pool *p, uint msec)
+bool Crane::taskPick(bool isWait, Pool *p, uint msec)
 {
-    return taskNew(Task::Type::Pick, p, msec);
+    return taskNew(isWait, Task::Type::Pick, p, msec);
 }
 
-bool Crane::taskDrop(Pool *p)
+
+bool Crane::taskDrop(bool isWait,Pool *p)
 {
-    return taskNew(Task::Type::Drop, p);
+    return taskNew(isWait, Task::Type::Drop, p);
 }
 
 bool Crane::isFullAtLastTask()

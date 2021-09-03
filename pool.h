@@ -144,7 +144,8 @@ public:
     void block(bool is = true);
     inline bool isBlocked(){ return mIsBlocked; }
 
-    bool isFree() { return isEmpty() && !isLocked() && !isBlocked(); }
+    inline bool isLockedOrBlocked(){ return isLocked() || isBlocked(); }
+    inline bool isFree() { return isEmpty() && !isLockedOrBlocked(); }
 
     void showDropAnim();
     void showPickAnim();

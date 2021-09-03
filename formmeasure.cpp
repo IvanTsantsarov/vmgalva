@@ -207,7 +207,8 @@ void FormMeasure::load(Crane::Params::Dimension &dim)
 
     ui->checkAdaptiwe->setChecked(dim.mIsAdaptive);
     ui->spinAdaptiveDist->setValue(dim.mAdaptiveDist);
-    ui->spinAdaptiveError->setValue(dim.mAdaptiveStep);
+    ui->spinAdaptiveStep->setValue(dim.mAdaptiveStep);
+    ui->spinAdaptiveError->setValue(dim.mAdaptiveError);
 
     ui->comboDeviceSerial->setCurrentIndex((int)dim.mSerialType);
     ui->spinSerialIndex->setValue((int)dim.mSerialIndex);
