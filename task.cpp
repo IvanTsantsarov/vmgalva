@@ -6,7 +6,7 @@
 #include "logger.h"
 #include "macros.h"
 
-uint64_t Task::mTaskId = 0;
+TASK_ID Task::mTaskIdUniq = TASK_ID_START;
 
 QString Task::mTypeNames[(int)Task::Type::Last] =
 {
@@ -19,7 +19,7 @@ QString Task::mTypeNames[(int)Task::Type::Last] =
 };
 
 Task::Task(){
-    mId = ++mTaskId;
+    mId = ++mTaskIdUniq;
 }
 
 Task::Task(bool isWait, Task::Type t, Crane *c, Pool *p, bool isPackage, uint msec1, uint msec2)
@@ -29,7 +29,7 @@ Task::Task(bool isWait, Task::Type t, Crane *c, Pool *p, bool isPackage, uint ms
     Q_ASSERT(p);
     Q_ASSERT(Task::isCompatible(t, isPackage));
 
-    mId = ++mTaskId;
+    mId = ++mTaskIdUniq;
 
 
     mType = t;
@@ -94,8 +94,8 @@ Task::Status Task::work(Task& lastTask)
 
 			{
 				// if on the same pool - just move verticaly
-                mCrane->pathGotoV( p.mSqueezV, mPool, true, mMsec1 );
-                mCrane->pathGotoV( p.mLoadV );
+                mCrane->pathGotoV( id(), p.mSqueezV, mPool, true, mMsec1 );
+                mCrane->pathGotoV( id(), p.mLoadV );
                 break;
             }
 
@@ -109,7 +109,7 @@ Task::Status Task::work(Task& lastTask)
                 (ICAST(mCrane->pos().y()) != int(h)) )
             {
                 // first interruptable path element (there are only two interruptable H elements)
-                mCrane->pathGotoH( d > mCrane->pos().x() ? d - p.mApprH : d + p.mApprH, true );
+                mCrane->pathGotoH( id(), d > mCrane->pos().x() ? d - p.mApprH : d + p.mApprH, true );
             }
 
 
@@ -120,16 +120,16 @@ Task::Status Task::work(Task& lastTask)
             // Here is only Pick:
 
             // make the same altitude as the pool
-            mCrane->pathGotoV( h );
+            mCrane->pathGotoV( id(), h );
 
             // aproach horizontaly
-            mCrane->pathGotoH( d );
+            mCrane->pathGotoH( id(), d );
 
             // rise to sqeeze altitude
-            mCrane->pathGotoV( p.mSqueezV, mPool, true, mMsec1 );
+            mCrane->pathGotoV( id(), p.mSqueezV, mPool, true, mMsec1 );
 
             // goto loaded altitude
-            mCrane->pathGotoV( p.mLoadV );
+            mCrane->pathGotoV( id(), p.mLoadV );
             break;
         }
 		case Type::Dropret:
@@ -137,15 +137,15 @@ Task::Status Task::work(Task& lastTask)
 		case Type::Drop:
 
             // second interruptable path element (there are only two interruptable H elements)
-            mCrane->pathGotoH(d, true);
+            mCrane->pathGotoH(id(), d, true);
 
             // drop to pool's height
-            mCrane->pathGotoV(p.mDropV + mPool->offsetV(), mPool, false, mMsec2 ); // mMsec2 is how long should stay in the pool
+            mCrane->pathGotoV(id(), p.mDropV + mPool->offsetV(), mPool, false, mMsec2 ); // mMsec2 is how long should stay in the pool
 
 			if( Type::Dropick == mType)
             {
-                mCrane->pathGotoV( p.mSqueezV, mPool, true, mMsec1 );
-                mCrane->pathGotoV( p.mLoadV );
+                mCrane->pathGotoV( id(), p.mSqueezV, mPool, true, mMsec1 );
+                mCrane->pathGotoV( id(), p.mLoadV );
             }
 			else
 			if( Type::Dropret == mType)
@@ -153,8 +153,8 @@ Task::Status Task::work(Task& lastTask)
                 float offset = mPool->operation() == Pool::Operation::Loading ?
                             p.mWidth : p.mApprH;
 
-                mCrane->pathGotoH(d > mCrane->pos().x() ? d - offset : d + offset);
-                mCrane->pathGotoV( p.mEmptyV );
+                mCrane->pathGotoH( id(), d > mCrane->pos().x() ? d - offset : d + offset);
+                mCrane->pathGotoV( id(), p.mEmptyV );
 			}
 		break;
 

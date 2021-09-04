@@ -64,6 +64,7 @@ bool Line::setMode(const Line::Mode m)
         c->taskCancelAll();
         c->showAreaStart(m == Mode::Manual);
         c->stopNow();
+        c->setVisualStatus();
 	}
 
     // unlock all pools

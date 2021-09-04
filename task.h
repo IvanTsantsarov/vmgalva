@@ -9,6 +9,14 @@ class Pool;
 class Crane;
 class Line;
 
+typedef uint32_t TASK_ID;
+
+#define TASK_ID_NONE 0
+#define TASK_ID_INIT 1
+#define TASK_ID_ESCAPE 2
+#define TASK_ID_CONFIG 3
+#define TASK_ID_START 4
+
 class Task : public QObject
 {
     Q_OBJECT
@@ -44,8 +52,8 @@ public:
 	};
 
 private:
-    static uint64_t mTaskId;
-    uint32_t mId = 0;
+    static TASK_ID mTaskIdUniq;
+    TASK_ID mId = 0;
 	Type mType = Type::None;
     bool mIsWait = false;
 	Pool* mPool = nullptr;
@@ -66,7 +74,7 @@ public:
     void operator = (const Task& t);
     Task(bool isWait, Type t, Crane* c, Pool* p, bool isPackage, uint msec1, uint msec2);
 
-    inline uint64_t id(){ return mId; }
+    inline TASK_ID id(){ return mId; }
     inline Type type(){ return mType; }
     inline Pool* pool(){ return mPool; }
     inline Crane* crane(){ return mCrane; }

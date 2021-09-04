@@ -526,7 +526,7 @@ void Crane::updateVisuals()
     if( mWaitTask->isVisible() ) {
         QRectF cr = mCraneHook->rect();
         QRectF wtr = mWaitTask->rect();
-        QPointF wtp = QPointF( mCraneHook->pos().x() - cr.width() * 0.5f + wtr.width(), mCrane->rect().height() - wtr.height() );
+        QPointF wtp = QPointF( vp.x() - 0.5f * wtr.width(), vp.y() + wtr.height() );
         mWaitTask->setPos( wtp );
     }
 
@@ -596,13 +596,14 @@ void Crane::pathClear()
     stop();
 }
 
-void Crane::pathGotoH(float p, bool isInterruptable, uint msec)
+void Crane::pathGotoH(TASK_ID task_id, float p, bool isInterruptable, uint msec)
 {
 	PathNode node;
 	node.isH = true;
     node.isInterruptable = isInterruptable;
 	node.msec = msec;
 	node.pos = p;
+    node.taskId = task_id;
 
     if( !isPath() )
     {
@@ -625,6 +626,7 @@ void Crane::pathEscapeH(float p)
     node.isH = true;
     node.pos = p;
     node.isEscape = true;
+    node.taskId = TASK_ID_ESCAPE;
 
     qDebug() << "EscapeH ===> ";
 
@@ -638,7 +640,7 @@ void Crane::pathEscapeH(float p)
     mLine->eth()->sendFloat( Cmd::CraneGotoH, node.pos, index());
 }
 
-void Crane::pathGotoV(float p, Pool* pool, bool isPick, uint msec)
+void Crane::pathGotoV(TASK_ID task_id, float p, Pool* pool, bool isPick, uint msec)
 {
 	PathNode node;
 	node.isH = false;
@@ -646,6 +648,7 @@ void Crane::pathGotoV(float p, Pool* pool, bool isPick, uint msec)
 	node.pos = p;
 	node.pool = pool;
 	node.isPick = isPick;
+    node.taskId = task_id;
 
     if( !isPath() )
     {
@@ -703,32 +706,15 @@ void Crane::pathUpdate(ulong msec)
     if( !mPath.size() )
 		return;
 
-    // Check if the crane is stil waiting for the pool to be ready
-    if( mCurrentTask.isValid() && mCurrentTask.isWait()) {
-        bool waitingFinished = false;
-        switch( mCurrentTask.type() ) {
-        case Task::Type::Drop:
-        case Task::Type::Dropick:
-            waitingFinished = mCurrentTask.pool()->isFree();
-            break;
-        case Task::Type::Pick:
-            waitingFinished = !mCurrentTask.pool()->isEmpty() && !mCurrentTask.pool()->isLockedOrBlocked();
-            break;
-         default: break;
-         }
-
-        if( !waitingFinished) {
-            return;
-        }
-
-        mCurrentTask.waitFinished();
-        mWaitTask->hide();
-    }
-
     if( mPathIt != mPath.begin() )
     {
         mPathIt = mPath.begin();
         decidePickDrop(true);
+    }
+
+    // check for waiting task
+    if( !updateWaitingTask() ) {
+        return;
     }
 
     PathNode& node = *mPathIt;
@@ -764,6 +750,50 @@ void Crane::pathUpdate(ulong msec)
         }
     }
 
+}
+
+
+// Check if the crane is stil waiting for the pool to be ready
+// and returs true if there is already
+bool Crane::updateWaitingTask()
+{
+    if( mCurrentTask.isValid() && mCurrentTask.isWait() && pathCurrentNodeTaskId() == mCurrentTask.id() ) {
+        bool waitingFinished = false;
+        switch( mCurrentTask.type() ) {
+        case Task::Type::Drop:
+        case Task::Type::Dropick:
+            waitingFinished = mCurrentTask.pool()->isFree();
+            break;
+        case Task::Type::Pick:
+            waitingFinished = !mCurrentTask.pool()->isEmpty() && !mCurrentTask.pool()->isLockedOrBlocked();
+            break;
+         default: break;
+         }
+
+        if( !waitingFinished) {
+            return false;
+        }
+
+        mCurrentTask.waitFinished();
+        mWaitTask->hide();
+    }
+
+    return true;
+}
+
+bool Crane::isWaiting()
+{
+    return mCurrentTask.isValid() && mCurrentTask.isWait();
+}
+
+TASK_ID Crane::pathCurrentNodeTaskId()
+{
+    if( !isPathOk() ) {
+        return TASK_ID_NONE;
+    }
+
+    PathNode& node = *mPathIt;
+    return node.taskId;
 }
 
 
@@ -813,8 +843,13 @@ void Crane::decidePickDrop(bool isStartingNode)
     }
 }
 // switch to next movement node
+// return true if path is finished
 bool Crane::nextNode()
 {
+    if( !updateWaitingTask() ) {
+        return false;
+    }
+
     decidePickDrop(false);
 
 	// remove visual path line
@@ -1035,7 +1070,7 @@ bool Crane::isOutOfArea(Pool* p)
 
 bool Crane::isBusy()
 {
-    return mPath.size() > 0;
+    return isPath() && !isWaiting();
 }
 
 bool Crane::isEscaping()
@@ -1173,15 +1208,15 @@ void Crane::gotoInitial(Pool *nearbyPool)
         {
 
             if( pos().x() > nearbyPool->pos().x() )
-                pathGotoH(nearbyPool->pos().x() + params().mApprH);
+                pathGotoH(TASK_ID_INIT, nearbyPool->pos().x() + params().mApprH);
             else
-                pathGotoH(nearbyPool->pos().x() - params().mApprH);
+                pathGotoH(TASK_ID_INIT, nearbyPool->pos().x() - params().mApprH);
         }
 
-        pathGotoV(params().mEmptyV - 1);
+        pathGotoV(TASK_ID_INIT, params().mEmptyV - 1);
     }else
     {
-        pathGotoV(params().mLoadV - 1);
+        pathGotoV(TASK_ID_INIT, params().mLoadV - 1);
     }
 
     mTaskLast = Task();

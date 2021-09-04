@@ -333,7 +333,7 @@ void MainWindow::on_btnPinConfigSave_clicked()
 
 void MainWindow::on_btnLinePoolCraneUp_clicked()
 {
-    mLine->crane(mSelectedCrane)->pathGotoV(0);
+    mLine->crane(mSelectedCrane)->pathGotoV(TASK_ID_CONFIG, 0);
 }
 
 void MainWindow::on_btnLinePoolCraneHMinus_pressed()

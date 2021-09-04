@@ -134,6 +134,7 @@ public:
         bool isInterruptable = false; // crane can be interupted during this movement, and the path can be changed here
         bool isEscape = false; // crane is escaping from horisontal collision witj other crane
         QGraphicsLineItem* line = nullptr; // pointer to visual line
+        TASK_ID taskId = TASK_ID_NONE;
     };
 
     typedef std::list<PathNode> Path;
@@ -253,14 +254,20 @@ public:
 
 	// Path functions
 	void pathClear();
-    void pathGotoH(float p, bool isInterruptable = false, uint msec = 0); // add to path a horizontal node, msec is delay on this node
+    void pathGotoH(TASK_ID task_id, float p, bool isInterruptable = false, uint msec = 0); // add to path a horizontal node, msec is delay on this node
     void pathEscapeH(float p); // escape on horizontal dimention
-	void pathGotoV(float p, Pool* pool = nullptr, bool isPick = false, uint msec = 0); // add to path a vertical node, msec is delay on this node
+    void pathGotoV(TASK_ID task_id, float p, Pool* pool = nullptr, bool isPick = false, uint msec = 0); // add to path a vertical node, msec is delay on this node
 
 
-    bool onPathNode(bool isH, uint msec);
     inline bool isPath(){ return mPath.size() > 0; }
+    inline bool isPathEnd(){ return mPath.end() == mPathIt; }
+    inline bool isPathOk(){ return isPath() && !isPathEnd(); }
+    bool onPathNode(bool isH, uint msec);
     void pathUpdate(ulong msec);
+    bool updateWaitingTask();
+
+
+    TASK_ID pathCurrentNodeTaskId();
 
 	void setVisualStatus(const QString& text = QString());
 
@@ -286,6 +293,7 @@ public:
 	bool isOutOfArea(Pool* p);
 	bool isBusy();
     bool isEscaping();
+    bool isWaiting();
     bool isInteruptable();
 
     void showDirAnim(bool isHoriz, int dir);
