@@ -539,7 +539,7 @@ void FormSimple::on_btnSimpleLoad_clicked()
 
 void FormSimple::operationNotAllowed()
 {
-    gMainWindow->msgError( tr("Operation not allowed!") );
+    gLog.error( tr("Operation not allowed!"), true );
 }
 
 
