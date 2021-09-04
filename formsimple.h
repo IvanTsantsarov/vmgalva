@@ -90,7 +90,7 @@ public:
     bool isMM();
 
     void onNewTask(uint8_t ci, Task* t);
-    void onNextTask(uint8_t ci, Task* current);
+    void onCurrentTask(uint8_t ci, Task* current);
     void onEndTask(uint8_t ci, Task* current);
 
 

@@ -13,7 +13,6 @@
 #include <QTranslator>
 
 #include "Controller/Arduino/defines.h"
-#define MSG_SCREEN_DURATION 2
 
 class Package;
 
@@ -191,10 +190,10 @@ public:
     void msgBoxError(const QString &msg);
     void msgBoxWarning(const QString &msg);
 
-    void msgInternal(const QString& msg, QColor textColor, const QString& icon, bool isScreenMsg = true, int duration = MSG_SCREEN_DURATION);
-    void msgInfo(const QString& msg, bool isScreenMsg = true, int duration = MSG_SCREEN_DURATION);
-    void msgError(const QString& msg, bool isScreenMsg = true, int duration = MSG_SCREEN_DURATION);
-    void msgWarning(const QString& msg, bool isScreenMsg = true, int duration = MSG_SCREEN_DURATION);
+    void msgInternal(const QString& msg, QColor textColor, const QString& icon, bool isScreenMsg = true, int duration = 0);
+    void msgInfo(const QString& msg, bool isScreenMsg = true, int duration = 0);
+    void msgError(const QString& msg, bool isScreenMsg = true, int duration = 0);
+    void msgWarning(const QString& msg, bool isScreenMsg = true, int duration = 0);
     bool msgQuestion(const QString& msg, const QString &msgInfo = QString());
     uint msec(); // miliseconds since start of the software (connected to simulation speed)
     uint msecReal(); // miliseconds since start of the software (NOT connected to simulation speed)

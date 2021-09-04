@@ -245,10 +245,10 @@ void MainWindow::on_btnLineSave_clicked()
 
         // restart controller if nessecary
         if( mLine->eth()->isConnected()) {
-            gLog.info("Line saved! Restarting controller...");
+            gLog.info("Line saved! Restarting controller...", true);
             mLine->eth()->sendCmd(Cmd::Restart, 0);
         }else {
-            gLog.info( "Line saved!" );
+            gLog.info( "Line saved!", true );
         }
 
 	}

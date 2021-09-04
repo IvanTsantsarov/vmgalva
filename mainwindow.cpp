@@ -62,7 +62,7 @@ ScreenRes gScreenRes[SCREEN_RES_MAX] =
 //1366x768
 #define SCENE_FONT_SIZE 200
 
-#define MESSAGE_TIMEOUT_PER_CHAR 50
+#define MESSAGE_TIMEOUT_PER_CHAR 80
 #define MESSAGE_FADEOUT 400
 
 #define COLOR_INFO QColor(37, 174, 136)
@@ -672,11 +672,6 @@ void MainWindow::onCraneSelection()
 {
 	Crane* c = mLine->crane(mSelectedCrane);
 
-    // fill tasks
-    QVector<Task> tasks = c->tasksAll();
-    for( int i = 0; i < tasks.length(); i ++)
-        onNextTask(mSelectedCrane, &tasks[i]);
-
     ui->widgetCraneMeasureH->setCrane(mSelectedCrane);
     ui->widgetCraneMeasureV->setCrane(mSelectedCrane);
 
@@ -1197,7 +1192,7 @@ void MainWindow::onNextTask(uint8_t ci, Task* current)
     if( ci != mSelectedCrane )
         return;
 
-    mFormSimple->onNextTask(ci, current);
+    mFormSimple->onCurrentTask(ci, current);
 }
 
 void MainWindow::onEndTask(uint8_t ci, Task *current)

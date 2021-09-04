@@ -264,7 +264,7 @@ public:
     inline bool isPathOk(){ return isPath() && !isPathEnd(); }
     bool onPathNode(bool isH, uint msec);
     void pathUpdate(ulong msec);
-    bool updateWaitingTask();
+    bool updateWaitingTask(bool& waitingFinished);
 
 
     TASK_ID pathCurrentNodeTaskId();

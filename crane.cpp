@@ -713,8 +713,13 @@ void Crane::pathUpdate(ulong msec)
     }
 
     // check for waiting task
-    if( !updateWaitingTask() ) {
+    bool isWatingFinished = false;
+    if( !updateWaitingTask(isWatingFinished) ) {
         return;
+    }
+
+    if( isWatingFinished ) {
+        nextNode();
     }
 
     PathNode& node = *mPathIt;
@@ -755,10 +760,11 @@ void Crane::pathUpdate(ulong msec)
 
 // Check if the crane is stil waiting for the pool to be ready
 // and returs true if there is already
-bool Crane::updateWaitingTask()
+bool Crane::updateWaitingTask(bool& waitingFinished)
 {
+    waitingFinished = false;
+
     if( mCurrentTask.isValid() && mCurrentTask.isWait() && pathCurrentNodeTaskId() == mCurrentTask.id() ) {
-        bool waitingFinished = false;
         switch( mCurrentTask.type() ) {
         case Task::Type::Drop:
         case Task::Type::Dropick:
@@ -846,7 +852,8 @@ void Crane::decidePickDrop(bool isStartingNode)
 // return true if path is finished
 bool Crane::nextNode()
 {
-    if( !updateWaitingTask() ) {
+    bool isWaitingFinished;
+    if( !updateWaitingTask(isWaitingFinished) ) {
         return false;
     }
 

@@ -704,7 +704,7 @@ void FormSimple::onNewTask(uint8_t ci, Task *t)
     updatePackageInfoAuto();
 }
 
-void FormSimple::onNextTask(uint8_t ci, Task *current)
+void FormSimple::onCurrentTask(uint8_t ci, Task *current)
 {
     if( ci != gMainWindow->selectedCrane() )
         return;
@@ -721,7 +721,16 @@ void FormSimple::onEndTask(uint8_t ci, Task *current)
 
 void FormSimple::onCraneSelect()
 {
-    mBtnsSelectCrane[gMainWindow->selectedCrane()]->setChecked(true);
+    uint8_t selectedCrane = gMainWindow->selectedCrane();
+    mBtnsSelectCrane[selectedCrane]->setChecked(true);
+
+    Crane* c = mLine->crane(selectedCrane);
+    ui->listTasks->clear();
+
+    // fill tasks
+    QVector<Task> tasks = c->tasksAll();
+    for( int i = 0; i < tasks.length(); i ++)
+        onNewTask(selectedCrane, &tasks[i]);
 }
 
 void FormSimple::onCraneClick()
