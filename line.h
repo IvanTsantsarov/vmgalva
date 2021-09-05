@@ -174,6 +174,8 @@ public:
     void retranslate();
 
     int bestCraneForTheTask(int pool1, int pool2 = -1);
+
+    void onConnected();
 };
 
 #endif // PRODUCTIONLINE_H

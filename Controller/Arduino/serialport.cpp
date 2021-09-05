@@ -202,10 +202,14 @@ void SerialPort::print(const String& str)
 	switch(mIndex)
 	{
         case 0:  Serial.print(str); if( isRS485() ) { Serial.flush(); } break;
+#ifndef __PC__
         case 1:  Serial1.print(str); if( isRS485() ) { Serial1.flush(); } break;
         case 2:  Serial2.print(str); if( isRS485() ) { Serial2.flush(); } break;
         case 3:  Serial3.print(str); if( isRS485() ) { Serial3.flush(); } break;
-	}
+#else
+    default: break;
+#endif
+    }
 
     if( isRS485() ) {
         enableRead();
@@ -215,6 +219,7 @@ void SerialPort::print(const String& str)
 
 void SerialPort::println(const String& str)
 {
+
     if( mSS ) {
         mSS->println(str);
         return;
@@ -227,10 +232,14 @@ void SerialPort::println(const String& str)
 	switch(mIndex)
 	{
         case 0:   Serial.println(str); if( isRS485() ) { Serial.flush(); } break;
+#ifndef __PC__
         case 1:  Serial1.println(str); if( isRS485() ) { Serial1.flush(); } break;
         case 2:  Serial2.println(str); if( isRS485() ) { Serial2.flush(); } break;
         case 3:  Serial3.println(str); if( isRS485() ) { Serial3.flush(); } break;
-	}
+#else
+    default: break;
+#endif
+    }
 
     if( isRS485() ) {
         enableRead();

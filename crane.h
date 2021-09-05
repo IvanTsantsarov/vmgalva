@@ -333,10 +333,12 @@ public:
     }
 
     float calculateSaveDistance(Crane* fromCrane, float craneMinDist);
-    bool escapeFrom(Crane *c, float minDistance);
+    bool escapeFrom(Crane *c, float minDistOk);
     inline Crane * escapeCrane(){ return mCraneEscape; }
 
     void retranslate() { }
+
+    void onConnected();
 };
 
 #endif // Crane_H

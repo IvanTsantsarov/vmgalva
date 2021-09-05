@@ -292,12 +292,12 @@ void Controller::update()
 
         // check with prev crane (on the left)
         if( i > 0 ) {
-            c->checkCollision(mCranes[i-1], mCraneMinDist);
+            c->checkCollision(mCranes[i-1], mCraneMinDist, mCraneMinDistOk );
         }
 
         // check with next crane (on the right)
         if( (i + 1) < mCranesCount ) {
-            c->checkCollision(mCranes[i + 1], mCraneMinDist);
+            c->checkCollision(mCranes[i + 1], mCraneMinDist, mCraneMinDistOk);
         }
     }
 

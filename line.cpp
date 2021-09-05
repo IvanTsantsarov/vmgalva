@@ -497,11 +497,11 @@ bool Line::update()
 
         // escape those whose not busy
         if( !c->isBusy() && cc->isBusy() ) {
-            c->escapeFrom(cc, mParams.mMinDistCrane);
+            c->escapeFrom(cc, mParams.mMinDistCraneOk);
             continue;
         }else
         if( c->isBusy() && !cc->isBusy() ) {
-            cc->escapeFrom(c, mParams.mMinDistCrane);
+            cc->escapeFrom(c, mParams.mMinDistCraneOk);
             continue;
         }
 
@@ -529,11 +529,11 @@ bool Line::update()
 
         // retreat those who's is interuptable
         if( cc->isInteruptable() && !c->isInteruptable() ) {
-            cc->escapeFrom(c, mParams.mMinDistCrane);
+            cc->escapeFrom(c, mParams.mMinDistCraneOk);
             continue;
         }else
         if( c->isInteruptable() && !cc->isInteruptable() ) {
-            c->escapeFrom(cc, mParams.mMinDistCrane);
+            c->escapeFrom(cc, mParams.mMinDistCraneOk);
             continue;
         }
 
@@ -547,9 +547,9 @@ bool Line::update()
 
         // choose who to retreat by the distance
         if( distThis < distOther ) {
-            cc->escapeFrom(c, mParams.mMinDistCrane);
+            cc->escapeFrom(c, mParams.mMinDistCraneOk);
         }else {
-            c->escapeFrom(cc, mParams.mMinDistCrane);
+            c->escapeFrom(cc, mParams.mMinDistCraneOk);
         }
 	}
 
@@ -947,6 +947,14 @@ int Line::bestCraneForTheTask(int pool1, int pool2)
     }
 
     return lastCrane;
+}
+
+void Line::onConnected()
+{
+    sendParams();
+    foreach(Crane* c, mCranes) {
+        c->onConnected();
+    }
 }
 
 

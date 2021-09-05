@@ -456,11 +456,10 @@ void MainWindow::onConnected()
     }
 
     selectControlElement(mLine->pool(0));
-
     selectControlElement(mLine->crane(0));
 
 	// send line params
-	mLine->sendParams();
+    mLine->onConnected();
 }
 
 void MainWindow::onDisconnected()

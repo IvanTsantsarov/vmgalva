@@ -154,7 +154,7 @@ void Crane::showArea(bool isShow)
 }
 
 void Crane::Params::Dimension::save(QSettings *s, const QString &section)
-{
+{    
     s->setValue( QString( "%1/is_prim").arg(section), mLaser.mIsPrimary );
     s->setValue( QString( "%1/is_op").arg(section), mLaser.mIsOposite );
     s->setValue( QString( "%1/dp").arg(section), mLaser.mDistP );
@@ -876,6 +876,7 @@ bool Crane::nextNode()
 
     decidePickDrop(true);
 
+    // send to controller where to move
     mLine->eth()->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos, index());
 
 	return false;
@@ -1220,10 +1221,10 @@ void Crane::gotoInitial(Pool *nearbyPool)
                 pathGotoH(TASK_ID_INIT, nearbyPool->pos().x() - params().mApprH);
         }
 
-        pathGotoV(TASK_ID_INIT, params().mEmptyV - 1);
+        pathGotoV(TASK_ID_INIT, params().mLoadV - 10);
     }else
     {
-        pathGotoV(TASK_ID_INIT, params().mLoadV - 1);
+        pathGotoV(TASK_ID_INIT, params().mLoadV - 10);
     }
 
     mTaskLast = Task();
@@ -1237,12 +1238,14 @@ void Crane::copyFrom(Crane *c)
 
 void Crane::onCollisionLeft(bool is)
 {
+    qDebug() << QString("Colllsion Left %1").arg(is ? "Yes" : "No");
     mIsCollisionLeft = is;
     mWaitLeft->show(is);
 }
 
 void Crane::onCollisionRight(bool is)
 {
+    qDebug() << QString("Colllsion Right %1").arg(is ? "Yes" : "No");
     mIsCollisionRight = is;
     mWaitRight->show(is);
 }
@@ -1254,7 +1257,7 @@ float Crane::calculateSaveDistance(Crane *fromCrane, float craneMinDist)
 
 
 // Retreat from other busy crane
-bool Crane::escapeFrom(Crane *c, float minDist)
+bool Crane::escapeFrom(Crane *c, float minDistOk)
 {
     // do not escape from escaping crane
     if( c->isEscaping() && c->escapeCrane() == c ){
@@ -1279,7 +1282,7 @@ bool Crane::escapeFrom(Crane *c, float minDist)
     mCraneEscape = c;
     mCraneEscapeTaskId = t.id();
 
-    float safeDist = calculateSaveDistance(c, minDist);
+    float safeDist = calculateSaveDistance(c, minDistOk * 1.2f );
     endX += (index() < c->index()) ? -safeDist : safeDist;
     pathEscapeH(endX);
 
@@ -1290,6 +1293,12 @@ bool Crane::escapeFrom(Crane *c, float minDist)
     mEscape->show();
 
     return true;
+}
+
+void Crane::onConnected()
+{
+    onCollisionLeft(false);
+    onCollisionRight(false);
 }
 
 void Crane::updateEscape()
