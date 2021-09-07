@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>885</width>
-    <height>344</height>
+    <height>376</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -97,6 +97,13 @@
              <horstretch>0</horstretch>
              <verstretch>0</verstretch>
             </sizepolicy>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnDeviceTest">
+           <property name="text">
+            <string>Test</string>
            </property>
           </widget>
          </item>

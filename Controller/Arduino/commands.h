@@ -40,6 +40,7 @@ enum struct Cmd
     Restart, // restart/reset controller
     Pause, // pause line - argument is boolean
     Alive, // just to show it's alive
+    DeviceTest, // test horizontal/vertical device. If its laser - pointer on for example
 
     // send text messages (logs) from PLC to PC
     Log, // begin of text message, argument is log length (uint16)

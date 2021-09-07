@@ -26,6 +26,7 @@ public:
     void stop(); // stop measuring
     void pointerOn(bool is);
     void simulate();
+    bool test();
 
 };
 

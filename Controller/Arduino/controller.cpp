@@ -90,10 +90,7 @@ void Controller::setupCranes(uint8_t count)
 void Controller::commandReady()
 {
     uint8_t index = static_cast<uint8_t>(mEther->index());
-    Crane* crane = nullptr;
-
-    if ( index < mCranesCount )
-        crane = mCranes[index];
+    Crane* crane = getCrane(index);
 
 	// Do not accept commands until handshake
     if (!mIsHello && !mEther->isHello() )	{
@@ -233,6 +230,14 @@ void Controller::commandReady()
 
         case Cmd::Pause:
             pause(mEther->toBool());
+        break;
+
+        case Cmd::DeviceTest: {
+            Device* dev = mEther->toBool() ? crane->H().laser() : crane->V().laser();
+            if( dev ) {
+                mEther->sendBool( Cmd::DeviceTest, dev->test(), crane->index() );
+            }
+        }
         break;
 
 		default:

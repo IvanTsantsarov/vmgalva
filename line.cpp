@@ -415,6 +415,17 @@ void Line::commandReady()
         }
         break;
 
+        case Cmd::DeviceTest:
+        {
+            bool isOk = mEth->toBool();
+            QString str = QString(tr("Device test %1 !")).arg( isOk ? tr("OK") : tr("FAILED"));
+            if( isOk ) {
+                gLog.info(str, true);
+            }else {
+                gLog.error(str, true);
+            }
+        }
+        break;
 
 		default:
 		break;

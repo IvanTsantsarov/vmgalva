@@ -60,6 +60,15 @@ public:
     void exit(){ mIsExit = true; }
     bool isExit(){ return mIsExit; }
 
+    inline
+    Crane* getCrane(uint8_t index) {
+        if( index >= mCranesCount) {
+            return nullptr;
+        }
+
+        return mCranes[index];
+    }
+
     unsigned long frameMicros();
 };
 

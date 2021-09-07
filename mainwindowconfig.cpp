@@ -110,6 +110,7 @@ void MainWindow::setupConfigTab()
     ui->btnConfigUnlock->setVisible(true);
     ui->tabWidgetConfig->setVisible(false);
 
+    Settings::updateList(ui->comboLineRestore);
 }
 
 
@@ -254,11 +255,37 @@ void MainWindow::on_btnLineSave_clicked()
             gLog.info( "Line saved!", true );
         }
 
+        Settings::updateList(ui->comboLineRestore);
 	}
     else {
         gMainWindow->msgError( QString("Line CANNOT be saved! Is %1 file readonly?").arg(LineSettingsPath) );
     }
 }
+
+
+void MainWindow::on_btnLineRestore_clicked()
+{
+    QString newFileName = ui->comboLineRestore->currentText();
+
+    if( !msgQuestion(QString(tr("Restore line config from %1?").arg(newFileName)))) {
+        return;
+    }
+
+    QString src = QString("%1%2").arg(Settings::fullDir()).arg(newFileName);
+    QString dst = LineSettingsPath;
+
+    if( !QFile::remove(dst) ) {
+        msgError(tr("Line config error remove!"), true);
+        return;
+    }
+    if( !QFile::copy(src, dst) ) {
+        msgError(tr("Line config error copy!"), true);
+        return;
+    }
+
+    msgInfo(tr("Line config restored!"));
+}
+
 
 void MainWindow::on_btnLinePoolAdd_clicked()
 {

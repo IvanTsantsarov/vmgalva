@@ -2,8 +2,16 @@
 #include <QStandardPaths>
 #include "settings.h"
 #include <QDateTime>
-#include <QListWidget>
+#include <QComboBox>
 #include <QDir>
+
+QString Settings::fullDir()
+{
+    QString result = QStandardPaths::writableLocation(
+                QStandardPaths::GenericConfigLocation);
+
+    return result.append("/").append(SETTINGS_DIR);
+}
 
 QString Settings::fullPath(QString subPath)
 {
@@ -31,10 +39,17 @@ bool Settings::makeCopy(QString path)
     return f.copy(pathNew);
 }
 
-void Settings::updateList(QListWidget *ls)
+void Settings::updateList(QComboBox *ls)
 {
     ls->clear();
+    QString dirName = fullDir();
+    QDir dir(dirName);
 
-    // TODO:
-    // QDir::
+    QStringList fileNames = dir.entryList(QDir::Files|QDir::NoDotAndDotDot, QDir::Time);
+
+    fileNames.removeOne(SETTINGS_LINE_FULL_NAME);
+
+    foreach(QString fileName, fileNames) {
+        ls->addItem(fileName);
+    }
 }

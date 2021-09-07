@@ -31,6 +31,8 @@ public:
 #endif
     const char* getName();
     static const char* name(Device::Type type);
+
+    virtual bool test(){ return false; };
 };
 
 extern const char gDeviceNames[][30];

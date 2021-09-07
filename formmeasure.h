@@ -59,6 +59,7 @@ private slots:
     void on_radioLaserSecondary_toggled(bool checked);
     void on_checkDeviceSerial_toggled(bool checked);
     void on_comboDeviceSerial_currentIndexChanged(int index);
+    void on_btnDeviceTest_clicked();
 };
 
 #endif // FORMMEASURE_H

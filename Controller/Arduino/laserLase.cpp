@@ -91,4 +91,10 @@ void LaserLase::simulate()
     // mSimulatationPos
 }
 
+bool LaserLase::test()
+{
+    pointerOn(true);
+    return true;
+}
+
 

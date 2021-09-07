@@ -291,3 +291,8 @@ void FormMeasure::on_comboDeviceSerial_currentIndexChanged(int index)
     ui->spinSerialRX->setEnabled(1 == index);
     ui->spinSerialTX->setEnabled(1 == index);
 }
+
+void FormMeasure::on_btnDeviceTest_clicked()
+{
+    mEth->sendBool( Cmd::DeviceTest, mIsHoriz, mSelectedCrane );
+}

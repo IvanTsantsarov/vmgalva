@@ -373,6 +373,8 @@ private slots:
 
     void on_btnCraneNext_clicked();
 
+    void on_btnLineRestore_clicked();
+
 private:
 	Ui::MainWindow *ui;
 

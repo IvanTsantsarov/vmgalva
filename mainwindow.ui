@@ -97,7 +97,7 @@
              <item>
               <widget class="QTabWidget" name="tabWidgetConfig">
                <property name="currentIndex">
-                <number>1</number>
+                <number>0</number>
                </property>
                <widget class="QWidget" name="tabConfigLine">
                 <attribute name="title">
@@ -367,6 +367,19 @@
                     </widget>
                    </item>
                    <item row="5" column="1">
+                    <widget class="QPushButton" name="btnLineRestore">
+                     <property name="toolTip">
+                      <string>Save line (cranes + pools) into the config file</string>
+                     </property>
+                     <property name="text">
+                      <string>Restore</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="5" column="0">
+                    <widget class="QComboBox" name="comboLineRestore"/>
+                   </item>
+                   <item row="6" column="1">
                     <widget class="QPushButton" name="btnLineSave">
                      <property name="toolTip">
                       <string>Save line (cranes + pools) into the config file</string>
@@ -1974,7 +1987,6 @@
   <tabstop>spinLineMinDistPool</tabstop>
   <tabstop>spinLineHeight</tabstop>
   <tabstop>spinLineLength</tabstop>
-  <tabstop>btnLineSave</tabstop>
   <tabstop>sliderSimSpeed</tabstop>
   <tabstop>spinLineCraneHorizMin</tabstop>
   <tabstop>spinLineCranePoolMin</tabstop>
