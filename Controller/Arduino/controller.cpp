@@ -102,7 +102,8 @@ void Controller::commandReady()
 	// gLog.info( String("Cmd=") + (int)mEther->cmd());
 	switch(mEther->cmd())
 	{
-        case Cmd::Alive: break;
+        case Cmd::Alive:
+        break;
         case Cmd::CraneGotoH: crane->H().moveDst(static_cast<float>(mEther->toFloat())); break;
         case Cmd::CraneGotoV: crane->V().moveDst(static_cast<float>(mEther->toFloat())); break;
         case Cmd::CraneMoveH: crane->H().moveDir(static_cast<int>(mEther->toInt()), mIsManualFast); break;
@@ -265,7 +266,7 @@ void Controller::update()
             mEther->sendCmd(Cmd::Alive, 0);
             mTimePlcSilence = millis() + PLC_SILENCE_TIMEOUT;
         }
-#ifndef QT_DEBUG
+//#ifndef QT_DEBUG
 
         // timeout available only in release build
         // because drops connection while in breakpoint        
@@ -279,7 +280,7 @@ void Controller::update()
             return;  // doesn't matters
         }
 
-#endif
+//#endif
 	}
 
     processUSB();
