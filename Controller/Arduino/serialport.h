@@ -4,6 +4,9 @@
 #include "includes.h"
 #include "defines.h"
 #include "scom.h"
+#include "commands.h"
+
+class EtherPort;
 
 #define SERIAL_PORTS_COUNT 4
 
@@ -74,6 +77,9 @@ class SerialPort : public SCom
     virtual unsigned int bitParams();
 #endif
 
+    EtherPort* mEth = nullptr;
+    uint8_t mSpyBuffer[CMD_SIZE-1];
+    int8_t mSpyBufferIndex = -1; // -1: disabled buffering
 public:
 
     static void clearAll();
@@ -101,6 +107,10 @@ public:
     String portSettingsString();
 
     bool waitForRead(unsigned long msec, unsigned long msecStep = 10);
+
+    void enableSpy(EtherPort* eth);
+    void disableSpy();
+    inline bool isSpy(){ return mSpyBufferIndex >= 0; }
 };
 
 

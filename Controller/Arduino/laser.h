@@ -41,8 +41,8 @@ protected:
     virtual void simulate() = 0;
 
 public:
-    Laser(Device::Type type, int deviceID, int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0);
-    Laser(Device::Type type, int deviceID, uint8_t* footer, uint8_t footerLen, int bufferSize);
+    Laser(Device::Type type, int bufferSize = 0, uint8_t* header = nullptr, int headerLen = 0);
+    Laser(Device::Type type, uint8_t* footer, uint8_t footerLen, int bufferSize);
     virtual ~Laser();
 
     void setPrimary(bool is) {

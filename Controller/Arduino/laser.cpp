@@ -4,15 +4,15 @@
 
 #define LASER_NEVER_STOP 1
 
-Laser::Laser(Device::Type type, int deviceID, int bufferSize, uint8_t *header, int headerLen) :
-    Device(type, deviceID),
+Laser::Laser(Device::Type type, int bufferSize, uint8_t *header, int headerLen) :
+    Device(type),
     SerialPort(bufferSize, header, headerLen)
 {
 
 }
 
-Laser::Laser(Device::Type type, int deviceID, uint8_t* footer, uint8_t footerLen, int bufferSize) :
-    Device(type, deviceID),
+Laser::Laser(Device::Type type, uint8_t* footer, uint8_t footerLen, int bufferSize) :
+    Device(type),
     SerialPort(footer, footerLen, bufferSize )
 {
 

@@ -13,8 +13,8 @@ Stop bits: 1
 Protocol: none
 */
 
-LaserLase::LaserLase(uint8_t deviceID) :
-    Laser(Device::Type::LaseELD_P, deviceID, (uint8_t*)LaserLase_FOOTER, LaserLase_FOOTER_LEN, LaserLase_BYTES_NUM)
+LaserLase::LaserLase() :
+    Laser(Device::Type::LaseELD_P, (uint8_t*)LaserLase_FOOTER, LaserLase_FOOTER_LEN, LaserLase_BYTES_NUM)
 {
 
 }

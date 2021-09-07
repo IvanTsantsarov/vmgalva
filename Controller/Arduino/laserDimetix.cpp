@@ -3,7 +3,7 @@
 #include "laserDimetix.h"
 
 LaserDimetix::LaserDimetix() :
-    Laser(Device::Type::DimetixDLS, -1, (uint8_t*)LaserDimetix_FOOTER, LaserDimetix_FOOTER_LEN, LaserDimetix_BYTES_NUM)
+    Laser(Device::Type::DimetixDLS, (uint8_t*)LaserDimetix_FOOTER, LaserDimetix_FOOTER_LEN, LaserDimetix_BYTES_NUM)
 {
     // init laser
 }

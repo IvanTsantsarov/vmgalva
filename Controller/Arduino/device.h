@@ -1,6 +1,7 @@
 #ifndef DEVICE_H
 #define DEVICE_H
 
+#include "includes.h"
 
 class Device
 {
@@ -18,10 +19,12 @@ public:
     };
 private:
     Type mType = Type::None;
-    int mId = -1;
+    uint8_t mId = 0;
+    static uint8_t mIdGlobal;
+
 
 public:
-    Device(Type type, int id = -1){ mType = type; mId = id; }
+    Device(Type type){ mType = type; mId = mIdGlobal ++; }
     Type type(){ return mType; }
     int id(){ return mId; }
     void changeId(int id) { mId = id; }
@@ -32,7 +35,7 @@ public:
     const char* getName();
     static const char* name(Device::Type type);
 
-    virtual bool test(){ return false; };
+    virtual bool test(){ return false; }
 };
 
 extern const char gDeviceNames[][30];

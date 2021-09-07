@@ -241,6 +241,51 @@ void Controller::commandReady()
         }
         break;
 
+        case Cmd::SerialSpy:{
+            bool isHoriz = mEther->toBool();
+            if( isHoriz ) {
+                if( crane->H().laser() ) {
+                    if( crane->H().laser()->isSpy() ) {
+                        crane->H().laser()->disableSpy();
+                    }else {
+                        crane->H().laser()->enableSpy(mEther);
+                    }
+                }
+            }else {
+                if( crane->V().laser() ) {
+                    if( crane->V().laser()->isSpy() ) {
+                        crane->V().laser()->disableSpy();
+                    }else {
+                        crane->V().laser()->enableSpy(mEther);
+                    }
+                }
+            }
+        }
+        break;
+
+        case Cmd::SerialSend:{
+            bool isHoriz = mEther->toBool();
+            String str;
+            for( auto i = 2; i < CMD_SIZE; i++) {
+                char ch = mEther->toByte(i);
+                if( !ch) {
+                    break;
+                }
+                str += ch;
+            }
+            if( isHoriz ) {
+                if( crane->H().laser() ) {
+                    crane->H().laser()->print(str);
+                }
+            }else {
+                if( crane->V().laser() ) {
+                    crane->V().laser()->print(str);
+                }
+            }
+        }
+        break;
+
+
 		default:
             mEther->sendError(Err::UnknownCommand, 0);
             return;

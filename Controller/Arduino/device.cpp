@@ -1,6 +1,8 @@
 #include "device.h"
 #include "includes.h"
 
+uint8_t Device::mIdGlobal = 1;
+
 #ifdef __PC__
 const char *Device::subErr(Device::Type type, unsigned short suberror)
 {

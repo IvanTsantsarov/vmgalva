@@ -5,7 +5,6 @@
 // #define HELLO 0x6A15ADADl
 #define HELLO 0x501D4DA1l
 // Commands are excact 8 bytes long!!!
-// ALL arguments are 8 bits, except crane positions
 
 // Command structure on HELLO
 // 4 bytes: HELLO define
@@ -143,6 +142,9 @@ enum struct Cmd
 
     /// Pools
     Pool, // returns PoolStatus enum
+
+    SerialSpy, // enable/disable port monitoring and sends data from monitored serial port
+    SerialSend, // send on serial port data
 
     /// Simulation
     Simulation, // starts/stops simulation, argument is boolean (int 1/0)

@@ -17,7 +17,7 @@ class LaserLase : public Laser
     bool mIsMeasurementOk = false;
 
 public:
-    LaserLase(uint8_t deviceID = -1);
+    LaserLase();
 
     bool setupLaser();
     bool update();

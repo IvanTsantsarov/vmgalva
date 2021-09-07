@@ -1,4 +1,5 @@
 #include "serialport.h"
+#include "etherport.h"
 
 
 bool SerialPort::mUsed[SERIAL_PORTS_COUNT] = {0};
@@ -167,20 +168,33 @@ int SerialPort::available()
 
 char SerialPort::recieveChar()
 {
+    char ch;
     if( mSS ) {
-        return mSS->read();
+        ch = mSS->read();
+    }else {
+        switch(mIndex)
+        {
+            case 0: ch = Serial.read(); break;
+            case 1: ch = Serial1.read(); break;
+            case 2: ch = Serial2.read(); break;
+            case 3: ch = Serial3.read(); break;
+        }
     }
 
-	switch(mIndex)
-	{
-		case 0: return  Serial.read();
-		case 1: return Serial1.read();
-		case 2: return Serial2.read();
-		case 3: return Serial3.read();
-	}
+    // Spying
+    if( isSpy() ) {
+        mSpyBuffer[ mSpyBufferIndex ++ ] = ch;
+        if( uint8_t(mSpyBufferIndex) >= sizeof(mSpyBuffer) ) {
+            mSpyBufferIndex = 0;
+            mEth->setByte(0, uint8_t(Cmd::SerialSpy));
+            for( uint8_t i = 0; i < sizeof(mSpyBuffer); i ++) {
+                mEth->setByte(i + 1, mSpyBuffer[i]);
+            }
+            mEth->sendBuffer();
+        }
+    }
 
-
-	return 0;
+    return ch;
 }
 
 void SerialPort::sendBuffer()
@@ -324,4 +338,15 @@ bool SerialPort::waitForRead(unsigned long msec, unsigned long msecStep)
     }while(duration < msec);
 
     return false;
+}
+
+void SerialPort::enableSpy(EtherPort *eth)
+{
+    mSpyBufferIndex = 0;
+    mEth = eth;
+}
+
+void SerialPort::disableSpy()
+{
+    mSpyBufferIndex = -1;
 }
