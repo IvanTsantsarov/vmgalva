@@ -103,6 +103,7 @@ void Line::removeCrane(uint8_t index)
         gLog.error(QString(tr("Crane with index %1 not existing!")).arg(index) );
     }
 
+
     delete mCranes[index];
     mCranes.remove(index);
 }

@@ -22,7 +22,7 @@ LaserLase::LaserLase(uint8_t deviceID) :
 bool LaserLase::setupLaser()
 {
     mIsMeasurementOk = false;
-    start();
+    pointerOn(true);
     return true;
 }
 

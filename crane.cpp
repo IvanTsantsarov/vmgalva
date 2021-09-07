@@ -134,6 +134,25 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
     updateVisuals();
 }
 
+Crane::~Crane()
+{
+    pathClear();
+
+    delete mWaitLeft;
+    delete mWaitRight;
+    delete mVisualStatus;
+    delete mVisualArrowH;
+    delete mVisualArrowV;
+    delete mArea;
+    delete mAreaStart;
+    delete mAreaStartText;
+    delete mDirAnimH;
+    delete mDirAnimV;
+
+    delete mCraneHook;
+    delete mCrane;
+}
+
 void Crane::setParams(const Crane::Params& p)
 {
 	mParams = p;

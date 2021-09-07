@@ -15,7 +15,13 @@ Arrow::Arrow(QGraphicsScene* scene, bool isHorizontal, const QPen& pen, int alli
 	mText->setPenBack(pen);
 	mText->setBrushText(pen.color());
 	mText->setPenText(Qt::NoPen);
-	mAllign = allign;
+    mAllign = allign;
+}
+
+Arrow::~Arrow()
+{
+    delete mLine;
+    delete mText;
 }
 
 void Arrow::update(const QPointF& p1, float len, QString str)

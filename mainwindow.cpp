@@ -1459,14 +1459,20 @@ void MainWindow::on_btnCraneRemove_clicked()
 
     uint8_t newSelection = mSelectedCrane;
     if( 0 == newSelection )
-        newSelection --;
-    else
         newSelection ++;
+    else
+        newSelection --;
 
-    mLine->crane(newSelection)->markSelected();
-    mLine->removeCrane(mSelectedCrane);
-    mSelectedCrane = newSelection;
-    onCraneSelection();
+    if( mLine->cranesCount() > newSelection) {
+        mLine->crane(newSelection)->markSelected();
+    }
+
+    if( mLine->cranesCount() > mSelectedCrane ) {
+        mLine->removeCrane(mSelectedCrane);
+        mSelectedCrane = newSelection;
+        onCraneSelection();
+        msgInfo(tr("Crane removed! Save line to complete..."), true);
+    }
 }
 
 void MainWindow::on_btnCranePrev_clicked()

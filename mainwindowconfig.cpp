@@ -175,6 +175,9 @@ void MainWindow::on_btnLineCraneSave_clicked()
 
 void MainWindow::on_btnLineSave_clicked()
 {
+    if( !LineSettingsCopy) {
+        gLog.error("Copy of line settings error!");
+    }
     LineSettings(s);
 
 	// save line params

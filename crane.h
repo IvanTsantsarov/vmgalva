@@ -220,6 +220,7 @@ private:
 public:
 
     Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraphicsScene* scene, Line* line);
+    ~Crane();
 	QString name(){ return mName; }
 	Params params(){ return mParams; }
 	Task currentTask(){ return mCurrentTask; }

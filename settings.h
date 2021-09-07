@@ -15,12 +15,15 @@
 
 #define SETTINGS_SAVE_FILE "save.conf"
 
+class QListWidget;
 
 class Settings
 {
 public:
 	static QString fullPath(QString subPath);
 	static bool remove(QString path);
+    static bool makeCopy(QString path);
+    static void updateList(QListWidget *ls);
 };
 
 
@@ -28,6 +31,8 @@ public:
 #define RecipesSettingsPath Settings::fullPath(SETTINGS_RECIPES_PATH)
 
 #define LineSettings(__var_name__) QSettings __var_name__(LineSettingsPath, QSettings::IniFormat)
+#define LineSettingsCopy Settings::makeCopy(SETTINGS_LINE_PATH)
+
 #define RecipesSettings(__var_name__, __mainf_name__) QSettings __var_name__(RecipesSettingsPath + "/" + __mainf_name__ + SETTINGS_EXT, QSettings::IniFormat)
 #define SaveSettings(__var_name__) QSettings __var_name__(SETTINGS_SAVE_FILE, QSettings::IniFormat)
 

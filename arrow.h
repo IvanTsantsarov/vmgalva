@@ -19,6 +19,7 @@ class Arrow
 
 public:
 	Arrow(QGraphicsScene* scene, bool isHorizontal, const QPen& pen , int allign);
+    ~Arrow();
     void update(const QPointF& p1, float len , QString str = QString() );
 };
 
