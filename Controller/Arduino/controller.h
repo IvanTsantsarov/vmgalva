@@ -5,6 +5,7 @@
 
 class Crane;
 class EtherPort;
+class SerialPort;
 
 #include "defines.h"
 #include "includes.h"
@@ -43,6 +44,7 @@ class Controller
     int mCraneMinDist = 0, mCraneMinDistOk = 0;
     bool mIsLaserOutput = false;
 
+    SerialPort* mSerialSpy = nullptr;
 public:
 	Controller();
     void setup(uint8_t *ip = nullptr);

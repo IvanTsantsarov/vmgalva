@@ -147,3 +147,8 @@ void Logger::onRefreshMeasure(Crane *c, bool isHorizontal)
 {
     gMainWindow->onRefreshMeasure(c, isHorizontal);
 }
+
+void Logger::onSerialSpy()
+{
+    gMainWindow->onSerialSpy();
+}

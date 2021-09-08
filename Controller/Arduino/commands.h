@@ -144,7 +144,7 @@ enum struct Cmd
     Pool, // returns PoolStatus enum
 
     SerialSpy, // enable/disable port monitoring and sends data from monitored serial port
-    SerialSend, // send on serial port data
+    SerialSend, // send on serial port a string (from the tablet)
 
     /// Simulation
     Simulation, // starts/stops simulation, argument is boolean (int 1/0)

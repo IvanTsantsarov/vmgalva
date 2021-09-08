@@ -55,6 +55,8 @@ public:
     void onLockPool(uint poolIndex, bool isLock);
     void onRemovePackage(Package* pack);
     void onRefreshMeasure(Crane* c, bool isHorizontal);
+
+    void onSerialSpy();
 };
 
 extern Logger gLog;

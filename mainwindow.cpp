@@ -33,6 +33,8 @@
 #include "Controller/Arduino/version.h"
 #include "dialogconnecting.h"
 
+#include "dialogserialspy.h"
+
 MainWindow* gMainWindow = nullptr;
 
 #define UPDATE_INTERVAL 10
@@ -460,6 +462,10 @@ void MainWindow::onConnected()
 
 	// send line params
     mLine->onConnected();
+
+    if( !mSerialSpy) {
+        mSerialSpy = new DialogSerialSpy(mLine->eth());
+    }
 }
 
 void MainWindow::onDisconnected()
@@ -1345,6 +1351,18 @@ void MainWindow::onRefreshMeasure(Crane* c, bool isHorizontal)
     }else {
         ui->widgetCraneMeasureV->refreshFromParams(p);
     }
+}
+
+void MainWindow::showSerialSpy(uint8_t ci, bool isHorizontal)
+{
+    if( mSerialSpy ) {
+        mSerialSpy->doIt(ci, isHorizontal);
+    }
+}
+
+void MainWindow::onSerialSpy()
+{
+    mSerialSpy->onMessage();
 }
 
 void MainWindow::setImpossiblePacksCount(uint count)

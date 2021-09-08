@@ -242,46 +242,59 @@ void Controller::commandReady()
         break;
 
         case Cmd::SerialSpy:{
-            bool isHoriz = mEther->toBool();
-            if( isHoriz ) {
+            uint8_t mode = mEther->toByte(2);
+            SerialPort* newSpy = nullptr;
+
+            if( 255 == mode ) {
+                if( mSerialSpy ) {
+                    mSerialSpy->disableSpy();
+                    mSerialSpy = nullptr;
+                    gLog.info(F("Serial spy finished!"));
+                    break;
+                }
+            }
+
+            // determine new serial spy
+            if( mode ) {
                 if( crane->H().laser() ) {
-                    if( crane->H().laser()->isSpy() ) {
-                        crane->H().laser()->disableSpy();
-                    }else {
-                        crane->H().laser()->enableSpy(mEther);
-                    }
+                    newSpy = crane->H().laser();
                 }
             }else {
                 if( crane->V().laser() ) {
-                    if( crane->V().laser()->isSpy() ) {
-                        crane->V().laser()->disableSpy();
-                    }else {
-                        crane->V().laser()->enableSpy(mEther);
-                    }
+                    newSpy = crane->V().laser();
                 }
             }
+
+            // if there is no new serial spy, or new spy is like the old one
+            // say goodby
+            if( nullptr == newSpy || newSpy == mSerialSpy ) {
+                break;
+            }
+
+            // start new spying serial
+            newSpy->enableSpy(mEther);
+            mSerialSpy = newSpy;
+            gLog.info(String(F("Serial spy enabled on ")) + mode);
         }
         break;
 
         case Cmd::SerialSend:{
-            bool isHoriz = mEther->toBool();
+            if( nullptr == mSerialSpy ) {
+                break;
+            }
+
+            // put mesage bytes into the String
             String str;
-            for( auto i = 2; i < CMD_SIZE; i++) {
+            for( auto i = 1; i < CMD_SIZE; i++) {
                 char ch = mEther->toByte(i);
                 if( !ch) {
                     break;
                 }
                 str += ch;
             }
-            if( isHoriz ) {
-                if( crane->H().laser() ) {
-                    crane->H().laser()->print(str);
-                }
-            }else {
-                if( crane->V().laser() ) {
-                    crane->V().laser()->print(str);
-                }
-            }
+
+            // send from the serial
+            mSerialSpy->print(str);
         }
         break;
 

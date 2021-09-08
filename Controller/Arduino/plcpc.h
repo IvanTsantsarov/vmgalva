@@ -46,6 +46,7 @@ public:
     void sendInt(Cmd cmd, long i, uint8_t index);
     void sendShort(Cmd cmd, uint16_t s, uint8_t index);
     void sendBool(Cmd cmd, bool b, uint8_t index);
+    void sendByte(Cmd cmd, uint8_t b, uint8_t index);
     void sendHello();
     void sendPause(bool is);
 	bool isHello();

@@ -87,7 +87,8 @@ SOURCES += \
     dialogrecipe.cpp \
     dialogmagnifier.cpp \
     formschedules.cpp \
-    graphicsobjectblinker.cpp
+    graphicsobjectblinker.cpp \
+    dialogserialspy.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -132,7 +133,8 @@ HEADERS += \
     schedule.h \
     dialogmagnifier.h \
     formschedules.h \
-    graphicsobjectblinker.h
+    graphicsobjectblinker.h \
+    dialogserialspy.h
 
 FORMS += \
         mainwindow.ui \
@@ -149,7 +151,8 @@ FORMS += \
     dialogconnecting.ui \
     dialogrecipe.ui \
     dialogmagnifier.ui \
-    formschedules.ui
+    formschedules.ui \
+    dialogserialspy.ui
 
 RESOURCES += \
     res.qrc \

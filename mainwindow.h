@@ -14,12 +14,13 @@
 
 #include "Controller/Arduino/defines.h"
 
-class Package;
 
 namespace Ui {
 class MainWindow;
 }
 
+class Package;
+class DialogSerialSpy;
 class QListWidgetItem;
 class FormBattery;
 class DialogConnecting;
@@ -163,6 +164,7 @@ class MainWindow : public QMainWindow
     bool mIsClosePermitted = false;
 
     DialogConnecting* mDlgConnecting;
+    DialogSerialSpy* mSerialSpy = nullptr;
 
     QTranslator mTranslators[2];
     int mCurrentLanguage = -1;
@@ -225,6 +227,8 @@ public:
     Pool* selectedPoolPtr();
     Line* line(){ return mLine; }
 
+    DialogSerialSpy* dlgSpy(){ return mSerialSpy; }
+
     bool isTouchscreen(){ return mIsTouchscreen; }
     bool isMultitouchScreen();
 
@@ -244,6 +248,8 @@ public:
     void onLockPool(uint poolIndex, bool isLock);
     void onRemovePackage(Package* pack);
     void onRefreshMeasure(Crane* c, bool isHorizontal);
+    void showSerialSpy(uint8_t ci, bool isHorizontal);
+    void onSerialSpy();
 
     void setImpossiblePacksCount(uint count);
 

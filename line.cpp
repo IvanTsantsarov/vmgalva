@@ -427,6 +427,11 @@ void Line::commandReady()
         }
         break;
 
+        case Cmd::SerialSpy: {
+            gLog.onSerialSpy();
+        }
+        break;
+
 		default:
 		break;
 	}

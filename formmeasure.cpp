@@ -1,5 +1,4 @@
 #include "formmeasure.h"
-#include "formmeasure.h"
 #include "ethernet.h"
 #include "crane.h"
 #include "pool.h"
@@ -19,7 +18,6 @@ FormMeasure::FormMeasure(QWidget *parent) :
     {
         ui->comboBoxCraneMeasureDevice->addItem(QString(Device::name((Device::Type)i)), i);
     }
-
 
     for( int i = (int)SerialBaudrate::_9600; i <= (int)SerialBaudrate::_256000; i ++) {
         uint32_t br = SCom::getBaudrate((SerialBaudrate)i);
@@ -295,4 +293,10 @@ void FormMeasure::on_comboDeviceSerial_currentIndexChanged(int index)
 void FormMeasure::on_btnDeviceTest_clicked()
 {
     mEth->sendBool( Cmd::DeviceTest, mIsHoriz, mSelectedCrane );
+}
+
+
+void FormMeasure::on_btnSerialSpy_clicked()
+{
+    gMainWindow->showSerialSpy(mSelectedCrane, mIsHoriz);
 }

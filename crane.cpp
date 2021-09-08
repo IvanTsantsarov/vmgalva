@@ -543,7 +543,6 @@ void Crane::updateVisuals()
 
     // Escape icon
     if( mWaitTask->isVisible() ) {
-        QRectF cr = mCraneHook->rect();
         QRectF wtr = mWaitTask->rect();
         QPointF wtp = QPointF( vp.x() - 0.5f * wtr.width(), vp.y() + wtr.height() );
         mWaitTask->setPos( wtp );
