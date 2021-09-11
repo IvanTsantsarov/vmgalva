@@ -172,6 +172,31 @@ void Crane::showArea(bool isShow)
 	mArea->setVisible(isShow);
 }
 
+void Crane::setVisualStatus(const QString& text)
+{
+    mVisualStatus->show(!text.isEmpty());
+    mVisualStatus->setText(text);
+}
+
+void Crane::setVisualProgress(float pr, const QString& txt)
+{
+    if( pr > 0.99f ) {
+        if( mVisualProgress->isVisible() ) {
+            mVisualProgress->hide();
+            mVisualProgressTxt->hide();
+        }
+    } else {
+        mVisualProgress->setSpanAngle(pr * (360.0f * 16.0f));
+        mVisualProgressTxt->setText( txt );
+
+        if( !mVisualProgress->isVisible() ){
+            mVisualProgress->show();
+            mVisualProgressTxt->show();
+        }
+
+    }
+}
+
 void Crane::Params::Dimension::save(QSettings *s, const QString &section)
 {    
     s->setValue( QString( "%1/is_prim").arg(section), mLaser.mIsPrimary );
@@ -360,7 +385,28 @@ void Crane::sendParams()
     mLine->eth()->sendBuffer();
 }
 
+void Crane::onConnected()
+{
+    onCollisionLeft(false);
+    onCollisionRight(false);
+}
 
+QString Crane::formatDistance(float dist)
+{
+    float p;
+    QString add;
+    if( dist < 1000.0f )
+    {
+        p = dist * 0.1f ;
+        add = "см";
+    }else
+    {
+        p = dist * 0.001f;
+        add = "м";
+    }
+
+    return QString("%1 %2").arg(p, 0, 'g', 2, '0').arg(add);
+}
 
 void Crane::showAreaStart(bool is, bool isBlinking )
 {
@@ -378,6 +424,125 @@ void Crane::showAreaStart(bool is, bool isBlinking )
 		mAreaStartText->hide();
 	}
 }
+
+
+void Crane::showDirAnim(bool isHoriz, int dir)
+{
+    if( dir ) {
+        updateDirAnimPos();
+    }
+
+    DirAnim* anim = isHoriz ? mDirAnimH : mDirAnimV;
+    anim->setDir(dir);
+}
+
+void Crane::blinkAreaStart(uint msec)
+{
+    showAreaStart(true);
+    mAreaStartBlink = true;
+
+    if( !msec)
+    {
+        mAreaStartBlinkTime = 0;
+        return;
+    }
+
+    mAreaStartBlinkTime = gLog.msecReal() + CRANE_AREA_START_BLINK_INTERVAL;
+    mAreaStartBlinkDuration = gLog.msecReal() + msec;
+}
+
+void Crane::showInMM(bool is)
+{
+    mShowInMM = is;
+}
+
+void Crane::goFast(bool is)
+{
+    mLine->eth()->sendBool(Cmd::CraneMoveFast, is, index());
+}
+
+void Crane::setFast(bool is)
+{
+    mLine->eth()->sendBool(Cmd::CraneSetFast, is, index());
+}
+
+QRectF Crane::Params::areaStart()
+{
+    // return QRectF(0, 0, 23000, 1000);
+    float left = mArea.left();
+    float top = mLoadV;
+    float w = mArea.right()-mArea.left();
+    float h = mEmptyV - mLoadV;
+    return QRectF( left, top, w, h );
+    // return QRectF( 400, 0, 23600, 1100 );
+}
+
+
+
+float Crane::calculateTimeH(float pos1, float pos2)
+{
+    return mParams.mHoriz.calculateTime(pos1, pos2);
+}
+
+float Crane::calculateTimeV(float pos1, float pos2)
+{
+    return mParams.mVert.calculateTime(pos1, pos2);
+}
+
+
+float Crane::calculateTime(const Crane::Path &path)
+{
+    /*
+    float t = 0.0f;
+    foreach( const PathNode& n, path) {
+
+    }
+    */
+
+    return 0.0f;
+}
+
+void Crane::save(QByteArray &ba)
+{
+    // DO NOT SAVE TASKS!!!
+    /*
+    // Save tasks
+    quint8 tc = mTasks.size();
+    BYTE_ARRAY_APPEND(ba, tc);
+
+    foreach( Task t,  mTasks ) {
+        t.save(ba);
+    }
+    */
+
+    PackageHolder::save(ba);
+}
+
+Recipe *Crane::load(QByteArray &ba, int &pos)
+{
+    taskCancelAll();
+
+    // TASK MUST NOT BE SAVED !!
+    /*
+    // Load tasks
+    quint8 tc;
+    BYTE_ARRAY_READ(ba, tc, pos);
+    for( quint8 ti = 0; ti < tc; ti ++ ) {
+        Task t;
+        t.load(ba, pos, mLine);
+        mTasks.append(t);
+    }
+
+    if( mTasks.size()) {
+        mTasksIt = mTasks.begin();
+        mCurrentTask = *mTasksIt;
+    }
+
+    */
+    return PackageHolder::load(ba, pos);
+}
+
+
 
 bool Crane::checkAreaStart()
 {
@@ -428,6 +593,11 @@ QRectF Crane::rect()
 	QRectF r = mCraneHook->rect();
 	r.moveTo(mCraneHook->pos());
 	return r;
+}
+
+float Crane::len()
+{
+    return mCraneHook->rect().bottom();
 }
 
 void Crane::updateDirAnimPos()
@@ -571,9 +741,6 @@ void Crane::updateVisuals()
 
 }
 
-
-
-
 void Crane::setVisualX(float x)
 {
 	mPosition.setX(x);
@@ -593,6 +760,9 @@ void Crane::setVisualY(float y)
 	updateVisuals();
 }
 
+//////////////////////////////////////////////////////////////////////////////////////////
+/// Path functions
+//////////////////////////////////////////////////////////////////////////////////////////
 void Crane::pathClear()
 {
 	foreach (PathNode n, mPath)
@@ -684,6 +854,11 @@ void Crane::pathGotoV(TASK_ID task_id, float p, Pool* pool, bool isPick, uint ms
     qDebug() << "GotoV " << mLastGotoPt.x() << "," << mLastGotoPt.y();
 }
 
+//////////////////////////////////////////////////////////////////////////////////////////
+/// Path update (node) functions
+//////////////////////////////////////////////////////////////////////////////////////////
+
+
 // called when when crane arrived on destination (horizontal or vertical) position
 // and returns true if switched to the next node
 bool Crane::onPathNode(bool isH, uint msec)
@@ -741,14 +916,14 @@ void Crane::pathUpdate(ulong msec)
     }
 
     PathNode& node = *mPathIt;
-	if( mIsPathFinished )
-	{
-		// if path is finished
-		// crane is stopped, so it must started again
-		mIsPathFinished = false;
+    if( mIsPathFinished )
+    {
+        // if path is finished
+        // crane is stopped, so it must started again
+        mIsPathFinished = false;
         mLine->eth()->sendFloat( node.isH ? Cmd::CraneGotoH : Cmd::CraneGotoV, node.pos, index());
-		return;
-	}
+        return;
+    }
 
     // check for waiting node
     if( node.when )
@@ -772,109 +947,18 @@ void Crane::pathUpdate(ulong msec)
             nextNode(); // proceed
         }
     }
-
 }
 
-
-// Check if the crane is stil waiting for the pool to be ready
-// and returs true if there is already
-bool Crane::updateWaitingTask(bool& waitingFinished)
-{
-    waitingFinished = false;
-
-    if( mCurrentTask.isValid() && mCurrentTask.isWait() && pathCurrentNodeTaskId() == mCurrentTask.id() ) {
-        switch( mCurrentTask.type() ) {
-        case Task::Type::Drop:
-        case Task::Type::Dropick:
-            waitingFinished = mCurrentTask.pool()->isFree();
-            break;
-        case Task::Type::Pick:
-            waitingFinished = !mCurrentTask.pool()->isEmpty() && !mCurrentTask.pool()->isLockedOrBlocked();
-            break;
-         default: break;
-         }
-
-        if( !waitingFinished) {
-            return false;
-        }
-
-        mCurrentTask.waitFinished();
-        mWaitTask->hide();
-    }
-
-    return true;
-}
-
-bool Crane::isWaiting()
-{
-    return mCurrentTask.isValid() && mCurrentTask.isWait();
-}
-
-TASK_ID Crane::pathCurrentNodeTaskId()
-{
-    if( !isPathOk() ) {
-        return TASK_ID_NONE;
-    }
-
-    PathNode& node = *mPathIt;
-    return node.taskId;
-}
-
-
-
-void Crane::setVisualStatus(const QString& text)
-{
-	mVisualStatus->show(!text.isEmpty());
-	mVisualStatus->setText(text);
-}
-
-void Crane::setVisualProgress(float pr, const QString& txt)
-{
-    if( pr > 0.99f ) {
-        if( mVisualProgress->isVisible() ) {
-            mVisualProgress->hide();
-            mVisualProgressTxt->hide();
-        }
-    } else {
-        mVisualProgress->setSpanAngle(pr * (360.0f * 16.0f));
-        mVisualProgressTxt->setText( txt );
-
-        if( !mVisualProgress->isVisible() ){
-            mVisualProgress->show();
-            mVisualProgressTxt->show();
-        }
-
-    }
-}
-
-void Crane::decidePickDrop(bool isStartingNode)
-{
-    PathNode& node = *mPathIt;
-    // drop package
-    if(!node.pool || node.isH )
-        return;
-
-    if( !node.isPick && !isStartingNode )
-    {
-        node.pool->dropPackage(mPackage, 0, !node.msec );
-        detach();
-        node.pool = nullptr;
-    }else
-    if( node.isPick )
-    {
-        attach( node.pool->pickPackage(craneIndex()) );
-        node.pool = nullptr;
-    }
-}
 // switch to next movement node
 // return true if path is finished
 bool Crane::nextNode()
 {
+/*
     bool isWaitingFinished;
     if( !updateWaitingTask(isWaitingFinished) ) {
         return false;
     }
-
+*/
     decidePickDrop(false);
 
 	// remove visual path line
@@ -900,12 +984,39 @@ bool Crane::nextNode()
 	return false;
 }
 
-float Crane::len()
+void Crane::decidePickDrop(bool isStartingNode)
 {
-	return mCraneHook->rect().bottom();
+    PathNode& node = *mPathIt;
+    // drop package
+    if(!node.pool || node.isH )
+        return;
+
+    if( !node.isPick && !isStartingNode )
+    {
+        node.pool->dropPackage(mPackage, 0, !node.msec );
+        detach();
+        node.pool = nullptr;
+    }else
+    if( node.isPick )
+    {
+        attach( node.pool->pickPackage(craneIndex()) );
+        node.pool = nullptr;
+    }
 }
 
+//////////////////////////////////////////////////////////////////////////////////////////
+/// Tash related functions
+//////////////////////////////////////////////////////////////////////////////////////////
 
+TASK_ID Crane::pathCurrentNodeTaskId()
+{
+    if( !isPathOk() ) {
+        return TASK_ID_NONE;
+    }
+
+    PathNode& node = *mPathIt;
+    return node.taskId;
+}
 
 bool Crane::taskNew(bool isWait, Task::Type t, Pool* p, uint msec1, uint msec2)
 {
@@ -945,23 +1056,6 @@ bool Crane::taskNew(bool isWait, Task::Type t, Pool* p, uint msec1, uint msec2)
         mTasksIt = mTasks.begin();
 
     return true;
-}
-
-QString Crane::formatDistance(float dist)
-{
-    float p;
-    QString add;
-    if( dist < 1000.0f )
-    {
-        p = dist * 0.1f ;
-        add = "см";
-    }else
-    {
-        p = dist * 0.001f;
-        add = "м";
-    }
-
-    return QString("%1 %2").arg(p, 0, 'g', 2, '0').arg(add);
 }
 
 Task::Status Crane::taskNext()
@@ -1068,6 +1162,16 @@ bool Crane::isFullAtLastTask()
     return mTasks.size() ? mTasks.back().isPackageAfter() : isFull();
 }
 
+bool Crane::isReachable(Pool *p)
+{
+    return mParams.mArea.contains(p->rect());
+}
+
+bool Crane::isOutOfArea(Pool *p)
+{
+    return !mParams.mArea.intersects(p->rect());
+}
+
 bool Crane::tasksAvailable()
 {
     return mTasks.size() > 0;
@@ -1082,148 +1186,6 @@ QVector<Task> Crane::tasksAll()
 		all.append(t);
 
     return all;
-}
-
-bool Crane::isReachable(Pool* p)
-{
-	return mParams.mArea.contains(p->rect());
-}
-
-bool Crane::isOutOfArea(Pool* p)
-{
-	return !mParams.mArea.intersects(p->rect());
-}
-
-bool Crane::isBusy()
-{
-    return isPath() && !isWaiting();
-}
-
-bool Crane::isEscaping()
-{
-    return nullptr != mCraneEscape;
-    //return mPath.size() ? mPathIt->isEscape : false;
-}
-
-bool Crane::isInteruptable()
-{
-    return mPath.size() ? mPathIt->isInterruptable : true;
-}
-
-void Crane::showDirAnim(bool isHoriz, int dir)
-{
-    if( dir ) {
-        updateDirAnimPos();
-    }
-
-    DirAnim* anim = isHoriz ? mDirAnimH : mDirAnimV;
-    anim->setDir(dir);
-}
-
-void Crane::blinkAreaStart(uint msec)
-{
-    showAreaStart(true);
-    mAreaStartBlink = true;
-
-    if( !msec)
-    {
-        mAreaStartBlinkTime = 0;
-        return;
-    }
-
-    mAreaStartBlinkTime = gLog.msecReal() + CRANE_AREA_START_BLINK_INTERVAL;
-    mAreaStartBlinkDuration = gLog.msecReal() + msec;
-}
-
-void Crane::showInMM(bool is)
-{
-    mShowInMM = is;
-}
-
-void Crane::goFast(bool is)
-{
-    mLine->eth()->sendBool(Cmd::CraneMoveFast, is, index());
-}
-
-void Crane::setFast(bool is)
-{
-    mLine->eth()->sendBool(Cmd::CraneSetFast, is, index());
-}
-
-QRectF Crane::Params::areaStart()
-{
-    // return QRectF(0, 0, 23000, 1000);
-    float left = mArea.left();
-    float top = mLoadV;
-    float w = mArea.right()-mArea.left();
-    float h = mEmptyV - mLoadV;
-    return QRectF( left, top, w, h );
-    // return QRectF( 400, 0, 23600, 1100 );
-}
-
-
-
-float Crane::calculateTimeH(float pos1, float pos2)
-{
-    return mParams.mHoriz.calculateTime(pos1, pos2);
-}
-
-float Crane::calculateTimeV(float pos1, float pos2)
-{
-    return mParams.mVert.calculateTime(pos1, pos2);
-}
-
-
-float Crane::calculateTime(const Crane::Path &path)
-{
-    /*
-    float t = 0.0f;
-    foreach( const PathNode& n, path) {
-
-    }
-    */
-
-    return 0.0f;
-}
-
-void Crane::save(QByteArray &ba)
-{
-    // DO NOT SAVE TASKS!!!
-    /*
-    // Save tasks
-    quint8 tc = mTasks.size();
-    BYTE_ARRAY_APPEND(ba, tc);
-
-    foreach( Task t,  mTasks ) {
-        t.save(ba);
-    }
-    */
-
-    PackageHolder::save(ba);
-}
-
-Recipe *Crane::load(QByteArray &ba, int &pos)
-{
-    taskCancelAll();
-
-    // TASK MUST NOT BE SAVED !!
-    /*
-    // Load tasks
-    quint8 tc;
-    BYTE_ARRAY_READ(ba, tc, pos);
-    for( quint8 ti = 0; ti < tc; ti ++ ) {
-        Task t;
-        t.load(ba, pos, mLine);
-        mTasks.append(t);
-    }
-
-    if( mTasks.size()) {
-        mTasksIt = mTasks.begin();
-        mCurrentTask = *mTasksIt;
-    }
-
-    */
-    return PackageHolder::load(ba, pos);
 }
 
 void Crane::gotoInitial(Pool *nearbyPool)
@@ -1273,6 +1235,9 @@ float Crane::calculateSaveDistance(Crane *fromCrane, float craneMinDist)
     return 0.5f * width() + 0.5f * fromCrane->width() + craneMinDist;
 }
 
+////////////////////////////////////////////////////////////////////////////////////
+// Escape from other crane
+////////////////////////////////////////////////////////////////////////////////////
 
 // Retreat from other busy crane
 bool Crane::escapeFrom(Crane *c, float minDistOk)
@@ -1313,12 +1278,6 @@ bool Crane::escapeFrom(Crane *c, float minDistOk)
     return true;
 }
 
-void Crane::onConnected()
-{
-    onCollisionLeft(false);
-    onCollisionRight(false);
-}
-
 void Crane::updateEscape()
 {
     if( mCraneEscape ) {
@@ -1337,3 +1296,42 @@ void Crane::clearEscape()
     mCraneEscapeTaskId = 0;
     mEscape->hide();
 }
+
+////////////////////////////////////////////////////////////////////////////////////
+// Waiting for pool to be free, or a package to arrive
+////////////////////////////////////////////////////////////////////////////////////
+
+// Check if the crane is stil waiting for the pool to be ready
+// and returs true if there is already
+bool Crane::updateWaitingTask(bool& waitingFinished)
+{
+    waitingFinished = false;
+
+    if( mCurrentTask.isValid() && mCurrentTask.isWait() && pathCurrentNodeTaskId() == mCurrentTask.id() ) {
+        switch( mCurrentTask.type() ) {
+        case Task::Type::Drop:
+        case Task::Type::Dropick:
+            waitingFinished = mCurrentTask.pool()->isFree();
+            break;
+        case Task::Type::Pick:
+            waitingFinished = !mCurrentTask.pool()->isEmpty() && !mCurrentTask.pool()->isLockedOrBlocked();
+            break;
+         default: break;
+         }
+
+        if( !waitingFinished) {
+            return false;
+        }
+
+        mCurrentTask.waitFinished();
+        mWaitTask->hide();
+    }
+
+    return true;
+}
+
+bool Crane::isWaiting()
+{
+    return mCurrentTask.isValid() && mCurrentTask.isWait();
+}
+

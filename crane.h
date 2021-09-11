@@ -178,8 +178,6 @@ private:
 
 	QPointF mLastGotoPt;
 
-	// crane length
-	float len();
 
 	// Tasks
     typedef std::list<Task> TaskList;
@@ -247,6 +245,8 @@ public:
 	QRectF rect();
 
     inline float width(){ return mParams.mWidth;}
+    float len(); // crane length
+
 
 	// update visual position of the crane
 	// comming from the controller
@@ -290,12 +290,12 @@ public:
 
     bool isFullAtLastTask();
 
-	bool isReachable(Pool* p);
-	bool isOutOfArea(Pool* p);
-	bool isBusy();
-    bool isEscaping();
+    bool isReachable(Pool* p);
+    bool isOutOfArea(Pool* p);
+    bool isBusy() { return isPath() && !isWaiting();  }
+    bool isEscaping() { return nullptr != mCraneEscape; } //return mPath.size() ? mPathIt->isEscape : false;
     bool isWaiting();
-    bool isInteruptable();
+    bool isInteruptable() { return mPath.size() ? mPathIt->isInterruptable : true; }
 
     void showDirAnim(bool isHoriz, int dir);
     void blinkAreaStart(uint msec = 0);

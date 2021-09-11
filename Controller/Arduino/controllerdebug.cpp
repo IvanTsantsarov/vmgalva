@@ -31,21 +31,6 @@ void Controller::processUSB()
         cmd += ch;
     }
 
-    String arg = serialStr.substring(i, len);
-    arg.trim();
-    const int argLen = arg.length();
-
-    int relay = -1;
-    int sw = -1;
-
-    if( !mCranesCount ) {
-        gLog.error(F("No cranes!"));
-        return;
-    }
-
-    Crane* crane = mCranes[mCurrentCrane];
-    bool mIsArgInvalid = false;
-
     if( cmd.equals(F("help")) )
     {
         gLog.setCurrentColor(Logger::Color::FG_YELLOW_BR);
@@ -67,7 +52,35 @@ void Controller::processUSB()
         gLog.println(F("sw[0..2]____________Returns t-switch status"));
         gLog.println(F("================================================================="));
         gLog.setCurrentColor();
+        return;
     }else
+    if( cmd.equals(F("exit")))
+    {
+#ifndef __PC__
+        gLog.println(F("Restarting..."));
+        restart();
+#endif
+        mIsExit = true;
+        return;
+    }
+
+
+    String arg = serialStr.substring(i, len);
+    arg.trim();
+    const int argLen = arg.length();
+
+    int relay = -1;
+    int sw = -1;
+
+    if( !mCranesCount ) {
+        gLog.error(F("No cranes!"));
+        return;
+    }
+
+    Crane* crane = mCranes[mCurrentCrane];
+    bool mIsArgInvalid = false;
+
+
     if( cmd.equals(F("color")) )
     {
         if( !arg.length() )
@@ -102,13 +115,6 @@ void Controller::processUSB()
             gLog.setDebug(false);
         }else
             mIsArgInvalid = true;
-    }else
-    if( cmd.equals(F("exit")))
-    {
-#ifndef __PC__
-    gLog.println(F("Now you are ready to restart controller..."));
-#endif
-        mIsExit = true;
     }else
     if( cmd.equals(F("ip")) )
     {

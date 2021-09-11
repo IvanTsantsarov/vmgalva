@@ -473,10 +473,12 @@ void Controller::simStart()
 
 void Controller::restart()
 {
+#ifndef __PC__
     gLog.println( F("Restarting..."));
     delay(200);
-#ifndef __PC__
     asm volatile( "jmp 0" );
+#else
+    gLog.println( F("Cannot restart on PC. Try `exit` command..."));
 #endif
 }
 

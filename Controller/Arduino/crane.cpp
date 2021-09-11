@@ -223,6 +223,11 @@ bool Crane::Dim::moveDst(float p)
     else
         mDP = p + (0 > mDir? mDistStop : -mDistStop);
 
+    // vertical movement treshold
+    if( !mIsHoriz && mDP < 0 ) {
+        mDP = 0;
+    }
+
 
     // calculates distance to slowdown
     mDPSlow = p + (0 > mDir ? mDistSlow : -mDistSlow);
