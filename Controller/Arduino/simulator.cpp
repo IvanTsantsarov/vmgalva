@@ -325,6 +325,10 @@ SoftwareSerial::SoftwareSerial(quint8 rx, quint8 tx)
 
 void SoftwareSerial::begin(uint baudRate, SerialParams* params)
 {
+    // TODO:
+    // Should not be used in simulation
+/*
+
     if( !params || !params->mName.length() )
 		return;
 
@@ -355,6 +359,7 @@ void SoftwareSerial::begin(uint baudRate, SerialParams* params)
 		qDebug() << QString("SoftwareSerial: Port %1 opened!").arg(mSerialPortInfo.portName());
 	else
 		qDebug() << QString("SoftwareSerial: Port %1 error opening!").arg(mSerialPortInfo.portName());
+*/
 
 }
 
