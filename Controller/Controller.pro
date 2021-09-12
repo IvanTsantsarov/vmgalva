@@ -83,4 +83,5 @@ HEADERS += \
 
 DISTFILES += \
     Arduino/trash.txt \
-    Arduino/j1000h1.txt
+    Arduino/j1000h1.txt \
+    Arduino/Readme.md
