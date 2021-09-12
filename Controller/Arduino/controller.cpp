@@ -334,6 +334,7 @@ void Controller::update()
         if( mIsHello && millis() > (mTimePcSilence*2) )
         {
             gLog.info("PC silence timeout. Restarting...");
+            mTimePcSilence = millis() + PC_SILENCE_TIMEOUT;
             restart();
             return;  // doesn't matters
         }

@@ -52,6 +52,7 @@ const char *Device::subErrorString(unsigned short suberror)
 
 // const char gDeviceNames[][30] PROGMEM =
 // TODO: must be like upper row to save memory
+// but currently shows nothing in controller output :(
 const char gDeviceNames[][30] =
 {
     "None",
@@ -59,7 +60,7 @@ const char gDeviceNames[][30] =
     "T-Switch",
     "Lidar TF",
     "Dimetix DLS",
-    "Lase ELD P",
+    "Lase ELD P", // 10 or 7.5 ?!
     "Unknown"
 };
 
