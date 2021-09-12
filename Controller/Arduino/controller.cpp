@@ -91,11 +91,16 @@ void Controller::commandReady()
 {
     uint8_t index = static_cast<uint8_t>(mEther->index());
     Crane* crane = getCrane(index);
-
+/*
+    if( mEther->cmd() > Cmd::CraneIndexRequired && nullptr == crane ) {
+        gLog.error( String(F("Wrong crane index on cmd:!")) + uint8_t(mEther->cmd()) );
+        return;
+    }
+*/
 	// Do not accept commands until handshake
     if (!mIsHello && !mEther->isHello() )	{
         mEther->sendError(Err::WrongHello, 0);
-        gLog.error("Wrong Hello!");
+        gLog.error(F("Wrong Hello!"));
         return;
 	}
 

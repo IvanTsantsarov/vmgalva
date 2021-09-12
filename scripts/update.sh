@@ -1,6 +1,15 @@
 #!/bin/bash
-waitkey() { echo "Press any key to continue..."; read -n 1 key; }
-echoerr() { echo "*** Error:$@" 1>&2; waitkey; }
+
+CNORM='\033[30;40m'
+CERR='\033[31;41m'
+COK='\033[32;42m'
+CTITLE='\034[31;44m'
+CWAIT='\034[93;103m'
+
+
+
+waitkey() { echo "${CWAIT}Press any key to continue...${CNORM}"; read -n 1 key; }
+echoerr() { echo "${CERR}*** Error:$@ ${CNORM}" 1>&2; waitkey; }
 
 # Check for root password argument
 if [ $# == 0 ]
@@ -17,10 +26,10 @@ oldAppName="vmgalva_old"
 cd ~/vmgalva
 echo "Current dir is $PWD"
 
-echo "-------------------------"
+echo "${CTITLE}-------------------------"
 echo "vmFalva version"| tr '\n' ' '
 cat "./version"
-echo ''
+echo "${CNORM}"
 echo "-------------------------"
 
 
@@ -88,11 +97,11 @@ fi
 # Print version if version file available
 if [ -f $updateVersion ]
 then
-    echo "========================="
+    echo "${CTITLE}========================="
     echo "vmFalva new version"| tr '\n' ' '
     cat $updateVersion
     echo ''
-    echo "========================="
+    echo "=========================${CNORM}"
 else
     echo "Version file not available $updateVersion"
 fi
@@ -125,7 +134,7 @@ chmod a+x $appName
 echo "Unmounting $mountDir"
 echo $rootPass | sudo -S umount $mountDir
 
-echo "Successful updated!"
+echo "${COK}Successful updated!${CNORM}"
 echo ""
 echo "~~~~~~~~~~~~~~~~~~~"
 echo "        Menu"

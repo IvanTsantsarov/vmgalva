@@ -86,12 +86,6 @@ void DialogSerialSpy::sendFromUI()
 
 }
 
-void DialogSerialSpy::on_lineEdit_returnPressed()
-{
-    sendFromUI();
-}
-
-
 void DialogSerialSpy::on_send_editingFinished()
 {
     sendFromUI();

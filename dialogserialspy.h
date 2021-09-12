@@ -29,8 +29,6 @@ public:
     ~DialogSerialSpy();
 
 private slots:
-    void on_lineEdit_returnPressed();
-
     void on_send_editingFinished();
 
     void on_btnClear_clicked();

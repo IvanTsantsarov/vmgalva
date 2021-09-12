@@ -34,25 +34,35 @@ enum struct PoolStatus
 
 enum struct Cmd
 {
+    /// Not requiring crane commands
     Hello = 1, // system is ready, argument is HELLO definition
     Error, // returns error, argument is error value from "enum Error"
     Restart, // restart/reset controller
     Pause, // pause line - argument is boolean
     Alive, // just to show it's alive
-    DeviceTest, // test horizontal/vertical device. If its laser - pointer on for example
-
-    // send text messages (logs) from PLC to PC
-    Log, // begin of text message, argument is log length (uint16)
+    SetupEnd, // End of sending params
 
     /// Requesting
     Version, // returns current version of the controller software
     MemFree, // returns free memory
     LaserGet, // measure horizontal distance to laser
 
+    // send text messages (logs) from PLC to PC
+    Log, // begin of text message, argument is log length (uint16)
+
     /// Configurations
     CranesCount, // sets count of cranes (index is the count)
     CraneMinDist, // set horiz collision distance between 2 cranes
     CraneMinDistOk, // set additional horiz collision distance between 2 cranes, after blocked crane is free
+
+    /// Pools
+    Pool, // returns PoolStatus enum
+
+    /// Simulation
+    Simulation, // starts/stops simulation, argument is boolean (int 1/0)
+    SimulationSpeed, // set simulation speed, argument is float (speed koef)
+
+    CraneIndexRequired, // Not a command - just to say that next commands required a valid crane index
 
     CraneMinH, // sets crane minimum horizontal distance
     CraneMaxH, // sets crane maximum horizontal distance
@@ -109,8 +119,6 @@ enum struct Cmd
     // horizontal relays in sequence min_h, plus_h, min_v, plus_v, slow
     CraneDrivers,     // inverter crane relay positiv direction
 
-    SetupEnd, // End of sending params
-
     /// Actions
 
     CraneMoveH, // starn moving horizotanly. Argument is -1, 0, 1. zero is stop
@@ -140,16 +148,10 @@ enum struct Cmd
     SwitchHOn,  // horiz switch on, sub arg is switch index
     SwitchHOff,  // horiz switch off, sub arg is switch index
 
-    /// Pools
-    Pool, // returns PoolStatus enum
-
     SerialSpy, // enable/disable port monitoring and sends data from monitored serial port
     SerialSend, // send on serial port a string (from the tablet)
 
-    /// Simulation
-    Simulation, // starts/stops simulation, argument is boolean (int 1/0)
-    SimulationSpeed, // set simulation speed, argument is float (speed koef)
-
+    DeviceTest, // test horizontal/vertical device. If its laser - pointer on for example
 };
 
 

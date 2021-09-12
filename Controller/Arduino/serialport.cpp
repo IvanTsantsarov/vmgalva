@@ -30,6 +30,12 @@ SerialPort::SerialPort(uint8_t* footer, uint8_t footerLen, int bufferSize)
 
 void SerialPort::setupNormal(uint8_t index, SerialBaudrate baudrate)
 {
+#ifdef __PC__
+    if( index != 0 ) {
+        Serial.println("Not permitted to use any other port in simulation than 0!");
+        return;
+    }
+#endif
     mSerialType = SerialType::Normal;
     mIndex = index;
     begin(baudrate);
@@ -37,18 +43,22 @@ void SerialPort::setupNormal(uint8_t index, SerialBaudrate baudrate)
 
 void SerialPort::setupSoftware(uint8_t rx, uint8_t tx, SerialBaudrate baudrate)
 {
+#ifndef __PC__
     mSerialType = SerialType::Software;
     mSS = new SoftwareSerial(rx, tx);
     begin(baudrate);
+#endif
 }
 
 void SerialPort::setupRS485(uint8_t index, SerialBaudrate baudrate)
 {
+#ifndef __PC__
     mSerialType = SerialType::RS485;
     mIndex = index;
     Controllino_RS485Init();
     enableRead();
     begin(baudrate);
+#endif
 }
 
 // These params are individual for each device
