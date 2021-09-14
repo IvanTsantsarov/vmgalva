@@ -140,6 +140,7 @@ echo "~~~~~~~~~~~~~~~~~~~"
 echo "        Menu"
 echo "~~~~~~~~~~~~~~~~~~~"
 echo "   a: Again update"
+echo "   f: Flash on the controller"
 echo "   r: Rebooting"
 echo "   q: Quit and run a terminal"
 echo "   <any other key>: Start vmGalva again"
@@ -152,6 +153,14 @@ if [ $key == "a" ]
 then
     echo "Again updating..."
     ./update.sh $1
+elif [ $key == "f" ]
+then
+    echo "Connect the controller with a USB cable and press a key..."
+
+    waitkey
+
+    ./avrdude -C./avrdude.conf -v -patmega2560 -cwiring -P/dev/ttyACM0 -b115200 -D -U./Arduino.ino.hex
+
 elif [ $key == "r" ]
 then
     echo "Rebooting..."
