@@ -1177,6 +1177,11 @@ bool Crane::tasksAvailable()
     return mTasks.size() > 0;
 }
 
+bool Crane::tasksCount()
+{
+    return mTasks.size();
+}
+
 QVector<Task> Crane::tasksAll()
 {
 	QVector<Task> all;

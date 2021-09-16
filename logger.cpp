@@ -22,6 +22,7 @@ void Logger::appendToFile(const QString &str, Type type)
     case ASSE: typeStr = "A:"; break;
     case DEBG: typeStr = "D:"; break;
     case CTRL: typeStr = "C:"; break;
+    case QUES: typeStr = "Q:"; break;
     default:
         typeStr = "?:"; break;
         break;
@@ -80,6 +81,13 @@ void Logger::debug(const QString &txt, bool isScreenMsg)
 void Logger::ctrl(const QString &txt)
 {
     appendToFile(txt, Type::CTRL);
+}
+
+bool Logger::question(const QString &txt)
+{
+    bool result = gMainWindow->msgQuestion(txt);
+    appendToFile( QString("%1=>%2").arg(txt).arg(result ? "YES" : "NO") , Type::DEBG);
+    return result;
 }
 
 unsigned int Logger::msec()

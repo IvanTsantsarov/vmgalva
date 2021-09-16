@@ -55,6 +55,13 @@ Task::Task(const Task &t) : QObject(nullptr)
     *this = &t;
 }
 
+Task::Task(Crane *c, const Task &t) : QObject(nullptr)
+{
+    *this = &t;
+    mCrane = c;
+}
+
+
 void Task::operator =(const Task &t)
 {
    *this = &t;
@@ -169,6 +176,11 @@ Task::Status Task::work(Task& lastTask)
 
 bool Task::check()
 {
+    if( mPool && !mCrane->canReachPool(mPool->index()) ) {
+        mError = Error::PoolUnreachable;
+        return false;
+    }
+
     if( mPool->isLocked() && !isWait() )
 	{
 		mError = Error::PoolLocked;
@@ -240,6 +252,7 @@ QString Task::errorString()
         case Error::AutsideArea: result = tr("Crane outside of the zone");  break;
         case Error::PoolLocked: result = tr("Pool is locked");  break;
         case Error::PoolBlocked: result = tr("Pool is blocked");  break;
+        case Error::PoolUnreachable: result = tr("Pool is unreachable");  break;
 	}
 
 	return result;

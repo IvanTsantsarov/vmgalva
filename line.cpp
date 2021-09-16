@@ -619,7 +619,18 @@ void Line::craneMoveV(uint8_t ci, int dir)
 {
 	Crane* c = crane(ci);
 	c->pathClear();
-	mEth->sendInt(Cmd::CraneMoveV, dir, c->index());
+    mEth->sendInt(Cmd::CraneMoveV, dir, c->index());
+}
+
+void Line::craneChooseBest(uint8_t &ci, Task::Type taskType, Crane **c, int poolIndex)
+{
+    Crane* bestCrane = bestCraneForTheTask(taskType, poolIndex);
+    if( bestCrane && bestCrane->index() != ci ) {
+        if( gLog.question(QString(tr("Crane %1 is better then selected crane %2. Do you wont other to do the task?").arg(bestCrane->index()+1).arg(ci+1))) ) {
+            *c = bestCrane;
+            ci = bestCrane->index();
+        }
+    }
 }
 
 bool Line::craneTaskCheck(Crane* c, int poolIndex)
@@ -641,6 +652,9 @@ bool Line::cranePick(uint8_t ci, int fromPool, uint secDry, bool isWait)
 	if( !craneTaskCheck(c, fromPool) )
 		return false;
 
+
+    craneChooseBest(ci, Task::Type::Pick, &c, fromPool);
+
     if( !c->taskPick(isWait, pool(fromPool), pool(fromPool)->operation() == Pool::Operation::Loading ? 0 : secDry * 1000))
         return false;
 
@@ -659,6 +673,8 @@ bool Line::craneDrop(uint8_t ci, int atPool, bool isWait)
 	Crane* c = crane(ci);
 	if( !craneTaskCheck(c, atPool) )
 		return false;
+
+    craneChooseBest(ci, Task::Type::Drop, &c, atPool);
 
     if( !c->taskDrop(isWait, pool(atPool)))
         return false;
@@ -931,39 +947,58 @@ void Line::retranslate()
     }
 }
 
-int Line::bestCraneForTheTask(int pool1, int pool2)
+Crane* Line::bestCraneForTheTask(Task::Type taskType, int poolIndex)
 {
     int lastCrane = -1;
     int lastDist = mSize.width();
+    Pool* pp = pool(poolIndex);
+
+
     for( auto i = 0; i < mCranes.count(); i ++) {
         Crane* c = crane(i);
 
-        if( !c->canReachPool(pool1))
+        if( !c->canReachPool(poolIndex))
             continue;
 
-        if( -1 != pool2 ) {
-            if( !c->canReachPool(pool2))
-                continue;
+
+        // check task compatibily
+        if( !Task::isCompatible(taskType, c->isFull())) {
+            continue;
         }
 
-        float pos = c->lastTask().isValid() ?
-                    c->lastTask().pool()->pos().x() :
+        // check task with this crane
+        Task t( false, taskType, c, pp, c->isFull() );
+        if( !t.check()) {
+            continue;
+        }
+
+        Task lt = c->lastTask();
+        float pos = lt.isValid() && lt.pool() ?
+                    lt.pool()->pos().x() :
                     c->pos().x();
 
-        float d = pos - mPools[pool1]->pos().x();
+        float d = pos - mPools[poolIndex]->pos().x();
         d = d * d;
 
         if( -1 == lastCrane ) {
             lastCrane = c->index();
             lastDist = d;
-        }else
+            continue;
+        }
+
+        Crane* lc = crane(lastCrane);
+
+        if( lc->tasksCount() < c->tasksCount() ) {
+            continue;
+        }
+
         if( d < lastDist ) {
             lastCrane = c->index();
             lastDist = d;
         }
     }
 
-    return lastCrane;
+    return crane(lastCrane);
 }
 
 void Line::onConnected()

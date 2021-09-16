@@ -8,6 +8,7 @@
 #include <QSize>
 
 #include "Controller/Arduino/defines.h"
+#include "task.h"
 
 class Svg;
 class Package;
@@ -18,6 +19,7 @@ class QGraphicsRectItem;
 class QGraphicsSimpleTextItem;
 class EthernetPort;
 class Recipe;
+class Task;
 
 class Line: public QObject
 {
@@ -133,6 +135,9 @@ public:
 	void craneMoveH(uint8_t ci, int dir = 0);
 	void craneMoveV(uint8_t ci, int dir = 0);
 
+    // pick best crane for the task
+    void craneChooseBest(uint8_t& ci, Task::Type taskType, Crane** c, int poolIndex);
+
 	// pick package from the pool
     bool cranePick(uint8_t ci, int fromPool, uint secDry, bool isWait = false);
 
@@ -173,7 +178,7 @@ public:
 
     void retranslate();
 
-    int bestCraneForTheTask(int pool1, int pool2 = -1);
+    Crane *bestCraneForTheTask(Task::Type taskType, int poolIndex);
 
     void onConnected();
 };

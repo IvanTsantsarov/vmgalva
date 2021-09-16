@@ -48,7 +48,8 @@ public:
 		PoolFull,
 		AutsideArea,
         PoolLocked,
-        PoolBlocked
+        PoolBlocked,
+        PoolUnreachable
 	};
 
 private:
@@ -61,6 +62,8 @@ private:
 	uint mMsec1 = 0;
 	uint mMsec2 = 0;
 	Error mError = Error::OK;
+
+    // Is package ON THE CRANE
     bool mIsPackageBefore = false;
     bool mIsPackageAfter = false;
 
@@ -70,9 +73,10 @@ public:
 
     Task();
     Task(const Task& t);
+    Task(Crane* c, const Task& t);
     void operator = (const Task* t);
     void operator = (const Task& t);
-    Task(bool isWait, Type t, Crane* c, Pool* p, bool isPackage, uint msec1, uint msec2);
+    Task(bool isWait, Type t, Crane* c, Pool* p, bool isPackage, uint msec1 = 0, uint msec2 = 0);
 
     inline TASK_ID id(){ return mId; }
     inline Type type(){ return mType; }

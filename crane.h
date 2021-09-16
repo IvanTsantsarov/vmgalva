@@ -275,6 +275,7 @@ public:
     void setVisualProgress(float pr, const QString& txt); // 0..1
 
 	bool tasksAvailable();
+    bool tasksCount();
 	QVector<Task> tasksAll();
 
 	// Tasks
@@ -324,7 +325,7 @@ public:
 
     void copyFrom(Crane* c);
 
-    bool canReachPool(const int pool){ return pool >= mParams.mPoolMin && pool <= mParams.mPoolMax; }
+    bool canReachPool(const int poolIndex){ return poolIndex >= mParams.mPoolMin && poolIndex <= mParams.mPoolMax; }
 
     void onCollisionRight(bool is);
     void onCollisionLeft(bool is);

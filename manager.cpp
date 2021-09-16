@@ -136,29 +136,27 @@ void Manager::update()
             return;
         }
 
-        // if move is started - skipp choosing crane
+        // if move is started - skip choosing crane
         if( mMoveIsStarted ) {
             return;
         }
 
-        // find a free crane
-        for( int ci = 0; ci < mLine->cranesCount(); ci ++) {
-            Crane* c = mLine->crane(ci);
-            if(c->isBusy() || c->isFull() || c->currentTask().isValid() ) {
-                continue;
-            }
 
-            if( mMoveIsFromLoading ) {
-                mLine->cranePick( 0, 0, 0 );
-                mLine->craneDrop( 0, mMovePool->index() );
-            }else {
-                mLine->cranePick( 0, mMovePool->index(), mMoveDrySec );
-                mLine->craneDropret( 0, 0 );
-            }
-
-            mMoveIsStarted = true;
+        Crane* bestCrane = mLine->bestCraneForTheTask(mMoveIsFromLoading ? Task::Type::Pick : Task::Type::Drop, mMovePool->index());
+        if( nullptr == bestCrane || bestCrane->isBusy() ) {
             return;
         }
+
+
+        if( mMoveIsFromLoading ) {
+            mLine->cranePick( 0, 0, 0 );
+            mLine->craneDrop( 0, mMovePool->index() );
+        }else {
+            mLine->cranePick( 0, mMovePool->index(), mMoveDrySec );
+            mLine->craneDropret( 0, 0 );
+        }
+
+        mMoveIsStarted = true;
     }
 
     // get remaining seconds for end of recipe

@@ -24,7 +24,8 @@ class Logger
             WARN = 3,
             ERRO = 4,
             ASSE = 5,
-            CTRL = 6
+            CTRL = 6,
+            QUES = 7
         };
 
     void appendToFile(const QString &str, Type type);
@@ -38,6 +39,7 @@ public:
 	void info(const QString& txt, bool isScreenMsg = false);
     void debug(const QString& txt, bool isScreenMsg = false);
     void ctrl(const QString& txt);
+    bool question(const QString& txt);
 
 	unsigned int msec();
     unsigned int msecReal();
