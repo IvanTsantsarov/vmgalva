@@ -41,6 +41,7 @@ class Manager;
 class FormSimple;
 class QComboBox;
 class OS;
+class NetManager;
 
 class SceneView : public QGraphicsView
 {
@@ -254,6 +255,9 @@ public:
     void setImpossiblePacksCount(uint count);
 
     void setLanguage(int index);
+
+    void refillWifiList();
+    void refreshOnlineStatus();
 private slots:
 	void onUpdate();
 	void onUpdateSerialSetup();
@@ -381,8 +385,15 @@ private slots:
 
     void on_btnLineRestore_clicked();
 
+    void on_btnWifiRefresh_clicked();
+public slots:
+    void onWifiScanFinished();
+    void onlineStateChanged(bool isOnline);
+
 private:
 	Ui::MainWindow *ui;
+
+    NetManager* mNetManager = nullptr;
 
     bool event(QEvent *e);
 	void closeEvent(QCloseEvent * event);

@@ -88,7 +88,8 @@ SOURCES += \
     dialogmagnifier.cpp \
     formschedules.cpp \
     graphicsobjectblinker.cpp \
-    dialogserialspy.cpp
+    dialogserialspy.cpp \
+    netmanager.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -134,7 +135,8 @@ HEADERS += \
     dialogmagnifier.h \
     formschedules.h \
     graphicsobjectblinker.h \
-    dialogserialspy.h
+    dialogserialspy.h \
+    netmanager.h
 
 FORMS += \
         mainwindow.ui \

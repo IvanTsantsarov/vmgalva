@@ -9,6 +9,7 @@
 #include "Controller/Arduino/commands.h"
 #include "settings.h"
 #include "os.h"
+#include "netmanager.h"
 
 void MainWindow::setupDebugTab()
 {
@@ -41,8 +42,55 @@ void MainWindow::setupDebugTab()
         ScreenRes& r= gScreenRes[i];
         ui->comboDebugResolution->addItem(QString("%1x%2").arg(r.x).arg(r.y));
     }
+
+    mNetManager = new NetManager();
+    refreshOnlineStatus();
 }
 
+void MainWindow::on_btnWifiRefresh_clicked()
+{
+    mNetManager->updateConfigurations();
+    ui->listWifi->clear();
+    ui->btnWifiRefresh->setText("Wait...");
+}
+
+
+void MainWindow::onWifiScanFinished()
+{
+    refillWifiList();
+    ui->btnWifiRefresh->setText("Refresh");
+}
+
+void MainWindow::onlineStateChanged(bool isOnline)
+{
+    Q_UNUSED(isOnline);
+    refreshOnlineStatus();
+}
+
+
+void MainWindow::refillWifiList()
+{
+    ui->listWifi->clear();
+    QList<QNetworkConfiguration> netList = mNetManager->allConfigurations();
+    foreach(QNetworkConfiguration cfg, netList)
+    {
+        if (cfg.bearerType() == QNetworkConfiguration::BearerWLAN)
+        {
+            QString name = cfg.name();
+            if( name == "" ) {
+                name = "Unknown wifi";
+            }
+            ui->listWifi->addItem(name);
+        }
+    }
+
+    refreshOnlineStatus();
+}
+
+void MainWindow::refreshOnlineStatus()
+{
+    ui->labelOnlineStatus->setText(mNetManager->isOnline() ? "Online" : "Offline");
+}
 
 void MainWindow::on_btnDebugControllerFreeMem_clicked()
 {

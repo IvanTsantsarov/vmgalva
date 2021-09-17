@@ -907,6 +907,7 @@ void MainWindow::onUpdateBatteries()
     }
 }
 
+
 void MainWindow::onLock()
 {
     mFormSimple->dlgLock()->lock();
@@ -1529,4 +1530,5 @@ void MainWindow::on_btnCraneNext_clicked()
 
     selectCrane(selectedCrane);
 }
+
 
