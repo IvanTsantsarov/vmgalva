@@ -55,6 +55,31 @@ void MainWindow::on_btnWifiRefresh_clicked()
     ui->btnWifiRefresh->setText("Wait...");
 }
 
+void MainWindow::on_listWifi_currentRowChanged(int currentRow)
+{
+    QListWidgetItem* item =  ui->listWifi->item(currentRow);
+
+    QNetworkSession::State state = QNetworkSession::State(item->data(Qt::UserRole).toInt());
+
+    if(  nullptr != item || QNetworkSession::NotAvailable == state || QNetworkSession::Invalid == state ) {
+        ui->checkWifiConnect->setEnabled(false);
+        return;
+    }
+
+    if( QNetworkSession::Connected == state ) {
+        ui->checkWifiConnect->setChecked(true);
+        ui->checkWifiConnect->setText("Disconnect");
+    }else {
+        ui->checkWifiConnect->setChecked(false);
+        ui->checkWifiConnect->setText("Connect");
+    }
+}
+
+void MainWindow::on_checkWifiConnect_toggled(bool checked)
+{
+
+}
+
 
 void MainWindow::onWifiScanFinished()
 {
@@ -73,22 +98,37 @@ void MainWindow::refillWifiList()
 {
     ui->listWifi->clear();
     QList<QNetworkConfiguration> netList = mNetManager->allConfigurations();
+
+    QIcon iconConnected = QIcon(":/res/okwork.png");
+    QIcon iconNo = QIcon(":/res/minus.png");
+    QIcon iconOk = QIcon(":/res/ok.png");
+
     foreach(QNetworkConfiguration cfg, netList)
     {
-        //if (cfg.bearerType() == QNetworkConfiguration::BearerWLAN)
+        if (cfg.identifier().indexOf("NetworkManager") >= 0 )
         {
             QString name = cfg.name();
             if( name == "" ) {
-                name = "Unknown wifi";
+                name = "Unknown interface";
             }
 
             QNetworkSession s(cfg);
+            QIcon icon;
 
-            ui->listWifi->addItem( QString("%1, %2")
-                                   .arg(name)
-                                   .arg( s.state() )
-                                   // .arg( (s.state() == QNetworkSession::Connected) && s.isOpen()? "*" : "-")
-                                   );
+            switch(s.state()) {
+                case QNetworkSession::Connected:
+                    icon = iconConnected;
+                    break;
+                case QNetworkSession::Invalid:
+                case QNetworkSession::NotAvailable:
+                    icon = iconNo;
+                    break;
+                default: icon = iconOk;
+            }
+
+            QListWidgetItem* item = new QListWidgetItem(icon, cfg.name());
+            item->setData(Qt::UserRole, s.state());
+            ui->listWifi->addItem( item );
         }
     }
 

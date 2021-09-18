@@ -1530,5 +1530,3 @@ void MainWindow::on_btnCraneNext_clicked()
 
     selectCrane(selectedCrane);
 }
-
-

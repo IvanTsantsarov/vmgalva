@@ -480,6 +480,9 @@
                     <layout class="QHBoxLayout" name="horizontalLayout_16">
                      <item>
                       <widget class="QCheckBox" name="checkWifiConnect">
+                       <property name="enabled">
+                        <bool>false</bool>
+                       </property>
                        <property name="text">
                         <string>Connect</string>
                        </property>
