@@ -15,28 +15,28 @@
 
 void MainWindow::setupDebugTab()
 {
-	QFileSystemModel* model = new QFileSystemModel();
+    QFileSystemModel* model = new QFileSystemModel();
 
     mOs = new OS;
     mOs->init();
 
-	model->setReadOnly(true);
+    model->setReadOnly(true);
 
-	QStringList filter;
-	filter.append("*.conf");
-	model->setNameFilters(filter);
+    QStringList filter;
+    filter.append("*.conf");
+    model->setNameFilters(filter);
 
-	model->setRootPath(Settings::fullPath(""));
-	ui->treeDebugConfigFiles->setModel(model);
+    model->setRootPath(Settings::fullPath(""));
+    ui->treeDebugConfigFiles->setModel(model);
 
-	QModelIndex index = model->index(Settings::fullPath(""));
-	ui->treeDebugConfigFiles->expand(index);
-	ui->treeDebugConfigFiles->scrollTo(index);
-	ui->treeDebugConfigFiles->setCurrentIndex(index);
-	ui->treeDebugConfigFiles->resizeColumnToContents(0);
+    QModelIndex index = model->index(Settings::fullPath(""));
+    ui->treeDebugConfigFiles->expand(index);
+    ui->treeDebugConfigFiles->scrollTo(index);
+    ui->treeDebugConfigFiles->setCurrentIndex(index);
+    ui->treeDebugConfigFiles->resizeColumnToContents(0);
 
-	for (int i = 1; i < model->columnCount(); ++i)
-		ui->treeDebugConfigFiles->hideColumn(i);
+    for (int i = 1; i < model->columnCount(); ++i)
+        ui->treeDebugConfigFiles->hideColumn(i);
 
     // fill resolutions combo
     for( int i = 0; i < SCREEN_RES_MAX; i ++)
@@ -59,19 +59,13 @@ void MainWindow::on_btnWifiRefresh_clicked()
 void MainWindow::on_listWifi_currentRowChanged(int currentRow)
 {
     QListWidgetItem* item =  ui->listWifi->item(currentRow);
-    QNetworkSession::State state = QNetworkSession::Invalid;
 
-    if( nullptr != item){
-        state = QNetworkSession::State(item->data(Qt::UserRole).toInt());
-    }
+    QNetworkSession::State state = QNetworkSession::State(item->data(Qt::UserRole).toInt());
 
-    if(  QNetworkSession::NotAvailable == state || QNetworkSession::Invalid == state ) {
-        ui->btnWifiConnect->setText("N/A");
+    if(  nullptr != item || QNetworkSession::NotAvailable == state || QNetworkSession::Invalid == state ) {
         ui->btnWifiConnect->setEnabled(false);
         return;
     }
-
-    ui->btnWifiConnect->setEnabled(true);
 
     if( QNetworkSession::Connected == state ) {
         ui->btnWifiConnect->setText("Disconnect");
@@ -154,24 +148,11 @@ void MainWindow::refillWifiList()
                 case QNetworkSession::Connected:
                     icon = iconConnected;
                     break;
-/*
                 case QNetworkSession::Invalid:
                 case QNetworkSession::NotAvailable:
                     icon = iconNo;
                     break;
                 default: icon = iconOk;
-*/
-            }
-
-
-            switch(cfg.state()) {
-            case QNetworkConfiguration::Active:
-                break;
-            case QNetworkConfiguration::Discovered:
-                icon = iconOk;
-                break;
-            default:
-                icon = iconNo;
             }
 
             QListWidgetItem* item = new QListWidgetItem(icon, cfg.name());
@@ -196,7 +177,7 @@ void MainWindow::on_btnDebugControllerFreeMem_clicked()
 
 void MainWindow::on_btnDebugControllerReconect_clicked()
 {
-	mLine->eth()->close();
+    mLine->eth()->close();
     mIsConnected = false;
 }
 
@@ -214,37 +195,37 @@ void MainWindow::on_btnDebugControllerReconRest_clicked()
 
 void MainWindow::on_treeDebugConfigFiles_activated(const QModelIndex &index)
 {
-	QFileSystemModel* model = (QFileSystemModel*)ui->treeDebugConfigFiles->model();
-	QFileInfo fi = model->fileInfo(index);
-	if( fi.suffix() != "conf")
-		return;
+    QFileSystemModel* model = (QFileSystemModel*)ui->treeDebugConfigFiles->model();
+    QFileInfo fi = model->fileInfo(index);
+    if( fi.suffix() != "conf")
+        return;
 
-	QFile f(fi.absoluteFilePath());
-	f.open(QIODevice::ReadOnly);
-	ui->editDebugConfig->setPlainText( QString::fromLatin1(f.readAll()) );
-	ui->groupDebugConfigFiles->setTitle(fi.fileName());
+    QFile f(fi.absoluteFilePath());
+    f.open(QIODevice::ReadOnly);
+    ui->editDebugConfig->setPlainText( QString::fromLatin1(f.readAll()) );
+    ui->groupDebugConfigFiles->setTitle(fi.fileName());
 
 }
 
 void MainWindow::on_btnDebugConfigSave_clicked()
 {
-	QFileSystemModel* model = (QFileSystemModel*)ui->treeDebugConfigFiles->model();
-	QModelIndex index = ui->treeDebugConfigFiles->currentIndex();
-	if( !index.isValid() )
-	{
-		msgError( QString("Config file not selected!") );
-		return;
-	}
+    QFileSystemModel* model = (QFileSystemModel*)ui->treeDebugConfigFiles->model();
+    QModelIndex index = ui->treeDebugConfigFiles->currentIndex();
+    if( !index.isValid() )
+    {
+        msgError( QString("Config file not selected!") );
+        return;
+    }
 
-	QFileInfo fi = model->fileInfo(index);
+    QFileInfo fi = model->fileInfo(index);
 
-	QFile f(fi.absoluteFilePath());
-	f.open(QIODevice::WriteOnly);
-	QByteArray ba = ui->editDebugConfig->toPlainText().toLatin1();
-	if( ba.count() == f.write(ba) )
-		msgInfo( QString("%1 saved!").arg(fi.fileName()));
-	else
-		msgError( QString("%1 saving!").arg(fi.fileName()));
+    QFile f(fi.absoluteFilePath());
+    f.open(QIODevice::WriteOnly);
+    QByteArray ba = ui->editDebugConfig->toPlainText().toLatin1();
+    if( ba.count() == f.write(ba) )
+        msgInfo( QString("%1 saved!").arg(fi.fileName()));
+    else
+        msgError( QString("%1 saving!").arg(fi.fileName()));
 
 }
 
