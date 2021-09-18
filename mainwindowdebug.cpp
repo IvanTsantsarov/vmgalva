@@ -154,11 +154,24 @@ void MainWindow::refillWifiList()
                 case QNetworkSession::Connected:
                     icon = iconConnected;
                     break;
+/*
                 case QNetworkSession::Invalid:
                 case QNetworkSession::NotAvailable:
                     icon = iconNo;
                     break;
                 default: icon = iconOk;
+*/
+            }
+
+
+            switch(cfg.state()) {
+            case QNetworkConfiguration::Active:
+                break;
+            case QNetworkConfiguration::Discovered:
+                icon = iconOk;
+                break;
+            default:
+                icon = iconNo;
             }
 
             QListWidgetItem* item = new QListWidgetItem(icon, cfg.name());
