@@ -140,11 +140,13 @@ void MainWindow::refillWifiList()
 
     foreach(QNetworkConfiguration cfg, netList)
     {
-        if (cfg.identifier().indexOf("NetworkManager") >= 0 )
+        QString id = cfg.identifier();
+
+        if (id.indexOf("NetworkManager") >= 0 )
         {
             QString name = cfg.name();
             if( name == "" ) {
-                name = "Unknown interface";
+                name = "<Unknown>";
             }
 
             QNetworkSession s(cfg);
@@ -154,24 +156,11 @@ void MainWindow::refillWifiList()
                 case QNetworkSession::Connected:
                     icon = iconConnected;
                     break;
-/*
                 case QNetworkSession::Invalid:
                 case QNetworkSession::NotAvailable:
                     icon = iconNo;
                     break;
                 default: icon = iconOk;
-*/
-            }
-
-
-            switch(cfg.state()) {
-            case QNetworkConfiguration::Active:
-                break;
-            case QNetworkConfiguration::Discovered:
-                icon = iconOk;
-                break;
-            default:
-                icon = iconNo;
             }
 
             QListWidgetItem* item = new QListWidgetItem(icon, cfg.name());
