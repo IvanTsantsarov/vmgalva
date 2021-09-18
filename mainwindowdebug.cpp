@@ -60,6 +60,10 @@ void MainWindow::on_listWifi_currentRowChanged(int currentRow)
 {
     QListWidgetItem* item =  ui->listWifi->item(currentRow);
 
+    if( nullptr == item){
+        return;
+    }
+
     QNetworkSession::State state = QNetworkSession::State(item->data(Qt::UserRole).toInt());
 
     if(  nullptr != item || QNetworkSession::NotAvailable == state || QNetworkSession::Invalid == state ) {
