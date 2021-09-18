@@ -386,9 +386,10 @@ private slots:
     void on_btnLineRestore_clicked();
 
     void on_btnWifiRefresh_clicked();
-    void on_checkWifiConnect_toggled(bool checked);
 
     void on_listWifi_currentRowChanged(int currentRow);
+
+    void on_checkWifiConnect_clicked();
 
 public slots:
     void onWifiScanFinished();

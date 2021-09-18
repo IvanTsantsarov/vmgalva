@@ -11,6 +11,7 @@
 #include "settings.h"
 #include "os.h"
 #include "netmanager.h"
+#include "logger.h"
 
 void MainWindow::setupDebugTab()
 {
@@ -62,22 +63,50 @@ void MainWindow::on_listWifi_currentRowChanged(int currentRow)
     QNetworkSession::State state = QNetworkSession::State(item->data(Qt::UserRole).toInt());
 
     if(  nullptr != item || QNetworkSession::NotAvailable == state || QNetworkSession::Invalid == state ) {
-        ui->checkWifiConnect->setEnabled(false);
+        ui->btnWifiConnect->setEnabled(false);
         return;
     }
 
     if( QNetworkSession::Connected == state ) {
-        ui->checkWifiConnect->setChecked(true);
-        ui->checkWifiConnect->setText("Disconnect");
+        ui->btnWifiConnect->setText("Disconnect");
     }else {
-        ui->checkWifiConnect->setChecked(false);
-        ui->checkWifiConnect->setText("Connect");
+        ui->btnWifiConnect->setText("Connect");
     }
 }
 
-void MainWindow::on_checkWifiConnect_toggled(bool checked)
+void MainWindow::on_checkWifiConnect_clicked()
 {
+    if( !ui->btnWifiConnect->isEnabled() ) {
+        return;
+    }
 
+    QListWidgetItem* item = ui->listWifi->currentItem();
+    if( nullptr == item ) {
+        return;
+    }
+
+    QNetworkSession::State state = QNetworkSession::State(item->data(Qt::UserRole).toInt());
+
+    if( QNetworkSession::Connected == state) {
+
+        QNetworkConfiguration cfg = mNetManager->configFromNetworkName(item->text());
+
+        if( !cfg.isValid() ) {
+            gLog.warning(QString("Newtork configuration not valid for %1!").arg(cfg.name()));
+            return;
+        }
+
+        QNetworkSession s(cfg);
+
+        if( !s.isOpen()) {
+            s.close();
+        }else {
+            if( QNetworkSession::Disconnected == state ) {
+                s.open();
+            }
+        }
+        return;
+    }
 }
 
 

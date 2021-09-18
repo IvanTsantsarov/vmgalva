@@ -2,13 +2,14 @@
 #define NETMANAGER_H
 
 #include <QNetworkConfigurationManager>
-// #include <QtNetwork>
+
 
 
 class NetManager : public QNetworkConfigurationManager
 {
 public:
     NetManager();
+    QNetworkConfiguration configFromNetworkName(const QString& name);
 };
 
 #endif // NETMANAGER_H
