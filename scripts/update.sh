@@ -6,8 +6,6 @@ COK='\033[32;42m'
 CTITLE='\034[31;44m'
 CWAIT='\034[93;103m'
 
-
-
 waitkey() { echo "${CWAIT}Press any key to continue...${CNORM}"; read -n 1 key; }
 echoerr() { echo "${CERR}*** Error:$@ ${CNORM}" 1>&2; waitkey; }
 
@@ -21,7 +19,9 @@ fi
 rootPass=$1
 mountDir="/mnt/update"
 appName="vmgalva"
-oldAppName="vmgalva_old"
+appNameOld="vmgalva_old"
+cplName="Arduino.ino.hex"
+cplNameOld="Arduino.ino.hex_old"
 
 cd ~/vmgalva
 echo "Current dir is $PWD"
@@ -111,14 +111,26 @@ fi
 killall $appName
 
 #remove old stored version
-if [ ! -f $oldAppName ]
+if [ ! -f $appNameOld ]
 then
-    rm $oldAppName
+    rm $appNameOld
     echoerr "Old version removed"
 fi
 
 #store current as an old version
-mv $appName $oldAppName
+mv $appName $appNameOld
+
+
+#remove cpl old stored version
+if [ ! -f $cplNameOld ]
+then
+    rm $cplNameOld
+    echoerr "Old CPL version removed"
+fi
+
+#store cpl current as an old version
+mv $cplName $cplNameOld
+
 
 echo "Copying $updateDirAll to $PWD"
 result=`cp -f $updateDirAll ./`
@@ -159,7 +171,37 @@ then
 
     waitkey
 
+    if [ ! -f "avrdude" ]
+    then
+        echoerr "avrdude not in the current path!"
+        exit 7
+    fi
+
+    if [ ! -f "avrdude.conf" ]
+    then
+        echoerr "avrdude.conf not in the current path!"
+        exit 8
+    fi
+
+    if [ ! -f "Arduino.ino.hex" ]
+        then
+        echoerr "Arduino.ino.hex. not in the current path!"
+        exit 9
+    fi
+
+    if [ ! -f "/dev/ttyACM0" ]
+    then
+        echoerr "Arduino port (/dev/ttyACM0| not exist! Check connection with the controller!"
+        exit 10
+    fi
+
+
+    echo "Opening  Arduino port for writing..."
+    echo $rootPass | sudo chmod 777 /dev/ttyACM0
+
     ./avrdude -C./avrdude.conf -v -patmega2560 -cwiring -P/dev/ttyACM0 -b115200 -D -U./Arduino.ino.hex
+
+    ./vmgalva
 
 elif [ $key == "r" ]
 then

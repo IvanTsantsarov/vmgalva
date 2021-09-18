@@ -47,6 +47,11 @@ void MainWindow::setupDebugTab()
 
     mNetManager = new NetManager();
     refreshOnlineStatus();
+
+    // TODO: implement hidden buttons after Qt 5.15
+    // and show next tow buttons
+    ui->btnWifiConnect->hide();
+    ui->btnWifiRefresh->hide();
 }
 
 void MainWindow::on_btnWifiRefresh_clicked()

@@ -479,10 +479,10 @@
                    <item>
                     <widget class="QLabel" name="labelWifiHelp">
                      <property name="toolTip">
-                      <string>Use nmcli command in terminal to connect, disconnect wifi networks</string>
+                      <string>Use nmcli or nmtui tools in terminal to connect, disconnect wifi networks</string>
                      </property>
                      <property name="text">
-                      <string>$nmcli dev wifi list</string>
+                      <string>* Use nmcli or nmtui xterm</string>
                      </property>
                     </widget>
                    </item>
