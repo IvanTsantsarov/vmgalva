@@ -1,3 +1,4 @@
+#include <QNetworkSession>
 #include <QFileSystemModel>
 #include <QIODevice>
 #include <QFile>
@@ -74,13 +75,20 @@ void MainWindow::refillWifiList()
     QList<QNetworkConfiguration> netList = mNetManager->allConfigurations();
     foreach(QNetworkConfiguration cfg, netList)
     {
-        if (cfg.bearerType() == QNetworkConfiguration::BearerWLAN)
+        //if (cfg.bearerType() == QNetworkConfiguration::BearerWLAN)
         {
             QString name = cfg.name();
             if( name == "" ) {
                 name = "Unknown wifi";
             }
-            ui->listWifi->addItem(name);
+
+            QNetworkSession s(cfg);
+
+            ui->listWifi->addItem( QString("%1, %2")
+                                   .arg(name)
+                                   .arg( s.state() )
+                                   // .arg( (s.state() == QNetworkSession::Connected) && s.isOpen()? "*" : "-")
+                                   );
         }
     }
 

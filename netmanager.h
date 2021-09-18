@@ -2,6 +2,8 @@
 #define NETMANAGER_H
 
 #include <QNetworkConfigurationManager>
+// #include <QtNetwork>
+
 
 class NetManager : public QNetworkConfigurationManager
 {

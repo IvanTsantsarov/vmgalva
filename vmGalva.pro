@@ -6,7 +6,7 @@
 
 QT       += core gui svg network serialport
 
-greaterThan(QT_MAJOR_VERSION, 4): QT += widgets multimedia multimediawidgets
+greaterThan(QT_MAJOR_VERSION, 4): QT += widgets multimedia multimediawidgets network
 
 QMAKE_CXXFLAGS += -Wno-implicit-function-declaration -Wno-deprecated-copy
 
