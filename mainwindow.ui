@@ -477,6 +477,16 @@
                     <widget class="QListWidget" name="listWifi"/>
                    </item>
                    <item>
+                    <widget class="QLabel" name="labelWifiHelp">
+                     <property name="toolTip">
+                      <string>Use nmcli command in terminal to connect, disconnect wifi networks</string>
+                     </property>
+                     <property name="text">
+                      <string>$nmcli dev wifi list</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
                     <layout class="QHBoxLayout" name="horizontalLayout_16">
                      <item>
                       <widget class="QPushButton" name="btnWifiConnect">
