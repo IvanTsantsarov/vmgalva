@@ -134,11 +134,13 @@ void MainWindow::refillWifiList()
 
     foreach(QNetworkConfiguration cfg, netList)
     {
-        if (cfg.identifier().indexOf("NetworkManager") >= 0 )
+        QString id = cfg.identifier();
+
+        if (id.indexOf("NetworkManager") >= 0 )
         {
             QString name = cfg.name();
             if( name == "" ) {
-                name = "Unknown interface";
+                name = "<Unknown>";
             }
 
             QNetworkSession s(cfg);
