@@ -480,8 +480,11 @@
                     <layout class="QHBoxLayout" name="horizontalLayout_16">
                      <item>
                       <widget class="QPushButton" name="btnWifiConnect">
+                       <property name="enabled">
+                        <bool>false</bool>
+                       </property>
                        <property name="text">
-                        <string>Connect</string>
+                        <string>N/A</string>
                        </property>
                       </widget>
                      </item>

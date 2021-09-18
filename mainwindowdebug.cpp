@@ -59,17 +59,19 @@ void MainWindow::on_btnWifiRefresh_clicked()
 void MainWindow::on_listWifi_currentRowChanged(int currentRow)
 {
     QListWidgetItem* item =  ui->listWifi->item(currentRow);
+    QNetworkSession::State state = QNetworkSession::Invalid;
 
-    if( nullptr == item){
-        return;
+    if( nullptr != item){
+        state = QNetworkSession::State(item->data(Qt::UserRole).toInt());
     }
 
-    QNetworkSession::State state = QNetworkSession::State(item->data(Qt::UserRole).toInt());
-
-    if(  nullptr != item || QNetworkSession::NotAvailable == state || QNetworkSession::Invalid == state ) {
+    if(  QNetworkSession::NotAvailable == state || QNetworkSession::Invalid == state ) {
+        ui->btnWifiConnect->setText("N/A");
         ui->btnWifiConnect->setEnabled(false);
         return;
     }
+
+    ui->btnWifiConnect->setEnabled(true);
 
     if( QNetworkSession::Connected == state ) {
         ui->btnWifiConnect->setText("Disconnect");
