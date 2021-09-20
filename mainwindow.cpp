@@ -35,6 +35,8 @@
 
 #include "dialogserialspy.h"
 
+
+
 MainWindow* gMainWindow = nullptr;
 
 #define UPDATE_INTERVAL 10
@@ -125,7 +127,17 @@ MainWindow::MainWindow(QWidget *parent) :
     }
 
 
+
     LineSettings(s);
+
+    int versionSettings = s.value("line/version").toInt();
+
+    if( VERSION_SETTINGS != versionSettings) {
+        msgWarning( QString(tr("Current settings version %1 differs from %2!"))
+                    .arg(VERSION_SETTINGS)
+                    .arg(versionSettings), false );
+    }
+
     qreal w = s.value("line/length").toInt();
     qreal h = s.value("line/height").toInt();
 	mPinConfig = s.value("pin/config").toString();
@@ -701,8 +713,8 @@ void MainWindow::onCraneSelection()
     ui->spinLineCranePoolMin->setValue( p.mPoolMin + 1 );
     ui->spinLineCranePoolMax->setValue( p.mPoolMax + 1 );
 
-    ui->widgetCraneMeasureH->load(p.mHoriz);
-    ui->widgetCraneMeasureV->load(p.mVert);
+    ui->widgetCraneMeasureH->fillFrom(p.mHoriz);
+    ui->widgetCraneMeasureV->fillFrom(p.mVert);
 
     ui->spinPinDriverMinusH->setValue(p.mPinDriverMinusH);
     ui->spinPinDriverPlusH->setValue(p.mPinDriverPlusH);

@@ -31,18 +31,29 @@ void Crane::Dim::driverChange(Relay* r, bool isOn)
 
 void Crane::Dim::updateDriver()
 {
+    // Not called when it's on simulation
+    // to prevent from signals to motors
+    if( mCrane->isSimulation()) {
+        return;
+    }
+
     if( mDirPrev == mDir ) {
         // nothing changed
         return;
     }
 
+    // Prevent from goin on a destination without laser measurment!
+    if( mIsDestination && mLaser && !mLaser->isRuning() ) {
+        mIsWaitingForLaser = true;
+        return;
+    }
+
+    mIsWaitingForLaser = false;
+
     // save prev direction
+    dbg(F("Dir prev"), mDirPrev );
     mDirPrev = mDir;
 
-    // PREVENT FROM RUNNING WITHOUT LASER !!!
-    if( mIsDestination && mLaser && !mLaser->isRuning() ) {
-            return;
-    }
 
     // if not initialized - exit
     if( !mDriverDirMin || !mDriverDirPlus )
@@ -189,7 +200,7 @@ void Crane::Dim::set(float p, bool fromSwitch)
 
     // print out only when calm is changed
     if( is != mIsCalm)
-        gLog.debug(dbgStr() + (is ? F("CALM") : F("NOT CALM")) );
+        dbg((is ? F("CALM") : F("NOT CALM")) );
 
     mIsCalm = is;
     mPPrev = mP;
@@ -239,8 +250,10 @@ bool Crane::Dim::moveDst(float p)
     if( mLaser && mDir )
         mLaser->start();
 
+    // update driver with the new destination
+    updateDriver();
 
-    gLog.debug( dbgStr() + F("GOTO ") + SD(static_cast<int>(mDPReal)) + F(", STOP ON ") + SD(static_cast<int>(mDP)) );
+    dbg( F("GOTO ") + SD(int(mDPReal)) + F(", STOP ON ") + SD(int(mDP)) );
 
     return true;
 }
@@ -250,20 +263,21 @@ bool Crane::Dim::moveDir(int dir, bool isFast)
     mDir = dir;
     mIsDestination = false;
 
-    if( !mDir)
-        stop();
-    else
-        slowdown(!isFast);
-
-    // start laser
-    if( mLaser && mDir )
-        mLaser->start();
-
     if( dir )
-        gLog.debug( dbgStr() + F("MOVE") );
-    else
-        gLog.debug( dbgStr() + F("STOP") );
+        dbg( F("MOVE"), dir );
 
+    if( !mDir) {
+        stop();
+    }
+    else {
+        // start laser
+        if( mLaser ) {
+            mLaser->start();
+        }
+
+        slowdown(!isFast);
+        updateDriver();
+    }
 
     return true;
 }
@@ -277,7 +291,7 @@ void Crane::Dim::slowdown(bool is)
     }
 
     mDriverDirSlow->off(is);
-    gLog.debug( dbgStr() +( is ? F("SLOW") : F("FAST")) );
+    dbg( is ? F("SLOW") : F("FAST") );
 }
 
 bool Crane::Dim::isSlowdown()
@@ -294,7 +308,8 @@ bool Crane::Dim::stop()
         mLaser->stopLater(LASER_STOP_AFTER_MSEK);
 
     mDir = 0;
-    gLog.debug( dbgStr() + F("STOP") );
+
+    dbg( F("STOP") );
 
     updateDriver();
     return true;
@@ -408,13 +423,19 @@ bool Crane::Dim::updateAdapt()
     if( FABS(dev) > mAdaptDist )
     {
         mIsAdaptCurrent = true;
-        gLog.debug( dbgStr() + F("ADAPT DIV=") + dev );
+        dbg( F("ADAPT DIV="), dev );
         moveDst(mDPReal);
         return false;
     }
 
-    gLog.debug( dbgStr() + F("NO ADAPT DIV=") + dev );
+    dbg( F("NO ADAPT DIV="), dev );
     return true;
+}
+
+
+void Crane::Dim::dbg(String msg0, String msg1)
+{
+    gLog.debug( dbgStr() + SPACE + msg0 + SPACE + msg1 );
 }
 
 
@@ -454,7 +475,7 @@ bool Crane::Dim::updateDestination()
             // return true and set mIsDestination flag false
             mIsAdaptCurrent = false;
             mIsDestination = false;
-            gLog.debug(dbgStr() + F("ARRIVED CALM"));
+            dbg(F("ARRIVED CALM"));
             return true;
         }
 
@@ -490,7 +511,7 @@ bool Crane::Dim::updateDestination()
        if( !mIsAdapt )
        {
            mIsDestination = false;
-           gLog.debug( dbgStr() + F("ARRIVED NO ADAPT") );
+           dbg( F("ARRIVED NO ADAPT") );
            return true;
        }
 
@@ -511,7 +532,7 @@ bool Crane::Dim::updateDestination()
 
 // Returns true if the crane has arrived
 // in current dimention (horizontal or vertical
-bool Crane::Dim::update(bool isSimulation, float simSpeed, float frameSeconds)
+bool Crane::Dim::update(float simSpeed, float frameSeconds)
 {
     // do not update if paused
     if( mIsPaused || mIsWaiting )
@@ -519,7 +540,7 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed, float frameSeconds)
 
 
     // update position
-    if( isSimulation )
+    if( mCrane->isSimulation() )
     {
         int itt = static_cast<int>(simSpeed);
         for( int i = 0; i < itt; i ++ ) {
@@ -529,20 +550,21 @@ bool Crane::Dim::update(bool isSimulation, float simSpeed, float frameSeconds)
     {
         // if there is an error updating laser
         // do not proceed
-        if( !updateLaser())
+        if( !updateLaser()) {
             return false;
+        }
 
-        // update inverter if not simulation only!
-        // this will switch on/off motors
-        updateDriver();
+        // if waiting for laser then call again updateDriver
+        // now laser should be running
+        if( mIsWaitingForLaser ) {
+            updateDriver();
+        }
     }
-
-
 
     // do not read switches when simulating
     // switches will be triggered from the simulation
     // with TSwitch::setTriggered()
-    updateSwitches(!isSimulation);
+    updateSwitches(!mCrane->isSimulation());
 
 
     // if destination flag is up
@@ -638,7 +660,7 @@ void Crane::Dim::setAdaptive(bool is, uint16_t dist, uint8_t err, uint8_t step )
 void Crane::Dim::setSimA(float simA)
 {
     mSimA = simA;
-    gLog.debug(dbgStr() + String(F(", SimA=")) + mSimA);
+    dbg( String(F("SimA=")), mSimA );
 }
 
 void Crane::Dim::setSimF(float simF)
@@ -647,7 +669,7 @@ void Crane::Dim::setSimF(float simF)
         simF = 1.0f;
 
     mSimF = simF;
-    gLog.debug(dbgStr() + String(F(", SimF=")) + mSimF);
+    dbg(String(F(", SimF=")), mSimF);
 }
 
 float Crane::Dim::measure()
@@ -798,6 +820,7 @@ void Crane::Dim::stopDriver()
     if( mLaser )
         mLaser->stopLater(LASER_STOP_AFTER_MSEK);
 
+    mDirPrev = 0;
     mPositionKnown = false;
 }
 
@@ -810,6 +833,9 @@ void Crane::Dim::pause(bool is)
     }else {
         updateDriver();
     }
+
+    dbg( F("PAUSE "), (is ? F(" YES") : F(" NO")) );
+
 }
 
 void Crane::Dim::wait(bool is)
@@ -821,7 +847,10 @@ void Crane::Dim::wait(bool is)
     }else {
         updateDriver();
     }
+
+    dbg( F("WAIT"), (is ? F(" YES") : F(" NO")) );
 }
+
 
 
 //////////////////////////////////////////////////////////////////////////////////////////
@@ -878,14 +907,24 @@ void Crane::pause(bool is)
     mV.pause(is);
 }
 
+void Crane::enableSimulation(bool is){
+    mIsSimulation = is;
 
-void Crane::update(bool isSimulation, float simSpeed, float frameSeconds)
+    if( mIsSimulation ) {
+        stop();
+        mH.startSimulation();
+        mV.startSimulation();
+    }
+}
+
+
+void Crane::update(float simSpeed, float frameSeconds)
 {
-    if( mH.update(isSimulation, simSpeed, frameSeconds) ) {
+    if( mH.update( simSpeed, frameSeconds) ) {
         mPlc->eth()->sendCmd(Cmd::CraneArrivedH, mIndex);
     }
 
-    if( mV.update(isSimulation, simSpeed, frameSeconds) ) {
+    if( mV.update( simSpeed, frameSeconds) ) {
         mPlc->eth()->sendCmd(Cmd::CraneArrivedV, mIndex);
     }
 }
@@ -895,12 +934,6 @@ float Crane::measureH()
     return mH.measure();
 }
 
-void Crane::startSimulation()
-{
-    stop();
-    mH.startSimulation();
-    mV.startSimulation();
-}
 
 void Crane::emergencyStop()
 {

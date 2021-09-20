@@ -19,6 +19,12 @@ void Controller::processUSB()
 
     String cmd;
     int len = serialStr.length();
+
+    // Empty line
+    if( !len) {
+        return;
+    }
+
     int i;
     for( i = 0; i < len; i ++ )
     {

@@ -22,7 +22,9 @@ Controller::Controller()
 
 void Controller::setup(uint8_t* ip)
 {
-//    gLog.setDebug(true); // trash
+#ifdef Q_DEBUG
+    gLog.setDebug(true);
+#endif
 
     gLog.setup(mEther);
 
@@ -358,7 +360,7 @@ void Controller::update()
     for( unsigned char i = 0; i < mCranesCount; i ++)
     {
         Crane* c = mCranes[i];
-        c->update(mIsSim, mSimSpeed, frameSeconds);
+        c->update (mSimSpeed, frameSeconds);
 
         // check with prev crane (on the left)
         if( i > 0 ) {
@@ -400,11 +402,9 @@ void Controller::simEnable(bool is)
     mIsSim = is;
     gLog.debug( SF("Simulation") + SPACE + (mIsSim ? F(" ENABLED!") : F(" DISABLED!")) );
 
-    if( !is)
-        return;
-
-    for( int i = 0 ; i < mCranesCount; i ++)
-        mCranes[i]->startSimulation();
+    for( int i = 0 ; i < mCranesCount; i ++) {
+        mCranes[i]->enableSimulation(is);
+    }
 }
 
 void Controller::simSetSpeed(float speed)
