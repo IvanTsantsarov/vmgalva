@@ -11,6 +11,7 @@
 #include "guitools.h"
 #include "ethernet.h"
 #include "logger.h"
+#include "Controller/Arduino/version.h"
 
 #include "recipe.h"
 #include "task.h"
@@ -155,8 +156,8 @@ void MainWindow::on_btnLineCraneSave_clicked()
 
 
     // horizontal
-    ui->widgetCraneMeasureH->save(p.mHoriz);
-    ui->widgetCraneMeasureV->save(p.mVert);
+    ui->widgetCraneMeasureH->storeIn(p.mHoriz);
+    ui->widgetCraneMeasureV->storeIn(p.mVert);
     // vertical
 
 
@@ -168,7 +169,11 @@ void MainWindow::on_btnLineCraneSave_clicked()
     p.mPinDriverSlow = ui->spinPinDriverSlow->value();
 
 
+    // set to current crane
     mLine->crane(mSelectedCrane)->setParams(p);
+
+    // send it to controller
+    mLine->crane(mSelectedCrane)->sendParams();
 
     gLog.info("Crane is configured, but the line still not saved!", true);
 }
@@ -179,7 +184,9 @@ void MainWindow::on_btnLineSave_clicked()
     if( !LineSettingsCopy) {
         gLog.error("Copy of line settings error!");
     }
+
     LineSettings(s);
+    s.setValue("line/version", VERSION_SETTINGS);
 
 	// save line params
 	s.setValue("line/length", ui->spinLineLength->value());

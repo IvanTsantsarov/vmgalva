@@ -32,6 +32,7 @@ private:
         bool mIsAdapt = false;  // to adapt or not to adapt to specified position
         bool mIsAdaptCurrent = false; // currently in process of adaptation
         bool mIsCalm = false; // not moving
+        bool mIsWaitingForLaser = false;
         float mSpeed = 1.0f; // in mm/second
 
         // Simulation parameters
@@ -70,6 +71,7 @@ private:
         bool updateDestination();
         bool updateAdapt();
 
+        void dbg(String msg0, String msg1 = String() );
         String dbgStr();
 
 	public:
@@ -115,7 +117,7 @@ private:
 		inline bool isMoving(){ return (0 != mDir); }
 
 		// returns true if destination is reached
-        bool update(bool isSimulation, float simSpeed, float frameSeconds);
+        bool update(float simSpeed, float frameSeconds);
         void goFast(bool is = true);
 
         void simulate(float simStep);
@@ -158,6 +160,7 @@ private:
 
 
     Controller* mPlc = nullptr;
+    bool mIsSimulation = false;
     uint8_t mIndex;
     Dim mH, mV;
     float mWidth = 0.0f;
@@ -193,17 +196,17 @@ public:
 
     void wait(bool is) { mH.wait(is); }
     bool isWaiting(){ return mH.isWaiting(); }
-
 	bool isMoving(){ return mH.isMoving() && mV.isMoving(); }
 
-    void update(bool isSimulation, float simSpeed, float frameSeconds);
+    void enableSimulation(bool is);
+    inline bool isSimulation(){ return mIsSimulation; }
+
+    void update(float simSpeed, float frameSeconds);
 
     float measureH();
 
     float left() { return mH.get(); }
     float right() { return mH.get() + mWidth; }
-
-    void startSimulation();
 
     void emergencyStop();
     EtherPort* eth();

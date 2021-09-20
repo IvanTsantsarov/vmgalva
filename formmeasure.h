@@ -30,8 +30,8 @@ public:
     void setCrane(uint8_t crane){ mSelectedCrane = crane; }
     ~FormMeasure();
 
-    void save(Crane::Params::Dimension& dim);
-    void load(Crane::Params::Dimension& dim);
+    void storeIn(Crane::Params::Dimension& dim);
+    void fillFrom(Crane::Params::Dimension& dim);
     void refreshFromParams(Crane::Params& p);
 
 private:

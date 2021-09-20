@@ -119,7 +119,7 @@ void FormMeasure::on_listCraneSwitches_currentItemChanged(QListWidgetItem *curre
     ui->spinCraneSwPin->setValue(swp->mPin);
 }
 
-void FormMeasure::save(Crane::Params::Dimension &dim)
+void FormMeasure::storeIn(Crane::Params::Dimension &dim)
 {
     dim.mIsSmoothMeasure = ui->radioCraneSmoothMeasure->isChecked();
     dim.mDevice = (Device::Type) ui->comboBoxCraneMeasureDevice->currentData().toInt();
@@ -166,7 +166,7 @@ void FormMeasure::save(Crane::Params::Dimension &dim)
 
 }
 
-void FormMeasure::load(Crane::Params::Dimension &dim)
+void FormMeasure::fillFrom(Crane::Params::Dimension &dim)
 {
     ui->comboBoxCraneMeasureDevice->setCurrentIndex(ui->comboBoxCraneMeasureDevice->findData((int)dim.mDevice));
     mLaserParams = dim.mLaser;

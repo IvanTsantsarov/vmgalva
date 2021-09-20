@@ -611,14 +611,12 @@ bool Line::isReadyForAuto()
 void Line::craneMoveH(uint8_t ci, int dir)
 {
 	Crane* c = crane(ci);
-	c->pathClear();
 	mEth->sendInt(Cmd::CraneMoveH, dir, c->index());
 }
 
 void Line::craneMoveV(uint8_t ci, int dir)
 {
 	Crane* c = crane(ci);
-	c->pathClear();
     mEth->sendInt(Cmd::CraneMoveV, dir, c->index());
 }
 
