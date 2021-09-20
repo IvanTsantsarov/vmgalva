@@ -72,6 +72,8 @@ private:
         bool updateAdapt();
 
         void dbg(String msg0, String msg1 = String() );
+        void dbg(String msg0, int i );
+        void dbg(String msg0, float f );
         String dbgStr();
 
 	public:

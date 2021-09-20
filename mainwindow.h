@@ -391,6 +391,8 @@ private slots:
 
     void on_checkWifiConnect_clicked();
 
+    void on_btnLinePreview_clicked();
+
 public slots:
     void onWifiScanFinished();
     void onlineStateChanged(bool isOnline);

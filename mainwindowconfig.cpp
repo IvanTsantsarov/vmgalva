@@ -11,6 +11,7 @@
 #include "guitools.h"
 #include "ethernet.h"
 #include "logger.h"
+#include "dialogpreview.h"
 #include "Controller/Arduino/version.h"
 
 #include "recipe.h"
@@ -291,6 +292,16 @@ void MainWindow::on_btnLineRestore_clicked()
     }
 
     msgInfo(tr("Line config restored!"));
+}
+
+
+void MainWindow::on_btnLinePreview_clicked()
+{
+    QString newFileName = ui->comboLineRestore->currentText();
+    QString src = QString("%1%2").arg(Settings::fullDir()).arg(newFileName);
+
+    DialogPreview dlg(src, this);
+    dlg.exec();
 }
 
 
