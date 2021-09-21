@@ -167,7 +167,7 @@ int EthernetPort::available()
         // because drops connection while in breakpoint
         if( gLog.msecReal() > mSilenceTime && isConnected() )
         {
-            close();
+            // close();
             qDebug() << "Ether port connection timeout!";
         }
 //#endif

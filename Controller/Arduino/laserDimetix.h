@@ -21,6 +21,8 @@ class LaserDimetix : public Laser
     unsigned long mRunningTimeout = 0;
     bool mIsPrintWating = true;
 
+    bool mIsAvailable = false;
+
 public:
     LaserDimetix();
     ~LaserDimetix();

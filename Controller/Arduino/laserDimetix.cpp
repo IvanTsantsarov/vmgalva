@@ -47,7 +47,7 @@ bool LaserDimetix::update()
     mSubError = 0;
 
     // if no ID
-    if( (id() < 0) && (millis() > mIdTimeout) )
+    if( !mIsAvailable && (millis() > mIdTimeout) )
     {
         print( String("dg") + LaserDimetix_FOOTER );
         mIdTimeout = LaserDimetix_ID_Timeout + millis();
@@ -83,13 +83,15 @@ bool LaserDimetix::update()
     }
 
     // test for Device Get (dg) command received from laser
-    if( id() < 0 && bufferLen() >= 4 )
+    if( !mIsAvailable && bufferLen() >= 4 )
     {
         // get device id from the laser
         if( 'd' == toByte(2) && 'g' == toByte(3) )
         {
-            changeId( static_cast<int8_t>(toByte(1)) - '0' );
-            String str = String( F("Laser Dimetrix ID = ")) + String(id(), DEC);
+            // changeId( static_cast<int8_t>(toByte(1)) - '0' );
+            uint8_t dimetixID = static_cast<int8_t>(toByte(1)) - '0';
+            mIsAvailable = true;
+            String str = String( F("Laser Dimetrix ID = ")) + String(dimetixID, DEC);
             start();
             gLog.info(str);
             mIsSetup = true;

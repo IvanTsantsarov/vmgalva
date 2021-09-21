@@ -106,7 +106,9 @@ void Controller::commandReady()
         return;
 	}
 
-	// gLog.info( String("Cmd=") + (int)mEther->cmd());
+
+
+    gLog.info( String("Cmd=") + (int)mEther->cmd()); // trash
 	switch(mEther->cmd())
 	{
         case Cmd::Alive:
@@ -329,7 +331,7 @@ void Controller::update()
         if( millis() > mTimePlcSilence )
         {
             mEther->sendCmd(Cmd::Alive, 0);
-            mTimePlcSilence = millis() + PLC_SILENCE_TIMEOUT;
+            mTimePlcSilence = millis() + PLC_SILENCE_TIMEOUT / 2;
         }
 //#ifndef QT_DEBUG
 
