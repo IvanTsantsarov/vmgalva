@@ -1,13 +1,13 @@
 #!/bin/bash
 
-CNORM='\033[30;40m'
-CERR='\033[31;41m'
-COK='\033[32;42m'
-CTITLE='\034[31;44m'
-CWAIT='\034[93;103m'
+CNORM='\033[0m'
+CERR='\033[0;31m'
+COK='\033[0;32m'
+CTITLE='\033[0;33m'
+CWAIT='\033[0;34m'
 
-waitkey() { echo "${CWAIT}Press any key to continue...${CNORM}"; read -n 1 key; }
-echoerr() { echo "${CERR}*** Error:$@ ${CNORM}" 1>&2; waitkey; }
+waitkey() { printf ${CWAIT}"Press any key to continue...${CNORM}\n"; read -n 1 key; printf "\n"; }
+echoerr() { printf ${CERR}"*** Error:$@\n${CNORM}" 1>&2; waitkey; }
 
 # Check for root password argument
 if [ $# == 0 ]
@@ -26,11 +26,12 @@ cplNameOld="Arduino.ino.hex_old"
 cd ~/vmgalva
 echo "Current dir is $PWD"
 
-echo "${CTITLE}-------------------------"
-echo "vmFalva version"| tr '\n' ' '
-cat "./version"
-echo "${CNORM}"
+printf "${CTITLE}"
 echo "-------------------------"
+printf "vmFalva version "
+cat ./version
+printf "\n-------------------------\n"
+printf "${CNORM}"
 
 
 # If not specified drive path - use /dev/sdc1 by default
@@ -39,8 +40,8 @@ then
     driveDir=$2
 else
     # pick last block device
-    driveDir="/dev/"`lsblk -o KNAME | tail -1`
-fi    
+    driveDir="/dev/"`lsblk -o KNAME | grep sd* | tail -1`
+fi
 
 # Test drive path for existence (-b is for block device)
 if [ ! -b $driveDir ]
@@ -52,7 +53,7 @@ else
 fi
 
 # If not mount dir - create one
-if [ ! -d $mountDir ] 
+if [ ! -d $mountDir ]
 then
     echo "Creating mount directory $mountDir"
     echo $rootPass | sudo -S mkdir $mountDir
@@ -97,11 +98,12 @@ fi
 # Print version if version file available
 if [ -f $updateVersion ]
 then
-    echo "${CTITLE}========================="
-    echo "vmFalva new version"| tr '\n' ' '
+    printf "${CTITLE}"
+    echo "-------------------------"
+    printf "vmFalva new version "
     cat $updateVersion
-    echo ''
-    echo "=========================${CNORM}"
+    printf "\n-------------------------\n"
+    printf "${CNORM}"
 else
     echo "Version file not available $updateVersion"
 fi
@@ -146,7 +148,11 @@ chmod a+x $appName
 echo "Unmounting $mountDir"
 echo $rootPass | sudo -S umount $mountDir
 
-echo "${COK}Successful updated!${CNORM}"
+printf "${COK}"
+echo "Successful updated!"
+printf "${CNORM}"
+
+printf "${CTITLE}"
 echo ""
 echo "~~~~~~~~~~~~~~~~~~~"
 echo "        Menu"
@@ -157,6 +163,7 @@ echo "   r: Rebooting"
 echo "   q: Quit and run a terminal"
 echo "   <any other key>: Start vmGalva again"
 echo ""
+printf "${CNORM}"
 
 waitkey
 
@@ -167,8 +174,8 @@ then
     ./update.sh $1
 elif [ $key == "f" ]
 then
-    echo "Connect the controller with a USB cable and press a key..."
-
+    printf "${COK}"
+    echo "Connect the controller with a USB cable..."
     waitkey
 
     if [ ! -f "avrdude" ]
@@ -189,7 +196,7 @@ then
         exit 9
     fi
 
-    if [ ! -f "/dev/ttyACM0" ]
+    if [ ! -c "/dev/ttyACM0" ]
     then
         echoerr "Arduino port (/dev/ttyACM0| not exist! Check connection with the controller!"
         exit 10
