@@ -12,10 +12,12 @@
 #include "ethernet.h"
 #include "logger.h"
 #include "dialogpreview.h"
-#include "Controller/Arduino/version.h"
-
+#include "formsimple.h"
 #include "recipe.h"
 #include "task.h"
+
+#include "Controller/Arduino/version.h"
+
 
 void MainWindow::setupConfigTab()
 {
@@ -374,6 +376,7 @@ void MainWindow::on_btnCraneAdd_clicked()
     mLine->addCrane();
     mSelectedCrane = mLine->cranesCount()-1;
     mLine->crane(mSelectedCrane)->markSelected();
+    mFormSimple->addCrane(mSelectedCrane);
     onCraneSelection();
 }
 
@@ -389,6 +392,9 @@ void MainWindow::on_btnCraneRemove_clicked()
     }
 
     uint8_t newSelection = mSelectedCrane;
+
+    mFormSimple->removeCrane(mSelectedCrane);
+
     if( 0 == newSelection )
         newSelection ++;
     else

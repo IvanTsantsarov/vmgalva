@@ -78,7 +78,6 @@ class FormSimple : public QWidget
 
     QVector<QRadioButton*> mBtnsSelectCrane;
 
-
 public:
     explicit FormSimple(Line* line, QWidget *parent = nullptr);
 	~FormSimple();
@@ -123,6 +122,9 @@ public:
 
     void retranslate();
     void onCraneSelectUI(uint8_t craneIndex);
+
+    void addCrane(int index);
+    void removeCrane(int index);
 private slots:
 
     void updatePackageInfoAuto();
