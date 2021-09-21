@@ -49,6 +49,29 @@ void FormSimple::onCraneSelectUI(uint8_t craneIndex)
     gMainWindow->selectCrane(craneIndex);
 }
 
+void FormSimple::addCrane(int index)
+{
+    QSize btnSize = QSize(40, 40);
+
+    CraneSelectRadio* btn = new CraneSelectRadio(ui->groupCranes, this, index);
+    mBtnsSelectCrane.append(btn);
+    GuiTools::setRadioIcons(btn, "crane_move.svg", "crane_inactive.svg");
+    btn->setMinimumSize(btnSize);
+    ui->groupCranes->layout()->addWidget(btn);
+    btn->setText( QString("%1").arg(index + 1) );
+    QFont f = btn->font();
+    f.setPixelSize(40);
+    btn->setFont(f);
+
+}
+
+void FormSimple::removeCrane(int index)
+{
+    QRadioButton* btn = mBtnsSelectCrane[index];
+    btn->deleteLater();
+    mBtnsSelectCrane.removeAt(index);
+}
+
 CraneSelectRadio::CraneSelectRadio( QWidget* group, FormSimple* fs, uint8_t craneIndex)
 {
     mCraneIndex = craneIndex;
@@ -233,18 +256,8 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
 
     ui->groupCranes->setMinimumHeight(60);
 
-    QSize btnSize = QSize(40, 40);
     for( auto i = 0; i < mLine->cranesCount(); i ++) {
-        CraneSelectRadio* btn = new CraneSelectRadio(ui->groupCranes, this, i);
-        mBtnsSelectCrane.append(btn);
-        GuiTools::setRadioIcons(btn, "crane_move.svg", "crane_inactive.svg");
-        btn->setMinimumSize(btnSize);
-        ui->groupCranes->layout()->addWidget(btn);
-        btn->setText( QString("%1").arg(i+1) );
-        QFont f = btn->font();
-        f.setPixelSize(40);
-        btn->setFont(f);
-
+        addCrane(i);
     }
 }
 
