@@ -33,7 +33,7 @@ bool Settings::makeCopy(QString path)
 {
     QDateTime dt = QDateTime::currentDateTime();
     QString pathNew = QString("%1%2%3").arg(fullPath(SETTINGS_DIR SETTINGS_LINE_FILE))
-                                       .arg(dt.toString("_hh:mm:ss_dd.MM.yy"))
+                                       .arg(dt.toString("_hh:mm:ss_dd-MM-yyyy"))
                                        .arg(SETTINGS_EXT);
     QFile f(fullPath(path));
     return f.copy(pathNew);

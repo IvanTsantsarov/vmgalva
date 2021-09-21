@@ -79,9 +79,23 @@ void Crane::Dim::updateDriver()
 
 void Crane::Dim::setupDriver(uint8_t relayDirMin, uint8_t relayDirPlus, uint8_t relayDirSlow)
 {
-    mDriverDirMin = new Relay(relayDirMin);
-    mDriverDirPlus = new Relay(relayDirPlus);
-    mDriverDirSlow = new Relay(relayDirSlow);
+    if( mDriverDirMin ) {
+        mDriverDirMin->reinit(relayDirMin);
+    } else {
+        mDriverDirMin = new Relay(relayDirMin);
+    }
+
+    if( mDriverDirPlus ) {
+        mDriverDirPlus->reinit(relayDirPlus);
+    }else {
+        mDriverDirPlus = new Relay(relayDirPlus);
+    }
+
+    if( mDriverDirSlow ) {
+        mDriverDirSlow->reinit(relayDirSlow);
+    } else {
+        mDriverDirSlow = new Relay(relayDirSlow);
+    }
 }
 
 void Crane::Dim::setupSwitches(uint16_t count)

@@ -17,9 +17,16 @@ public:
     ~DialogPreview();
 
     bool open(const QString& filePath);
+    void find(const QString& txt, bool isForward, bool isCaseSensitive, bool isWholeWords);
 
 private slots:
     void on_editFind_editingFinished();
+
+    void on_btnNext_clicked();
+
+    void on_btnPrev_clicked();
+
+    void on_view_cursorPositionChanged();
 
 private:
     Ui::DialogPreview *ui;

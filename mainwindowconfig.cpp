@@ -187,7 +187,7 @@ void MainWindow::on_btnLineSave_clicked()
     }
 
     LineSettings(s);
-    s.setValue("line/version", VERSION_SETTINGS);
+    s.setValue("version", VERSION_SETTINGS);
 
 	// save line params
 	s.setValue("line/length", ui->spinLineLength->value());

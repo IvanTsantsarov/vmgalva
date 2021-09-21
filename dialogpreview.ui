@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>581</width>
+    <width>668</width>
     <height>573</height>
    </rect>
   </property>
@@ -24,6 +24,9 @@
        <property name="acceptDrops">
         <bool>false</bool>
        </property>
+       <property name="undoRedoEnabled">
+        <bool>false</bool>
+       </property>
        <property name="readOnly">
         <bool>true</bool>
        </property>
@@ -33,6 +36,19 @@
    </item>
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout">
+     <item>
+      <widget class="QLabel" name="labelCursor">
+       <property name="minimumSize">
+        <size>
+         <width>50</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="text">
+        <string/>
+       </property>
+      </widget>
+     </item>
      <item>
       <widget class="QLineEdit" name="editFind"/>
      </item>
@@ -56,6 +72,20 @@
        </property>
        <property name="text">
         <string>Next &gt;</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QCheckBox" name="checkCase">
+       <property name="text">
+        <string>Case</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QCheckBox" name="checkWhole">
+       <property name="text">
+        <string>Whole</string>
        </property>
       </widget>
      </item>

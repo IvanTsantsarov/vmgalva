@@ -17,6 +17,7 @@ public:
     inline int16_t pin(){ return mIndex + CONTROLLINO_R0; }
     inline int16_t index(){ return mIndex; }
     static void allOff();
+    void reinit(int16_t index);
 };
 
 #endif // RELAY_H

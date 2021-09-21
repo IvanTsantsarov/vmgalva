@@ -136,6 +136,7 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 
 Crane::~Crane()
 {
+    stop();
     pathClear();
 
     delete mWaitLeft;
@@ -765,10 +766,10 @@ void Crane::setVisualY(float y)
 //////////////////////////////////////////////////////////////////////////////////////////
 void Crane::pathClear()
 {
-	foreach (PathNode n, mPath)
-	{
+	foreach (PathNode n, mPath)	{
 		delete n.line;
 	}
+
 	mPath.clear();
     mPathIt = mPath.end();
 	mIsPathFinished = true;
@@ -1125,8 +1126,8 @@ void Crane::stopNow()
 
 void Crane::taskCancelCurrent(bool isWarning)
 {
-	pathClear();
     stop();
+	pathClear();
 
     mWaitTask->hide();
 

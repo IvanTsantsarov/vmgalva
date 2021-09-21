@@ -130,7 +130,7 @@ MainWindow::MainWindow(QWidget *parent) :
 
     LineSettings(s);
 
-    int versionSettings = s.value("line/version").toInt();
+    int versionSettings = s.value("version").toInt();
 
     if( VERSION_SETTINGS != versionSettings) {
         msgWarning( QString(tr("Current settings version %1 differs from %2!"))
