@@ -208,7 +208,7 @@ then
 
     ./avrdude -C./avrdude.conf -v -patmega2560 -cwiring -P/dev/ttyACM0 -b115200 -D -U./Arduino.ino.hex
 
-    ./vmgalva
+    ./vmgalva&
 
 elif [ $key == "r" ]
 then
@@ -220,5 +220,5 @@ then
     x-window-terminal
 else
     echo "Starting vmgalva again..."
-    ./vmgalva
+    ./vmgalva&
 fi
