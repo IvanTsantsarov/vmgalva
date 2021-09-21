@@ -136,6 +136,7 @@ Crane::Crane(const QString& name, QColor color, uchar index, QPointF pos, QGraph
 
 Crane::~Crane()
 {
+    stop();
     pathClear();
 
     delete mWaitLeft;
@@ -239,7 +240,7 @@ void Crane::Params::Dimension::save(QSettings *s, const QString &section)
     s->setValue(QString( "%1/serial_tx").arg(section), mSerialTX);
 }
 
-void Crane::Params::Dimension::load(QSettings *s, const QString &section, QGraphicsScene* scene)
+void Crane::Params::Dimension::load(QSettings *s, const QString &section )
 {
     mLaser.mIsPrimary = s->value( QString( "%1/is_prim").arg(section) ).toBool();
     mLaser.mIsOposite = s->value( QString( "%1/is_op").arg(section) ).toBool();
@@ -390,6 +391,7 @@ void Crane::onConnected()
     onCollisionLeft(false);
     onCollisionRight(false);
 }
+
 
 QString Crane::formatDistance(float dist)
 {
@@ -765,10 +767,10 @@ void Crane::setVisualY(float y)
 //////////////////////////////////////////////////////////////////////////////////////////
 void Crane::pathClear()
 {
-	foreach (PathNode n, mPath)
-	{
+	foreach (PathNode n, mPath)	{
 		delete n.line;
 	}
+
 	mPath.clear();
     mPathIt = mPath.end();
 	mIsPathFinished = true;
@@ -1125,8 +1127,8 @@ void Crane::stopNow()
 
 void Crane::taskCancelCurrent(bool isWarning)
 {
-	pathClear();
     stop();
+	pathClear();
 
     mWaitTask->hide();
 
@@ -1340,3 +1342,58 @@ bool Crane::isWaiting()
     return mCurrentTask.isValid() && mCurrentTask.isWait();
 }
 
+
+
+void Crane::saveSettings(QSettings &s)
+{
+    s.setValue( QString("crane%1/hmin").arg(index()), mParams.mArea.left());
+    s.setValue( QString("crane%1/hmax").arg(index()), mParams.mArea.right());
+    s.setValue( QString("crane%1/vmax").arg(index()), mParams.mArea.bottom());
+    s.setValue( QString("crane%1/vmin").arg(index()), mParams.mArea.top());
+
+    s.setValue( QString("crane%1/happr").arg(index()), (int)mParams.mApprH);
+    s.setValue( QString("crane%1/width").arg(index()), (int)mParams.mWidth);
+    s.setValue( QString("crane%1/vload").arg(index()), (int)mParams.mLoadV);
+    s.setValue( QString("crane%1/vsqueez").arg(index()), (int)mParams.mSqueezV);
+    s.setValue( QString("crane%1/vempty").arg(index()),(int)mParams.mEmptyV);
+    s.setValue( QString("crane%1/vdrop").arg(index()), (int)mParams.mDropV);
+
+    s.setValue( QString("crane%1/pmin").arg(index()), mParams.mPoolMin);
+    s.setValue( QString("crane%1/pmax").arg(index()), mParams.mPoolMax);
+
+    s.setValue( QString("crane%1/pinminh").arg(index()), mParams.mPinDriverMinusH);
+    s.setValue( QString("crane%1/pinplush").arg(index()), mParams.mPinDriverPlusH);
+    s.setValue( QString("crane%1/pinminv").arg(index()), mParams.mPinDriverMinusV);
+    s.setValue( QString("crane%1/pinplusv").arg(index()), mParams.mPinDriverPlusV);
+    s.setValue( QString("crane%1/pinslow").arg(index()), mParams.mPinDriverSlow);
+
+    mParams.mHoriz.save( &s, QString("crane%1/horiz").arg(index()));
+    mParams.mVert.save( &s, QString("crane%1/vert").arg(index()));
+}
+
+void Crane::loadSettings(QSettings &s)
+{
+    mParams.mArea.setLeft( s.value( QString("crane%1/hmin").arg(index())).toFloat() );
+    mParams.mArea.setRight( s.value( QString("crane%1/hmax").arg(index())).toFloat() );
+    mParams.mArea.setBottom( s.value( QString("crane%1/vmax").arg(index())).toFloat() );
+    mParams.mArea.setTop( s.value( QString("crane%1/vmin").arg(index())).toFloat() );
+
+    mParams.mLoadV =  s.value(QString( "crane%1/vload").arg(index())).toFloat();
+    mParams.mSqueezV =  s.value(QString( "crane%1/vsqueez").arg(index())).toFloat();
+    mParams.mEmptyV = s.value(QString( "crane%1/vempty").arg(index())).toFloat();
+    mParams.mDropV = s.value(QString( "crane%1/vdrop").arg(index())).toFloat();
+    mParams.mApprH = s.value( QString( "crane%1/happr").arg(index())).toFloat();
+    mParams.mWidth = s.value( QString( "crane%1/width").arg(index())).toFloat();
+
+    mParams.mPoolMin = s.value( QString( "crane%1/pmin").arg(index())).toFloat();
+    mParams.mPoolMax = s.value( QString( "crane%1/pmax").arg(index())).toFloat();
+
+    mParams.mHoriz.load( &s, QString( "crane%1/horiz").arg(index()));
+    mParams.mVert.load( &s, QString( "crane%1/vert").arg(index()));
+
+    mParams.mPinDriverMinusH =   (uint8_t)s.value( QString("crane%1/pinminh").arg( index())).toInt();
+    mParams.mPinDriverPlusH =    (uint8_t)s.value( QString("crane%1/pinplush").arg(index())).toInt();
+    mParams.mPinDriverMinusV =   (uint8_t)s.value( QString("crane%1/pinminv").arg( index())).toInt();
+    mParams.mPinDriverPlusV =    (uint8_t)s.value( QString("crane%1/pinplusv").arg(index())).toInt();
+    mParams.mPinDriverSlow =     (uint8_t)s.value( QString("crane%1/pinslow").arg( index())).toInt();
+}

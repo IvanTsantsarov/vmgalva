@@ -112,7 +112,7 @@ public:
                        Cmd cmdDistSlow, Cmd cmdDistStop, Cmd cmdAdaptive, Cmd cmdSpeed, Cmd cmdSimA, Cmd cmdSimF );
 
             void save(QSettings* s, const QString& section );
-            void load(QSettings* s, const QString& section , QGraphicsScene *scene);
+            void load(QSettings* s, const QString& section );
 
             float calculateTime(float pos1, float pos2);
         };
@@ -341,6 +341,9 @@ public:
     void retranslate() { }
 
     void onConnected();
+
+    void saveSettings(QSettings& s);
+    void loadSettings(QSettings& s);
 };
 
 #endif // Crane_H

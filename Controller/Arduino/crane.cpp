@@ -79,9 +79,23 @@ void Crane::Dim::updateDriver()
 
 void Crane::Dim::setupDriver(uint8_t relayDirMin, uint8_t relayDirPlus, uint8_t relayDirSlow)
 {
-    mDriverDirMin = new Relay(relayDirMin);
-    mDriverDirPlus = new Relay(relayDirPlus);
-    mDriverDirSlow = new Relay(relayDirSlow);
+    if( mDriverDirMin ) {
+        mDriverDirMin->reinit(relayDirMin);
+    } else {
+        mDriverDirMin = new Relay(relayDirMin);
+    }
+
+    if( mDriverDirPlus ) {
+        mDriverDirPlus->reinit(relayDirPlus);
+    }else {
+        mDriverDirPlus = new Relay(relayDirPlus);
+    }
+
+    if( mDriverDirSlow ) {
+        mDriverDirSlow->reinit(relayDirSlow);
+    } else {
+        mDriverDirSlow = new Relay(relayDirSlow);
+    }
 }
 
 void Crane::Dim::setupSwitches(uint16_t count)
@@ -253,7 +267,7 @@ bool Crane::Dim::moveDst(float p)
     // update driver with the new destination
     updateDriver();
 
-    dbg( F("GOTO ") + SD(int(mDPReal)) + F(", STOP ON ") + SD(int(mDP)) );
+    dbg( String(F("GOTO ")) + SD(int(mDPReal)) + F(", STOP ON ") + SD(int(mDP)) );
 
     return true;
 }
@@ -263,8 +277,9 @@ bool Crane::Dim::moveDir(int dir, bool isFast)
     mDir = dir;
     mIsDestination = false;
 
-    if( dir )
+    if( dir ) {
         dbg( F("MOVE"), dir );
+    }
 
     if( !mDir) {
         stop();
@@ -436,6 +451,16 @@ bool Crane::Dim::updateAdapt()
 void Crane::Dim::dbg(String msg0, String msg1)
 {
     gLog.debug( dbgStr() + SPACE + msg0 + SPACE + msg1 );
+}
+
+void Crane::Dim::dbg(String msg0, int i)
+{
+    gLog.debug( dbgStr() + SPACE + msg0 + SPACE + String(i, DEC) );
+}
+
+void Crane::Dim::dbg(String msg0, float f)
+{
+    gLog.debug( dbgStr() + SPACE + msg0 + SPACE + f );
 }
 
 

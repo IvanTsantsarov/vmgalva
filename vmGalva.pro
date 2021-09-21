@@ -89,7 +89,8 @@ SOURCES += \
     formschedules.cpp \
     graphicsobjectblinker.cpp \
     dialogserialspy.cpp \
-    netmanager.cpp
+    netmanager.cpp \
+    dialogpreview.cpp
 
 HEADERS += \
         mainwindow.h \
@@ -136,7 +137,8 @@ HEADERS += \
     formschedules.h \
     graphicsobjectblinker.h \
     dialogserialspy.h \
-    netmanager.h
+    netmanager.h \
+    dialogpreview.h
 
 FORMS += \
         mainwindow.ui \
@@ -154,7 +156,8 @@ FORMS += \
     dialogrecipe.ui \
     dialogmagnifier.ui \
     formschedules.ui \
-    dialogserialspy.ui
+    dialogserialspy.ui \
+    dialogpreview.ui
 
 RESOURCES += \
     res.qrc \
