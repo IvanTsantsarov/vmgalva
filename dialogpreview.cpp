@@ -62,6 +62,12 @@ void DialogPreview::find(const QString &txt, bool isForward, bool isCaseSensitiv
     ui->view->find( txt, flags );
 }
 
+void DialogPreview::setText(const QString &str)
+{
+    ui->view->clear();
+    ui->view->setText(str);
+}
+
 void DialogPreview::on_editFind_editingFinished()
 {
     find(ui->editFind->text(), true, ui->checkCase->isChecked(), ui->checkWhole->isChecked() );

@@ -36,36 +36,8 @@ void MainWindow::setupConfigTab()
     mLine->setParams(ui->spinLineMinDistCrane->value(), ui->spinLineMinDistCraneOk->value());
 
 
-    for( uchar i = 0; i < mLine->cranesCount(); i ++ )
-	{
-		// load crane
-		Crane::Params p;
-
-		p.mArea.setLeft( s.value( QString("crane%1/hmin").arg(i)).toFloat() );
-		p.mArea.setRight( s.value( QString("crane%1/hmax").arg(i)).toFloat() );
-		p.mArea.setBottom( s.value( QString("crane%1/vmax").arg(i)).toFloat() );
-		p.mArea.setTop( s.value( QString("crane%1/vmin").arg(i)).toFloat() );
-
-		p.mLoadV =  s.value(QString( "crane%1/vload").arg(i)).toFloat();
-        p.mSqueezV =  s.value(QString( "crane%1/vsqueez").arg(i)).toFloat();
-		p.mEmptyV = s.value(QString( "crane%1/vempty").arg(i)).toFloat();
-		p.mDropV = s.value(QString( "crane%1/vdrop").arg(i)).toFloat();
-		p.mApprH = s.value( QString( "crane%1/happr").arg(i)).toFloat();
-        p.mWidth = s.value( QString( "crane%1/width").arg(i)).toFloat();
-
-		p.mPoolMin = s.value( QString( "crane%1/pmin").arg(i)).toFloat();
-		p.mPoolMax = s.value( QString( "crane%1/pmax").arg(i)).toFloat();
-
-        p.mHoriz.load( &s, QString( "crane%1/horiz").arg(i), &mScene );
-        p.mVert.load( &s, QString( "crane%1/vert").arg(i), &mScene );
-
-        p.mPinDriverMinusH =   (uint8_t)s.value( QString("crane%1/pinminh").arg( i)).toInt();
-        p.mPinDriverPlusH =    (uint8_t)s.value( QString("crane%1/pinplush").arg(i)).toInt();
-        p.mPinDriverMinusV =   (uint8_t)s.value( QString("crane%1/pinminv").arg( i)).toInt();
-        p.mPinDriverPlusV =    (uint8_t)s.value( QString("crane%1/pinplusv").arg(i)).toInt();
-        p.mPinDriverSlow =     (uint8_t)s.value( QString("crane%1/pinslow").arg( i)).toInt();
-
-        mLine->crane((uint8_t)i)->setParams(p);
+    for( uchar i = 0; i < mLine->cranesCount(); i ++ )	{
+        mLine->crane((uint8_t)i)->loadSettings(s);
 	}
 
 	// fill pool types
@@ -179,9 +151,7 @@ void MainWindow::on_btnLineCraneSave_clicked()
     gLog.info("Crane is configured, but the line still not saved!", true);
 }
 
-
-void MainWindow::on_btnLineSave_clicked()
-{
+bool MainWindow::saveLine() {
     if( !LineSettingsCopy) {
         gLog.error("Copy of line settings error!");
     }
@@ -189,56 +159,32 @@ void MainWindow::on_btnLineSave_clicked()
     LineSettings(s);
     s.setValue("version", VERSION_SETTINGS);
 
-	// save line params
-	s.setValue("line/length", ui->spinLineLength->value());
-	s.setValue("line/height", ui->spinLineHeight->value());
-	s.setValue("line/mindistpool", ui->spinLineMinDistPool->value());
+    // save line params
+    s.setValue("line/length", ui->spinLineLength->value());
+    s.setValue("line/height", ui->spinLineHeight->value());
+    s.setValue("line/mindistpool", ui->spinLineMinDistPool->value());
     s.setValue("line/mindistcrane", ui->spinLineMinDistCrane->value());
     s.setValue("line/mindistcraneok", ui->spinLineMinDistCraneOk->value());
     mLine->setParams(ui->spinLineMinDistCrane->value(), ui->spinLineMinDistCraneOk->value());
     s.setValue("line/cranes", mLine->cranesCount() );
 
-	// save crane
+    // save crane
     for( uchar index = 0; index < mLine->cranesCount(); index ++)
-	{
-		Crane* c = mLine->crane((uint8_t)index);
-		Crane::Params p = c->params();
+    {
+        Crane* c = mLine->crane((uint8_t)index);
+        c->saveSettings(s);
+    }
 
-		s.setValue( QString("crane%1/hmin").arg(index), p.mArea.left());
-		s.setValue( QString("crane%1/hmax").arg(index), p.mArea.right());
-		s.setValue( QString("crane%1/vmax").arg(index), p.mArea.bottom());
-		s.setValue( QString("crane%1/vmin").arg(index), p.mArea.top());
-
-        s.setValue( QString("crane%1/happr").arg(index), (int)p.mApprH);
-        s.setValue( QString("crane%1/width").arg(index), (int)p.mWidth);
-        s.setValue( QString("crane%1/vload").arg(index), (int)p.mLoadV);
-        s.setValue( QString("crane%1/vsqueez").arg(index), (int)p.mSqueezV);
-        s.setValue( QString("crane%1/vempty").arg(index),(int)p.mEmptyV);
-        s.setValue( QString("crane%1/vdrop").arg(index), (int)p.mDropV);
-
-		s.setValue( QString("crane%1/pmin").arg(index), p.mPoolMin);
-		s.setValue( QString("crane%1/pmax").arg(index), p.mPoolMax);
-
-        s.setValue( QString("crane%1/pinminh").arg(index), p.mPinDriverMinusH);
-        s.setValue( QString("crane%1/pinplush").arg(index), p.mPinDriverPlusH);
-        s.setValue( QString("crane%1/pinminv").arg(index), p.mPinDriverMinusV);
-        s.setValue( QString("crane%1/pinplusv").arg(index), p.mPinDriverPlusV);
-        s.setValue( QString("crane%1/pinslow").arg(index), p.mPinDriverSlow);
-
-        p.mHoriz.save( &s, QString("crane%1/horiz").arg(index));
-        p.mVert.save( &s, QString("crane%1/vert").arg(index));
-	}
-
-	// save all pools
-	s.setValue( "line/pools", mLine->poolsCount());
+    // save all pools
+    s.setValue( "line/pools", mLine->poolsCount());
 
     for( int i = 0; i < mLine->poolsCount(); i ++ )
-	{
-		QString path = QString("pool%1/").arg(i);
+    {
+        QString path = QString("pool%1/").arg(i);
         s.setValue( path + "dist", (int)mLine->pool(i)->distance());
-		s.setValue( path + "operation", (int)mLine->pool(i)->operation());
+        s.setValue( path + "operation", (int)mLine->pool(i)->operation());
         s.setValue( path + "offs_v", (int)mLine->pool(i)->offsetV());
-	}
+    }
 
     // save operations privileges
     for( int i = 0; i < ui->tablePoolsPriv->rowCount(); i ++ ) {
@@ -251,9 +197,9 @@ void MainWindow::on_btnLineSave_clicked()
 
     s.setValue( "priv/count", ui->tablePoolsPriv->rowCount() );
 
-	if( s.isWritable() )
-	{
-		s.sync();
+    if( s.isWritable() )
+    {
+        s.sync();
 
         // restart controller if nessecary
         if( mLine->eth()->isConnected()) {
@@ -264,10 +210,18 @@ void MainWindow::on_btnLineSave_clicked()
         }
 
         Settings::updateList(ui->comboLineRestore);
-	}
+    }
     else {
         gMainWindow->msgError( QString("Line CANNOT be saved! Is %1 file readonly?").arg(LineSettingsPath) );
+        return false;
     }
+
+    return true;
+}
+
+void MainWindow::on_btnLineSave_clicked()
+{
+    saveLine();
 }
 
 
@@ -407,4 +361,113 @@ void MainWindow::on_btnLinePoolCraneHPlus_released()
 void MainWindow::on_checHelpArrow_stateChanged(int arg1)
 {
     saveSettings();
+}
+
+
+
+void MainWindow::on_btnCraneAdd_clicked()
+{
+    if( !msgQuestion( QString("Add %1th crane?").arg(mLine->cranesCount() + 1)) ) {
+        return;
+    }
+
+    mLine->addCrane();
+    mSelectedCrane = mLine->cranesCount()-1;
+    mLine->crane(mSelectedCrane)->markSelected();
+    onCraneSelection();
+}
+
+void MainWindow::on_btnCraneRemove_clicked()
+{
+    if( mLine->cranesCount() < 2) {
+        msgError(tr("You cann`t delete the last crane!"));
+        return;
+    }
+
+    if( !msgQuestion( QString("Remove Crane %1 ?").arg(mSelectedCrane)) ) {
+        return;
+    }
+
+    uint8_t newSelection = mSelectedCrane;
+    if( 0 == newSelection )
+        newSelection ++;
+    else
+        newSelection --;
+
+    if( mLine->cranesCount() > newSelection) {
+        mLine->crane(newSelection)->markSelected();
+    }
+
+    if( mLine->cranesCount() > mSelectedCrane ) {
+        mLine->removeCrane(mSelectedCrane);
+        mSelectedCrane = newSelection;
+        onCraneSelection();
+        msgInfo(tr("Crane removed! Save line to complete..."), true);
+    }
+}
+
+void MainWindow::on_btnCranePrev_clicked()
+{
+    if( !mLine->cranesCount()) {
+        msgError("No cranes!");
+        return;
+    }
+
+    int selectedCrane = mSelectedCrane;
+
+    if( selectedCrane == 0 ) {
+        selectedCrane = mLine->cranesCount() - 1;
+    }else {
+        selectedCrane --;
+    }
+
+    selectCrane(selectedCrane);
+}
+
+
+void MainWindow::on_btnCraneNext_clicked()
+{
+    if( !mLine->cranesCount()) {
+        msgError("No cranes!");
+        return;
+    }
+
+    int selectedCrane = mSelectedCrane;
+
+    if( selectedCrane == (mLine->cranesCount() - 1) ) {
+        selectedCrane = 0;
+    }else {
+        selectedCrane ++;
+    }
+
+    selectCrane(selectedCrane);
+}
+
+void MainWindow::on_btnLineCraneSaveAll_clicked()
+{
+    saveLine();
+}
+
+void MainWindow::on_btnLineCraneReset_clicked()
+{
+    if( !msgQuestion( QString("Reset selected crane %1?").arg(mSelectedCrane)) ) {
+        return;
+    }
+
+    Crane* c = mLine->crane(mSelectedCrane);
+    if( nullptr == c) {
+        return;
+    }
+
+    LineSettings(s);
+    c->loadSettings(s);
+    onCraneSelection();
+}
+
+void MainWindow::on_btnLineDiff_clicked()
+{
+    DialogPreview dlg(this);
+    QString txt; // TODO: call diff here
+    dlg.setText(txt);
+    dlg.exec();
 }

@@ -36,7 +36,6 @@
 #include "dialogserialspy.h"
 
 
-
 MainWindow* gMainWindow = nullptr;
 
 #define UPDATE_INTERVAL 10
@@ -1463,82 +1462,4 @@ void MainWindow::on_checkStayDisconnected_toggled(bool checked)
     if( checked && mLine->eth()->isConnected() ) {
         mLine->eth()->close();
     }
-}
-
-void MainWindow::on_btnCraneAdd_clicked()
-{
-    if( !msgQuestion( QString("Add %1th crane?").arg(mLine->cranesCount() + 1)) ) {
-        return;
-    }
-
-    mLine->addCrane();
-    mSelectedCrane = mLine->cranesCount()-1;
-    mLine->crane(mSelectedCrane)->markSelected();
-    onCraneSelection();
-}
-
-void MainWindow::on_btnCraneRemove_clicked()
-{
-    if( mLine->cranesCount() < 2) {
-        msgError(tr("You cann`t delete the last crane!"));
-        return;
-    }
-
-    if( !msgQuestion( QString("Remove Crane %1 ?").arg(mSelectedCrane)) ) {
-        return;
-    }
-
-    uint8_t newSelection = mSelectedCrane;
-    if( 0 == newSelection )
-        newSelection ++;
-    else
-        newSelection --;
-
-    if( mLine->cranesCount() > newSelection) {
-        mLine->crane(newSelection)->markSelected();
-    }
-
-    if( mLine->cranesCount() > mSelectedCrane ) {
-        mLine->removeCrane(mSelectedCrane);
-        mSelectedCrane = newSelection;
-        onCraneSelection();
-        msgInfo(tr("Crane removed! Save line to complete..."), true);
-    }
-}
-
-void MainWindow::on_btnCranePrev_clicked()
-{
-    if( !mLine->cranesCount()) {
-        msgError("No cranes!");
-        return;
-    }
-
-    int selectedCrane = mSelectedCrane;
-
-    if( selectedCrane == 0 ) {
-        selectedCrane = mLine->cranesCount() - 1;
-    }else {
-        selectedCrane --;
-    }
-
-    selectCrane(selectedCrane);
-}
-
-
-void MainWindow::on_btnCraneNext_clicked()
-{
-    if( !mLine->cranesCount()) {
-        msgError("No cranes!");
-        return;
-    }
-
-    int selectedCrane = mSelectedCrane;
-
-    if( selectedCrane == (mLine->cranesCount() - 1) ) {
-        selectedCrane = 0;
-    }else {
-        selectedCrane ++;
-    }
-
-    selectCrane(selectedCrane);
 }

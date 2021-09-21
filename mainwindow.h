@@ -271,6 +271,7 @@ private slots:
 
 	// CONFIG
 	//////////////////////////////////////////////////// Configuration
+    bool saveLine();
 	void on_btnLineSave_clicked();
 
 	void on_btnLinePoolAdd_clicked();
@@ -392,6 +393,12 @@ private slots:
     void on_checkWifiConnect_clicked();
 
     void on_btnLinePreview_clicked();
+
+    void on_btnLineCraneSaveAll_clicked();
+
+    void on_btnLineCraneReset_clicked();
+
+    void on_btnLineDiff_clicked();
 
 public slots:
     void onWifiScanFinished();

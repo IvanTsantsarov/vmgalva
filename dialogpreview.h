@@ -18,6 +18,7 @@ public:
 
     bool open(const QString& filePath);
     void find(const QString& txt, bool isForward, bool isCaseSensitive, bool isWholeWords);
+    void setText(const QString& str);
 
 private slots:
     void on_editFind_editingFinished();
