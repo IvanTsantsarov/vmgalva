@@ -106,9 +106,8 @@ void Controller::commandReady()
         return;
 	}
 
+    gLog.debug( String("Cmd=") + (int)mEther->cmd());
 
-
-    gLog.info( String("Cmd=") + (int)mEther->cmd()); // trash
 	switch(mEther->cmd())
 	{
         case Cmd::Alive:

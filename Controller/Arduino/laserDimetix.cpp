@@ -47,8 +47,12 @@ bool LaserDimetix::update()
     mSubError = 0;
 
     // if no ID
-    if( !mIsAvailable && (millis() > mIdTimeout) )
+    if( !isDimetixId() && (millis() > mIdTimeout) )
     {
+        // receive all error and shit data before sending request
+        while(SerialPort::available())
+            SerialPort::recieveChar();
+
         print( String("dg") + LaserDimetix_FOOTER );
         mIdTimeout = LaserDimetix_ID_Timeout + millis();
 
@@ -83,15 +87,13 @@ bool LaserDimetix::update()
     }
 
     // test for Device Get (dg) command received from laser
-    if( !mIsAvailable && bufferLen() >= 4 )
+    if( !isDimetixId() && bufferLen() >= 4 )
     {
         // get device id from the laser
         if( 'd' == toByte(2) && 'g' == toByte(3) )
         {
-            // changeId( static_cast<int8_t>(toByte(1)) - '0' );
-            uint8_t dimetixID = static_cast<int8_t>(toByte(1)) - '0';
-            mIsAvailable = true;
-            String str = String( F("Laser Dimetrix ID = ")) + String(dimetixID, DEC);
+            mDimetixId = static_cast<int8_t>(toByte(1)) - '0';
+            String str = String( F("Laser Dimetrix ID = ")) + String(mDimetixId, DEC);
             start();
             gLog.info(str);
             mIsSetup = true;
@@ -132,8 +134,9 @@ bool LaserDimetix::update()
 		return true;
 	}
 
-    if( mRunningTimeout && millis() > mRunningTimeout )
+    if( mRunningTimeout && millis() > mRunningTimeout ){
         mIsRunning = false;
+    }
 
 	// parse error
     if( '@' == cmd )
@@ -260,7 +263,7 @@ String LaserDimetix::errorStringSub()
 
 void LaserDimetix::sendCmd(const String& str, const String& param)
 {
-    String cmd = String("s") + String(id(), DEC);
+    String cmd = String("s") + String(mDimetixId, DEC);
 
     if( param.length() )
         cmd += String("+") + param;

@@ -10,6 +10,11 @@
 #include "os.h"
 
 
+void EthernetPort::resetSilenceTime()
+{
+    mSilenceTime = gLog.msecReal() + PLC_SILENCE_TIMEOUT;
+}
+
 EthernetPort::EthernetPort()
 {
     qDebug() << "Network interfaces:";
@@ -124,6 +129,7 @@ bool EthernetPort::connectToController(bool isConnectLocal)
             if( mIsConnected )
 			{
                 qDebug() << QString("Controller %1 connected!").arg(mAddr);
+                resetSilenceTime();
 				return true;
 			}else
 			{
@@ -158,7 +164,7 @@ int EthernetPort::available()
 
     int bytesCount = mSocket->bytesAvailable();
     if( bytesCount )
-        mSilenceTime = gLog.msecReal() + PLC_SILENCE_TIMEOUT;
+        resetSilenceTime();
     else
     {
 
@@ -167,7 +173,7 @@ int EthernetPort::available()
         // because drops connection while in breakpoint
         if( gLog.msecReal() > mSilenceTime && isConnected() )
         {
-            // close();
+            close();
             qDebug() << "Ether port connection timeout!";
         }
 //#endif
