@@ -93,7 +93,7 @@ bool LaserDimetix::update()
         if( 'd' == toByte(2) && 'g' == toByte(3) )
         {
             mDimetixId = static_cast<int8_t>(toByte(1)) - '0';
-            String str = String( F("Laser Dimetrix ID = ")) + String(mDimetixId, DEC);
+            String str = String( F("Laser Dimetrix responded! ID = ")) + String(mDimetixId, DEC);
             start();
             gLog.info(str);
             mIsSetup = true;
