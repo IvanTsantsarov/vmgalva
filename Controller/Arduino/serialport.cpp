@@ -43,22 +43,22 @@ void SerialPort::setupNormal(uint8_t index, SerialBaudrate baudrate)
 
 void SerialPort::setupSoftware(uint8_t rx, uint8_t tx, SerialBaudrate baudrate)
 {
-#ifndef __PC__
     mSerialType = SerialType::Software;
     mSS = new SoftwareSerial(rx, tx);
     begin(baudrate);
-#endif
 }
 
 void SerialPort::setupRS485(uint8_t index, SerialBaudrate baudrate)
 {
-#ifndef __PC__
     mSerialType = SerialType::RS485;
     mIndex = index;
+
+#ifndef __PC__
     Controllino_RS485Init();
     enableRead();
-    begin(baudrate);
 #endif
+    begin(baudrate);
+
 }
 
 // These params are individual for each device

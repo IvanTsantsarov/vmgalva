@@ -351,8 +351,9 @@ bool Crane::Dim::updateLaser()
     {
         // if setup is finished and laser is not running
         // measure one time to get the position
-        if( mLaser->isSetup() && !mLaser->isRuning() )
+        if( mLaser->isSetup() && !mLaser->isRuning() ) {
             measure();
+        }
     }
 
     // if the laser is running, but position is not read
@@ -361,7 +362,7 @@ bool Crane::Dim::updateLaser()
     // will put this flag down when new measurement arrived
     // This will guarantie, that we will use only updated
     // measurement, but not the old data
-    if( mLaser->isRuning() && !mLaser->isKnown() )
+    if( !mLaser->isKnown() )
     {
         mPositionKnown = true;
         set( mLaser->distance(), false );
