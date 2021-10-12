@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>570</width>
-    <height>393</height>
+    <width>579</width>
+    <height>403</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -43,6 +43,9 @@
        </item>
        <item>
         <widget class="QPushButton" name="btnClear">
+         <property name="toolTip">
+          <string>Clear output</string>
+         </property>
          <property name="text">
           <string>Clr</string>
          </property>

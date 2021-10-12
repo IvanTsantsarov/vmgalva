@@ -1,9 +1,10 @@
 #include <QMediaPlayer>
 #include <QVideoWidget>
+#include "ui_dialoghelp.h"
 
 #include "logger.h"
 #include "dialoghelp.h"
-#include "ui_dialoghelp.h"
+
 
 DialogHelp::DialogHelp(QWidget *parent) :
     QDialog(parent),
@@ -18,20 +19,22 @@ DialogHelp::DialogHelp(QWidget *parent) :
 
     setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
 
+    // qt6 obsolete
+/*
     connect(mPlayer, static_cast<void(QMediaPlayer::*)(QMediaPlayer::Error)>(&QMediaPlayer::error),
          [=](QMediaPlayer::Error error){
         Q_UNUSED(error);
         gLog.error( QString("Help error:%1").arg(mPlayer->errorString()) );
         hide();
     });
-
+*/
     connect(mPlayer, static_cast<void(QMediaPlayer::*)(QMediaPlayer::MediaStatus)>(&QMediaPlayer::mediaStatusChanged),
          [=](QMediaPlayer::MediaStatus status){
 
         switch(status) {
         case QMediaPlayer::EndOfMedia: hide(); break;
         case QMediaPlayer::BufferedMedia:
-            if( mPlayer->isMetaDataAvailable() )    {
+            if( mPlayer->isAvailable() )    {
                 QSize sz = mVideoWidget->sizeHint() + QSize(20, 20);;
                 setMinimumSize(sz);
                 setMaximumSize(sz);
@@ -68,8 +71,7 @@ void DialogHelp::play(QWidget *widget)
     QString filePath = QString("qrc:///res/help/%1").arg(rec.mFileName);
 
     if( rec.mIsVideo ) {
-        QUrl url = QUrl( filePath );
-        mPlayer->setMedia( url );
+        mPlayer->setSource( filePath );
         mPlayer->play();
     }else {
         QPixmap pixmap(filePath);

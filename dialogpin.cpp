@@ -1,7 +1,9 @@
 #include <QPushButton>
-#include <QRegExpValidator>
-#include "dialogpin.h"
+#include <QRegularExpression>
+#include <QRegularExpressionValidator>
 #include "ui_dialogpin.h"
+
+#include "dialogpin.h"
 
 
 DialogPin::DialogPin(QString title, QString requiredPin, QWidget *parent) :
@@ -18,8 +20,8 @@ DialogPin::DialogPin(QString title, QString requiredPin, QWidget *parent) :
 	ui->lineEdit->setMaxLength(4);
 	ui->lineEdit->setEchoMode(QLineEdit::Password);
 
-	QRegExp re("[0-9][0-9][0-9][0-9]");
-	mValidator = new QRegExpValidator(re, this);
+    QRegularExpression re("[0-9][0-9][0-9][0-9]");
+    mValidator = new QRegularExpressionValidator(re, this);
 	ui->lineEdit->setValidator(mValidator);
 }
 

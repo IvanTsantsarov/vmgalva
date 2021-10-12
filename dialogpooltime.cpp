@@ -1,5 +1,6 @@
-#include "dialogpooltime.h"
 #include "ui_dialogpooltime.h"
+
+#include "dialogpooltime.h"
 #include <QPushButton>
 
 DialogPoolTime::DialogPoolTime(uint poolIndex, QWidget *parent) :

@@ -1,7 +1,9 @@
 #include <QCloseEvent>
+#include "ui_dialogserialspy.h"
+
 #include "ethernet.h"
 #include "dialogserialspy.h"
-#include "ui_dialogserialspy.h"
+
 
 #define DSS_COLOR_SEND QColor(0, 0, 255)
 #define DSS_COLOR_RCV QColor(0, 255, 0)
@@ -32,7 +34,7 @@ bool DialogSerialSpy::onMessage()
 
     QString msg;
     for( auto i = 1; i < CMD_SIZE; i ++) {
-        msg += mEth->toByte(i);
+        msg += char(mEth->toByte(i));
     }
 
     ui->output->setTextColor(DSS_COLOR_RCV);

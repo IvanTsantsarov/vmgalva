@@ -1,7 +1,9 @@
 #include <QFile>
 #include <QDir>
-#include "dialogpreview.h"
 #include "ui_dialogpreview.h"
+
+#include "dialogpreview.h"
+
 
 DialogPreview::DialogPreview(QWidget *parent) :
     QDialog(parent),
@@ -16,7 +18,7 @@ DialogPreview::DialogPreview(const QString& path, QWidget *parent) :
     ui(new Ui::DialogPreview)
 {
     ui->setupUi(this);
-    open(path);
+    preview(path);
 }
 
 DialogPreview::~DialogPreview()
@@ -24,7 +26,7 @@ DialogPreview::~DialogPreview()
     delete ui;
 }
 
-bool DialogPreview::open(const QString &filePath)
+bool DialogPreview::preview(const QString &filePath)
 {
     QFile f(filePath);
     if( !f.open(QFile::ReadOnly)) {
@@ -44,7 +46,7 @@ void DialogPreview::find(const QString &txt, bool isForward, bool isCaseSensitiv
     if( txt.isEmpty() )
         return;
 
-    QTextDocument::FindFlags flags = 0;
+    QTextDocument::FindFlags flags = (QTextDocument::FindFlags)0;
 
     if( !isForward  ) {
         flags |= QTextDocument::FindBackward;

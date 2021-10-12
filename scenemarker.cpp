@@ -53,7 +53,7 @@ void SceneMarker::update(const QPoint& p, QGraphicsView* view, bool isCross)
     QFont f = view->scene()->font();
     t->setFont(f);
 	QFontMetrics fm(f);
-	int w = fm.width(text);
+    int w = fm.size(Qt::TextSingleLine, text).width();
 	int h = fm.height();
 
 	QPoint c = view->rect().center();

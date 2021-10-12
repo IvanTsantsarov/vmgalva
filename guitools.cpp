@@ -1,4 +1,5 @@
 #include <QRadioButton>
+#include <QFile>
 #include <QDebug>
 #include <QGroupBox>
 #include <QCheckBox>
@@ -264,7 +265,7 @@ QColor GuiTools::backColor(QWidget *widget)
 {
     Q_ASSERT(widget);
 
-    return widget->palette().color(QPalette::Background);
+    return widget->palette().color(QPalette::Window);
 }
 
 void GuiTools::setBackColor(QWidget *widget, const QColor& color)
@@ -272,7 +273,7 @@ void GuiTools::setBackColor(QWidget *widget, const QColor& color)
     Q_ASSERT(widget);
 
     QPalette p = widget->palette();
-    p.setColor(QPalette::Background, color);
+    p.setColor(QPalette::Window, color);
     widget->setPalette(p);
 }
 

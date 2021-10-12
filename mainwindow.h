@@ -7,7 +7,7 @@
 #include <QGraphicsView>
 #include <QResizeEvent>
 #include <QTimer>
-#include <QTime>
+#include <QElapsedTimer>
 #include <QVector>
 #include <QSplashScreen>
 #include <QTranslator>
@@ -89,7 +89,7 @@ class MainWindow : public QMainWindow
 	friend class SceneView;
 
 	QTimer mTimer;
-	QTime mTime;
+    QElapsedTimer mTime;
 	QTimer mTimerUpdateSerial;
 	QTimer mTimerManager;
     QTimer mTimerBattery;
@@ -407,7 +407,7 @@ public slots:
 private:
 	Ui::MainWindow *ui;
 
-    NetManager* mNetManager = nullptr;
+    // NetManager* mNetManager = nullptr; // obsolete qt6
 
     bool event(QEvent *e);
 	void closeEvent(QCloseEvent * event);

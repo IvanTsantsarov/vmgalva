@@ -1,3 +1,5 @@
+#include "ui_formmeasure.h"
+
 #include "formmeasure.h"
 #include "ethernet.h"
 #include "crane.h"
@@ -5,7 +7,6 @@
 #include "line.h"
 #include "guitools.h"
 #include "mainwindow.h"
-#include "ui_formmeasure.h"
 
 
 FormMeasure::FormMeasure(QWidget *parent) :

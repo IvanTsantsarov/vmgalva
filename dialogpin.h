@@ -3,7 +3,7 @@
 
 #include <QDialog>
 
-class  QRegExpValidator;
+class  QRegularExpressionValidator;
 
 namespace Ui {
 class DialogPin;
@@ -14,7 +14,7 @@ class DialogPin : public QDialog
 	Q_OBJECT
 
 	QString mRequiredPin;
-	QRegExpValidator* mValidator = nullptr;
+    QRegularExpressionValidator* mValidator = nullptr;
 public:
 	explicit DialogPin(QString title, QString requiredPin, QWidget *parent);
 	~DialogPin();

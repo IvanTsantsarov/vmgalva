@@ -3,11 +3,12 @@
 #include <QPixmap>
 #include <QScreen>
 #include <QMouseEvent>
+#include "ui_dialogmagnifier.h"
 
 #include "settings.h"
 #include "mainwindow.h"
 #include "dialogmagnifier.h"
-#include "ui_dialogmagnifier.h"
+
 
 #define MAGNIFY_UPDATE_TIMEOUT 200
 #define MAGNIFY_BORDER 2

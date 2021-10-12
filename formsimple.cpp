@@ -1,5 +1,6 @@
 #include <QLineEdit>
 #include <QScrollBar>
+#include "ui_formsimple.h"
 
 #include "os.h"
 #include "logger.h"
@@ -18,7 +19,6 @@
 #include "dialogmagnifier.h"
 #include "manager.h"
 
-#include "ui_formsimple.h"
 
 #define SIMULATOR_NAME "vmGalvaController"
 #define SIMULATOR_PATH "./" SIMULATOR_NAME
@@ -213,16 +213,16 @@ FormSimple::FormSimple(Line* line, QWidget *parent) :
     ui->labelEmergency->setFont(f);
 
     QFontMetrics fm(f);
-    int border = fm.width('_');
+    int border = fm.size(Qt::TextSingleLine, "_").width();
 
     int c2w = 0;
     for( Pool::Operation op = Pool::Operation::None; op < Pool::Operation::Last; op ++ ) {
-        int w = fm.width(Pool::opDesc(op).name());
+        int w = fm.size(Qt::TextSingleLine, Pool::opDesc(op).name()).width();
         if( w > c2w) {
             c2w = w;
         }
     }
-    int c34w = fm.width("0:00:00");
+    int c34w = fm.size(Qt::TextSingleLine, "0:00:00").width();
 
     ui->tableRecipe->setColumnCount(5);
     ui->tableRecipe->setColumnWidth(0, 60 + border);
@@ -766,7 +766,6 @@ void FormSimple:: updatePackageInfo(Package* package, const QString& info)
 {
     if( !package || !package->recipe() || !package->recipe()->isValid()) {
 
-        ui->labelRecipe->setUserData(0, nullptr);
         ui->labelRecipe->clear();
 
         ui->tableRecipe->setRowCount(0);
@@ -1116,7 +1115,7 @@ void FormSimple::on_btnHelp_clicked()
 
     grabMouse();
     setMouseTracking(true);
-    setCursor(QPixmap(":/res/cursor_question.png"));
+    setCursor(QCursor( QPixmap(":/res/cursor_question.png") ));
     gMainWindow->msgInfo( tr("Now click on some button to receive information abot it!"), true, -1);
 }
 

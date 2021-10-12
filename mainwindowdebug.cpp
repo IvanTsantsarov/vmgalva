@@ -1,12 +1,13 @@
-#include <QNetworkSession>
+#include <QNetworkAccessManager>
 #include <QFileSystemModel>
 #include <QIODevice>
 #include <QFile>
 #include <QFileInfo>
+#include "ui_mainwindow.h"
+
 #include "mainwindow.h"
 #include "line.h"
 #include "ethernet.h"
-#include "ui_mainwindow.h"
 #include "Controller/Arduino/commands.h"
 #include "settings.h"
 #include "os.h"
@@ -45,7 +46,7 @@ void MainWindow::setupDebugTab()
         ui->comboDebugResolution->addItem(QString("%1x%2").arg(r.x).arg(r.y));
     }
 
-    mNetManager = new NetManager();
+    // mNetManager = new NetManager(); // obsolete qt6
     refreshOnlineStatus();
 
     // TODO: implement hidden buttons after Qt 5.15
@@ -56,13 +57,18 @@ void MainWindow::setupDebugTab()
 
 void MainWindow::on_btnWifiRefresh_clicked()
 {
+    // obsolete qt6
+/*
     mNetManager->updateConfigurations();
     ui->listWifi->clear();
     ui->btnWifiRefresh->setText("Wait...");
+*/
 }
 
 void MainWindow::on_listWifi_currentRowChanged(int currentRow)
 {
+    // obsolete qt6
+/*
     QListWidgetItem* item =  ui->listWifi->item(currentRow);
 
     QNetworkSession::State state = QNetworkSession::State(item->data(Qt::UserRole).toInt());
@@ -77,10 +83,13 @@ void MainWindow::on_listWifi_currentRowChanged(int currentRow)
     }else {
         ui->btnWifiConnect->setText("Connect");
     }
+*/
 }
 
 void MainWindow::on_checkWifiConnect_clicked()
 {
+    // obsolete qt6
+/*
     if( !ui->btnWifiConnect->isEnabled() ) {
         return;
     }
@@ -112,6 +121,7 @@ void MainWindow::on_checkWifiConnect_clicked()
         }
         return;
     }
+*/
 }
 
 
@@ -130,6 +140,8 @@ void MainWindow::onlineStateChanged(bool isOnline)
 
 void MainWindow::refillWifiList()
 {
+    // obsolete qt6
+/*
     ui->listWifi->clear();
     QList<QNetworkConfiguration> netList = mNetManager->allConfigurations();
 
@@ -169,11 +181,13 @@ void MainWindow::refillWifiList()
     }
 
     refreshOnlineStatus();
+*/
 }
 
 void MainWindow::refreshOnlineStatus()
 {
-    ui->labelOnlineStatus->setText(mNetManager->isOnline() ? "Online" : "Offline");
+    // qt6
+    // ui->labelOnlineStatus->setText(mNetManager->isOnline() ? "Online" : "Offline");
 }
 
 void MainWindow::on_btnDebugControllerFreeMem_clicked()

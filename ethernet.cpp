@@ -2,7 +2,7 @@
 #include <QHostAddress>
 #include <QNetworkInterface>
 #include <QNetworkAccessManager>
-#include <QNetworkConfiguration>
+
 
 #include "ethernet.h"
 #include "logger.h"
@@ -23,9 +23,9 @@ EthernetPort::EthernetPort()
             qDebug() << "    " << entry.ip().toString();
     }
 
-    QNetworkAccessManager manager(this);
-    QNetworkConfiguration config = manager.activeConfiguration();
-    qDebug() << "Current connection:" << config.name();
+    // QNetworkAccessManager manager(this);
+    // QNetworkConfiguration config = manager.activeConfiguration();
+    //qDebug() << "Current connection:" << config.name();
 }
 
 void EthernetPort::setup()
@@ -200,13 +200,14 @@ void EthernetPort::flush()
 
 QString EthernetPort::networkName()
 {
-    QNetworkAccessManager manager;
-    return manager.activeConfiguration().name();
+    // QNetworkAccessManager manager; // qt6
+    return "<Unknown network name>"; // qt6
 }
 
 QString EthernetPort::networkType()
 {
-    QNetworkAccessManager manager;
-    QNetworkConfiguration config = manager.activeConfiguration();
-    return config.bearerTypeName();
+    // QNetworkAccessManager manager; // qt6
+//    QNetworkConfiguration config = manager.activeConfiguration(); // qt6
+//    return config.bearerTypeName(); // qt6
+    return "<Unknown network type>"; // qt6
 }

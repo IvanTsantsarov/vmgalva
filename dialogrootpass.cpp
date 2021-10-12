@@ -1,7 +1,9 @@
 
 #include <QPushButton>
-#include "dialogrootpass.h"
 #include "ui_dialogrootpass.h"
+
+#include "dialogrootpass.h"
+
 
 DialogRootPass::DialogRootPass(QWidget *parent) :
 	QDialog(parent),

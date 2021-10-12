@@ -3,14 +3,12 @@
 #include <QShortcut>
 #include <QGraphicsSimpleTextItem>
 #include <QFontDatabase>
-#include <QDesktopWidget>
+// #include <QDesktopServices> // qt6
 #include <QDir>
 #include <QToolTip>
-
-
-#include "mainwindow.h"
 #include "ui_mainwindow.h"
 
+#include "mainwindow.h"
 #include "macros.h"
 #include "scenemarker.h"
 #include "controlelement.h"
@@ -82,6 +80,9 @@ MainWindow::MainWindow(QWidget *parent) :
     mDlgConnecting->show();
     gGuiTools->setup();
 
+    // qt6 obsolete
+
+ /*
     QList<const QTouchDevice *> touchDevices =  QTouchDevice::devices();
 
     int touchDevicesCount = touchDevices.count();
@@ -93,7 +94,7 @@ MainWindow::MainWindow(QWidget *parent) :
             break;
         }
     }
-
+*/
 
 	int id = QFontDatabase::addApplicationFont(":/res/font.ttf");
 	QString family = QFontDatabase::applicationFontFamilies(id).at(0);
@@ -155,7 +156,6 @@ MainWindow::MainWindow(QWidget *parent) :
 	ui->viewScene->setRenderHint(QPainter::Antialiasing, true);
 	ui->viewScene->setRenderHint(QPainter::TextAntialiasing, true);
 	ui->viewScene->setRenderHint(QPainter::SmoothPixmapTransform, false);
-	ui->viewScene->setRenderHint(QPainter::HighQualityAntialiasing, true);
     ui->viewScene->setSceneSize(w, h);
 
     uint8_t countCranes = s.value( "line/cranes").toInt();
@@ -430,7 +430,7 @@ QString MainWindow::fullNameString()
 
 void MainWindow::setupWindowSize(int screenResIndex)
 {
-    QSize sz = QApplication::desktop()->screenGeometry().size();
+    QSize sz = screen()->geometry().size();
     ScreenRes sr = gScreenRes[screenResIndex];
     // showFullScreen();
     setMinimumSize( sr.sz() );

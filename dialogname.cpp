@@ -1,5 +1,7 @@
-#include "dialogname.h"
 #include "ui_dialogname.h"
+
+#include "dialogname.h"
+
 
 DialogName::DialogName(const QString &caption, QWidget *parent) :
     QDialog(parent),

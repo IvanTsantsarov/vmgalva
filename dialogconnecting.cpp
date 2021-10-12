@@ -1,5 +1,6 @@
-#include "dialogconnecting.h"
 #include "ui_dialogconnecting.h"
+
+#include "dialogconnecting.h"
 #include "guitools.h"
 
 DialogConnecting::DialogConnecting(QWidget *parent) :

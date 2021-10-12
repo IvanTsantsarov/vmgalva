@@ -13,7 +13,7 @@ class LaserLidar : public Laser
 private:
 	uint16_t mStrength = 0;	// signal strength
 	uint8_t mReliab = 0;	// data relaibility
-	uint8_t mExposure = 0; // expotior time
+    //uint8_t mExposure = 0; // expotior time
 
 public:
     LaserLidar();

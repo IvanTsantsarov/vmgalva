@@ -1,7 +1,9 @@
+#include "ui_dialoglock.h"
+
 #include "guitools.h"
 #include "dialoglock.h"
 #include "settings.h"
-#include "ui_dialoglock.h"
+
 
 DialogLock::DialogLock(QWidget *parent) :
     QDialog(parent),

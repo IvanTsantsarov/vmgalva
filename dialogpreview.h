@@ -16,7 +16,7 @@ public:
     explicit DialogPreview(const QString& path, QWidget *parent = 0);
     ~DialogPreview();
 
-    bool open(const QString& filePath);
+    bool preview(const QString& filePath);
     void find(const QString& txt, bool isForward, bool isCaseSensitive, bool isWholeWords);
     void setText(const QString& str);
 

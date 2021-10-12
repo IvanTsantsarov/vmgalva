@@ -2,9 +2,10 @@
 #include <QSettings>
 #include <QScrollBar>
 #include <QSpinBox>
+#include <QFile>
+#include "ui_dialogrecipe.h"
 
 #include "dialogrecipe.h"
-#include "ui_dialogrecipe.h"
 #include "guitools.h"
 #include "dialogname.h"
 #include "mainwindow.h"

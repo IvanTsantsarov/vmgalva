@@ -2,7 +2,7 @@
 #define OS_H
 
 #include <QMap>
-#include <QSound>
+#include <QSoundEffect>
 #include <QString>
 #include <QList>
 #include <QTimer>
@@ -81,10 +81,10 @@ public:
     // return id of the sound, if loops < 0, plays it infinite
     static bool play(const QString& fileName);
     int playSound(const QString& fileName, int loops = 1 );
-    int playSoundLooped(const QString& fileName ){ return playSound(fileName, -1); }
-    void stopSound(int& id);
-    bool isValidSound(int id);
-    bool isSoundPlaying(int id);
+    // int playSoundLooped(const QString& fileName ){ return playSound(fileName, -1); }
+    // void stopSound(int& id);
+    // bool isValidSound(int id);
+    // bool isSoundPlaying(int id);
 
     static bool fileExists(const QString& filePath);
     static QByteArray fileReadAll(const QString& filePath);

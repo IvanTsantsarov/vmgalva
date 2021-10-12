@@ -1,6 +1,9 @@
 #include "netmanager.h"
 #include "mainwindow.h"
 
+// qt6 obsolete
+
+/*
 NetManager::NetManager()
 {
     QObject::connect( this, SIGNAL(updateCompleted()), gMainWindow, SLOT(onWifiScanFinished()) );
@@ -19,3 +22,4 @@ QNetworkConfiguration NetManager::configFromNetworkName(const QString &name)
 
     return QNetworkConfiguration();
 }
+*/

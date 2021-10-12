@@ -1,3 +1,5 @@
+#include "ui_mainwindow.h"
+
 #include "line.h"
 #include "crane.h"
 #include "pool.h"
@@ -8,7 +10,6 @@
 #include "manager.h"
 #include "mainwindow.h"
 #include "dialogpooltime.h"
-#include "ui_mainwindow.h"
 #include "formsimple.h"
 
 

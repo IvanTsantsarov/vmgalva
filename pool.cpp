@@ -366,7 +366,7 @@ void Pool::updateVisuals()
     QFont f = mText->font();
     QFontMetrics fm(f);
     r = mPool->rect();
-    float xpos = r.left() + (r.width() - fm.width(mText->text())) * 0.5f;
+    float xpos = r.left() + (r.width() - fm.size(Qt::TextSingleLine, mText->text()).width() ) * 0.5f;
     float ypos = r.bottom() + 5;
     mText->setPos( mPool->pos().x() + xpos, mPool->pos().y() + ypos );
 }

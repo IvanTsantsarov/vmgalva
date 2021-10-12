@@ -10,9 +10,7 @@
 Svg::Svg(QString fileName, QGraphicsScene* scene, float z)
 {
     Q_ASSERT(scene);
-    QScopedPointer<QGraphicsSvgItem> svgItem(new QGraphicsSvgItem(fileName));
-    Q_ASSERT(svgItem->renderer()->isValid());
-    mSvgItem = svgItem.take();
+    mSvgItem = new QGraphicsSvgItem(fileName);
 
     setBlinkObject(mSvgItem);
 

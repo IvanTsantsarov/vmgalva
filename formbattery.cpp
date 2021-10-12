@@ -1,9 +1,10 @@
 #include <QPainter>
 #include <QRectF>
+#include "ui_formbattery.h"
 
 #include "formbattery.h"
 #include "macros.h"
-#include "ui_formbattery.h"
+
 
 
 #define FB_BAT_HW 1.5
@@ -131,7 +132,7 @@ void FormBattery::paintEvent(QPaintEvent *)
     else
         painter.setPen( QPen(barsCol, lineW) );
 
-    painter.drawRoundRect(rectBat);
+    painter.drawRoundedRect(rectBat, 4, 4);
     painter.setPen( Qt::NoPen );
 
     if( mBarsAvailable )
@@ -201,5 +202,6 @@ void FormBattery::paintEvent(QPaintEvent *)
     painter.drawText(QPointF(fx, fy + fh), str);
     painter.end();
 
-    setMinimumWidth(qRound(rectPlus.right() + fm.width("XXX") + 4.0 * lineW));
+
+    setMinimumWidth(qRound(rectPlus.right() + fm.size(Qt::TextSingleLine, "XXX").width() + 4.0 * lineW));
 }

@@ -1,5 +1,6 @@
 #include <QDir>
 #include <QTableWidgetItem>
+#include "ui_mainwindow.h"
 
 #include "settings.h"
 #include "formmeasure.h"
@@ -7,7 +8,6 @@
 #include "pool.h"
 #include "crane.h"
 #include "mainwindow.h"
-#include "ui_mainwindow.h"
 #include "guitools.h"
 #include "ethernet.h"
 #include "logger.h"
@@ -71,8 +71,8 @@ void MainWindow::setupConfigTab()
         ui->tablePoolsPriv->setCellWidget(i, 1, spin );
     }
 
-	QRegExp re("[0-9][0-9][0-9][0-9]");
-	QRegExpValidator *validator = new QRegExpValidator(re, this);
+    QRegularExpression re("[0-9][0-9][0-9][0-9]");
+    QRegularExpressionValidator *validator = new QRegularExpressionValidator(re, this);
 	ui->editPinUnlockCurrent->setValidator(validator);
 	ui->editPinUnlockNew->setValidator(validator);
 	ui->editPinConfigCurrrent->setValidator(validator);

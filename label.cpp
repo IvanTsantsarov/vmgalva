@@ -189,7 +189,7 @@ void Label::setText(const QString& str)
 		{
 			QString s = *i;
 			row.append(s);
-			rowW += fm.width(row);
+            rowW += fm.size(Qt::TextSingleLine, row).width();
 
             if( (i != ilast) && (rowW > mMaxWidth) && s.length() > 3 )
 			{
@@ -209,7 +209,7 @@ void Label::setText(const QString& str)
 	}else
 	{
 		all = str;
-		mTextSize.setWidth(fm.width(all));
+        mTextSize.setWidth(fm.size(Qt::TextSingleLine, all).width()); // qt6 test
 		mTextSize.setHeight(fm.height());
 	}
 
@@ -235,8 +235,7 @@ QString Label::text()
 int Label::textWidth()
 {
     QFontMetrics fm( mText->font() );
-    return fm.width(mText->text());
-
+    return fm.size(Qt::TextSingleLine, mText->text()).width();
 }
 
 int Label::textHeight()
@@ -267,7 +266,7 @@ void Label::update()
 
 	mRect = QRectF(0, 0, r.width() + 2.0*LABEL_BORDER, r.height()  + 2.0*LABEL_BORDER );
 	path.setFillRule(Qt::WindingFill);
-	path.addRoundRect( mRect, LABEL_ROUND_SIZE);
+    path.addRoundedRect( mRect, LABEL_ROUND_SIZE, LABEL_ROUND_SIZE );
 	path.closeSubpath();
 
     if(!mPath) {

@@ -1,6 +1,6 @@
 #include <QThread>
 #include <QMap>
-#include <QSound>
+#include <QSoundEffect>
 #include <QDebug>
 #include <QFile>
 
@@ -297,6 +297,7 @@ int OS::playSound(const QString &fileName, int loops)
     return mSoundId;
 }
 
+/*
 void OS::stopSound(int &id)
 {
     if( !isValidSound(id) )
@@ -323,6 +324,7 @@ bool OS::isSoundPlaying(int id)
 
     return !mSound[id]->isFinished();
 }
+*/
 
 bool OS::fileExists(const QString &filePath)
 {
@@ -345,11 +347,13 @@ QString OS::fileReadAllString(const QString &filePath)
 
 void OS::updateSounds()
 {
+/*
     for(QMap<int, QSound*>::const_iterator it = mSound.begin(); it != mSound.end(); it ++)
     {
         if( it.value()->isFinished() )
             mSound.remove(it.key());
     }
+*/
 }
 
 Battery::Battery(const QString &name)
@@ -368,9 +372,8 @@ Battery::Battery(const QString &name)
         mIsUpdating  = false;
     });
 
-
-    connect(mProc, static_cast<void(QProcess::*)(QProcess::ProcessError)>(&QProcess::error),
-          [=](QProcess::ProcessError errorCode){
+    connect(mProc, SIGNAL(errorOcured(QProcess::ProcessError)), this,
+          SLOT( [=](QProcess::ProcessError errorCode){
         QString errorString;
         switch(errorCode)
         {
@@ -384,7 +387,7 @@ Battery::Battery(const QString &name)
         }
 
         gLog.error(QString("Battery %1 process error %2:%3").arg(mName).arg(mProc->objectName()).arg(errorString) );
-    });
+    }) );
 
 }
 

@@ -149,7 +149,7 @@ void Clock::update()
 	if( !mIsActive )
 		return;
 
-	QFontMetricsF fm(mTime->font());
+    QFontMetricsF fm(mTime->font());
     qreal h = fm.height();
     qreal w;
 
@@ -157,7 +157,7 @@ void Clock::update()
 
     if( mSecReq )
     {
-        w = fm.width(mRequiredStr);
+        w = fm.size(Qt::TextSingleLine, mRequiredStr).width();
         mTimeReq->setPos(QPointF(mPos.x() + (mLenght - w) / 2, mPos.y() - 2.25*h));
         mTime->setBrushText(mSec > mSecReq ? TIME_UP_COL : TIME_REQ_COL);
 
@@ -174,7 +174,7 @@ void Clock::update()
     rebuildFromSec(mSec, mMin, mHours);
 
     QString str = toString();
-    w = fm.width(str);
+    w = fm.size(Qt::TextSingleLine, str).width();
     mTime->setText(str);
 
     mTime->setPos(QPointF(mPos.x() + (mLenght - w) / 2, mPos.y() - h));
