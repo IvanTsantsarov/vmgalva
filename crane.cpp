@@ -563,13 +563,13 @@ Crane *Crane::craneCollisionRight()
 }
 
 
-    bool Crane::attach(Package* p)
-    {
+bool Crane::attach(Package* p)
+{
     if( mPackage || !p )
     return false;
 
-                                     mPackage = p;
-                                                                    mPackage->setRotation(0);
+    mPackage = p;
+    mPackage->setRotation(0);
     mPackage->setCrane(craneIndex());
 
 	updateVisuals();

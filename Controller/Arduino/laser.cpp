@@ -35,23 +35,10 @@ bool Laser::update()
         return true;
     }
 
+    calcPosition();
+
     if( mIsRunning )
     {
-        // recalculate distance to put in the same coordinate system
-        if( !mIsPrimary ) {
-            if( mIsOposite ) {
-                mDistanceCalc = mDistP + mDistS - mDistanceReal + mCorrection;
-            } else {
-                mDistanceCalc = mDistP - mDistS + mDistanceReal + mCorrection;
-            }
-        }else {
-            mDistanceCalc = mDistanceReal + mCorrection;
-        }
-
-        if( mDistanceCalc < 0 ) {
-            mDistanceCalc = 0;
-        }
-
         if( mIsStopping && millis() > mCmdTimeout )
         {
             stop();
@@ -87,9 +74,6 @@ bool Laser::update()
 
 void Laser::calcPosition()
 {
-    if( !isRuning()) {
-        return;
-    }
 
     // recalculate distance to put in the same coordinate system
     if( !mIsPrimary ) {

@@ -20,8 +20,7 @@ class LaserDimetix : public Laser
     unsigned long mIdTimeout = 0;
     unsigned long mRunningTimeout = 0;
     bool mIsPrintWating = true;
-
-    bool mIsAvailable = false;
+    int8_t mDimetixId = -1;
 
 public:
     LaserDimetix();
@@ -33,6 +32,7 @@ public:
     unsigned int bitParams();
 #endif
 
+    bool isDimetixId(){ return -1 != mDimetixId; }
 
     bool setupLaser(){ return true;}
     bool update();

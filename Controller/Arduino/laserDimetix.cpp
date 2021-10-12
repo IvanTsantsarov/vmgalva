@@ -47,19 +47,19 @@ bool LaserDimetix::update()
     mSubError = 0;
 
     // if no ID
-    if( !mIsAvailable && (millis() > mIdTimeout) )
+    if( !isDimetixId() && (millis() > mIdTimeout) )
     {
         print( String("dg") + LaserDimetix_FOOTER );
         mIdTimeout = LaserDimetix_ID_Timeout + millis();
 
         if( mIsPrintWating ) {
             gLog.println(F("Waiting for Dimetix lazer"));
-            mIsPrintWating = false;
+            // mIsPrintWating = false;
         }
     }
 
-	if( !SerialPort::update())
-		return false;
+    if( !SerialPort::update())
+        return false;
 
     // here for stopLater() update
     Laser::update();
@@ -83,16 +83,14 @@ bool LaserDimetix::update()
     }
 
     // test for Device Get (dg) command received from laser
-    if( !mIsAvailable && bufferLen() >= 4 )
+    if( !isDimetixId() && bufferLen() >= 4 )
     {
         // get device id from the laser
         if( 'd' == toByte(2) && 'g' == toByte(3) )
         {
-            // changeId( static_cast<int8_t>(toByte(1)) - '0' );
-            uint8_t dimetixID = static_cast<int8_t>(toByte(1)) - '0';
-            mIsAvailable = true;
-            String str = String( F("Laser Dimetrix ID = ")) + String(dimetixID, DEC);
-            start();
+            mDimetixId = static_cast<int8_t>(toByte(1)) - '0';
+            String str = String( F("Laser Dimetrix responded! ID = ")) + String(mDimetixId, DEC);
+            measure();
             gLog.info(str);
             mIsSetup = true;
             mIsPrintWating = true;
@@ -100,14 +98,14 @@ bool LaserDimetix::update()
         }
     }
 
-    if( fromASCII(1) != id() )
+    if( fromASCII(1) != mDimetixId )
     {
         mError = Err::LaserID;
         return false;
     }
 
 
-    if( id() < 0 )
+    if( mDimetixId < 0 )
     {
         mError = Err::LaserInit;
         return false;
@@ -124,7 +122,9 @@ bool LaserDimetix::update()
 			return false;
 		}
 
+
         mDistanceReal = (float)parseNumber(4, 8) * 0.1f; // because laser returns in 1/10 mm
+        calcPosition(); // THIS MUST BE CALLED AFTER MEASURMENT!
 		mIsRunning = true;
         mIsKnown = false; // new data has arrived
         mRunningTimeout = millis() + LaserDimetix_Running_Timeout;
@@ -132,8 +132,10 @@ bool LaserDimetix::update()
 		return true;
 	}
 
-    if( mRunningTimeout && millis() > mRunningTimeout )
+    if( mRunningTimeout && millis() > mRunningTimeout ){
         mIsRunning = false;
+        gLog.debug(F("Laser dimetix timeout! Not running..."));
+    }
 
 	// parse error
     if( '@' == cmd )
@@ -188,7 +190,6 @@ bool LaserDimetix::measure()
         }
     }
 
-    mIsRunning = false;
     return true;
 }
 
@@ -260,7 +261,7 @@ String LaserDimetix::errorStringSub()
 
 void LaserDimetix::sendCmd(const String& str, const String& param)
 {
-    String cmd = String("s") + String(id(), DEC);
+    String cmd = String("s") + String(mDimetixId, DEC);
 
     if( param.length() )
         cmd += String("+") + param;
@@ -268,4 +269,9 @@ void LaserDimetix::sendCmd(const String& str, const String& param)
     cmd += str + LaserDimetix_FOOTER;
 
     print(cmd);
+
+    if( mIsShowInLogger) {
+        gLog.println( String(F("=>")) + cmd);
+    }
+
 }

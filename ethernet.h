@@ -16,6 +16,7 @@ class EthernetPort : public QObject, public PlcPc
     unsigned long mSilenceTime = 0;
     bool mIsLocal = true;
     QString mAddr;
+    void resetSilenceTime();
 public:
 	EthernetPort();
 	void setup();
