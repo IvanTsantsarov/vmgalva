@@ -1,8 +1,8 @@
 #ifndef VERSION_H
 #define VERSION_H
 
-#define VERSION_MAJOR 2
-#define VERSION_MINOR 17
+#define VERSION_MAJOR 3
+#define VERSION_MINOR 0
 
 #define VERSION_SETTINGS 1
 
